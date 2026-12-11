@@ -1,0 +1,6 @@
+# The public theme under learning_Academy/public/front is a vendored template:
+# its Bootstrap, icon fonts, carousel and animation CSS and JS were shipped with
+# the theme rather than written here, and by bytes they outweighed the PHP and
+# made GitHub call this repository a CSS project. Keeping them out of the
+# language statistics lets the PHP describe it instead.
+learning_Academy/public/front/** linguist-detectable=false
