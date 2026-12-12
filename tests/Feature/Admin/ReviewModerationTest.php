@@ -67,6 +67,8 @@ class ReviewModerationTest extends TestCase
         $response->assertDontSee('The words already published.');
         $response->assertDontSee('The words already rejected.');
         $response->assertSee($waiting->student->name);
+        $response->assertSee('academy-status--pending');
+        $response->assertSee('academy-table-action--danger');
 
         $response->assertViewHas('counts', [
             Review::PENDING => 1,

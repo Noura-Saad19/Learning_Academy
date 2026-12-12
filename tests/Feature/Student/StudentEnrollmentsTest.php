@@ -47,6 +47,12 @@ class StudentEnrollmentsTest extends TestCase
         $response->assertSee('Pending');
         $response->assertSee('Approved');
         $response->assertSee('Rejected');
+        $response->assertSee('academy-status--pending');
+        $response->assertSee('academy-status--approve');
+        $response->assertSee('academy-status--reject');
+        $response->assertSee('academy-table-action--danger');
+        $response->assertSee(route('student.reviews.edit', $approved->id));
+        $response->assertDontSee(route('student.reviews.edit', $pending->id));
     }
 
     public function test_a_student_does_not_see_another_students_requests(): void

@@ -40,7 +40,7 @@
         <tr>
             <th scope="col">#</th>
             <th scope="col">{{ __('admin.students.name') }}</th>
-            <th scope="col">{{ __('common.status.pending') }}</th>
+            <th scope="col">{{ __('common.status_label') }}</th>
             <th scope="col" class="text-end">{{ __('admin.students.actions') }}</th>
         </tr>
         </thead>
@@ -52,31 +52,31 @@
                     {{$course->name}}
                     @if($course->archived_at)
                         {{-- the enrolment stays: an archived course is off the site, not deleted --}}
-                        <span class="badge bg-secondary">{{ __('admin.courses.archived_badge') }}</span>
+                        <span class="academy-status">{{ __('admin.courses.archived_badge') }}</span>
                     @endif
                 </td>
                 <td data-label="{{ __('common.status_label') }}">
-                    <span class="status status-{{ $course->pivot->status }}">{{ ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'][$course->pivot->status] ?? ucfirst($course->pivot->status) }}</span>
+                    <span class="academy-status academy-status--{{ $course->pivot->status }}">{{ __('common.status')[$course->pivot->status] ?? ucfirst($course->pivot->status) }}</span>
                 </td>
-                <td data-label="Actions" class="actions-cell text-end">
+                <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
                     <div class="action-group">
                         @if($course->pivot->status !== 'approve')
                             <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}">
                                 @csrf
-                                <button type="submit" class="btn btn-sm btn-info">{{ __('admin.requests.approve') }}</button>
+                                <button type="submit" class="academy-table-action">{{ __('admin.requests.approve') }}</button>
                             </form>
                         @endif
                         @if($course->pivot->status !== 'reject')
                             <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}">
                                 @csrf
-                                <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.requests.reject') }}</button>
+                                <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('admin.requests.reject') }}</button>
                             </form>
                         @endif
                         {{-- the row goes and the removal is recorded below --}}
                         <form method="POST" action="{{route('admin.students.removeCourse',[$student_id,$course->id])}}"
                               onsubmit="return confirm('Remove this student from the course? The enrolment is deleted and the removal is recorded.');">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('common.remove') }}</button>
+                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('common.remove') }}</button>
                         </form>
                     </div>
                 </td>
@@ -111,7 +111,7 @@
                     <tr>
                         <td>{{ $removal->course_name }}</td>
                         <td>
-                            <span class="status status-{{ $removal->status_at_removal }}">{{ ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'][$removal->status_at_removal] ?? ucfirst($removal->status_at_removal) }}</span>
+                            <span class="academy-status academy-status--{{ $removal->status_at_removal }}">{{ __('common.status')[$removal->status_at_removal] ?? ucfirst($removal->status_at_removal) }}</span>
                         </td>
                         <td>{{ $removal->admin_username ?? 'Not recorded' }}</td>
                         <td>{{ $removal->removed_at ? $removal->removed_at->format('d M Y, H:i') : 'Not recorded' }}</td>
