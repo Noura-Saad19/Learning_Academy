@@ -31,9 +31,9 @@
                 <div class="breadcrumb_iner text-center">
                     <div class="breadcrumb_iner_item">
                         <h2>{{ $heading ?? '' }}</h2>
-                        <p>
+                        <p class="breadcrumb-trail">
                             @foreach($crumbs as $crumb)
-                                @if(!$loop->first)<span>/</span>@endif
+                                @if(!$loop->first)<span class="breadcrumb-sep" aria-hidden="true">/</span>@endif
                                 @if($loop->last)
                                     <span aria-current="page">{{ $crumb['label'] }}</span>
                                 @elseif(!empty($crumb['url']))
