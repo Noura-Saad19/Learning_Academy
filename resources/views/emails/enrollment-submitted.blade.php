@@ -12,7 +12,7 @@
 <p>Our team answers requests by hand, so you will get another email as soon as there is an answer.
     You can also follow the request from your account.</p>
 
-<p>Course fee: ${{$course->price}}</p>
+<p>Course fee: {{$course->formatted_price}}</p>
 
 <p>Thanks,<br>{{config('mail.from.name')}}</p>
 </body>

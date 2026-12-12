@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Trainer;
+use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class TrainerController extends Controller
 {
@@ -23,7 +24,7 @@ class TrainerController extends Controller
 
     public function store(Request $request)
     {
-       $data = $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:50',
             'phone' => 'nullable|string|max:20',
             'speciality' => 'required|string|max:50',
@@ -32,30 +33,32 @@ class TrainerController extends Controller
             'img' => 'image',
         ]);
 
-        if($request->hasfile('img'))
-        {
-            $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time().'.'.$extension;
-            $file->move(public_path('uploads/trainers'), $filename);
-            $data['img'] = $filename;
+        $photo = null;
+
+        if ($request->hasFile('img')) {
+            $photo = PhotoUpload::store($request->file('img'), 'trainers');
+            $data['img'] = $photo;
         }
 
-        Trainer::create($data);
-        return redirect(route('admin.trainers.index'));
+        try {
+            Trainer::create($data);
+        } catch (\Throwable $exception) {
+            PhotoUpload::delete($photo, 'trainers');
+
+            throw $exception;
+        }
+
+        return redirect(route('admin.trainers.index'))->with('status', 'Trainer created.');
     }
 
     public function edit($id)
     {
-
         $data['trainers'] = Trainer::findOrFail($id);
         return view('admin.trainers.edit')->with($data);
-
     }
 
     public function update(Request $request)
     {
-
         $data = $request->validate([
             'name' => 'required|string|max:50',
             'phone' => 'nullable|string|max:20',
@@ -67,46 +70,54 @@ class TrainerController extends Controller
         ]);
 
         $record = Trainer::findOrFail($request->id);
-        $old_Name = $record->img;
+        $oldPhoto = $record->img;
+        $newPhoto = null;
 
         if ($request->hasFile('img')) {
-            // The photo to remove is the one on the record, not the upload.
-            $this->deletePhoto($old_Name);
-
-            $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time().'.'.$extension;
-            $file->move(public_path('uploads/trainers'), $filename);
-            $data['img'] = $filename;
-
+            $newPhoto = PhotoUpload::store($request->file('img'), 'trainers');
+            $data['img'] = $newPhoto;
         } else {
-            $data['img'] = $old_Name;
+            $data['img'] = $oldPhoto;
         }
 
+        try {
+            $record->update($data);
+        } catch (\Throwable $exception) {
+            PhotoUpload::delete($newPhoto, 'trainers');
 
-        Trainer::findOrFail($request->id)->update($data);
+            throw $exception;
+        }
 
-        return  redirect(route('admin.trainers.index'));
+        // The photo the record used to point at goes only after the record has
+        // stopped pointing at it.
+        if ($newPhoto !== null) {
+            PhotoUpload::delete($oldPhoto, 'trainers');
+        }
+
+        return redirect(route('admin.trainers.index'))->with('status', 'Trainer updated.');
     }
 
     public function delete($id)
     {
         $record = Trainer::findOrFail($id);
-        $this->deletePhoto($record->img);
-        $record->delete();
-        return back();
-    }
 
-    /**
-     * Remove a photo from the public upload directory. A record can carry the
-     * name of a file that is not there, so a missing file is not an error.
-     */
-    private function deletePhoto(?string $name): void
-    {
-        $path = public_path('uploads/trainers/'.$name);
+        // Their courses belong to someone; the foreign key refuses the delete
+        // and the page says how many are in the way instead of showing SQL.
+        $courses = $record->courses()->count();
 
-        if ($name && File::exists($path)) {
-            File::delete($path);
+        if ($courses > 0) {
+            return back()->with('error', sprintf(
+                '%s still teaches %d %s. Move %s to another trainer first, then delete the trainer.',
+                $record->name,
+                $courses,
+                Str::plural('course', $courses),
+                $courses === 1 ? 'it' : 'them'
+            ));
         }
+
+        $record->delete();
+        PhotoUpload::delete($record->img, 'trainers');
+
+        return back()->with('status', 'Trainer deleted.');
     }
 }

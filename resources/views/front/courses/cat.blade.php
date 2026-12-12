@@ -88,7 +88,7 @@
                             <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="">
                             <div class="special_cource_text">
                                 <a href="{{ route('front.category' ,  $c->Category->id)  }}" class="btn_4">{{$c->Category->name}}</a>
-                                <h4>${{$c->price}}</h4>
+                                <h4>{{$c->formatted_price}}</h4>
                                 <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->name}}</h3></a>
                                 <p>{{$c->small_desc}}</p>
                                 <div class="author_info">
