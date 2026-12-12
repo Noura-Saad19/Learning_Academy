@@ -77,7 +77,6 @@ return [
         'clear' => 'Clear filters',
     ],
 
-    'not_recorded' => 'Not recorded',
 
     // Counted nouns. The plural forms are what trans_choice() reads.
     'requests' => 'request|requests',

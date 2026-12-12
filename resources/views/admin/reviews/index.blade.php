@@ -135,7 +135,7 @@
                             <td>
                                 <p class="review-body" title="{{ $review->body }}">{{ \Illuminate\Support\Str::limit($review->body, 140) }}</p>
                             </td>
-                            <td class="cell-muted">{{ $writtenAt ? $writtenAt->translatedFormat('d M Y') : __('common.not_recorded') }}</td>
+                            <td class="cell-muted">{{ \App\Support\EmptyValue::of($writtenAt ? $writtenAt->translatedFormat('d M Y') : null) }}</td>
                             <td>
                                 <span class="academy-status academy-status--{{ $review->status }}">{{ $statusLabels[$review->status] ?? ucfirst($review->status) }}</span>
                             </td>
