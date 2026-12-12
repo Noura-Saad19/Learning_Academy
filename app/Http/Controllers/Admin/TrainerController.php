@@ -4,16 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Trainer;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
 class TrainerController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data['trainers'] = Trainer::select('id', 'name', 'phone', 'speciality', 'img')
-            ->orderBy('id', 'DESC')->get();
-        return view('admin.trainers.index')->with($data);
+        $search = ListSearch::term($request);
+        $query = Trainer::select('id', 'name', 'phone', 'speciality', 'img')->orderByDesc('id');
+        $trainers = ListSearch::apply($query, $search, ['name', 'phone', 'speciality'])->get();
+
+        return view('admin.trainers.index', compact('trainers', 'search'));
     }
 
     public function create()
