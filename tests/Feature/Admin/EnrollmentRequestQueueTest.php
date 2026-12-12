@@ -168,4 +168,83 @@ class EnrollmentRequestQueueTest extends TestCase
             ->assertSee(route('admin.requests.index'), false)
             ->assertSee('nav-badge', false);
     }
+
+    public function test_the_badge_the_banner_and_the_queue_tab_show_the_same_number(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create();
+
+        // three waiting, one approved, one rejected: five requests in all
+        foreach (range(1, 3) as $i) {
+            $this->enroll(Student::factory()->create(), $course);
+        }
+
+        $this->enroll(Student::factory()->create(), Course::factory()->create(), 'approve');
+        $this->enroll(Student::factory()->create(), Course::factory()->create(), 'reject');
+
+        $dashboard = $this->get(route('admin.home'));
+
+        $dashboard->assertViewHas('pending_requests_count', 3);
+        $dashboard->assertViewHas('requests_count', 5);
+        $dashboard->assertSee('<span class="nav-badge">3</span>', false);
+        $dashboard->assertSee('3 of 5 requests are still waiting for an answer.', false);
+
+        $queue = $this->get(route('admin.requests.index'));
+
+        $queue->assertViewHas('counts', function ($counts) {
+            return $counts['pending'] === 3 && $counts['approve'] === 1 && $counts['reject'] === 1 && $counts['all'] === 5;
+        });
+
+        // the tab says 3 and the list holds exactly 3, so the number is not a
+        // separate sum that can drift from what is on the page
+        $queue->assertViewHas('requests', function ($requests) {
+            return $requests->total() === 3;
+        });
+        $queue->assertSee('<span class="queue-tab-count">3</span>', false);
+        $queue->assertSee('<span class="nav-badge">3</span>', false);
+    }
+
+    public function test_the_badge_follows_the_requests_as_they_are_answered(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create();
+        $student = Student::factory()->create();
+        $this->enroll($student, $course);
+
+        $this->get(route('admin.home'))->assertSee('<span class="nav-badge">1</span>', false);
+
+        $this->from(route('admin.requests.index'))
+            ->post(route('admin.students.approveCourses', [$student->id, $course->id]));
+
+        $this->get(route('admin.home'))->assertDontSee('nav-badge', false);
+    }
+
+    public function test_every_sidebar_section_label_is_a_line_of_its_own(): void
+    {
+        $this->signInAsAdmin();
+
+        $html = $this->get(route('admin.home'))->getContent();
+
+        $document = new \DOMDocument();
+        libxml_use_internal_errors(true);
+        $document->loadHTML($html);
+        libxml_clear_errors();
+
+        $xpath = new \DOMXPath($document);
+
+        $labels = $xpath->query('//nav[contains(@class, "admin-nav")]//span[contains(@class, "admin-nav-label")]');
+
+        // Manage and Account
+        $this->assertSame(2, $labels->length);
+
+        foreach ($labels as $label) {
+            $this->assertSame('nav', $label->parentNode->nodeName, 'a section label is nested inside a link');
+        }
+
+        // and the Requests link is closed before the Account label starts
+        $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
+        $this->assertSame(7, $links->length);
+    }
 }
