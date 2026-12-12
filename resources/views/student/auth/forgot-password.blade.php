@@ -2,12 +2,12 @@
 @section('content')
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'Forgot Your Password',
+        'heading' => __('student.forgot.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Student'],
-            ['label' => 'Login', 'url' => route('student.login')],
-            ['label' => 'Forgot password'],
+            ['label' => __('student.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('student.crumb_student')],
+            ['label' => __('student.crumb_login'), 'url' => route('student.login')],
+            ['label' => __('student.forgot.crumb')],
         ],
     ])
 
@@ -16,12 +16,10 @@
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <div class="section_tittle text-center">
-                        <p>student area</p>
-                        <h2>Set a new password</h2>
+                        <p>{{ __('student.eyebrow') }}</p>
+                        <h2>{{ __('student.forgot.title') }}</h2>
                     </div>
-                    <p class="text-center mb-4">
-                        Tell us the email address on your account and we will send you a link to set a new password.
-                    </p>
+                    <p class="text-center mb-4">{{ __('student.forgot.body') }}</p>
 
                     @if(session('status'))
                         <div class="alert alert-success">{{session('status')}}</div>
@@ -32,16 +30,16 @@
                     <form method="post" action="{{route('student.password.email')}}">
                         @csrf
                         <div class="form-group">
-                            <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label for="email">{{ __('student.login.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" name="email" type="email"
                                    value="{{old('email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>
-                        <button type="submit" class="btn_1 mt-3">Email me a link</button>
+                        <button type="submit" class="btn_1 mt-3">{{ __('student.forgot.submit') }}</button>
                     </form>
 
-                    <p class="mt-4"><a href="{{route('student.login')}}">Back to login</a></p>
-                    <p>No account yet? <a href="{{route('student.register')}}">Create one</a> with the email you used to enroll.</p>
+                    <p class="mt-4"><a href="{{route('student.login')}}">{{ __('student.forgot.back_to_login') }}</a></p>
+                    <p>{{ __('student.login.no_account') }} <a href="{{route('student.register')}}">{{ __('student.login.create_one') }}</a> {{ __('student.login.create_hint') }}</p>
                 </div>
             </div>
         </div>

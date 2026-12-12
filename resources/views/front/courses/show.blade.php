@@ -64,7 +64,7 @@
                             </li>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
-                                    <p>Course Fee </p>
+                                    <p>{{ __('front.course.fee') }}</p>
                                     <span>{{$course->formatted_price}}</span>
                                 </a>
                             </li>
