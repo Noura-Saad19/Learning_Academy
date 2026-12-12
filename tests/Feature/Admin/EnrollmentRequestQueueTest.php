@@ -244,7 +244,9 @@ class EnrollmentRequestQueueTest extends TestCase
         }
 
         // and the Requests link is closed before the Account label starts
+        // (Dashboard, Categories, Trainers, Courses, Students, Requests,
+        // Reviews and Profile)
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(7, $links->length);
+        $this->assertSame(8, $links->length);
     }
 }

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Support\FormFillTime;
 use App\Models\Course;
+use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
@@ -56,6 +57,13 @@ class CoursesController extends Controller
                 $query->where('language', $language);
             })
             ->get();
+
+        // Each course card carries its own rating, and the trainer line its
+        // average across every course they teach. Two queries for the page.
+        $data['courseRatings'] = Review::summaryByCourse($data['Courses']->pluck('id')->all());
+        $data['trainerRatings'] = Review::summaryByTrainer(
+            $data['Courses']->pluck('trainer_id')->unique()->values()->all()
+        );
         $data['Trainers'] = Trainer::select('id', 'name')->orderBy('name')->get();
         $data['q'] = $search;
         $data['trainer_id'] = $trainerId;
@@ -86,6 +94,16 @@ class CoursesController extends Controller
 
         $data['course'] = $course;
         $data['form_token'] = FormFillTime::issue();
+
+        // Only published reviews are read here, and the averages are taken from
+        // those same reviews: a review waiting for the academy changes nothing.
+        $data['reviews'] = $course->publishedReviews()
+            ->with('student:id,name')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+        $data['courseRatings'] = Review::summaryByCourse([$course->id]);
+        $data['trainerRatings'] = Review::summaryByTrainer([$course->trainer_id]);
 //        $data['Courses'] = Course::where('category_id', $id)->get();
         $data['Category'] = Category::select('id', 'name')
             ->get();

@@ -121,6 +121,7 @@
                         <a href="{{ route('front.category' ,  $c->Category->id)  }}" class="btn_4">{{$c->Category->name}}</a>
                         <h4>{{$c->formatted_price}}</h4>
                         <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->name}}</h3></a>
+                        @include('front.courses.partials.course-rating', ['course' => $c, 'summary' => $courseRatings[$c->id] ?? null])
                         <p>{{$c->small_desc}}</p>
                         <div class="author_info">
                             <div class="author_img">
