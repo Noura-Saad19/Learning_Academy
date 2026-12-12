@@ -22,7 +22,10 @@
                     <h3>{{$student->name}}</h3>
                     <p class="mb-0">{{$student->email}}</p>
                 </div>
-                <a class="btn btn-sm btn-outline-secondary" href="{{route('student.logout')}}">Log out</a>
+                <form method="post" action="{{route('student.logout')}}" class="mb-0">
+                    @csrf
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button>
+                </form>
             </div>
 
             @if(session('status'))

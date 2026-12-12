@@ -157,6 +157,7 @@ class NoReloadFormsTest extends TestCase
         $course = Course::factory()->create();
 
         $response = $this->postJson(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'speciality' => 'Backend',

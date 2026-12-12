@@ -30,6 +30,18 @@ class Student extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * The hash a password reset link carries.
+     *
+     * It covers the address and the password on the row, so the link stops
+     * working the moment either one changes. That is what makes a reset link
+     * single use: the password it was issued for is gone after the first reset.
+     */
+    public function passwordResetHash(): string
+    {
+        return sha1($this->getEmailForPasswordReset().'|'.$this->password);
+    }
+
+    /**
      * The default notification builds a link for the "web" guard. Students
      * have their own guard, so the link has to point at the student route.
      */
