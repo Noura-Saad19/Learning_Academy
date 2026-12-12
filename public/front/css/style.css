@@ -7384,6 +7384,25 @@ textarea:focus-visible {
   font-size: 15px;
 }
 
+/* The space around each "/" is the flex gap below, not the whitespace between
+   the directives in the template, so the trail reads the same however the Blade
+   source is wrapped. A whitespace-only text node is not rendered inside a flex
+   container, which is what makes it independent of the formatting. 5px matches
+   the side margin the template's span rule used to give the separator. */
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p.breadcrumb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 5px;
+}
+
+/* the template's span rule puts 5px on each side of every span, and a flex
+   item's own margin would add to the gap above */
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p.breadcrumb-trail > * {
+  margin: 0px;
+}
+
 /* the courses section the "Courses" crumb points at, clear of the fixed header */
 #courses {
   scroll-margin-top: 90px;
