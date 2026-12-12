@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 
-@extends('front\layout')
+@extends('front.layout')
 
 {{--@section('styles')--}}
 {{--@endsection--}}
