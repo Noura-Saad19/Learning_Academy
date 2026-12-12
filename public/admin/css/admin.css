@@ -263,6 +263,15 @@ body.admin-body {
     justify-content: center;
 }
 
+/* A photo the list could not find, printed as initials in the same place and
+   at the same size as the photo it stands in for. */
+.avatar--photo {
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    font-size: 15px;
+}
+
 /* ---------- content ---------- */
 
 .admin-content {
