@@ -267,7 +267,9 @@ class TrainerWorkspaceTest extends TestCase
 
     public function test_csrf_is_enforced_for_trainer_mutations(): void
     {
-        $this->signIn($this->trainer());
+        $trainer = $this->trainer();
+        $this->signIn($trainer);
+
         // Laravel normally bypasses CSRF for its feature-test environment.
         $this->app->bind(VerifyCsrfToken::class, function ($app) {
             return new class($app, $app['encrypter']) extends VerifyCsrfToken {
@@ -277,10 +279,18 @@ class TrainerWorkspaceTest extends TestCase
                 }
             };
         });
-        $this->post('/trainer/logout')->assertStatus(419);
-        $this->post('/trainer/courses/1/requests/1', ['decision' => 'approve'])->assertStatus(419);
-        $this->patch('/trainer/profile', ['name' => 'Not saved'])->assertStatus(419);
-        $this->post('/trainer/profile/password', $this->passwordFields())->assertStatus(419);
+        // A post without its token is refused. Since the site-wide session
+        // handling the answer is the trainer sign-in page with a message rather
+        // than the framework's bare 419 page; what has to hold is that the
+        // request never reaches the route and nothing is written.
+        $this->post('/trainer/logout')->assertRedirect('/trainer/login');
+        $this->post('/trainer/courses/1/requests/1', ['decision' => 'approve'])->assertRedirect('/trainer/login');
+        $this->patch('/trainer/profile', ['name' => 'Not saved'])->assertRedirect('/trainer/login');
+        $this->post('/trainer/profile/password', $this->passwordFields())->assertRedirect('/trainer/login');
+
+        $this->assertAuthenticatedAs($trainer, 'trainer');
+        $this->assertNotSame('Not saved', $trainer->fresh()->name);
+
         $this->post('/trainer/logout', ['_token' => session()->token()])->assertRedirect('/trainer/login');
     }
 

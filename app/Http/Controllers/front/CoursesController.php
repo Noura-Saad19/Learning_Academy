@@ -4,6 +4,7 @@ namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\FormFillTime;
 use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Trainer;
@@ -64,7 +65,18 @@ class CoursesController extends Controller
     {
         // An archived course has left the public site, so a link to it is not
         // found here either, and there is no enrolment form to post from.
-        $data['course'] = Course::active()->findOrFail($c_id);
+        $course = Course::active()->findOrFail($c_id);
+
+        // The address names the category as well as the course, and nothing
+        // made the two agree: the same course answered under every category,
+        // which is several addresses for one page. Send the visitor to the
+        // address that matches, so links and search engines keep one.
+        if ((int) $course->category_id !== (int) $id) {
+            return redirect()->route('front.show', [$course->category_id, $course->id], 301);
+        }
+
+        $data['course'] = $course;
+        $data['form_token'] = FormFillTime::issue();
 //        $data['Courses'] = Course::where('category_id', $id)->get();
         $data['Category'] = Category::select('id', 'name')
             ->get();

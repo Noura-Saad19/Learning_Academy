@@ -4,18 +4,25 @@ namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
 use App\Mail\EnrollmentSubmitted;
+use App\Support\FormFillTime;
 use App\Mail\NewEnrollmentRequest;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Message;
 use App\Models\Newsletter;
 use App\Models\Student;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 class MessageController extends Controller
 {
+    /**
+     * The field that only a script fills in. It is hidden in the markup.
+     */
+    private const HONEYPOT_FIELD = 'website';
 
     public function newsletter(Request $request)
     {
@@ -24,17 +31,31 @@ class MessageController extends Controller
             'email' => 'required|email|max:191'
         ]);
 
-        Newsletter::create($data);
+        // One row per address. The same address typed with a capital letter is
+        // the same subscriber, so it is stored in lower case, and the unique
+        // index on the column keeps a second box from adding it twice.
+        $email = Str::lower(trim($data['email']));
+
+        try {
+            $subscription = Newsletter::firstOrCreate(['email' => $email]);
+            $message = $subscription->wasRecentlyCreated
+                ? 'Thanks, you are on the list.'
+                : 'You are already on the list.';
+        } catch (QueryException $e) {
+            // Another box answered at the same moment: the unique index kept
+            // one row, and this visitor is told the same thing as any repeat.
+            $message = 'You are already on the list.';
+        }
 
         // the footer asks for json, so the answer can be shown where the box is
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => true,
-                'message' => 'Thanks, you are on the list.',
+                'message' => $message,
             ]);
         }
 
-        return back();
+        return back()->with('status', $message);
     }
 
     public function contact(Request $request)
@@ -61,6 +82,23 @@ class MessageController extends Controller
 
     public function enroll(Request $request)
     {
+        // The page handed out a sealed timestamp when it was rendered. A script
+        // that never loaded the page has none, and one that did not wait for a
+        // person to type sends it back too soon. Neither reaches the database.
+        $verdict = FormFillTime::verdict($request->input(FormFillTime::FIELD));
+
+        if ($verdict !== 'ok') {
+            return $this->refuseForm($request, $verdict);
+        }
+
+        // A field no visitor can see and no browser fills in. A script that
+        // fills it is answered as though it worked, so it learns nothing, and
+        // nothing is written.
+        if ($request->filled(self::HONEYPOT_FIELD)) {
+            Log::info('Enrolment form honeypot was filled, so nothing was saved.', ['ip' => $request->ip()]);
+
+            return $this->enrolled($request, true);
+        }
 
         $data = $request->validate([
             'name' => 'nullable|string|max:191',
@@ -85,8 +123,13 @@ class MessageController extends Controller
             return $this->refuse($request, 'That course is no longer open for enrolment. Please pick another one.');
         }
 
-        $old_student = Student::select('id', 'archived_at')->where('email', $data['email'])->first();
-        if ($old_student == null) {
+        // The address links the request to a row and never rewrites one. This
+        // form is open to anyone, so it used to change the name and the
+        // speciality of whoever already owned the address: knowing an email was
+        // enough to edit that student's record.
+        $student = Student::where('email', $data['email'])->first();
+
+        if ($student === null) {
             // students.name is NOT NULL, so a new student needs something in it
             // even when the post left it out. The part of the email before the
             // @ keeps the enrolment and stays recognisable in the dashboard.
@@ -95,26 +138,14 @@ class MessageController extends Controller
                 'email' => $data['email'],
                 'speciality' => $speciality,
             ]);
-            $student_id = $student->id;
-
-        } else {
+        } elseif ($student->archived_at !== null) {
             // An archived student is one the academy has closed. Enrolling the
             // same email again would put them back in the queue, so the visitor
             // is asked to contact the academy instead.
-            if ($old_student->archived_at !== null) {
-                return $this->refuse($request, 'That email belongs to a student account the academy has closed. Please contact the academy if you would like to enrol again.');
-            }
-
-            $student_id = $old_student->id;
-
-            if ($name !== null) {
-                $old_student->update(['name' => $name]);
-            }
-
-            if ($speciality !== null) {
-                $old_student->update(['speciality' => $speciality]);
-            }
+            return $this->refuse($request, 'That email belongs to a student account the academy has closed. Please contact the academy if you would like to enrol again.');
         }
+
+        $student_id = $student->id;
 
 
         // One row per student per course. Asking twice used to insert a second
@@ -138,21 +169,78 @@ class MessageController extends Controller
 
         $student = Student::find($student_id);
 
-        Mail::to($student->email)->send(new EnrollmentSubmitted($student, $course));
+        // The row is saved, so the request stands. Mail goes out afterwards and
+        // a mail server that is down must not turn a saved request into an
+        // error page: the student would think it failed, ask again, and be told
+        // they had already asked.
+        $copy_sent = true;
+
+        try {
+            Mail::to($student->email)->send(new EnrollmentSubmitted($student, $course));
+        } catch (\Throwable $e) {
+            $copy_sent = false;
+            Log::error('Enrolment request saved, but the student copy did not go out', [
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+                'error' => $e->getMessage(),
+            ]);
+        }
 
         // Each admin gets their own copy, so nobody sees the other addresses.
+        // One address failing does not stop the rest.
         foreach (Admin::pluck('email') as $admin_email) {
-            Mail::to($admin_email)->send(new NewEnrollmentRequest($student, $course));
+            try {
+                Mail::to($admin_email)->send(new NewEnrollmentRequest($student, $course));
+            } catch (\Throwable $e) {
+                Log::error('Enrolment request saved, but an admin copy did not go out', [
+                    'course_id' => $course->id,
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
+
+        return $this->enrolled($request, $copy_sent);
+    }
+
+    /**
+     * The answer to a request that has been saved, whether or not its copy
+     * could be emailed.
+     */
+    private function enrolled(Request $request, bool $copy_sent)
+    {
+        $message = $copy_sent
+            ? 'Your request is in. We emailed you a copy, and the academy will answer it.'
+            : 'Your request is saved and the academy will answer it. We could not email you a copy just now.';
 
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => true,
-                'message' => 'Your request is in. We emailed you a copy, and the academy will answer it.',
+                'message' => $message,
             ]);
         }
 
-        return back();
+        return back()->with('status', $message);
+    }
+
+    /**
+     * The answer to a form that came back without a usable timestamp, or too
+     * soon after the page was rendered.
+     */
+    private function refuseForm(Request $request, string $verdict)
+    {
+        $message = $verdict === 'too_fast'
+            ? 'That was too quick. Please send the form again.'
+            : 'This form is out of date. Please reload the page and send it again.';
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => $message,
+                'errors' => ['enrollment' => [$message]],
+            ], 422);
+        }
+
+        return back()->withErrors(['enrollment' => $message]);
     }
 
     /**

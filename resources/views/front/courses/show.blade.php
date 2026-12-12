@@ -66,6 +66,18 @@
                               data-ajax-form data-ajax-notice="enroll-notice" data-ajax-reset
                               data-msg-failed="The request didn&#39;t go through. Try again.">
                             @csrf
+                            {{-- the time this page was rendered, sealed: the form is
+                                 refused when it comes back too soon, or without one
+                                 (see App\Support\FormFillTime) --}}
+                            <input type="hidden" name="form_token" value="{{$form_token}}">
+                            {{-- a field no visitor can see. A person leaves it empty;
+                                 a script that fills it is answered, and nothing is
+                                 saved. --}}
+                            <div class="d-none" aria-hidden="true">
+                                <label for="website">Website</label>
+                                <input type="text" name="website" id="website" tabindex="-1"
+                                       autocomplete="off" value="">
+                            </div>
                             <p class="small text-muted">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
                             <div class="row">
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
@@ -101,6 +113,13 @@
                             </div>
                         </form>
                         <p id="enroll-notice" class="mb-0" role="status" aria-live="polite"></p>
+
+                        {{-- without JavaScript the form comes back as a page, so the
+                             answer has to be on the page --}}
+                        @if(session('status'))
+                            <p class="alert alert-success mt-3" role="status">{{session('status')}}</p>
+                        @endif
+                        @include('front.inc.errors')
                     </div>
                 </div>
             </div>
