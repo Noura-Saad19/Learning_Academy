@@ -156,3 +156,28 @@ The suite runs on an in-memory SQLite database (`phpunit.xml` sets it), so it ne
 - the contact form and newsletter subscription.
 
 76 tests, all passing. `tests/TestCase.php` holds the shared helpers: signing in as an admin, seeding the settings and banner the front pages need, and cleaning up files that upload tests write.
+
+## Trainer workspace
+
+The workspace is separate from admin and student accounts. Existing trainer records still work as catalog entries, but cannot sign in until linked to an email and activated. There is no trainer self-registration and no default password.
+
+1. Run `php artisan migrate`. If you cache application configuration or routes, rebuild those caches after deployment. If you schedule `auth:clear-resets`, call it for the `trainers` broker as well (`php artisan auth:clear-resets trainers`).
+2. Set `APP_URL` to the academy's trusted HTTPS origin, configure a working mail transport and enable secure session cookies in production. Prefer a server-side session driver (for example, file on one server or Redis on multiple servers). Use a shared cache for rate-limit counters if serving from multiple app instances. The photo form uses PHP GD and needs the existing `public/uploads/trainers` directory to be writable.
+3. Get the correct ID from the admin trainers list and confirm the trainer's address independently. From the app server, run `php artisan academy:trainer-email TRAINER_ID trainer@example.com`, substituting the actual ID and address. The command is safe to repeat for the same address, refuses replacement or reuse, and sends no email itself.
+4. Direct the trainer to `/trainer/forgot-password`. They request a one-time link valid for 30 minutes, choose their own password, and then use `/trainer/login`. Never ask for or share their password. Trainer email edits are deliberately not self-service; a change requires a separate identity-verified recovery process.
+
+| Page or action | Method and path |
+| --- | --- |
+| Sign in | `GET`, `POST /trainer/login` |
+| Request an activation or reset link | `GET`, `POST /trainer/forgot-password` |
+| Receive the email link, open the form, set password | `GET /trainer/reset-password/{token}`, `GET`, `POST /trainer/reset-password` |
+| Dashboard with course and request counts | `GET /trainer` |
+| Read an assigned course’s approved roster | `GET /trainer/courses/{course}` |
+| Decide a pending request on an assigned course | `POST /trainer/courses/{course}/requests/{student}` |
+| View or edit own profile | `GET`, `PATCH /trainer/profile` |
+| Change own password | `POST /trainer/profile/password` |
+| Sign out | `POST /trainer/logout` |
+
+The enrollment total counts approved course places, so a student enrolled in two courses counts twice. Trainers can act on pending requests only; admins retain the ability to reverse decisions. Both use the same decision email. If mail fails after saving a decision, the UI says the decision was saved but the email was not sent, and the app logs the mail exception. A password change invalidates other trainer sessions and outstanding reset links. On this codebase's shared web session, explicitly signing out of the trainer area also clears any other guards signed in from that same browser session.
+
+Review and update the application's existing Laravel and dependency lockfile before exposing it to the internet. The trainer feature does not upgrade dependencies or close advisories in the version already locked by the repository. Rolling back this migration deletes trainer sign-in data; it leaves catalog records and enrollments intact (SQLite rollback needs SQLite 3.35 or newer).

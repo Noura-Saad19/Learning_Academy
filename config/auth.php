@@ -44,6 +44,10 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        'trainer' => [
+            'driver' => 'session',
+            'provider' => 'trainers',
+        ],
         'student' => [
             'driver' => 'session',
             'provider' => 'students',
@@ -76,6 +80,10 @@ return [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
         ],
+        'trainers' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Trainer::class,
+        ],
         'students' => [
             'driver' => 'eloquent',
             'model' => App\Models\Student::class,
@@ -102,6 +110,12 @@ return [
     */
 
     'passwords' => [
+        'trainers' => [
+            'provider' => 'trainers',
+            'table' => 'trainer_password_resets',
+            'expire' => 30,
+            'throttle' => 60,
+        ],
         'users' => [
             'provider' => 'users',
             'table' => 'password_resets',
