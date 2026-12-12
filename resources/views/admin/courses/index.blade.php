@@ -14,6 +14,15 @@
 
     <div data-list-part="results" tabindex="-1">
     <div class="table-responsive">
+    @if($courses->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No courses yet</strong>
+                Visitors only see the courses listed here.
+                <a href="{{route('admin.courses.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <table class="table table-stack">
         <thead>
         <tr>
@@ -59,6 +68,7 @@
         @endforelse
         </tbody>
     </table>
+    @endif
     </div>
     </div>
     </div>

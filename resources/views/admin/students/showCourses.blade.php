@@ -10,6 +10,15 @@
         </div>
           </div>
     <div class="table-responsive">
+    @if($courses->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No courses yet</strong>
+                This student has not asked for a course.
+                <a href="{{route('admin.students.addCourse',$student_id)}}">Assign one</a>.
+            </div>
+        </div>
+    @else
     <table class="table table-stack">
         <thead>
         <tr>
@@ -49,6 +58,7 @@
         @endforeach
         </tbody>
     </table>
+    @endif
     </div>
 
 @endsection
