@@ -132,6 +132,8 @@ Trainers are catalog records first: name, phone, speciality and photo. A trainer
 
 **Activating a trainer**
 
+On a local installation you do not have to do this: the demo trainer described under [Seeded accounts and data](#seeded-accounts-and-data) is ready to sign in, and the steps here are how a real trainer gets an account.
+
 1. Find the trainer's ID in the admin trainers list.
 2. Confirm the address with the person through a channel you trust, not from an email that asks for access.
 3. Run `php artisan academy:trainer-email TRAINER_ID trainer@example.com` on the server. The command links the address, refuses to replace an address that is already set, refuses an address already used by another trainer, and sends no email itself.
@@ -386,9 +388,23 @@ The compiled CSS and JS are already in `public/front` and `public/admin`, so `np
 | --- | --- | --- |
 | `student@learningacademy.test` | `password` | Address already verified, three requests: one pending, one approved, one rejected |
 
-**Trainers have no accounts.** The five seeded trainers are catalog records with no email and no password, so none of them can sign in until you run `php artisan academy:trainer-email` and they set a password through `/trainer/forgot-password`.
+**Trainer area**, http://127.0.0.1:8000/trainer/login, local environment only
 
-Change both passwords before this runs anywhere public.
+| Email | Password | State |
+| --- | --- | --- |
+| `trainer@learningacademy.test` | `LocalTrainerDemo-2026`, the published `DemoTrainerSeeder::PASSWORD` | A separate demo trainer with its own course, one pending request and one approved student |
+
+That trainer is created by `DemoTrainerSeeder`, which does nothing unless `APP_ENV=local`. The trainer workspace also refuses the address outside `local`, even if a local database is imported, and `academy:trainer-email` refuses to link it, so the reserved identity cannot become a real account. To add it to a database you already seeded, without a reset:
+
+```
+php artisan db:seed --class=DemoTrainerSeeder
+```
+
+[`docs/trainer-demo.md`](docs/trainer-demo.md) has the detail.
+
+**The five catalog trainers have no accounts.** They are seeded records with no email and no password, so none of them can sign in until you run `php artisan academy:trainer-email` and they set a password through `/trainer/forgot-password`. The demo trainer above is a sixth, separate record and does not give any of the five a login.
+
+Change the admin and student passwords before this runs anywhere public. The demo trainer's password is a published local fixture and its account cannot sign in outside `local`.
 
 `DatabaseSeeder` calls these in order, and each one can run again without adding duplicates:
 
@@ -402,10 +418,11 @@ Change both passwords before this runs anywhere public.
 | `StudentSeeder` | Tops the students table up to 40 factory students, with no password |
 | `CourseStudentSeeder` | Tops the enrolment table up to 20 pending requests, never repeating a student and course pair |
 | `DemoStudentSeeder` | The verified `student@learningacademy.test` account and three requests for it: pending, approved, rejected |
+| `DemoTrainerSeeder` | Local only: the `trainer@learningacademy.test` demo trainer, a `Trainer Demo Workshop` course in the Programming category at price 0, and two students on it, one pending and one approved. It skips itself outside `local` |
 | `TestmonialSeeder` | 3 testimonials |
 | `SiteContentSeeder` | The homepage banner, written to describe what the site actually does |
 
-A full seed therefore leaves 1 admin, 3 categories, 5 trainers, 18 courses, 41 students and 23 enrolment rows (21 pending, 1 approved, 1 rejected), plus 3 testimonials, 1 settings row and 1 banner. Nothing is archived, no reviews are seeded and the removal log is empty.
+A full seed therefore leaves 1 admin, 3 categories, 5 trainers, 18 courses, 41 students and 23 enrolment rows (21 pending, 1 approved, 1 rejected), plus 3 testimonials, 1 settings row and 1 banner. Nothing is archived, no reviews are seeded and the removal log is empty. In `local`, where `DemoTrainerSeeder` runs, those become 6 trainers, 19 courses, 43 students and 25 enrolment rows, because the demo brings its own course and two students with one request each.
 
 ## Maintenance commands
 
@@ -463,3 +480,4 @@ The suite is feature tests only, driven through the real routes against the real
 - [Local setup](docs/setup.md): XAMPP, SQLite, the demo accounts and trainer activation.
 - [Testing](docs/testing.md): the feature suite and how it cleans up after itself.
 - Workflows: [enrolment requests and decisions](docs/flows/enrolment.md), [student registration, verification and password reset](docs/flows/student-account.md), and [deleting records and withdrawing requests](docs/flows/deletion.md).
+- [Trying the trainer workspace locally](docs/trainer-demo.md): the local demo trainer, its course and its two sample requests.

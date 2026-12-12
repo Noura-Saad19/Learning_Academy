@@ -49,11 +49,13 @@ For a fresh setup, do not import `learning_academy.sql` on top of migrations. Th
 | --- | --- | --- |
 | `/dashboard/login` | `admin@learningacademy.test` | [`AdminSeeder::PASSWORD`](../database/seeders/AdminSeeder.php) |
 | `/student/login` | `student@learningacademy.test` | [`DemoStudentSeeder::PASSWORD`](../database/seeders/DemoStudentSeeder.php) |
-| `/trainer/login` | None seeded for sign-in | Activate a trainer below. |
+| `/trainer/login` | None seeded for sign-in, except the local demo trainer | Activate a trainer below, or use the [local demo trainer](trainer-demo.md): `trainer@learningacademy.test` in `local` only. |
 
 These are disposable local accounts. `AdminSeeder` leaves an existing admin password alone. `DemoStudentSeeder` resets the demo student's password and marks the address verified each time it runs; its sample course rows are inserted if missing. Don't use demo accounts or seed passwords on a public deployment.
 
 ## Activate a trainer
+
+On `APP_ENV=local` you can skip all of this and sign in as the [demo trainer](trainer-demo.md). The steps below are how a real trainer gets an account; the demo address is reserved and `academy:trainer-email` refuses it.
 
 1. Confirm the trainer's email independently and find the trainer's existing record ID in the admin trainers list.
 2. Run `php artisan academy:trainer-email TRAINER_ID trainer@example.com`, substituting the ID and confirmed address. [`LinkTrainerEmail`](../app/Console/Commands/LinkTrainerEmail.php) links it without sending mail or assigning a password. The same address can be linked again to the same record; the command refuses replacements and addresses already used on another trainer.
