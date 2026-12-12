@@ -390,9 +390,9 @@ CREATE TABLE `testmonials` (
 --
 
 INSERT INTO `testmonials` (`id`, `name`, `spec`, `desc`, `img`, `created_at`, `updated_at`) VALUES
-(1, 'Ahmed Ali', 'Frontend Web Developer ', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n            when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n            It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n            ', '1.png', '2022-08-12 06:10:03', '2022-08-12 06:10:03'),
-(2, 'Ahmed Ashraf', 'Backend Web Developer ', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n             when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n             It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n            ', '2.png', '2022-08-12 06:10:04', '2022-08-12 06:10:04'),
-(3, 'Osama Amgad', 'Doctor', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n            when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n            It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n         ', '3.png', '2022-08-12 06:10:04', '2022-08-12 06:10:04');
+(1, 'Chris Dawson', 'Frontend Web Developer ', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n            when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n            It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n            ', '1.png', '2022-08-12 06:10:03', '2022-08-12 06:10:03'),
+(2, 'Mark Sullivan', 'Backend Web Developer ', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n             when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n             It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n            ', '2.png', '2022-08-12 06:10:04', '2022-08-12 06:10:04'),
+(3, 'David Nolan', 'Doctor', 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,\n            when an unknown printer took a galley of type and scrambled it to make a type specimen book.\n            It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged.\n         ', '3.png', '2022-08-12 06:10:04', '2022-08-12 06:10:04');
 
 -- --------------------------------------------------------
 
@@ -415,11 +415,11 @@ CREATE TABLE `trainers` (
 --
 
 INSERT INTO `trainers` (`id`, `name`, `phone`, `speciality`, `img`, `created_at`, `updated_at`) VALUES
-(1, 'Yahia srour', '0147852369', 'Web Development', '1.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
-(2, 'Mohamed Ahmed', '025893214', 'Web Development', '2.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
-(3, 'Ahmed Ashraf', '0125698521', 'Dentist', '3.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
-(4, 'Ahmed Fathy', '01114528963', 'Doctor', '4.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
-(5, 'Mourad Mustafa', '452111111', 'English Teacher', '5.png', '2022-08-11 19:39:47', '2022-08-16 05:21:05');
+(1, 'James Carter', '0147852369', 'Web Development', '1.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
+(2, 'Daniel Brooks', '025893214', 'Web Development', '2.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
+(3, 'Robert Hayes', '0125698521', 'Dentist', '3.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
+(4, 'Michael Reed', '01114528963', 'Doctor', '4.png', '2022-08-11 19:39:47', '2022-08-11 19:39:47'),
+(5, 'Peter Whitfield', '452111111', 'English Teacher', '5.png', '2022-08-11 19:39:47', '2022-08-16 05:21:05');
 
 --
 -- Indexes for dumped tables

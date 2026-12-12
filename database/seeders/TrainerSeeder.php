@@ -16,27 +16,27 @@ class TrainerSeeder extends Seeder
     {
         //another way for tinker
         Trainer::create([
-            'name' => 'Yahia srour',
+            'name' => 'James Carter',
             'speciality' => 'Web Development',
             'img' => '1.png'
         ]);
         Trainer::create([
-            'name' => 'Mohamed Ahmed',
+            'name' => 'Daniel Brooks',
             'speciality' => 'Web Development',
             'img' => '2.png'
         ]);
         Trainer::create([
-            'name' => 'Ahmed Ashraf',
+            'name' => 'Robert Hayes',
             'speciality' => 'Dentist',
             'img' => '3.png'
         ]);
         Trainer::create([
-            'name' => 'Ahmed Fathy',
+            'name' => 'Michael Reed',
             'speciality' => 'Doctor',
             'img' => '4.png'
         ]);
         Trainer::create([
-            'name' => 'Mourad Mostafa',
+            'name' => 'Peter Whitfield',
             'speciality' => 'English Teacher',
             'img' => '5.png'
         ]);
