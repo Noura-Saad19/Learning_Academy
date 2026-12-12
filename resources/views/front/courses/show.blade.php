@@ -1,5 +1,5 @@
 
-@extends('front\layout')
+@extends('front.layout')
 @section('content')
     <!-- breadcrumb start-->
     <section class="breadcrumb breadcrumb_bg">

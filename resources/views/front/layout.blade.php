@@ -1,5 +1,5 @@
-@include('front\inc\header')
+@include('front.inc.header')
 
 @yield('content')
 
-@include('front\inc\footer')
+@include('front.inc.footer')
