@@ -1,5 +1,12 @@
 
 @extends('front.layout')
+
+@section('styles')
+    {{-- custom.js turns every select into a nice-select box, and this is the
+         stylesheet that plugin needs to draw it as one closed box. --}}
+    <link rel="stylesheet" href="{{asset('front/css/nice-select.css')}}">
+@endsection
+
 @section('content')
 
 
@@ -31,7 +38,47 @@
                     </div>
                 </div>
             </div>
+            <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5">
+                <div class="col-lg-4 mb-2">
+                    <input class="form-control" type="text" name="q" value="{{$q}}" maxlength="100"
+                           placeholder="Search by course name">
+                </div>
+                <div class="col-lg-3 mb-2">
+                    <div class="form-select">
+                        <select name="category_id">
+                            @foreach($Category as $cat)
+                                <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-3 mb-2">
+                    <div class="form-select">
+                        <select name="trainer_id">
+                            <option value="">All trainers</option>
+                            @foreach($Trainers as $trainer)
+                                <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-2">
+                    <button type="submit" class="btn_1 w-100">Search</button>
+                </div>
+                @if($q !== '' || $trainer_id)
+                    <div class="col-12">
+                        <a href="{{route('front.category', $Categories->id)}}">Clear filters</a>
+                    </div>
+                @endif
+            </form>
+
             <div class="row">
+
+                @if($Courses->isEmpty())
+                    <div class="col-12">
+                        <p class="text-center">No course matches these filters yet.</p>
+                    </div>
+                @endif
 
                 @foreach($Courses as $c)
                     <div class="col-sm-6 col-lg-4 mb-5">
