@@ -1708,3 +1708,18 @@ body.admin-body {
         padding: 16px;
     }
 }
+
+/* Search button on the list filter bars: a magnifier instead of the word. */
+.filter-bar .btn-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+    align-self: stretch;
+}
+
+.filter-bar .btn-search svg {
+    width: 16px;
+    height: 16px;
+}

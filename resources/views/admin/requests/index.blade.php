@@ -51,7 +51,7 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="Search by student name, email or course" aria-label="Search requests">
-            <button class="btn btn-sm btn-primary" type="submit">Search</button>
+            @include('admin.inc.search-button')
             <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary" @if($search === '') hidden @endif
                    href="{{ route('admin.requests.index', ['status' => $status]) }}">Clear</a>
         </form>
