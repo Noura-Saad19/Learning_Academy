@@ -1,0 +1,97 @@
+<?php
+
+/*
+ * The student area: sign in, register, verify the address, and the list of
+ * course requests.
+ */
+
+return [
+
+    'crumb_student' => 'Student',
+    'crumb_login' => 'Login',
+    'crumb_register' => 'Register',
+    'crumb_verify' => 'Verify',
+    'crumb_enrollments' => 'My Enrollments',
+    'crumb_home' => 'Homepage',
+
+    'eyebrow' => 'student area',
+
+    'login' => [
+        'heading' => 'Student Login',
+        'title' => 'Log in to your account',
+        'subtitle' => 'Track your course requests and their status.',
+        'email' => 'Email address',
+        'password' => 'Password',
+        'submit' => 'Log in',
+        'no_account' => 'No account yet?',
+        'create_one' => 'Create one',
+        'create_hint' => 'with the email you used to enroll.',
+        'not_confirmed' => 'Not confirmed your address yet?',
+        'ask_new_link' => 'Ask for a new verification link',
+    ],
+
+    'register' => [
+        'heading' => 'Student Registration',
+        'title' => 'Create your account',
+        'subtitle' => 'Use the email you enrolled with.',
+        'name' => 'Name',
+        'email' => 'Email address',
+        'password' => 'Password',
+        'password_help' => 'At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+        'confirm' => 'Confirm password',
+        'confirm_help' => 'Type the same password again.',
+        'submit' => 'Create account',
+        'have_account' => 'Already have an account?',
+        'login' => 'Log in',
+    ],
+
+    /*
+     * The browser checks the password before the form is sent, so these are
+     * read by the script on the page as well as shown as help text.
+     */
+    'password_rules' => [
+        'length' => 'at least 8 characters',
+        'uppercase' => 'an uppercase letter',
+        'lowercase' => 'a lowercase letter',
+        'number' => 'a number',
+        'symbol' => 'a symbol',
+        'needs' => 'The password needs :missing.',
+        'mismatch' => 'The two passwords do not match.',
+        'list_and' => 'and',
+        'list_comma' => ', ',
+    ],
+
+    'verify' => [
+        'heading' => 'Verify Your Email',
+        'eyebrow' => 'one more step',
+        'title' => 'Check your inbox',
+        'sent_to' => 'We sent a link to :email.',
+        'unknown_email' => 'your email address',
+        'link_lifetime' => 'Open it to confirm the address. The link works for :hours hours.',
+        'until_confirmed' => 'Until the address is confirmed you cannot sign in or see your enrollment requests.',
+        'need_new_link' => 'Need a new link?',
+        'email' => 'Email address',
+        'password' => 'Password',
+        'password_help' => 'We ask for it so nobody can flood your inbox.',
+        'send' => 'Send a new link',
+        'back_to_login' => 'Back to login',
+    ],
+
+    'enrollments' => [
+        'heading' => 'My Enrollments',
+        'log_out' => 'Log out',
+        'empty_title' => 'No requests yet',
+        'empty_body' => 'When you ask to enroll in a course it shows up here, with the date you asked and whether it is still pending, approved or rejected.',
+        'browse' => 'Browse the courses',
+        'course' => 'Course',
+        'category' => 'Category',
+        'trainer' => 'Trainer',
+        'requested' => 'Requested',
+        'status' => 'Status',
+        'cancel' => 'Cancel request',
+        'cancel_confirm' => 'Cancel this request?',
+        'cancel_failed' => 'The request wasn\'t cancelled. Try again.',
+        'empty_after_cancel' => 'No requests left. When you ask to enroll in a course it shows up here.',
+    ],
+
+];

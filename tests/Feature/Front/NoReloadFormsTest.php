@@ -57,11 +57,11 @@ class NoReloadFormsTest extends TestCase
         $response->assertSee('id="course-search-notice"', false);
         $response->assertSee('role="status"', false);
         $response->assertSee('aria-live="polite"', false);
-        $response->assertSee('data-msg-failed="The search didn&#39;t go through. Try again."', false);
+        $response->assertSee('data-msg-failed="The search didn&#039;t go through. Try again."', false);
 
         // the notice holds no text until something fails
         $this->assertStringNotContainsString(
-            'data-msg-failed="The search didn&#39;t go through. Try again.">The search',
+            'data-msg-failed="The search didn&#039;t go through. Try again.">The search',
             $response->getContent()
         );
     }

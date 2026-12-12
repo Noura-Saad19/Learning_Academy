@@ -10,7 +10,6 @@ use App\Models\Student;
 use App\Rules\NotABreachedPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
@@ -70,7 +69,7 @@ class AuthController extends Controller
 
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'Verify your email address first. We can send you a new link.']);
+                ->withErrors(['email' => __('messages.student.verify_first')]);
         }
 
         return redirect()->intended(route('student.enrollments'));
@@ -92,10 +91,19 @@ class AuthController extends Controller
             'name' => 'required|string|max:191',
             'email' => 'required|email|max:191',
             'password' => [
+                'bail',
                 'required',
                 'string',
                 'confirmed',
-                Password::min(8)->mixedCase()->numbers()->symbols(),
+                'min:8',
+                // The four shape rules, spelled out instead of left to the
+                // framework's Password rule: that rule writes its own messages
+                // in English, whatever language the page is in. The sentence a
+                // visitor sees comes from validation.custom.password.regex.
+                'regex:/\p{Ll}/u',
+                'regex:/\p{Lu}/u',
+                'regex:/\p{N}/u',
+                'regex:/[\p{Z}\p{S}\p{P}]/u',
                 // Last, so a password that fails a local rule never costs a
                 // round trip to the breach service.
                 new NotABreachedPassword(),
@@ -112,7 +120,7 @@ class AuthController extends Controller
         if ($student !== null && $student->hasVerifiedEmail()) {
             return back()
                 ->withInput($request->only('email', 'name'))
-                ->withErrors(['email' => 'An account with this email already exists. Please log in instead.']);
+                ->withErrors(['email' => __('messages.student.account_exists')]);
         }
 
         if ($student === null) {
@@ -128,7 +136,7 @@ class AuthController extends Controller
         $student->sendEmailVerificationNotification();
 
         return redirect(route('student.verification.notice'))
-            ->with('status', 'We sent a verification link to '.$student->email.'.');
+            ->with('status', __('messages.student.verification_sent', ['email' => $student->email]));
     }
 
     public function logout()

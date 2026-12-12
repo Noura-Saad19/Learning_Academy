@@ -113,8 +113,6 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id'
-        ], [], [
-            'course_id' => 'course',
         ]);
 
         // Assigning a course is a decision the admin has already taken, not a
@@ -166,7 +164,9 @@ class StudentController extends Controller
         $course = Course::find($course_id);
 
         if ($student !== null && $course !== null) {
-            Mail::to($student->email)->send(new EnrollmentDecision($student, $course, $status));
+            Mail::to($student->email)
+                ->locale($student->locale ?: app()->getLocale())
+                ->send(new EnrollmentDecision($student, $course, $status));
         }
 
         return back();

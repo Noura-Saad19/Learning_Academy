@@ -4,19 +4,19 @@
 @section('content')
 
     <div class="d-flex justify-content-between mb-3">
-        <h6> Trainers</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">Add New</a>
+        <h6>{{ __('admin.trainers.title') }}</h6>
+        <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
     <table class="table">
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">Image</th>
-            <th scope="col">Name</th>
-            <th scope="col">Phone</th>
-            <th scope="col">Speciality</th>
-            <th scope="col">Actions</th>
+            <th scope="col">{{ __('admin.trainers.image') }}</th>
+            <th scope="col">{{ __('admin.trainers.name') }}</th>
+            <th scope="col">{{ __('admin.trainers.phone') }}</th>
+            <th scope="col">{{ __('admin.trainers.speciality') }}</th>
+            <th scope="col">{{ __('admin.trainers.actions') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -31,15 +31,15 @@
                     @if($trainer->phone !== null)
                         {{$trainer->phone}}
                     @else
-                        not exist
+                        {{ __('admin.trainers.missing_phone') }}
                     @endif
                 </td>
                 <td>{{$trainer->speciality}}</td>
                 <td>
-                    <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">Edit</a>
+                    <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">{{ __('admin.trainers.edit') }}</a>
                     <form method="POST" action="{{route('admin.trainers.delete',$trainer->id)}}" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.trainers.delete') }}</button>
                     </form>
                 </td>
 

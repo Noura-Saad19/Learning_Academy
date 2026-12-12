@@ -1,0 +1,141 @@
+/*
+ * Right-to-left fixes the automatic mirror cannot decide.
+ *
+ * rtl.css is generated from the theme's own stylesheet and covers every
+ * directional rule in it, breakpoints included. What is left is the parts that
+ * come from Bootstrap 4 rather than the theme (the theme's markup leans on a
+ * handful of its components), and the couple of places where a literal mirror
+ * would be wrong. This file loads last, and only on Arabic pages.
+ */
+
+/* ---------------------------------------------------------------- forms ---
+   Bootstrap 4 draws the input group by putting a radius on the outer edge of
+   the first and the last child. In a mirrored row the add-on is on the other
+   side, so the radius has to move with it. */
+html[dir="rtl"] .input-group > .form-control:not(:last-child) {
+  border-top-right-radius: 0.25rem;
+  border-bottom-right-radius: 0.25rem;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+html[dir="rtl"] .input-group > .form-control:not(:first-child) {
+  border-top-left-radius: 0.25rem;
+  border-bottom-left-radius: 0.25rem;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+html[dir="rtl"] .input-group > .input-group-append > .btn,
+html[dir="rtl"] .input-group > .input-group-append > .input-group-text {
+  border-top-left-radius: 0.25rem;
+  border-bottom-left-radius: 0.25rem;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* A field that holds an email address or a phone number keeps its own
+   direction, so the address does not jump to the wrong end while it is typed. */
+html[dir="rtl"] input[type="email"],
+html[dir="rtl"] input[type="tel"],
+html[dir="rtl"] input[type="url"],
+html[dir="rtl"] input[type="password"] {
+  direction: ltr;
+  text-align: right;
+}
+
+/* --------------------------------------------------------------- navbar ---
+   The template opens the mobile menu from the right, which is the default
+   side on a mirrored page too, but Bootstrap's toggler keeps its own order. */
+html[dir="rtl"] .main_menu .navbar-collapse {
+  justify-content: flex-start !important;
+}
+
+html[dir="rtl"] .navbar-nav {
+  padding-right: 0;
+}
+
+html[dir="rtl"] .main_menu .navbar-brand {
+  margin-right: 0;
+  margin-left: 1rem;
+}
+
+html[dir="rtl"] .dropdown-menu {
+  right: 0;
+  left: auto;
+  text-align: right;
+}
+
+/* --------------------------------------------------------- the switcher ---
+   The language button is Latin text on an Arabic page; keep its own
+   direction so "English" is not reversed. */
+html[dir="rtl"] .language-switcher__link {
+  direction: ltr;
+}
+
+/* -------------------------------------------------------------- tables ---
+   Numbers stay left-to-right inside a mirrored table cell. */
+html[dir="rtl"] table td,
+html[dir="rtl"] table th {
+  text-align: right;
+}
+
+html[dir="rtl"] .badge,
+html[dir="rtl"] .status {
+  direction: rtl;
+}
+
+/* ------------------------------------------------------------ carousel ---
+   Owl Carousel moves its track with a transform, and it is told the page
+   direction through its own `rtl` option in custom.js. Nothing here may set a
+   direction on it, or the two disagree and the slides sit off screen. */
+html[dir="rtl"] .owl-carousel .testimonial_slider_text,
+html[dir="rtl"] .owl-carousel .testimonial_slider_text p,
+html[dir="rtl"] .owl-carousel .testimonial_slider_text h4,
+html[dir="rtl"] .owl-carousel .testimonial_slider_text h5 {
+  direction: rtl;
+  text-align: right;
+}
+
+/* The nice-select plugin draws its arrow with a rotated border on the right
+   side of the box. The mirror moves the box padding; the arrow follows. */
+html[dir="rtl"] .nice-select::after {
+  right: auto;
+  left: 18px;
+}
+
+html[dir="rtl"] .nice-select .current {
+  margin-right: 0;
+  margin-left: 50px;
+  text-align: right;
+}
+
+html[dir="rtl"] .nice-select .list {
+  right: 0;
+  left: auto;
+  text-align: right;
+}
+
+/* ------------------------------------------------------------- banner -----
+   The hero draws its illustration as a background image pinned to one side.
+   The mirror cannot move a background position, so it is moved here: the
+   picture belongs on the side away from the words. */
+html[dir="rtl"] .banner_part {
+  background-position: top left;
+}
+
+/* The newsletter box and the password box put an add-on beside a field. In a
+   mirrored row Bootstrap's wrapping can drop the add-on to the next line. */
+html[dir="rtl"] .input-group {
+  flex-wrap: nowrap;
+}
+
+/* ------------------------------------------------------------ details ----
+   The course page keeps its price and its labels on the reading side. */
+html[dir="rtl"] .course_details_area .right-contents .sidebar_top ul li a {
+  text-align: right;
+}
+
+html[dir="rtl"] .breadcrumb-trail .breadcrumb-sep {
+  display: inline-block;
+}

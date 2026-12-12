@@ -23,6 +23,10 @@ class EnrollmentDecision extends Mailable
         $this->student = $student;
         $this->course = $course;
         $this->status = $status;
+
+        // Written in the reader's language. It is set before the message is
+        // rendered, which is what Mailable::send() wraps in this locale.
+        $this->locale = $student->locale ?: app()->getLocale();
     }
 
     public function build()
@@ -30,8 +34,8 @@ class EnrollmentDecision extends Mailable
         $approved = $this->status === 'approve';
 
         return $this->subject($approved
-                ? 'Your enrollment in '.$this->course->name.' is approved'
-                : 'Your enrollment in '.$this->course->name.' was not approved')
+                ? __('emails.subjects.decision_approved', ['course' => $this->course->name])
+                : __('emails.subjects.decision_rejected', ['course' => $this->course->name]))
             ->view('emails.enrollment-decision');
     }
 }

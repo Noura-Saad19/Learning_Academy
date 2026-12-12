@@ -54,7 +54,7 @@ class EnrollmentController extends Controller
         }
 
         if ($enrollment->status !== 'pending') {
-            $message = 'That request has already been answered, so it cannot be cancelled here.';
+            $message = __('messages.enrollments.answered');
 
             // the button asks for json, so the refusal is shown beside it
             if ($request->wantsJson()) {
@@ -69,8 +69,8 @@ class EnrollmentController extends Controller
         $course = Course::find($course_id);
 
         $message = $course === null
-            ? 'Your request was cancelled.'
-            : 'Your request for '.$course->name.' was cancelled.';
+            ? __('messages.enrollments.cancelled')
+            : __('messages.enrollments.cancelled_course', ['course' => $course->name]);
 
         if ($request->wantsJson()) {
             return response()->json(['ok' => true, 'message' => $message]);

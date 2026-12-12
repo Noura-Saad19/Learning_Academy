@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
-    <title>Enrollment request received</title>
+    <title>{{ __('emails.titles.submitted') }}</title>
 </head>
-<body style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.5;">
-<p>Hello {{$student->name}},</p>
+<body style="font-family: Tahoma, Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.7;">
+<p>{{ __('emails.greeting', ['name' => $student->name]) }}</p>
 
-<p>We received your request to enroll in <strong>{{$course->name}}</strong>.</p>
+<p>{{ __('emails.submitted.received_before') }} <strong>{{$course->name}}</strong>{{ __('emails.submitted.received_after') }}</p>
 
-<p>Our team answers requests by hand, so you will get another email as soon as there is an answer.
-    You can also follow the request from your account.</p>
+<p>{{ __('emails.submitted.next') }}</p>
 
-<p>Course fee: ${{$course->price}}</p>
+<p>{{ __('emails.submitted.fee', ['price' => $course->price]) }}</p>
 
-<p>Thanks,<br>{{config('mail.from.name')}}</p>
+<p>{{ __('emails.thanks') }}<br>{{config('mail.from.name')}}</p>
 </body>
 </html>

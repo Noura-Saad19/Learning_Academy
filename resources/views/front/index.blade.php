@@ -1,6 +1,3 @@
-<!doctype html>
-<html lang="en">
-
 @extends('front.layout')
 
 {{--@section('styles')--}}
@@ -32,18 +29,16 @@
         <div class="row">
             <div class="col-sm-6 col-xl-3 align-self-center">
                 <div class="single_feature_text ">
-                    <h2>Awesome <br> Feature</h2>
-                    <p>Set have great you male grass yielding an yielding first their you're
-                        have called the abundantly fruit were man </p>
+                    <h2>{!! __('front.home.feature_title') !!}</h2>
+                    <p>{{ __('front.home.feature_intro') }}</p>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-layers"></i></span>
-                        <h4>Better Future</h4>
-                        <p>Set have great you male grasses yielding yielding first their to
-                            called deep abundantly Set have great you male</p>
+                        <h4>{{ __('front.home.feature_future') }}</h4>
+                        <p>{{ __('front.home.feature_future_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -51,9 +46,8 @@
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-new-window"></i></span>
-                        <h4>Qualified Trainers</h4>
-                        <p>Set have great you male grasses yielding yielding first their to called
-                            deep abundantly Set have great you male</p>
+                        <h4>{{ __('front.home.feature_trainers') }}</h4>
+                        <p>{{ __('front.home.feature_trainers_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -61,9 +55,8 @@
                 <div class="single_feature">
                     <div class="single_feature_part single_feature_part_2">
                         <span class="single_service_icon style_icon"><i class="ti-light-bulb"></i></span>
-                        <h4>Job Oppurtunity</h4>
-                        <p>Set have great you male grasses yielding yielding first their to called deep
-                            abundantly Set have great you male</p>
+                        <h4>{{ __('front.home.feature_jobs') }}</h4>
+                        <p>{{ __('front.home.feature_jobs_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -81,19 +74,19 @@
                 <div class="single_member_counter">
 
                     <span class="counter">{{$courses_count}}</span>
-                    <h4>All Courses</h4>
+                    <h4>{{ __('front.home.counter_courses') }}</h4>
                 </div>
             </div>
             <div class="col-lg-4 col-sm-6">
                 <div class="single_member_counter">
                     <span class="counter">{{$trainers_count}}</span>
-                    <h4> All Trainers</h4>
+                    <h4>{{ __('front.home.counter_trainers') }}</h4>
                 </div>
             </div>
             <div class="col-lg-4 col-sm-6">
                 <div class="single_member_counter">
                     <span class="counter">{{$students_count}}</span>
-                    <h4>Online Students</h4>
+                    <h4>{{ __('front.home.counter_students') }}</h4>
                 </div>
             </div>
         </div>
@@ -107,8 +100,8 @@
         <div class="row justify-content-center">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>popular courses</p>
-                    <h2>Special Courses</h2>
+                    <p>{{ __('front.home.courses_eyebrow') }}</p>
+                    <h2>{{ __('front.home.courses_title') }}</h2>
                 </div>
             </div>
         </div>
@@ -126,7 +119,7 @@
                             <div class="author_img">
                                 <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="">
                                 <div class="author_info_text">
-                                    <p>Conduct by:</p>
+                                    <p>{{ __('front.home.conducted_by') }}</p>
                                     <h5>{{$c->Trainer->name}}</h5>
                                 </div>
                             </div>
@@ -150,8 +143,8 @@
         <div class="row justify-content-center  ">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>tesimonials</p>
-                    <h2>Happy Students</h2>
+                    <p>{{ __('front.home.testimonials_eyebrow') }}</p>
+                    <h2>{{ __('front.home.testimonials_title') }}</h2>
                 </div>
             </div>
         </div>

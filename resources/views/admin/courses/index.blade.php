@@ -4,19 +4,19 @@
 @section('content')
 
     <div class="d-flex justify-content-between mb-3">
-        <h6> Courses</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">Add New</a>
+        <h6>{{ __('admin.courses.title') }}</h6>
+        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
 
     </div>
     <table class="table">
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">Image</th>
-            <th scope="col">Name</th>
-            <th scope="col">Price</th>
+            <th scope="col">{{ __('admin.courses.image') }}</th>
+            <th scope="col">{{ __('admin.courses.name') }}</th>
+            <th scope="col">{{ __('admin.courses.price') }}</th>
 
-            <th scope="col">Actions</th>
+            <th scope="col">{{ __('admin.courses.actions') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -37,11 +37,11 @@
                 <td>
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
-                       target="_blank" rel="noopener">View</a>
-                    <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
+                       target="_blank" rel="noopener">{{ __('admin.courses.view') }}</a>
+                    <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">{{ __('admin.courses.edit') }}</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.courses.delete') }}</button>
                     </form>
                 </td>
 

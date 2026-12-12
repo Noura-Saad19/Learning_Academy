@@ -37,6 +37,9 @@ class Kernel extends HttpKernel
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
+            // After the session, because that is where the chosen language is
+            // kept, and after the guards can be read from that session.
+            \App\Http\Middleware\SetLocale::class,
         ],
 
         'api' => [
