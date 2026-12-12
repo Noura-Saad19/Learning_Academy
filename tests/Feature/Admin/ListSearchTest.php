@@ -60,4 +60,24 @@ class ListSearchTest extends TestCase
             ->assertOk()
             ->assertViewHas('cats', fn ($rows) => $rows->modelKeys() === [$category->id]);
     }
+
+    public function test_the_list_script_searches_on_submit_and_not_while_typing(): void
+    {
+        $script = file_get_contents(public_path('js/list-search.js'));
+
+        $this->assertStringContainsString("form.addEventListener('submit'", $script);
+        $this->assertStringContainsString("form.addEventListener('change'", $script);
+        $this->assertStringNotContainsString("addEventListener('input'", $script);
+        $this->assertStringNotContainsString('setTimeout', $script);
+    }
+
+    public function test_search_buttons_are_icon_buttons_with_an_accessible_name(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->get(route('admin.courses.index'))
+            ->assertOk()
+            ->assertSee('aria-label="Search"', false)
+            ->assertSee('title="Search"', false);
+    }
 }

@@ -49,7 +49,7 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
-            <button class="btn btn-sm btn-primary" type="submit">{{ __('admin.requests.search') }}</button>
+            @include('admin.inc.search-button')
             <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary" @if($search === '') hidden @endif
                    href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
         </form>

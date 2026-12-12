@@ -56,7 +56,7 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('reviews.search_placeholder') }}" aria-label="{{ __('reviews.search_placeholder') }}">
-            <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
+            @include('admin.inc.search-button')
             @if ($search !== '')
                 <a class="btn btn-sm btn-outline-secondary"
                    href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.clear') }}</a>
