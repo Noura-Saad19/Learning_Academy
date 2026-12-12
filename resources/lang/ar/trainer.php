@@ -44,6 +44,7 @@ return [
         'search_courses' => 'ابحث في دوراتي',
         'review_requests' => 'راجع الطلبات',
         'pending' => 'قيد الانتظار',
+        'enrolled' => 'ملتحق',
     ],
     'action' => [
         'approve' => 'موافقة',

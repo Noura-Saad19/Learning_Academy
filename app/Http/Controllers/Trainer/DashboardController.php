@@ -27,7 +27,7 @@ class DashboardController extends Controller
         $courseOptions = $trainer->courses()->orderBy('name')->pluck('name', 'id')->all();
         $course = ListFilters::value($request, 'course', array_keys($courseOptions));
 
-        $courses = ListSearch::apply($trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])
+        $courses = ListSearch::apply($trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id', 'capacity'])
             ->withCount([
                 'students as enrolled_count' => fn ($query) => $query->where('course_student.status', 'approve'),
                 'students as pending_count' => fn ($query) => $query->where('course_student.status', 'pending'),
