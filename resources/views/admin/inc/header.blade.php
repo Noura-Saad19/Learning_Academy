@@ -7,6 +7,8 @@
         'admin.trainers' => 'Trainers',
         'admin.courses' => 'Courses',
         'admin.students' => 'Students',
+        'admin.requests' => 'Requests',
+        'admin.profile' => 'Profile',
     ];
 
     $pageTitle = 'Dashboard';
@@ -19,6 +21,12 @@
 
     $adminName = auth('admin')->user()->username ?? 'Admin';
     $adminInitials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminName, 0, 1));
+
+    // The sidebar shows how many enrolment requests are still waiting, on every
+    // dashboard page, so nobody has to open the dashboard to notice them.
+    $pendingRequests = \Illuminate\Support\Facades\DB::table('course_student')
+        ->where('status', 'pending')
+        ->count();
 @endphp
 <!doctype html>
 <html lang="en">
@@ -32,6 +40,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="{{ asset('admin/css/admin.css') }}" rel="stylesheet">
+    @stack('styles')
 </head>
 
 <body class="admin-body">
@@ -73,6 +82,19 @@
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
                 Students
             </a>
+
+            <a class="{{ request()->routeIs('admin.requests.*') ? 'active' : '' }}" href="{{ route('admin.requests.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                Requests
+                @if ($pendingRequests > 0)
+                    <span class="nav-badge">{{ $pendingRequests }}</span>
+                @endif
+            <span class="admin-nav-label">Account</span>
+
+            <a class="{{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.edit') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
+            </a>
         </nav>
 
         <div class="admin-sidebar-foot">
@@ -86,13 +108,17 @@
     <div class="admin-workspace">
         <header class="admin-topbar">
             <div>
+                {{-- the page name is already the title on the line above, so the
+                     trail that repeated it ("Admin / Trainers") is gone --}}
                 <p class="topbar-title">{{ $pageTitle }}</p>
-                <p class="topbar-crumbs">Admin / {{ $pageTitle }}</p>
             </div>
 
             <div class="topbar-user">
-                <span class="avatar">{{ $adminInitials }}</span>
-                <span class="topbar-name">{{ $adminName }}</span>
+                <a class="d-inline-flex align-items-center gap-2 text-decoration-none"
+                   href="{{ route('admin.profile.edit') }}" title="Open your profile">
+                    <span class="avatar">{{ $adminInitials }}</span>
+                    <span class="topbar-name">{{ $adminName }}</span>
+                </a>
 
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

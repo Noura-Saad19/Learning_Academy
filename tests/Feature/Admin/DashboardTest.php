@@ -51,20 +51,31 @@ class DashboardTest extends TestCase
     {
         $this->signInAsAdmin();
 
-        $course = Course::factory()->create();
+        $approved = Course::factory()->create();
+        $rejected = Course::factory()->create();
         $student = Student::factory()->create();
-        $student->courses()->attach($course->id, ['status' => 'approve']);
-        $student->courses()->attach($course->id, ['status' => 'reject']);
+        $student->courses()->attach($approved->id, ['status' => 'approve']);
+        $student->courses()->attach($rejected->id, ['status' => 'reject']);
 
         $this->get(route('admin.home'))->assertViewHas('pending_requests_count', 0);
     }
 
-    public function test_the_pending_card_links_to_the_students_waiting_for_an_answer(): void
+    public function test_the_pending_card_links_to_the_requests_queue(): void
     {
         $this->signInAsAdmin();
 
         $this->get(route('admin.home'))
-            ->assertSee(route('admin.students.index', ['pending' => 1]));
+            ->assertSee(route('admin.requests.index'), false);
+    }
+
+    public function test_the_pending_banner_says_what_approving_does(): void
+    {
+        $this->signInAsAdmin();
+
+        $response = $this->get(route('admin.home'));
+
+        $response->assertSee('records the decision and emails the student');
+        $response->assertDontSee('gives the student the course straight away');
     }
 
     public function test_the_dashboard_needs_an_admin(): void

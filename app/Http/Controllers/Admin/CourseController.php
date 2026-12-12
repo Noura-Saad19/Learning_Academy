@@ -13,7 +13,9 @@ class CourseController extends Controller
 {
     public function index()
     {
-        $data['courses'] = Course::select('id', 'name', 'price', 'img')
+        // the row links to the public course page, which needs the category it
+        // sits in, so the list has to select it as well
+        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id')
             ->orderBy('id', 'DESC')->get();
         return view('admin.courses.index')->with($data);
     }
@@ -35,6 +37,12 @@ class CourseController extends Controller
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
             'img' => 'required|image|mimes:jpg,jpeg,png',
+        ], [], [
+            'small_desc' => 'small description',
+            'desc' => 'description',
+            'category_id' => 'category',
+            'trainer_id' => 'trainer',
+            'img' => 'image',
         ]);
 
 
@@ -73,6 +81,12 @@ class CourseController extends Controller
             'trainer_id' => 'required|exists:trainers,id',
             'img' => 'nullable|image|mimes:jpg,jpeg,png',
 
+        ], [], [
+            'small_desc' => 'small description',
+            'desc' => 'description',
+            'category_id' => 'category',
+            'trainer_id' => 'trainer',
+            'img' => 'image',
         ]);
         $record = Course::findOrFail($request->id);
         $old_Name = $record->img;
