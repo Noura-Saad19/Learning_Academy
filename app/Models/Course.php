@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class Course extends Model
 {
@@ -34,11 +35,18 @@ class Course extends Model
     public const PRICE_MAX = 1000000;
 
     /**
+     * The most students one course can be told to take. Far above any real
+     * class, and inside the range of the integer column it is stored in.
+     */
+    public const CAPACITY_MAX = 10000;
+
+    /**
      * The fee is an integer column, so it is handed out as an integer whatever
      * the driver returns, and printed the same way everywhere.
      */
     protected $casts = [
         'price' => 'integer',
+        'capacity' => 'integer',
         'archived_at' => 'datetime',
     ];
 
@@ -68,6 +76,35 @@ class Course extends Model
     }
     public function students(){
      return   $this->belongsToMany('App\Models\Student');
+    }
+
+    /**
+     * Whether one more student can enter the roster.
+     *
+     * Read this only while holding the course row's lock, in the same
+     * transaction that writes the enrolment: the count below and the write
+     * that follows it have to be one step, or two approvals can both find the
+     * last place free and both take it.
+     */
+    public function hasRoomForAnotherStudent(): bool
+    {
+        if ($this->capacity === null) {
+            return true;
+        }
+
+        return $this->approvedStudentCount() < $this->capacity;
+    }
+
+    /**
+     * The students who are actually on the course. A request that is still
+     * waiting, or one that was rejected, holds no place and is not counted.
+     */
+    public function approvedStudentCount(): int
+    {
+        return DB::table('course_student')
+            ->where('course_id', $this->id)
+            ->where('status', 'approve')
+            ->count();
     }
 
     /**

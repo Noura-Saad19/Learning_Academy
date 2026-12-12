@@ -73,6 +73,7 @@ class CourseController extends Controller
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['price_max']=Course::PRICE_MAX;
+        $data['capacity_max']=Course::CAPACITY_MAX;
         $data['languages']=Course::LANGUAGES;
         return view('admin.courses.create')->with($data);
     }
@@ -84,8 +85,14 @@ class CourseController extends Controller
         $data = $request->validated();
 
         // Stored as the number the column holds, not as the string that came
-        // off the form.
+        // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
+
+        // A form that does not carry the field at all leaves the limit alone;
+        // an empty box is a course with no limit.
+        if (array_key_exists('capacity', $data)) {
+            $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
+        }
 
         $photo = null;
 
@@ -115,6 +122,7 @@ class CourseController extends Controller
         $data['courses'] = Course::findOrFail($id);
         $this->authorize('update', $data['courses']);
         $data['price_max'] = Course::PRICE_MAX;
+        $data['capacity_max'] = Course::CAPACITY_MAX;
         return view('admin.courses.edit')->with($data);
 
     }
@@ -124,8 +132,14 @@ class CourseController extends Controller
         $data = $request->validated();
 
         // Stored as the number the column holds, not as the string that came
-        // off the form.
+        // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
+
+        // A form that does not carry the field at all leaves the limit alone;
+        // an empty box is a course with no limit.
+        if (array_key_exists('capacity', $data)) {
+            $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
+        }
 
         $course = Course::findOrFail($request->id);
         $this->authorize('update', $course);

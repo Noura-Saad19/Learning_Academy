@@ -115,12 +115,14 @@ class DashboardController extends Controller
         $data = $request->validated();
         // A course the trainer does not teach is not one they can answer for,
         // and saying "not found" keeps the rest of the catalog out of reach.
-        abort_unless(Gate::allows('decide', Course::findOrFail($course)), 404);
+        $ownCourse = Course::findOrFail($course);
+        abort_unless(Gate::allows('decide', $ownCourse), 404);
 
         $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
 
         $message = [
             DecideEnrollment::UNCHANGED => __('trainer.decisions.unchanged'),
+            DecideEnrollment::FULL => __('messages.enrollments.course_full', ['course' => $ownCourse->name]),
             DecideEnrollment::SENT => $data['decision'] === 'approve' ? __('trainer.decisions.approved') : __('trainer.decisions.rejected'),
             DecideEnrollment::DELIVERY_FAILED => __('trainer.decisions.delivery_failed'),
         ][$result];
