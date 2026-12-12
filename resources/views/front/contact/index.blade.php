@@ -46,6 +46,10 @@
                     <h2 class="contact-title">Get in Touch</h2>
                 </div>
                 <div class="col-lg-8">
+                    {{-- an answer that belongs to the whole form rather than one
+                         field: an expired session, or too many requests --}}
+                    @include('front.inc.errors')
+
                     {{-- posted without leaving the page (public/front/js/form-ajax.js);
                          without JavaScript the same form posts and comes back with
                          each error under its own field --}}

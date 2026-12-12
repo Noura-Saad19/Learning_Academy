@@ -42,6 +42,8 @@
                         <button type="submit" class="btn_1 mt-3">Log in</button>
                     </form>
 
+                    <p class="mt-3"><a href="{{route('student.password.request')}}">Forgot your password?</a></p>
+
                     <p class="mt-4">No account yet? <a href="{{route('student.register')}}">Create one</a> with the email you used to enroll.</p>
 
                     <p>Not confirmed your address yet? <a href="{{route('student.verification.notice')}}">Ask for a new verification link</a>.</p>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\StudentAuth;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
@@ -72,6 +73,12 @@ class AuthController extends Controller
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => 'Verify your email address first. We can send you a new link.']);
         }
+
+        // A new session id on sign-in, and the password hash this session is
+        // opened with: a reset from another device changes the hash, and this
+        // session is signed out on its next request instead of lingering.
+        $request->session()->regenerate();
+        $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->getAuthPassword());
 
         return redirect()->intended(route('student.enrollments'));
     }

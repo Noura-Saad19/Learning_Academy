@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Str;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -58,6 +59,32 @@ class RouteServiceProvider extends ServiceProvider
     {
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
+        });
+
+        // The three forms anyone can post to. A person fills them in one at a
+        // time; a script filling the academy's inbox is what these are for.
+        // The answer is the friendly one in App\Exceptions\Handler, not a raw
+        // 429 page.
+        RateLimiter::for('public-enroll', function (Request $request) {
+            return Limit::perMinute(10)->by($request->ip());
+        });
+
+        RateLimiter::for('public-contact', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        RateLimiter::for('public-newsletter', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
+
+        // Asking for a reset link sends mail, so it is the tightest of the
+        // three, and it is counted twice: per connection, and per address, so
+        // one visitor cannot flood somebody else's inbox either.
+        RateLimiter::for('student-password-email', function (Request $request) {
+            return [
+                Limit::perMinute(6)->by($request->ip()),
+                Limit::perMinute(3)->by(Str::lower((string) $request->input('email'))),
+            ];
         });
     }
 }

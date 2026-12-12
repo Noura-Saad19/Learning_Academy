@@ -78,7 +78,12 @@
 
                 @if($Courses->isEmpty())
                     <div class="col-12">
-                        <p class="text-center">No course matches these filters yet.</p>
+                        @if($q === '' && !$trainer_id)
+                            {{-- nothing was filtered: the category is simply empty --}}
+                            <p class="text-center">No courses are published in this category yet.</p>
+                        @else
+                            <p class="text-center">No course matches these filters yet.</p>
+                        @endif
                     </div>
                 @endif
 
