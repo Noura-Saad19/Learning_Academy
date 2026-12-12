@@ -46,7 +46,7 @@ class EnrollmentRemovalTest extends TestCase
             'course_name' => 'Laravel From Scratch',
             'status_at_removal' => 'approve',
             'admin_id' => $admin->id,
-            'admin_username' => $admin->username,
+            'removed_by_name' => $admin->username,
         ]);
 
         $this->assertNotNull(EnrollmentRemoval::firstOrFail()->removed_at);
