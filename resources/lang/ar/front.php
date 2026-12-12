@@ -18,6 +18,7 @@ return [
         'courses' => 'الدورات',
         'contact' => 'تواصل معنا',
         'my_enrollments' => 'تسجيلاتي',
+        'my_profile' => 'ملفي الشخصي',
         'student_login' => 'دخول الطالب',
         'toggle' => 'فتح القائمة',
         'main' => 'القائمة الرئيسية',
