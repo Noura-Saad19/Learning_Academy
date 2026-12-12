@@ -7,6 +7,7 @@ use Database\Seeders\SettingSeeder;
 use Database\Seeders\SiteContentSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -34,6 +35,17 @@ abstract class TestCase extends BaseTestCase
         }
 
         parent::tearDown();
+    }
+
+    /**
+     * Answer the breach-password service without leaving the machine. Pass a
+     * body to make it answer with that reply instead of an empty one.
+     */
+    protected function fakeBreachService(string $body = ''): void
+    {
+        Http::fake([
+            'api.pwnedpasswords.com/*' => Http::response($body, 200),
+        ]);
     }
 
     /**
