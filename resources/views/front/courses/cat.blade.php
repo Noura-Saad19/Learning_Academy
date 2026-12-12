@@ -11,10 +11,10 @@
 
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'Our Courses',
+        'heading' => __('front.courses.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
+            ['label' => __('front.courses.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('front.courses.crumb_courses'), 'url' => route('front.homepage').'#courses'],
             ['label' => $Categories->name],
         ],
     ])
@@ -25,8 +25,8 @@
             <div class="row justify-content-center">
                 <div class="col-xl-5 ">
                     <div class="section_tittle text-center">
-                        <p>popular courses</p>
-                        <h2>Special Courses</h2>
+                        <p>{{ __('front.courses.eyebrow') }}</p>
+                        <h2>{{ __('front.courses.title') }}</h2>
                     </div>
                 </div>
             </div>
@@ -37,7 +37,7 @@
                   id="course-search-form" data-search-category="{{$Categories->id}}">
                 <div class="col-lg-4 mb-2">
                     <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
-                           placeholder="Search by course name">
+                           placeholder="{{ __('front.courses.search_placeholder') }}">
                 </div>
                 <div class="col-lg-3 mb-2">
                     <div class="form-select">
@@ -51,7 +51,7 @@
                 <div class="col-lg-3 mb-2">
                     <div class="form-select">
                         <select name="trainer_id">
-                            <option value="">All trainers</option>
+                            <option value="">{{ __('front.courses.all_trainers') }}</option>
                             @foreach($Trainers as $trainer)
                                 <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
                             @endforeach
@@ -59,16 +59,16 @@
                     </div>
                 </div>
                 <div class="col-lg-2 mb-2">
-                    <button type="submit" class="btn_1 w-100" id="course-search-button">Search</button>
+                    <button type="submit" class="btn_1 w-100" id="course-search-button">{{ __('front.courses.search') }}</button>
                 </div>
                 <div class="col-12" id="course-clear-filters" @if($q === '' && !$trainer_id) hidden @endif>
-                    <a href="{{route('front.category', $Categories->id)}}">Clear filters</a>
+                    <a href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
                 </div>
             </form>
 
             {{-- a search that does not go through says so here, politely --}}
             <p id="course-search-notice" class="text-center" role="status" aria-live="polite"
-               data-msg-failed="The search didn&#39;t go through. Try again."></p>
+               data-msg-failed="{{ __('front.courses.search_failed') }}"></p>
 
             {{-- a search replaces this block and nothing else --}}
             <div class="row" id="course-results"
@@ -78,7 +78,7 @@
 
                 @if($Courses->isEmpty())
                     <div class="col-12">
-                        <p class="text-center">No course matches these filters yet.</p>
+                        <p class="text-center">{{ __('front.courses.empty') }}</p>
                     </div>
                 @endif
 
@@ -95,7 +95,7 @@
                                     <div class="author_img">
                                         <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="">
                                         <div class="author_info_text">
-                                            <p>Conduct by:</p>
+                                            <p>{{ __('front.courses.conducted_by') }}</p>
                                             <h5>{{$c->Trainer->name}}</h5>
                                         </div>
                                     </div>

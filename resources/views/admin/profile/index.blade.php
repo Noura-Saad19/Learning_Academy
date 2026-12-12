@@ -7,7 +7,7 @@
 @section('content')
 
     @php
-        $displayName = $admin->username ?: 'Admin';
+        $displayName = $admin->username ?: __('admin.profile.administrator');
 
         $initials = '';
 
@@ -16,15 +16,15 @@
         }
 
         $initials = mb_strtoupper($initials);
-        $joined = $admin->created_at ? $admin->created_at->format('d M Y') : null;
+        $joined = $admin->created_at ? $admin->created_at->translatedFormat('d M Y') : null;
     @endphp
 
     <div class="page-head">
         <div>
-            <h1>Profile</h1>
-            <p class="page-sub">Your account, and everything it manages in the dashboard.</p>
+            <h1>{{ __('admin.profile.title') }}</h1>
+            <p class="page-sub">{{ __('admin.profile.subtitle') }}</p>
         </div>
-        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.home') }}">Back to dashboard</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.home') }}">{{ __('admin.profile.back') }}</a>
     </div>
 
     <div class="profile-grid">
@@ -36,18 +36,18 @@
                     <h2>{{ $displayName }}</h2>
                     <p class="profile-email">{{ $admin->email }}</p>
                     <p class="profile-meta">
-                        <span class="profile-role">Administrator</span>
+                        <span class="profile-role">{{ __('admin.profile.administrator') }}</span>
                         @if ($joined)
-                            <span class="profile-chip">Joined {{ $joined }}</span>
+                            <span class="profile-chip">{{ __('admin.profile.joined', ['date' => $joined]) }}</span>
                         @endif
-                        <span class="profile-chip">Full dashboard access</span>
+                        <span class="profile-chip">{{ __('admin.profile.full_access') }}</span>
                     </p>
                 </div>
             </section>
 
             <section class="panel profile-panel">
                 <div class="panel-head">
-                    <h2>Your details</h2>
+                    <h2>{{ __('admin.profile.your_details') }}</h2>
                 </div>
 
                 <div class="panel-body profile-panel-body">
@@ -59,7 +59,7 @@
                         @csrf
 
                         <div class="mb-3">
-                            <label class="form-label" for="username">Name <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="username">{{ __('admin.profile.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control @error('username') is-invalid @enderror" id="username" name="username"
                                    type="text" value="{{ old('username', $admin->username) }}" maxlength="191"
                                    autocomplete="name" aria-required="true"
@@ -67,11 +67,11 @@
                             @error('username')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <p class="form-hint">The name the sidebar and the top bar show.</p>
+                            <p class="form-hint">{{ __('admin.profile.name_hint') }}</p>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="email">{{ __('admin.profile.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control @error('email') is-invalid @enderror" id="email" name="email"
                                    type="email" value="{{ old('email', $admin->email) }}" maxlength="191"
                                    autocomplete="email" aria-required="true"
@@ -79,17 +79,17 @@
                             @error('email')
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
-                            <p class="form-hint">The address you sign in with.</p>
+                            <p class="form-hint">{{ __('admin.profile.email_hint') }}</p>
                         </div>
 
-                        <button class="btn btn-primary" type="submit">Save details</button>
+                        <button class="btn btn-primary" type="submit">{{ __('admin.profile.save_details') }}</button>
                     </form>
                 </div>
             </section>
 
             <section class="panel profile-panel">
                 <div class="panel-head">
-                    <h2>Change password</h2>
+                    <h2>{{ __('admin.profile.change_password') }}</h2>
                 </div>
 
                 <div class="panel-body profile-panel-body">
@@ -101,7 +101,7 @@
                         @csrf
 
                         <div class="mb-3">
-                            <label class="form-label" for="current_password">Current password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="current_password">{{ __('admin.profile.current_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('current_password') is-invalid @enderror" id="current_password"
                                        name="current_password" type="password" autocomplete="current-password"
@@ -115,7 +115,7 @@
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="password">New password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="password">{{ __('admin.profile.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('password') is-invalid @enderror" id="password"
                                        name="password" type="password" minlength="8" autocomplete="new-password"
@@ -127,12 +127,12 @@
                                 <div class="invalid-feedback d-block">{{ $message }}</div>
                             @enderror
                             <p class="form-hint" id="password-help">
-                                At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.
+                                {{ __('admin.profile.password_help') }}
                             </p>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label" for="password_confirmation">Confirm new password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="password_confirmation">{{ __('admin.profile.confirm_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password_confirmation" name="password_confirmation"
                                        type="password" minlength="8" autocomplete="new-password" aria-required="true" required>
@@ -140,7 +140,7 @@
                             </div>
                         </div>
 
-                        <button class="btn btn-primary" type="submit">Update password</button>
+                        <button class="btn btn-primary" type="submit">{{ __('admin.profile.update_password') }}</button>
                     </form>
                 </div>
             </section>
@@ -149,7 +149,7 @@
         <aside class="profile-side">
             <section class="panel profile-panel">
                 <div class="panel-head">
-                    <h2>What this account manages</h2>
+                    <h2>{{ __('admin.profile.manages') }}</h2>
                 </div>
 
                 <div class="panel-body manage-body">
@@ -158,7 +158,7 @@
                             <span class="manage-icon tint-navy">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
                             </span>
-                            Students
+                            {{ __('admin.dashboard.students') }}
                         </span>
                         <span class="manage-count">{{ $students_count }}</span>
                     </a>
@@ -168,7 +168,7 @@
                             <span class="manage-icon tint-coral">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
                             </span>
-                            Courses
+                            {{ __('admin.dashboard.courses') }}
                         </span>
                         <span class="manage-count">{{ $courses_count }}</span>
                     </a>
@@ -178,7 +178,7 @@
                             <span class="manage-icon tint-green">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                             </span>
-                            Trainers
+                            {{ __('admin.dashboard.trainers') }}
                         </span>
                         <span class="manage-count">{{ $trainers_count }}</span>
                     </a>
@@ -188,7 +188,7 @@
                             <span class="manage-icon tint-amber">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                             </span>
-                            Categories
+                            {{ __('admin.dashboard.categories') }}
                         </span>
                         <span class="manage-count">{{ $categories_count }}</span>
                     </a>
@@ -197,14 +197,14 @@
 
             <section class="panel profile-panel">
                 <div class="panel-head">
-                    <h2>Account</h2>
+                    <h2>{{ __('admin.profile.account') }}</h2>
                 </div>
 
                 <div class="panel-body account-body">
-                    <p class="account-row"><span>Role</span><strong>Administrator</strong></p>
-                    <p class="account-row"><span>Joined</span><strong>{{ $joined ?: 'Unknown' }}</strong></p>
-                    <p class="account-row"><span>Account ID</span><strong>#{{ $admin->getKey() }}</strong></p>
-                    <p class="account-note">This is the only dashboard account. Keep its password to yourself.</p>
+                    <p class="account-row"><span>{{ __('admin.profile.role') }}</span><strong>{{ __('admin.profile.administrator') }}</strong></p>
+                    <p class="account-row"><span>{{ __('admin.profile.joined_label') }}</span><strong>{{ $joined ?: __('admin.profile.unknown') }}</strong></p>
+                    <p class="account-row"><span>{{ __('admin.profile.account_id') }}</span><strong>#{{ $admin->getKey() }}</strong></p>
+                    <p class="account-note">{{ __('admin.profile.keep_password') }}</p>
                 </div>
             </section>
         </aside>

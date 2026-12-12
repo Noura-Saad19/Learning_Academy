@@ -35,6 +35,8 @@ class Student extends Authenticatable implements MustVerifyEmail
      */
     public function sendEmailVerificationNotification()
     {
-        Mail::to($this->email)->send(new StudentVerifyEmail($this));
+        Mail::to($this->email)
+            ->locale($this->locale ?: app()->getLocale())
+            ->send(new StudentVerifyEmail($this));
     }
 }

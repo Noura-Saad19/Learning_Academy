@@ -1,17 +1,30 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Sign in · Etrain Admin</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
-          integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    <title>{{ __('admin.login.title') }} · {{ __('admin.title') }}</title>
+    {{-- Arabic loads Bootstrap's own right-to-left build, so the grid, the
+         utilities and every component mirror together. --}}
+    @if(app()->getLocale() === 'ar')
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.rtl.min.css" rel="stylesheet"
+              integrity="sha384-gXt9imSW0VcJVHezoNQsP+TNrjYXoGcrqBZJpry9zJt8PCQjobwmhMGaDHTASo9N" crossorigin="anonymous">
+    @else
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet"
+              integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
+    @endif
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="{{ asset('admin/css/admin.css') }}" rel="stylesheet">
     <link href="{{ asset('admin/css/login.css') }}" rel="stylesheet">
+    @if(app()->getLocale() === 'ar')
+        <link href="{{ asset('admin/css/admin-rtl.css') }}" rel="stylesheet">
+        <link href="{{ asset('admin/css/login-rtl.css') }}" rel="stylesheet">
+        <link href="{{ asset('css/arabic-font.css') }}" rel="stylesheet">
+    @endif
+    <link href="{{ asset('css/language-switcher.css') }}" rel="stylesheet">
 </head>
 
 <body class="admin-body login-body">
@@ -21,39 +34,43 @@
         <a class="admin-brand login-brand" href="{{ route('front.homepage') }}">
             <span class="brand-mark">E</span>
             <span class="brand-text">
-                <strong>Etrain</strong>
-                <span>ONLINE EDUCATION</span>
+                <strong>{{ __('common.brand') }}</strong>
+                <span>{{ __('common.brand_tagline') }}</span>
             </span>
         </a>
 
         <div class="login-brand-copy">
-            <p class="login-eyebrow">Admin console</p>
-            <h1>The whole academy, from one dashboard.</h1>
-            <p>Sign in to keep the catalogue current and to answer the enrolment requests waiting for approval.</p>
+            <p class="login-eyebrow">{{ __('admin.login.eyebrow') }}</p>
+            <h1>{{ __('admin.login.hero_title') }}</h1>
+            <p>{{ __('admin.login.hero_body') }}</p>
         </div>
 
         <ul class="login-points">
-            <li>Approve or reject student course requests</li>
-            <li>Manage categories, trainers and courses</li>
+            <li>{{ __('admin.login.point_requests') }}</li>
+            <li>{{ __('admin.login.point_catalogue') }}</li>
         </ul>
 
-        <p class="login-brand-foot"><a href="{{ route('front.homepage') }}">Back to the site</a></p>
+        <p class="login-brand-foot"><a href="{{ route('front.homepage') }}">{{ __('admin.login.back_to_site') }}</a></p>
     </section>
 
     <section class="login-form-panel">
         <div class="login-card">
-            <h2>Admin sign in</h2>
-            <p class="login-sub">Use the admin account for this dashboard.</p>
+            <div class="auth-language">
+                @include('partials.language-switcher')
+            </div>
+
+            <h2>{{ __('admin.login.card_title') }}</h2>
+            <p class="login-sub">{{ __('admin.login.card_sub') }}</p>
 
             @if ($errors->any())
-                <p class="login-alert" role="alert">Please check the fields marked in red.</p>
+                <p class="login-alert" role="alert">{{ __('admin.login.check_fields') }}</p>
             @endif
 
             <form method="post" action="{{ route('admin.doLogin') }}">
                 @csrf
 
                 <div class="login-field">
-                    <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
+                    <label for="email">{{ __('admin.login.email') }} <span class="req" aria-hidden="true">*</span></label>
                     <input type="email" name="email" id="email" value="{{ old('email') }}"
                            class="form-control @error('email') is-invalid @enderror"
                            autocomplete="username" required autofocus
@@ -64,14 +81,14 @@
                 </div>
 
                 <div class="login-field">
-                    <label for="password">Password <span class="req" aria-hidden="true">*</span></label>
+                    <label for="password">{{ __('admin.login.password') }} <span class="req" aria-hidden="true">*</span></label>
                     <div class="password-wrap">
                         <input type="password" name="password" id="password"
                                class="form-control @error('password') is-invalid @enderror"
                                autocomplete="current-password" required
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
                         <button type="button" class="password-toggle" data-toggle-password="password"
-                                aria-pressed="false" aria-label="Show password" title="Show password">
+                                aria-pressed="false" aria-label="{{ __('common.show_password') }}" title="{{ __('common.show_password') }}">
                             <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
@@ -91,15 +108,18 @@
                     @enderror
                 </div>
 
-                <button type="submit" class="login-submit">Sign in</button>
+                <button type="submit" class="login-submit">{{ __('admin.login.submit') }}</button>
             </form>
 
-            <p class="login-alt">Looking for the student area? <a href="{{ route('student.login') }}">Student login</a></p>
+            <p class="login-alt">{{ __('admin.login.student_area') }} <a href="{{ route('student.login') }}">{{ __('admin.login.student_login') }}</a></p>
         </div>
     </section>
 </main>
 
 <script>
+    var showLabel = @json(__('common.show_password'));
+    var hideLabel = @json(__('common.hide_password'));
+
     document.querySelectorAll('.password-toggle').forEach(function (toggle) {
         var input = document.getElementById(toggle.getAttribute('data-toggle-password'));
 
@@ -112,8 +132,8 @@
 
             input.type = revealed ? 'password' : 'text';
             toggle.setAttribute('aria-pressed', revealed ? 'false' : 'true');
-            toggle.setAttribute('aria-label', revealed ? 'Show password' : 'Hide password');
-            toggle.setAttribute('title', revealed ? 'Show password' : 'Hide password');
+            toggle.setAttribute('aria-label', revealed ? showLabel : hideLabel);
+            toggle.setAttribute('title', revealed ? showLabel : hideLabel);
             input.focus();
         });
     });

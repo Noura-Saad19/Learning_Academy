@@ -7,30 +7,28 @@
             <div class="col-sm-6 col-md-4 col-xl-3">
                 <div class="single-footer-widget footer_1">
                     <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt=""> </a>
-                    <p>But when shot real her. Chamber her one visite removal six
-                        sending himself boys scot exquisite existend an </p>
-                    <p>But when shot real her hamber her </p>
+                    <p>{{ __('front.footer.about') }}</p>
+                    <p>{{ __('front.footer.about_second') }}</p>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4 col-xl-4">
                 <div class="single-footer-widget footer_2 ">
-                    <h4>Newsletter</h4>
-                    <p class="pb-4">Stay updated with our latest trends Seed heaven so said place winged over given forth fruit.
-                    </p>
+                    <h4>{{ __('front.footer.newsletter_title') }}</h4>
+                    <p class="pb-4">{{ __('front.footer.newsletter_desc') }}</p>
                     {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
                     <form action="{{route('front.message.newsletter')}}" method="post"
                           data-ajax-form data-ajax-notice="newsletter-notice" data-ajax-reset
-                          data-msg-failed="The subscription didn&#39;t go through. Try again.">
+                          data-msg-failed="{{ __('front.footer.newsletter_failed') }}">
                         @csrf
                         <div class="form-group">
-                            <label for="newsletter-email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label for="newsletter-email">{{ __('front.footer.newsletter_email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group mb-3">
                                 <input type="email" name="email" id="newsletter-email"
                                        class="form-control @error('email') is-invalid @enderror"
                                        value="{{old('email')}}" maxlength="191" autocomplete="email"
                                        aria-required="true" required aria-describedby="newsletter-email-error">
                                 <div class="input-group-append">
-                                    <button class="btn btn_1" type="submit" aria-label="Subscribe to the newsletter">
+                                    <button class="btn btn_1" type="submit" aria-label="{{ __('front.footer.newsletter_subscribe') }}">
                                         <i class="ti-angle-right" aria-hidden="true"></i></button>
                                 </div>
                             </div>
@@ -47,11 +45,11 @@
             </div>
             <div class="col-xl-3 col-sm-6 col-md-4">
                 <div class="single-footer-widget footer_2">
-                    <h4>Contact us</h4>
+                    <h4>{{ __('front.footer.contact_us') }}</h4>
                     <div class="contact_info">
-                        <p><span> Address :</span> {{$set->address .' , '. $set->city }}</p>
-                        <p><span> Phone :</span> {{$set->phone}}</p>
-                        <p><span> Email : </span>{{$set->email}} </p>
+                        <p><span> {{ __('front.footer.address') }}</span> {{$set->address .' , '. $set->city }}</p>
+                        <p><span> {{ __('front.footer.phone') }}</span> {{$set->phone}}</p>
+                        <p><span> {{ __('front.footer.email') }} </span>{{$set->email}} </p>
                     </div>
                 </div>
             </div>
@@ -65,7 +63,7 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <p class="footer-text m-0"><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-                                Copyright &copy;<script>document.write(new Date().getFullYear());</script> All rights reserved | This template is made with <i class="ti-heart" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                                {{ __('front.footer.copyright') }} &copy;<script>document.write(new Date().getFullYear());</script> {{ __('front.footer.rights') }} | {{ __('front.footer.template_by') }} <i class="ti-heart" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
                                 <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. --></p>
                         </div>
                     </div>

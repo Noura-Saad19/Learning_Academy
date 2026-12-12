@@ -10,6 +10,7 @@ use App\Http\Controllers\front\CoursesController;
 use App\Http\Controllers\front\HomepageController;
 use App\Http\Controllers\front\MessageController;
 use App\Http\Controllers\Admin\CatController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
@@ -29,6 +30,10 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', [HomepageController::class, 'index'])->name('front.homepage');
+
+// The language switcher. One address for the whole site, so the public pages,
+// the student area and the dashboard all change language the same way.
+Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');

@@ -5,6 +5,9 @@
   if (review.length) {
     review.owlCarousel({
       items: 1,
+      // The carousel is told which way the page reads, which is the option the
+      // plugin documents for a right-to-left page.
+      rtl: document.documentElement.getAttribute('dir') === 'rtl',
       loop: true,
       dots: false,
       autoplay: true,
@@ -45,6 +48,7 @@
   if (review.length) {
     review.owlCarousel({
       items: 1,
+      rtl: document.documentElement.getAttribute('dir') === 'rtl',
       loop: true,
       dots: true,
       autoplay: true,

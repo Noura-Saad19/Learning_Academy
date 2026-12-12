@@ -14,29 +14,27 @@
             return mb_strtoupper($letters);
         };
 
-        $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
+        $statusLabels = __('common.status');
 
         $tabs = [
-            'pending' => 'Waiting for an answer',
-            'approve' => 'Approved',
-            'reject' => 'Rejected',
-            'all' => 'All requests',
+            'pending' => __('admin.requests.tab_pending'),
+            'approve' => __('admin.requests.tab_approve'),
+            'reject' => __('admin.requests.tab_reject'),
+            'all' => __('admin.requests.tab_all'),
         ];
     @endphp
 
     <div class="page-head">
         <div>
-            <h1>Enrolment requests</h1>
+            <h1>{{ __('admin.requests.title') }}</h1>
             <p class="page-sub">
-                {{ $counts['pending'] }} {{ \Illuminate\Support\Str::plural('request', $counts['pending']) }} waiting for an
-                answer out of {{ $counts['all'] }} received. Approving one marks the student as enrolled and emails them;
-                rejecting also emails them.
+                {{ __('admin.requests.subtitle', ['pending' => $counts['pending'], 'total' => $counts['all']]) }}
             </p>
         </div>
     </div>
 
     <div class="queue-toolbar">
-        <nav class="queue-tabs" aria-label="Request status">
+        <nav class="queue-tabs" aria-label="{{ __('admin.requests.status_filter') }}">
             @foreach ($tabs as $key => $label)
                 <a class="queue-tab {{ $status === $key ? 'active' : '' }}"
                    href="{{ route('admin.requests.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null])) }}">
@@ -49,11 +47,11 @@
         <form class="filter-bar" method="GET" action="{{ route('admin.requests.index') }}">
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
-                   placeholder="Search by student name, email or course" aria-label="Search requests">
-            <button class="btn btn-sm btn-primary" type="submit">Search</button>
+                   placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
+            <button class="btn btn-sm btn-primary" type="submit">{{ __('admin.requests.search') }}</button>
             @if ($search !== '')
                 <a class="btn btn-sm btn-outline-secondary"
-                   href="{{ route('admin.requests.index', ['status' => $status]) }}">Clear</a>
+                   href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
             @endif
         </form>
     </div>
@@ -61,21 +59,18 @@
     <section class="panel">
         <div class="panel-head">
             <h2>{{ $tabs[$status] }}</h2>
-            <span class="panel-count">{{ $requests->total() }}
-                {{ \Illuminate\Support\Str::plural('request', $requests->total()) }}</span>
+            <span class="panel-count">{{ trans_choice('common.requests', $requests->total(), ['count' => $requests->total()]) }}</span>
         </div>
 
         @if ($requests->isEmpty())
             <div class="empty-state">
-                <strong>No requests</strong>
+                <strong>{{ __('admin.requests.empty_title') }}</strong>
                 @if ($search !== '')
-                    Nothing matches "{{ $search }}".
-                    <a href="{{ route('admin.requests.index', ['status' => $status]) }}">Clear the search</a>.
+                    {{ __('admin.requests.empty_search', ['search' => $search, 'clear' => '']) }}<a href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear_search') }}</a>.
                 @elseif ($status === 'pending')
-                    Every request has an answer.
-                    <a href="{{ route('admin.requests.index', ['status' => 'all']) }}">See all requests</a>.
+                    {{ __('admin.requests.empty_pending', ['all' => '']) }}<a href="{{ route('admin.requests.index', ['status' => 'all']) }}">{{ __('admin.requests.see_all') }}</a>.
                 @else
-                    Nothing with this status yet.
+                    {{ __('admin.requests.empty_status') }}
                 @endif
             </div>
         @else
@@ -83,11 +78,11 @@
                 <table class="table align-middle queue-table">
                     <thead>
                     <tr>
-                        <th scope="col">Student</th>
-                        <th scope="col">Course</th>
-                        <th scope="col">Requested</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Answer</th>
+                        <th scope="col">{{ __('admin.requests.th_student') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_course') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_requested') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_status') }}</th>
+                        <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -112,16 +107,16 @@
                             <td>{{ $enrollment->course_name }}</td>
                             <td class="cell-muted">
                                 @if ($requestedAt)
-                                    {{ $requestedAt->format('d M Y') }}
+                                    {{ $requestedAt->translatedFormat('d M Y') }}
                                     @if ($enrollment->status === 'pending')
                                         <span class="waiting">
                                             {{ $waitingDays < 1
-                                                ? 'asked today'
-                                                : 'waiting '.$waitingDays.' '.\Illuminate\Support\Str::plural('day', $waitingDays) }}
+                                                ? __('admin.requests.asked_today')
+                                                : __('admin.requests.waiting_days', ['days' => trans_choice('common.days', $waitingDays, ['count' => $waitingDays])]) }}
                                         </span>
                                     @endif
                                 @else
-                                    Not recorded
+                                    {{ __('common.not_recorded') }}
                                 @endif
                             </td>
                             <td>
@@ -133,17 +128,17 @@
                                         <form method="POST"
                                               action="{{ route('admin.students.approveCourses', [$enrollment->student_id, $enrollment->course_id]) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-info">Approve</button>
+                                            <button type="submit" class="btn btn-sm btn-info">{{ __('admin.requests.approve') }}</button>
                                         </form>
                                         <form method="POST"
                                               action="{{ route('admin.students.rejectCourses', [$enrollment->student_id, $enrollment->course_id]) }}"
-                                              onsubmit="return confirm('Reject this request? The student is emailed the decision.');">
+                                              onsubmit="return confirm('{{ __('admin.requests.reject_confirm') }}');">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                            <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
                                 @else
-                                    <span class="cell-muted">Answered</span>
+                                    <span class="cell-muted">{{ __('admin.requests.answered') }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -153,22 +148,21 @@
             </div>
 
             <div class="pager">
-                <span class="pager-info">Showing {{ $requests->firstItem() }} to {{ $requests->lastItem() }}
-                    of {{ $requests->total() }}</span>
+                <span class="pager-info">{{ __('admin.requests.pager_showing', ['from' => $requests->firstItem(), 'to' => $requests->lastItem(), 'total' => $requests->total()]) }}</span>
 
                 <span class="pager-links">
                     @if ($requests->onFirstPage())
-                        <span class="pager-btn disabled">Previous</span>
+                        <span class="pager-btn disabled">{{ __('admin.requests.pager_previous') }}</span>
                     @else
-                        <a class="pager-btn" href="{{ $requests->previousPageUrl() }}">Previous</a>
+                        <a class="pager-btn" href="{{ $requests->previousPageUrl() }}">{{ __('admin.requests.pager_previous') }}</a>
                     @endif
 
-                    <span class="pager-page">Page {{ $requests->currentPage() }} of {{ $requests->lastPage() }}</span>
+                    <span class="pager-page">{{ __('admin.requests.pager_page', ['page' => $requests->currentPage(), 'last' => $requests->lastPage()]) }}</span>
 
                     @if ($requests->hasMorePages())
-                        <a class="pager-btn" href="{{ $requests->nextPageUrl() }}">Next</a>
+                        <a class="pager-btn" href="{{ $requests->nextPageUrl() }}">{{ __('admin.requests.pager_next') }}</a>
                     @else
-                        <span class="pager-btn disabled">Next</span>
+                        <span class="pager-btn disabled">{{ __('admin.requests.pager_next') }}</span>
                     @endif
                 </span>
             </div>
