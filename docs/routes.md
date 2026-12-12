@@ -49,6 +49,9 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `GET` | `/trainer` | `trainer.dashboard` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/courses/{course}` | `trainer.courses.show` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/courses/{course}/requests/{student}` | `trainer.requests.decide` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/courses/{course}/students/{student}/remove` | `trainer.courses.remove` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/courses/{course}/email` | `trainer.courses.email` | `TrainerAuth` (`trainer` guard) | None |
+| `GET` | `/trainer/courses/{course}/roster.csv` | `trainer.courses.export` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/profile` | `trainer.profile.edit` | `TrainerAuth` (`trainer` guard) | None |
 | `PATCH` | `/trainer/profile` | `trainer.profile.update` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/profile/password` | `trainer.profile.password` | `TrainerAuth` (`trainer` guard) | `throttle:8,1,trainer-profile-password:` |

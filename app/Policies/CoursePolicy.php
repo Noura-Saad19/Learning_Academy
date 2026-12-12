@@ -60,6 +60,23 @@ class CoursePolicy
     }
 
     /**
+     * Taking a student off the roster. The place they held goes back to the
+     * course, which is why it is not a decision the student's own area makes.
+     */
+    public function removeStudent($user, Course $course): bool
+    {
+        return $this->manages($user, $course);
+    }
+
+    /**
+     * Writing to everyone whose place on the course is confirmed.
+     */
+    public function announce($user, Course $course): bool
+    {
+        return $this->manages($user, $course);
+    }
+
+    /**
      * The admin works on every course. A trainer works on the ones the course
      * row assigns to them.
      */
