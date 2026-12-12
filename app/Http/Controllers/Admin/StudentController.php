@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AssignCourseRequest;
+use App\Http\Requests\Admin\StudentRequest;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
@@ -13,12 +15,13 @@ use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Student::class);
+
         // The two column filters. The specialities offered are the ones the
         // table really holds, so the list can never offer an answer that
         // returns nothing.
@@ -78,17 +81,16 @@ class StudentController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Student::class);
 
         return view('admin.students.create');
     }
 
-    public function store(Request $request)
+    public function store(StudentRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'nullable|string|max:50',
-            'email' => 'required|string|email|max:50|unique:students',
-            'speciality' => 'nullable|string|max:20',
-        ]);
+        $this->authorize('create', Student::class);
+
+        $data = $request->validated();
 
         // The name field is optional and students.name is NOT NULL, so a blank
         // one falls back to the part of the email before the @: the same rule
@@ -107,25 +109,18 @@ class StudentController extends Controller
     {
 
         $data['students'] = Student::findOrFail($id);
+        $this->authorize('update', $data['students']);
 
         return view('admin.students.edit')->with($data);
 
     }
 
-    public function update(Request $request)
+    public function update(StudentRequest $request)
     {
-
-        $data = $request->validate([
-            'name' => 'nullable|string|max:50',
-            'email' => [
-                'required', 'string', 'email', 'max:50',
-                Rule::unique('students')->ignore($request->id),
-            ],
-            'speciality' => 'nullable|string|max:20',
-
-        ]);
+        $data = $request->validated();
 
         $student = Student::findOrFail($request->id);
+        $this->authorize('update', $student);
 
         // An emptied name field keeps the name the student already has: the
         // column cannot hold nothing, and blanking it should not lose what was
@@ -142,6 +137,7 @@ class StudentController extends Controller
     public function delete($id)
     {
         $student = Student::findOrFail($id);
+        $this->authorize('delete', $student);
 
         // A request is the record of what the student asked for and what they
         // were told. The foreign key keeps it, so say how many are in the way
@@ -171,6 +167,8 @@ class StudentController extends Controller
     public function archive($id)
     {
         $student = Student::findOrFail($id);
+        $this->authorize('archive', $student);
+
         $student->archive();
 
         return back()->with('status', $student->name.' is archived. They are out of the working lists and keep their history.');
@@ -179,6 +177,8 @@ class StudentController extends Controller
     public function unarchive($id)
     {
         $student = Student::findOrFail($id);
+        $this->authorize('unarchive', $student);
+
         $student->unarchive();
 
         return back()->with('status', $student->name.' is back in the working lists.');
@@ -192,6 +192,8 @@ class StudentController extends Controller
     public function removeCourse($id, $c_id)
     {
         $student = Student::findOrFail($id);
+        $this->authorize('removeCourse', $student);
+
         $course = Course::findOrFail($c_id);
 
         $enrollment = DB::table('course_student')
@@ -230,6 +232,8 @@ class StudentController extends Controller
 
     public function showCourses(Request $request, $id)
     {
+        $this->authorize('view', Student::findOrFail($id));
+
         // One student's own courses, filtered by the state of each request.
         $status = ListFilters::value($request, 'status', ['pending', 'approve', 'reject']);
         $data['status'] = $status;
@@ -273,17 +277,19 @@ class StudentController extends Controller
 
     public function addCourse($id)
     {
+        $this->authorize('assignCourses', Student::class);
+
         $data['student_id'] = $id;
         // An archived course takes no new enrolments, so it is not offered here.
         $data['courses'] = Course::active()->select('id', 'name')->get();
         return view('admin.students.addCourse')->with($data);
     }
 
-    public function storeCourse($id, Request $request, DecideEnrollment $decisions)
+    public function storeCourse($id, AssignCourseRequest $request, DecideEnrollment $decisions)
     {
-        $data = $request->validate([
-            'course_id' => 'required|exists:courses,id'
-        ]);
+        $this->authorize('assignCourses', Student::class);
+
+        $data = $request->validated();
 
         $course_id = $data['course_id'];
 
@@ -339,6 +345,8 @@ class StudentController extends Controller
      */
     private function decide(DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
+        $this->authorize('decideEnrollment', Student::class);
+
         if (! ctype_digit((string) $studentId) || ! ctype_digit((string) $courseId)) {
             return back();
         }

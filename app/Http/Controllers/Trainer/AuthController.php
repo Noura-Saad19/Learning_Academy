@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\TrainerAuth;
+use App\Http\Requests\Trainer\LoginRequest;
 use App\Support\LocalTrainerDemo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -21,12 +22,9 @@ class AuthController extends Controller
         return view('trainer.login');
     }
 
-    public function login(Request $request)
+    public function login(LoginRequest $request)
     {
-        $credentials = $request->validate([
-            'email' => 'required|string|email|max:191',
-            'password' => 'required|string|max:72',
-        ]);
+        $credentials = $request->validated();
 
         $credentials['email'] = $email = Str::lower($credentials['email']);
         $ip = $request->ip();

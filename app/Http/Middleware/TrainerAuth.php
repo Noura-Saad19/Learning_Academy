@@ -27,7 +27,18 @@ class TrainerAuth
                 : redirect()->route('trainer.login');
         }
 
-        $response = $next($request);
+        // The policies ask the request's user for their answer, and that is the
+        // default guard. Inside the trainer workspace that is this trainer.
+        $previous = Auth::getDefaultDriver();
+        Auth::shouldUse('trainer');
+
+        try {
+            $response = $next($request);
+        } finally {
+            // The next request in this process may belong to another area.
+            Auth::shouldUse($previous);
+        }
+
         $response->headers->set('Cache-Control', 'no-store, private');
 
         return $response;

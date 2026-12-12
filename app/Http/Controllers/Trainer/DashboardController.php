@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Trainer\CoursePageRequest;
+use App\Http\Requests\Trainer\DashboardRequest;
+use App\Http\Requests\Trainer\DecideRequest;
+use App\Models\Course;
 use App\Models\Trainer;
 use App\Services\DecideEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Gate;
 
 class DashboardController extends Controller
 {
-    public function index(Request $request)
+    public function index(DashboardRequest $request)
     {
-        $this->validatePages($request, ['course_page', 'request_page']);
         $trainer = $this->trainer($request);
 
         // A search over the course names, and a course filter on the requests,
@@ -70,12 +73,15 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function course(Request $request, int $course)
+    public function course(CoursePageRequest $request, int $course)
     {
-        $this->validatePages($request, ['page']);
         // Keep the roster query scoped even if ownership changes between reads.
         $trainer = $this->trainer($request);
-        $ownCourse = $trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])->findOrFail($course);
+        $ownCourse = Course::findOrFail($course);
+
+        // Another trainer's course is not this trainer's to open, and the page
+        // answers "not found" rather than confirming that it exists.
+        abort_unless(Gate::allows('view', $ownCourse), 404);
         $students = ListSearch::apply($this->enrollments($trainer, 'approve')->where('courses.id', $ownCourse->id)
             ->select(['students.id', 'students.name', 'course_student.created_at']), ListSearch::term($request), ['students.name'])
             ->orderBy('students.name')->orderBy('students.id')->paginate(20)->withQueryString();
@@ -98,14 +104,13 @@ class DashboardController extends Controller
         ]);
     }
 
-    public function decide(Request $request, int $course, int $student, DecideEnrollment $decisions)
+    public function decide(DecideRequest $request, int $course, int $student, DecideEnrollment $decisions)
     {
-        $data = $request->validate([
-            'decision' => ['required', 'string', Rule::in(['approve', 'reject'])],
-            'request_page' => ['sometimes', 'integer', 'min:1', 'max:1000000'],
-            'course' => ['sometimes', 'nullable', 'integer', 'min:1'],
-            'q' => ['sometimes', 'nullable', 'string', 'max:100'],
-        ]);
+        $data = $request->validated();
+        // A course the trainer does not teach is not one they can answer for,
+        // and saying "not found" keeps the rest of the catalog out of reach.
+        abort_unless(Gate::allows('decide', Course::findOrFail($course)), 404);
+
         $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
 
         $message = [
@@ -193,10 +198,5 @@ class DashboardController extends Controller
             ->join('courses', 'courses.id', '=', 'course_student.course_id')
             ->join('students', 'students.id', '=', 'course_student.student_id')
             ->where('courses.trainer_id', $trainer->id)->where('course_student.status', $status);
-    }
-
-    private function validatePages(Request $request, array $fields): void
-    {
-        $request->validate(array_fill_keys($fields, 'sometimes|integer|min:1|max:1000000'));
     }
 }

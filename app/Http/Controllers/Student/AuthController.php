@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
+use App\Http\Requests\Student\LoginRequest;
+use App\Http\Requests\Student\RegisterRequest;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
-use App\Rules\NotABreachedPassword;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -27,12 +27,9 @@ class AuthController extends Controller
         return view('student.auth.login')->with($this->siteData());
     }
 
-    public function doLogin(Request $request)
+    public function doLogin(LoginRequest $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email|max:191',
-            'password' => 'required|string',
-        ]);
+        $data = $request->validated();
 
         $email = $data['email'];
         $ip = $request->ip();
@@ -87,35 +84,9 @@ class AuthController extends Controller
         return view('student.auth.register')->with($this->siteData());
     }
 
-    public function store(Request $request)
+    public function store(RegisterRequest $request)
     {
-        // A new password has to hold up to guessing: at least eight characters
-        // with an upper and a lower case letter, a number and a symbol, and it
-        // must not be one that has already turned up in a data breach. Signing
-        // in is deliberately left alone, so accounts that were made before
-        // these rules can still log in with the password they already have.
-        $data = $request->validate([
-            'name' => 'required|string|max:191',
-            'email' => 'required|email|max:191',
-            'password' => [
-                'bail',
-                'required',
-                'string',
-                'confirmed',
-                'min:8',
-                // The four shape rules, spelled out instead of left to the
-                // framework's Password rule: that rule writes its own messages
-                // in English, whatever language the page is in. The sentence a
-                // visitor sees comes from validation.custom.password.regex.
-                'regex:/\p{Ll}/u',
-                'regex:/\p{Lu}/u',
-                'regex:/\p{N}/u',
-                'regex:/[\p{Z}\p{S}\p{P}]/u',
-                // Last, so a password that fails a local rule never costs a
-                // round trip to the breach service.
-                new NotABreachedPassword(),
-            ],
-        ]);
+        $data = $request->validated();
 
         $student = Student::where('email', $data['email'])->first();
 

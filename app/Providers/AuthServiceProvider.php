@@ -2,6 +2,18 @@
 
 namespace App\Providers;
 
+use App\Models\Admin;
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\Review;
+use App\Models\Student;
+use App\Models\Trainer;
+use App\Policies\AdminPolicy;
+use App\Policies\CategoryPolicy;
+use App\Policies\CoursePolicy;
+use App\Policies\ReviewPolicy;
+use App\Policies\StudentPolicy;
+use App\Policies\TrainerPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
 use Illuminate\Support\Facades\Gate;
 
@@ -10,10 +22,19 @@ class AuthServiceProvider extends ServiceProvider
     /**
      * The policy mappings for the application.
      *
+     * Each guarded area asks for the ability it needs on the model it works
+     * with: the dashboard and the trainer workspace share CoursePolicy, and
+     * each answers for the guard its request arrived on.
+     *
      * @var array<class-string, class-string>
      */
     protected $policies = [
-        // 'App\Models\Model' => 'App\Policies\ModelPolicy',
+        Admin::class => AdminPolicy::class,
+        Category::class => CategoryPolicy::class,
+        Course::class => CoursePolicy::class,
+        Review::class => ReviewPolicy::class,
+        Student::class => StudentPolicy::class,
+        Trainer::class => TrainerPolicy::class,
     ];
 
     /**
@@ -25,6 +46,11 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->registerPolicies();
 
-        //
+        // The dashboard's front door, asked once per request by the admin
+        // middleware before the route runs. What the admin may do inside is the
+        // policies' business.
+        Gate::define('access-admin', function ($user = null) {
+            return $user instanceof Admin;
+        });
     }
 }

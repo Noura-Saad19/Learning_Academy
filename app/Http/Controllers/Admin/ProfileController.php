@@ -3,13 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdatePasswordRequest;
+use App\Http\Requests\Admin\UpdateProfileRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -19,6 +19,8 @@ class ProfileController extends Controller
      */
     public function edit()
     {
+        $this->authorize('view', auth('admin')->user());
+
         return view('admin.profile.index', [
             'admin' => auth('admin')->user(),
             'students_count' => Student::count(),
@@ -32,19 +34,12 @@ class ProfileController extends Controller
      * Name and email only. The password has its own form so a change there
      * always asks for the current one.
      */
-    public function update(Request $request)
+    public function update(UpdateProfileRequest $request)
     {
         $admin = auth('admin')->user();
+        $this->authorize('update', $admin);
 
-        $data = $request->validate([
-            'username' => 'required|string|max:191',
-            'email' => [
-                'required',
-                'email',
-                'max:191',
-                Rule::unique('admins', 'email')->ignore($admin->getKey()),
-            ],
-        ]);
+        $data = $request->validated();
 
         $admin->update($data);
 
@@ -57,27 +52,10 @@ class ProfileController extends Controller
      * A new password, with the strength the student accounts use, and only
      * for someone who can prove they are already signed in to this account.
      */
-    public function updatePassword(Request $request)
+    public function updatePassword(UpdatePasswordRequest $request)
     {
         $admin = auth('admin')->user();
-
-        $request->validate([
-            'current_password' => 'required|string',
-            'password' => [
-                'bail',
-                'required',
-                'string',
-                'confirmed',
-                'min:8',
-                // Spelled out rather than left to the framework's Password
-                // rule, whose messages are English whatever the page language
-                // is. See validation.custom.password.regex.
-                'regex:/\p{Ll}/u',
-                'regex:/\p{Lu}/u',
-                'regex:/\p{N}/u',
-                'regex:/[\p{Z}\p{S}\p{P}]/u',
-            ],
-        ]);
+        $this->authorize('updatePassword', $admin);
 
         // Checked against the stored hash, never against a readable value.
         if (! Hash::check($request->input('current_password'), $admin->password)) {

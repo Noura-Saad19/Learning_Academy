@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
+use App\Http\Requests\Student\ResendVerificationRequest;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
@@ -47,12 +48,9 @@ class VerificationController extends Controller
         return redirect()->intended(route('student.enrollments'));
     }
 
-    public function resend(Request $request)
+    public function resend(ResendVerificationRequest $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email|max:191',
-            'password' => 'required|string',
-        ]);
+        $data = $request->validated();
 
         $student = Student::where('email', $data['email'])->first();
 
