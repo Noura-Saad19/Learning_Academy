@@ -6,9 +6,10 @@ use Illuminate\Http\Request;
 
 class ListSearch
 {
-    public static function term(Request $request): string
+    public static function term(Request $request, string $key = 'q'): string
     {
-        $value = $request->query('q', '');
+        // input(), not query(): a bulk action posts the search it was made under.
+        $value = $request->input($key, '');
 
         return is_string($value) ? mb_substr(trim($value), 0, 100) : '';
     }

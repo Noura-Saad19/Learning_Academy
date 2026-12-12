@@ -14,6 +14,14 @@ class Trainer extends Authenticatable
 
     protected $hidden = ['email', 'password', 'remember_token'];
 
+    /**
+     * When the trainer last opened the request queue; a request newer than
+     * this is work they have not seen yet.
+     */
+    protected $casts = [
+        'requests_seen_at' => 'datetime',
+    ];
+
     public function courses()
     {
         return $this->hasMany(Course::class);

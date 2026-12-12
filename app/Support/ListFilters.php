@@ -30,6 +30,21 @@ class ListFilters
             return '';
         }
 
+        return self::from($value, $allowed);
+    }
+
+    /**
+     * The same check for a value that did not arrive in the query string, such
+     * as the filter a bulk action posts back with the rows it acts on.
+     *
+     * @param  mixed  $value
+     */
+    public static function from($value, array $allowed): string
+    {
+        if (! is_string($value)) {
+            return '';
+        }
+
         $value = trim($value);
 
         foreach ($allowed as $option) {
