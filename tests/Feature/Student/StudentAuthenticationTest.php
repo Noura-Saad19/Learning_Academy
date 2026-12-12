@@ -328,6 +328,8 @@ class StudentAuthenticationTest extends TestCase
         }
 
         $this->assertGuest('student');
+    }
+
     public function test_a_password_that_appears_in_a_breach_is_refused(): void
     {
         Mail::fake();
@@ -377,9 +379,9 @@ class StudentAuthenticationTest extends TestCase
         });
 
         // And only the five character prefix leaves the machine.
-        $sent = json_encode(array_map(function ($pair) {
+        $sent = json_encode(Http::recorded()->map(function ($pair) {
             return [$pair[0]->url(), $pair[0]->headers(), $pair[0]->body()];
-        }, Http::recorded()));
+        })->all());
 
         $this->assertStringNotContainsString('Another-Secret1', $sent);
         $this->assertStringNotContainsString($hash, $sent);

@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Support\EnrollmentRequests;
 use Illuminate\Support\Facades\DB;
 
 class HomeController extends Controller
@@ -18,10 +19,12 @@ class HomeController extends Controller
         $data['trainers_count'] = Trainer::count();
         $data['categories_count'] = Category::count();
 
-        $data['requests_count'] = DB::table('course_student')->count();
-        $data['pending_requests_count'] = DB::table('course_student')
-            ->where('status', 'pending')
-            ->count();
+        // The banner and the sidebar badge read the same counts as the requests
+        // queue, so the three numbers cannot disagree.
+        $request_counts = EnrollmentRequests::counts();
+
+        $data['requests_count'] = $request_counts['all'];
+        $data['pending_requests_count'] = $request_counts['pending'];
 
         // The newest enrollment requests, with the names the dashboard shows.
         $data['latest_requests'] = DB::table('course_student')
