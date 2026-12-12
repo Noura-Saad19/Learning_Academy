@@ -1,0 +1,92 @@
+/* Shared by the student enrolment table and the admin decision tables. */
+.academy-status {
+    --status-bg: #eef2f7;
+    --status-ink: #40516a;
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    max-inline-size: 100%;
+    padding: .3rem .65rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: var(--status-bg);
+    color: var(--status-ink);
+    font-size: .8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.academy-status::before {
+    content: '';
+    flex: 0 0 .45rem;
+    block-size: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.academy-status--pending { --status-bg: #fff3d6; --status-ink: #784900; }
+.academy-status--approve,
+.academy-status--published { --status-bg: #e4f5eb; --status-ink: #165d3b; }
+.academy-status--reject,
+.academy-status--rejected { --status-bg: #fcebee; --status-ink: #952b3d; }
+
+.academy-table-action {
+    --action-ink: #0c2e60;
+    --action-bg: #edf3fc;
+    --action-border: #c6d6ec;
+    --action-hover: #dde9fa;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-inline-size: 100%;
+    min-block-size: 2.5rem;
+    padding: .375rem .75rem;
+    border: 1px solid var(--action-border);
+    border-radius: .5rem;
+    background: var(--action-bg);
+    color: var(--action-ink);
+    font: inherit;
+    font-size: .875rem;
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.academy-table-action--danger {
+    --action-ink: #952b3d;
+    --action-bg: #fff5f6;
+    --action-border: #efc5cd;
+    --action-hover: #fce3e8;
+}
+.academy-table-action:hover {
+    background: var(--action-hover);
+    color: var(--action-ink);
+    text-decoration: none;
+}
+.academy-table-action:focus-visible {
+    outline: 2px solid #0c2e60;
+    outline-offset: 2px;
+}
+
+.enrollment-table tbody td { vertical-align: middle; }
+.enrollment-table .enrollment-review {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .375rem .5rem;
+    min-inline-size: 0;
+}
+.enrollment-table .enrollment-action { margin: 0; }
+.enrollment-filters { gap: .5rem; }
+
+@media (max-width: 640px) {
+    .academy-table-action { min-block-size: 2.75rem; }
+    .enrollment-table.table-stack tbody td { text-align: start; }
+    .enrollment-table.table-stack td.actions-cell:empty { display: none; }
+}
+
+.academy-table-action:disabled { opacity: .6; cursor: wait; }

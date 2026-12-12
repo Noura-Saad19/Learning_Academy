@@ -46,6 +46,7 @@
         <link rel="stylesheet" href="{{asset('css/arabic-font.css')}}">
     @endif
     <link rel="stylesheet" href="{{asset('css/language-switcher.css')}}">
+    <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
 
     @yield('styles')
 

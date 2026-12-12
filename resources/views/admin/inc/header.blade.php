@@ -60,6 +60,7 @@
         <link href="{{ asset('css/arabic-font.css') }}" rel="stylesheet">
     @endif
     <link href="{{ asset('css/language-switcher.css') }}" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     @stack('styles')
 </head>
 

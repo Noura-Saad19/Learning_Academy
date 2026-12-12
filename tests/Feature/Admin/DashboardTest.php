@@ -136,7 +136,7 @@ class DashboardTest extends TestCase
         $response->assertSee('Mona Adel');
         $response->assertSee('mona@example.test');
         $response->assertSee('Advanced Laravel');
-        $response->assertSee('class="status status-pending"', false);
+        $response->assertSee('class="academy-status academy-status--pending"', false);
     }
 
     public function test_the_dashboard_shows_how_many_courses_each_category_has(): void
