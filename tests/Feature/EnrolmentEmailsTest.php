@@ -126,6 +126,23 @@ class EnrolmentEmailsTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_the_emails_go_through_the_configured_mailer(): void
+    {
+        // Nothing in the code names a mailer: sending follows mail.default, so
+        // switching between log and smtp is configuration only.
+        config(['mail.default' => 'array']);
+
+        $course = Course::factory()->create();
+        $student = Student::factory()->create();
+
+        Mail::to('mona@example.com')->send(new EnrollmentSubmitted($student, $course));
+
+        $messages = Mail::mailer('array')->getSwiftMailer()->getTransport()->messages();
+
+        $this->assertCount(1, $messages);
+        $this->assertArrayHasKey('mona@example.com', $messages->first()->getTo());
+    }
+
     public function test_the_emails_render_the_student_and_the_course(): void
     {
         $course = Course::factory()->create(['name' => 'Laravel From Scratch', 'price' => 2300]);
