@@ -1,0 +1,351 @@
+<?php
+
+namespace Tests\Feature\Student;
+
+use App\Http\Middleware\VerifyCsrfToken;
+use App\Models\Admin;
+use App\Models\Course;
+use App\Models\Review;
+use App\Models\Student;
+use Illuminate\Database\QueryException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+/**
+ * A student writes one review per course they were approved for.
+ *
+ * The review waits for the academy, so nothing here may reach a public page
+ * before an admin has published it, and a student only ever sees their own.
+ */
+class CourseReviewTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedSiteWideContent();
+    }
+
+    public function test_a_guest_is_sent_to_the_student_login_page(): void
+    {
+        $course = Course::factory()->create();
+
+        $this->get(route('student.reviews.edit', $course->id))
+            ->assertRedirect(route('student.login'));
+    }
+
+    public function test_a_guest_cannot_post_a_review(): void
+    {
+        $course = Course::factory()->create();
+
+        $this->post(route('student.reviews.store', $course->id), [
+            'rating' => 5,
+            'body' => 'A review written without signing in.',
+        ])->assertRedirect(route('student.login'));
+
+        $this->assertSame(0, Review::count());
+    }
+
+    public function test_an_admin_session_does_not_open_the_student_review_form(): void
+    {
+        $admin = Admin::factory()->create();
+        $course = Course::factory()->create();
+
+        $this->actingAs($admin, 'admin')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertRedirect(route('student.login'));
+    }
+
+    public function test_a_student_with_an_approved_enrolment_can_open_the_form(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $this->enroll($student, $course, 'approve');
+
+        $response = $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('Laravel From Scratch');
+        $response->assertSee('Write a review');
+        $response->assertSee('name="_token"', false);
+    }
+
+    public function test_a_student_whose_enrolment_is_still_waiting_cannot_review(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'pending');
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertForbidden();
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => 5,
+                'body' => 'Not enrolled yet, so this must not be stored.',
+            ])->assertForbidden();
+
+        $this->assertSame(0, Review::count());
+    }
+
+    public function test_a_student_whose_enrolment_was_rejected_cannot_review(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'reject');
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertForbidden();
+    }
+
+    public function test_a_student_who_never_asked_for_the_course_cannot_review(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertForbidden();
+    }
+
+    public function test_a_review_is_stored_as_pending_and_the_student_is_told(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Advanced PHP']);
+        $this->enroll($student, $course, 'approve');
+
+        $response = $this->actingAs($student, 'student')
+            ->from(route('student.reviews.edit', $course->id))
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => 5,
+                'body' => 'The trainer went slowly through every query.',
+            ]);
+
+        $response->assertRedirect(route('student.enrollments'));
+        $response->assertSessionHas('status', 'Thanks. Your review of Advanced PHP is waiting for the academy to publish it.');
+
+        $this->assertDatabaseHas('reviews', [
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'rating' => 5,
+            'body' => 'The trainer went slowly through every query.',
+            'status' => Review::PENDING,
+        ]);
+    }
+
+    public function test_writing_a_second_review_replaces_the_first_one(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
+            'rating' => 3,
+            'body' => 'A first thought about the course.',
+        ]);
+
+        $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
+            'rating' => 4,
+            'body' => 'A second thought about the course.',
+        ]);
+
+        $this->assertSame(1, Review::count());
+
+        $review = Review::first();
+        $this->assertSame(4, $review->rating);
+        $this->assertSame('A second thought about the course.', $review->body);
+        $this->assertSame(Review::PENDING, $review->status);
+    }
+
+    public function test_the_database_refuses_a_second_review_for_the_same_course(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+
+        Review::factory()->create(['student_id' => $student->id, 'course_id' => $course->id]);
+
+        $this->expectException(QueryException::class);
+
+        Review::factory()->create(['student_id' => $student->id, 'course_id' => $course->id]);
+    }
+
+    /**
+     * @dataProvider ratingsOutsideTheRange
+     */
+    public function test_the_rating_must_be_a_whole_number_from_one_to_five($rating): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $response = $this->actingAs($student, 'student')
+            ->from(route('student.reviews.edit', $course->id))
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => $rating,
+                'body' => 'The course was worth the time.',
+            ]);
+
+        $response->assertSessionHasErrors('rating');
+        $this->assertSame(0, Review::count());
+    }
+
+    /**
+     * @return array<string, array{0: mixed}>
+     */
+    public function ratingsOutsideTheRange(): array
+    {
+        return [
+            'nothing chosen' => [''],
+            'zero' => [0],
+            'six' => [6],
+            'not a number' => ['five'],
+            'a fraction' => ['4.5'],
+        ];
+    }
+
+    public function test_the_review_text_is_required(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $this->actingAs($student, 'student')
+            ->from(route('student.reviews.edit', $course->id))
+            ->post(route('student.reviews.store', $course->id), ['rating' => 4])
+            ->assertSessionHasErrors('body');
+
+        $this->assertSame(0, Review::count());
+    }
+
+    public function test_the_review_text_cannot_be_longer_than_two_thousand_characters(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $this->actingAs($student, 'student')
+            ->from(route('student.reviews.edit', $course->id))
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => 4,
+                'body' => str_repeat('a', 2001),
+            ])
+            ->assertSessionHasErrors('body');
+
+        $this->assertSame(0, Review::count());
+    }
+
+    public function test_editing_a_published_review_sends_it_back_for_moderation(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $review = Review::factory()->published()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'body' => 'What the admin read and published.',
+        ]);
+
+        $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
+            'rating' => 2,
+            'body' => 'What the student thinks now.',
+        ]);
+
+        $review->refresh();
+        $this->assertSame(Review::PENDING, $review->status);
+        $this->assertSame('What the student thinks now.', $review->body);
+    }
+
+    public function test_a_student_does_not_see_another_students_review_before_it_is_published(): void
+    {
+        $course = Course::factory()->create();
+
+        $writer = $this->student('Mona Ibrahim', 'mona@example.com');
+        $reader = $this->student('Hala Fathy', 'hala@example.com');
+        $this->enroll($writer, $course, 'approve');
+        $this->enroll($reader, $course, 'approve');
+
+        Review::factory()->create([
+            'student_id' => $writer->id,
+            'course_id' => $course->id,
+            'body' => 'Secret draft words about the course.',
+        ]);
+
+        $form = $this->actingAs($reader, 'student')->get(route('student.reviews.edit', $course->id));
+        $form->assertOk();
+        $form->assertDontSee('Secret draft words about the course.');
+
+        $list = $this->actingAs($reader, 'student')->get(route('student.enrollments'));
+        $list->assertOk();
+        $list->assertDontSee('Secret draft words about the course.');
+        $list->assertSee('Write a review');
+    }
+
+    public function test_a_student_sees_their_own_review_on_the_form_and_its_status(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        Review::factory()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'body' => 'My own words about the course.',
+        ]);
+
+        $response = $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('My own words about the course.');
+        $response->assertSee('Edit your review');
+        $response->assertSee('Waiting for the academy to read it');
+    }
+
+    public function test_the_student_area_offers_the_form_only_for_an_approved_course(): void
+    {
+        $student = $this->student();
+        $approved = Course::factory()->create(['name' => 'Approved Course']);
+        $waiting = Course::factory()->create(['name' => 'Waiting Course']);
+        $this->enroll($student, $approved, 'approve');
+        $this->enroll($student, $waiting, 'pending');
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+        $response->assertSee(route('student.reviews.edit', $approved->id));
+        $response->assertDontSee(route('student.reviews.edit', $waiting->id));
+    }
+
+    public function test_the_review_route_is_behind_csrf_protection(): void
+    {
+        $middleware = app('router')->gatherRouteMiddleware(
+            Route::getRoutes()->getByName('student.reviews.store')
+        );
+
+        $this->assertContains(VerifyCsrfToken::class, $middleware);
+    }
+
+    private function student(string $name = 'Mona Ibrahim', string $email = 'mona@example.com'): Student
+    {
+        return Student::create([
+            'name' => $name,
+            'email' => $email,
+            'speciality' => 'Backend',
+            'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
+        ]);
+    }
+
+    private function enroll(Student $student, Course $course, string $status): void
+    {
+        $student->courses()->attach($course->id, ['status' => $status]);
+    }
+}

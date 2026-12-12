@@ -105,6 +105,7 @@
                                         <div class="author_info_text">
                                             <p>Conduct by:</p>
                                             <h5>{{$c->Trainer->name}}</h5>
+                                            @include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$c->trainer_id] ?? null])
                                         </div>
                                     </div>
 

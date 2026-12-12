@@ -8,6 +8,7 @@
         'admin.courses' => 'Courses',
         'admin.students' => 'Students',
         'admin.requests' => 'Requests',
+        'admin.reviews' => 'Reviews',
         'admin.profile' => 'Profile',
     ];
 
@@ -27,6 +28,10 @@
     // dashboard banner and the requests queue ask the same class, so the three
     // numbers cannot drift apart.
     $pendingRequests = \App\Support\EnrollmentRequests::pendingCount();
+
+    // Reviews wait for a decision the same way, so the sidebar says how many
+    // are waiting there too.
+    $pendingReviews = \App\Support\ReviewQueue::pendingCount();
 @endphp
 <!doctype html>
 <html lang="en">
@@ -91,6 +96,14 @@
                 Requests
                 @if ($pendingRequests > 0)
                     <span class="nav-badge">{{ $pendingRequests }}</span>
+                @endif
+            </a>
+
+            <a class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}" href="{{ route('admin.reviews.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                Reviews
+                @if ($pendingReviews > 0)
+                    <span class="nav-badge">{{ $pendingReviews }}</span>
                 @endif
             </a>
 

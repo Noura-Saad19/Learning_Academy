@@ -13,6 +13,101 @@
         .form-contact .form-control.is-invalid {
             border-color: #dc3545;
         }
+
+        /* the reviews, once the academy has published them */
+        .course_reviews_area {
+            background: #f9f9ff;
+        }
+
+        /* the theme centres the short line under a heading inside a narrow
+           centred column; here the heading starts the reviews, so the line
+           sits under its first letter */
+        .course_reviews_area .section_tittle {
+            margin-bottom: 50px;
+        }
+
+        .course_reviews_area .section_tittle h2:after {
+            left: 0;
+            right: auto;
+            margin: 0;
+        }
+
+        .course_reviews_summary {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .course_reviews_stars,
+        .trainer-rating-stars {
+            color: #f5a623;
+            letter-spacing: 2px;
+        }
+
+        .course_reviews_count {
+            margin: 0;
+            color: #5f5f74;
+        }
+
+        .course_reviews_list {
+            margin: 0;
+            padding: 0;
+        }
+
+        .course_review {
+            border-top: 1px solid #e6e6f2;
+            padding: 22px 0;
+        }
+
+        .course_review:first-child {
+            border-top: 0;
+            padding-top: 0;
+        }
+
+        .course_review_head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+        }
+
+        .course_review_author {
+            font-weight: 600;
+        }
+
+        .course_review_date {
+            color: #8a8a9e;
+            font-size: 14px;
+        }
+
+        .course_review_body {
+            margin: 6px 0 0;
+            white-space: pre-line;
+        }
+
+        .course_reviews_empty {
+            border: 1px dashed #e0e0ef;
+            background: #fff;
+            padding: 30px;
+            border-radius: 6px;
+        }
+
+        .trainer-rating {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 6px;
+            font-size: 14px;
+        }
+
+        .trainer-rating-value {
+            font-weight: 600;
+        }
+
+        .trainer-rating-count,
+        .trainer-rating-none {
+            color: #8a8a9e;
+        }
     </style>
 @endsection
 
@@ -54,6 +149,12 @@
                                 <a class="justify-content-between d-flex" href="#">
                                     <p>Taught in</p>
                                     <span class="color">{{$course->languageLabel()}}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#">
+                                    <p>{{ __('reviews.trainer_rating') }}</p>
+                                    <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$course->trainer_id] ?? null])</span>
                                 </a>
                             </li>
                             <li>
@@ -137,5 +238,52 @@
     </section>
     <!--================ End Course Details Area =================-->
 
+    <!--================ Start Course Reviews Area =================-->
+    <section class="course_reviews_area section_padding">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="section_tittle">
+                        <p>{{ __('reviews.section_eyebrow') }}</p>
+                        <h2>{{ __('reviews.section_heading') }}</h2>
+                    </div>
+
+                    @php($courseRating = $courseRatings[$course->id] ?? null)
+
+                    @if ($courseRating === null)
+                        <div class="course_reviews_empty">
+                            <h4>{{ __('reviews.no_reviews') }}</h4>
+                            <p class="mb-0">{{ __('reviews.no_reviews_hint') }}</p>
+                        </div>
+                    @else
+                        <div class="course_reviews_summary">
+                            <span class="course_reviews_stars" aria-hidden="true">{{ \App\Models\Review::starsFor($courseRating['average']) }}</span>
+                            <p class="course_reviews_count">
+                                {{ __('reviews.average_out_of_five', ['average' => number_format($courseRating['average'], 1)]) }}
+                                &middot;
+                                {{ trans_choice('reviews.review_count', $courseRating['count'], ['count' => $courseRating['count']]) }}
+                            </p>
+                        </div>
+
+                        <ul class="course_reviews_list list-unstyled">
+                            @foreach (($reviews ?? []) as $review)
+                                <li class="course_review">
+                                    <div class="course_review_head">
+                                        <span class="course_review_author">{{ $review->student->name }}</span>
+                                        <span class="course_review_date">{{ $review->created_at->format('d M Y') }}</span>
+                                    </div>
+                                    <span class="course_reviews_stars" aria-label="{{ __('reviews.rating_label_of_five', ['rating' => $review->rating]) }}">
+                                        <span aria-hidden="true">{{ $review->stars }}</span>
+                                    </span>
+                                    <p class="course_review_body">{{ $review->body }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--================ End Course Reviews Area =================-->
 
 @endsection
