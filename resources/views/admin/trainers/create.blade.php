@@ -4,30 +4,43 @@
         <h6>Trainers / Add New</h6>
         <a class="btn btn-primary" href="{{route('admin.trainers.index')}}">Back</a>
     </div>
-    @include('admin.inc.errors')
-<form method="post"  action="{{route('admin.trainers.store')}}" enctype="multipart/form-data">
-    @csrf
-    <div class="form-group">
+
+    <form method="post" action="{{route('admin.trainers.store')}}" enctype="multipart/form-data">
+        @csrf
+        <p class="form-note">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
+
         <div class="mb-3">
-            <label  class="form-label">Name</label>
-            <input type="text" name="name" class="form-control" >
+            <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                   value="{{old('name')}}" maxlength="50" autocomplete="name" aria-required="true" required
+                   aria-describedby="name-error">
+            <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
         </div>
+
         <div class="mb-3">
-            <label  class="form-label">Phone</label>
-            <input type="text" name="phone" class="form-control" >
+            <label class="form-label" for="phone">Phone <span class="text-muted">(optional)</span></label>
+            <input type="text" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror"
+                   value="{{old('phone')}}" maxlength="20" autocomplete="tel" aria-describedby="phone-error">
+            <div class="invalid-feedback" id="phone-error">@error('phone'){{$message}}@enderror</div>
         </div>
+
         <div class="mb-3">
-            <label  class="form-label">Speciality</label>
-            <input type="text" name="speciality" class="form-control" >
+            <label class="form-label" for="speciality">Speciality <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" name="speciality" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
+                   value="{{old('speciality')}}" maxlength="50" aria-required="true" required
+                   aria-describedby="speciality-error">
+            <div class="invalid-feedback" id="speciality-error">@error('speciality'){{$message}}@enderror</div>
         </div>
+
         <div class="mb-3">
-            <label  class="form-label">Image</label>
-            <input type="file" name="img" class="form-control-file" >
+            <label class="form-label" for="img">Image <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="file" name="img" id="img" class="form-control @error('img') is-invalid @enderror"
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-required="true" required
+                   aria-describedby="img-help img-error">
+            <small class="form-text text-muted" id="img-help">A JPG or PNG photo.</small>
+            <div class="invalid-feedback" id="img-error">@error('img'){{$message}}@enderror</div>
         </div>
 
         <button type="submit" class="btn btn-primary">Submit</button>
-    </div>
-</form>
-
-
+    </form>
 @endsection
