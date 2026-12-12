@@ -26,7 +26,7 @@
                                 <input type="email" name="email" id="newsletter-email"
                                        class="form-control @error('email') is-invalid @enderror"
                                        value="{{old('email')}}" maxlength="191" autocomplete="email"
-                                       aria-required="true" required aria-describedby="newsletter-email-error">
+                                       placeholder="name@example.com" aria-required="true" required aria-describedby="newsletter-email-error">
                                 <div class="input-group-append">
                                     <button class="btn btn_1" type="submit" aria-label="{{ __('front.footer.newsletter_subscribe') }}">
                                         <i class="ti-angle-right" aria-hidden="true"></i></button>
