@@ -42,7 +42,7 @@
     @endif
 
     <div class="queue-toolbar">
-        <nav class="queue-tabs" aria-label="Review status">
+        <nav class="queue-tabs" aria-label="{{ __('reviews.status_filter') }}">
             @foreach ($tabs as $key => $label)
                 <a class="queue-tab {{ $status === $key ? 'active' : '' }}"
                    href="{{ route('admin.reviews.index', array_merge(['status' => $key], $carried)) }}">
@@ -135,7 +135,7 @@
                             <td>
                                 <p class="review-body" title="{{ $review->body }}">{{ \Illuminate\Support\Str::limit($review->body, 140) }}</p>
                             </td>
-                            <td class="cell-muted">{{ $writtenAt ? $writtenAt->format('d M Y') : 'Not recorded' }}</td>
+                            <td class="cell-muted">{{ $writtenAt ? $writtenAt->translatedFormat('d M Y') : __('common.not_recorded') }}</td>
                             <td>
                                 <span class="academy-status academy-status--{{ $review->status }}">{{ $statusLabels[$review->status] ?? ucfirst($review->status) }}</span>
                             </td>

@@ -30,7 +30,7 @@
 
     <div data-list-part="results" tabindex="-1">
         @if($search !== '')
-            <p class="small">{{ $students->total() }} matching {{ \Illuminate\Support\Str::plural('student', $students->total()) }}</p>
+            <p class="small">{{ trans_choice('admin.students.matching', $students->total(), ['count' => $students->total()]) }}</p>
         @endif
     @if($students->isEmpty())
         <div class="panel">

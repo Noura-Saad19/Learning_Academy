@@ -67,6 +67,7 @@ return [
     'published_notice' => 'نُشرت المراجعة على صفحة الدورة.',
     'rejected_notice' => 'رُفضت المراجعة وتبقى خارج صفحة الدورة.',
     'search_placeholder' => 'ابحث باسم الطالب أو بريده أو بالدورة',
+    'status_filter' => 'حالة المراجعة',
 
         'empty_title' => 'لا شيء هنا',
         'empty_search' => 'لا شيء يطابق ":search".',

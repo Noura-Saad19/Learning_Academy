@@ -71,6 +71,7 @@ return [
     'published_notice' => 'The review is published on the course page.',
     'rejected_notice' => 'The review was rejected and stays off the course page.',
     'search_placeholder' => 'Search by student name, email or course',
+    'status_filter' => 'Review status',
 
         'empty_title' => 'Nothing here',
         'empty_search' => 'Nothing matches ":search".',

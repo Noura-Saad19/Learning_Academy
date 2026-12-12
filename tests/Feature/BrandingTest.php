@@ -161,6 +161,6 @@ class BrandingTest extends TestCase
 
         $this->get(route('admin.students.showCourses', $student->id))
             ->assertOk()
-            ->assertSee('This student has not asked for a course.');
+            ->assertSee(__('admin.students.no_courses_yet'));
     }
 }

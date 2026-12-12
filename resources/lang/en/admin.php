@@ -25,6 +25,7 @@ return [
         'logout' => 'Logout',
         'open_profile' => 'Open your profile',
         'main' => 'Dashboard sections',
+        'open_menu' => 'Open the menu',
     ],
 
     'login' => [
@@ -215,6 +216,9 @@ return [
         'submit' => 'Submit',
         'back' => 'Back',
         'search_label' => 'Search students by name, email or speciality',
+        'matching' => ':count matching student|:count matching students',
+        'no_courses_yet' => 'This student has not asked for a course.',
+        'remove_confirm' => 'Remove this student from the course? The enrolment is deleted and the removal is recorded.',
     ],
 
     'profile' => [
@@ -258,6 +262,9 @@ return [
         'removed_heading' => 'Removed from courses',
         'th_course' => 'Course',
         'th_status_removed' => 'Status when removed',
+        'th_removed_by' => 'Removed by',
+        'th_removed_on' => 'Removed on',
+        'removed_note' => 'These enrolments were deleted. Each line says which course, what the request said at the time, who removed it and when.',
     ],
 
     'badges' => [
