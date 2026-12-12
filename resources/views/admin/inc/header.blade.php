@@ -86,8 +86,9 @@
     <div class="admin-workspace">
         <header class="admin-topbar">
             <div>
+                {{-- the page name is already the title on the line above, so the
+                     trail that repeated it ("Admin / Trainers") is gone --}}
                 <p class="topbar-title">{{ $pageTitle }}</p>
-                <p class="topbar-crumbs">Admin / {{ $pageTitle }}</p>
             </div>
 
             <div class="topbar-user">
