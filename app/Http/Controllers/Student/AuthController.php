@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
+use App\Rules\NotABreachedPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
@@ -57,9 +58,10 @@ class AuthController extends Controller
     public function store(Request $request)
     {
         // A new password has to hold up to guessing: at least eight characters
-        // with an upper and a lower case letter, a number and a symbol. Signing
-        // in is deliberately left alone, so accounts that were made before this
-        // rule can still log in with the password they already have.
+        // with an upper and a lower case letter, a number and a symbol, and it
+        // must not be one that has already turned up in a data breach. Signing
+        // in is deliberately left alone, so accounts that were made before
+        // these rules can still log in with the password they already have.
         $data = $request->validate([
             'name' => 'required|string|max:191',
             'email' => 'required|email|max:191',
@@ -68,6 +70,9 @@ class AuthController extends Controller
                 'string',
                 'confirmed',
                 Password::min(8)->mixedCase()->numbers()->symbols(),
+                // Last, so a password that fails a local rule never costs a
+                // round trip to the breach service.
+                new NotABreachedPassword(),
             ],
         ]);
 

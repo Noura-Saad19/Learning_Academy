@@ -6,7 +6,9 @@ use App\Mail\StudentVerifyEmail;
 use App\Models\Student;
 use Database\Seeders\DemoStudentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
@@ -89,6 +91,8 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_a_new_student_registers_and_is_sent_a_verification_link(): void
     {
+
+        $this->fakeBreachService();
         Mail::fake();
 
         $response = $this->post(route('student.doRegister'), [
@@ -112,6 +116,8 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_registering_takes_over_an_enrolled_email_without_creating_a_second_student(): void
     {
+
+        $this->fakeBreachService();
         Mail::fake();
 
         $student = Student::create(['name' => 'Mona', 'email' => 'mona@example.com']);
@@ -135,6 +141,8 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_a_verified_account_cannot_be_registered_again(): void
     {
+
+        $this->fakeBreachService();
         $student = $this->studentWithPassword();
 
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
@@ -152,6 +160,8 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_registration_needs_a_name_a_valid_email_and_a_confirmed_password(): void
     {
+
+        $this->fakeBreachService();
         $response = $this->post(route('student.doRegister'), [
             'name' => '',
             'email' => 'not-an-email',
@@ -165,6 +175,8 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_a_new_password_must_hold_up_to_guessing(): void
     {
+
+        $this->fakeBreachService();
         Mail::fake();
 
         $response = $this->post(route('student.doRegister'), [
@@ -186,6 +198,69 @@ class StudentAuthenticationTest extends TestCase
             ->assertSee('Confirm password')
             ->assertDontSee('Repeat password')
             ->assertSee('aria-required="true"', false);
+    }
+
+    public function test_a_password_that_appears_in_a_breach_is_refused(): void
+    {
+        Mail::fake();
+
+        $password = 'Another-Secret1';
+        $suffix = strtoupper(substr(sha1($password), 5));
+
+        // The service answers with every suffix that shares the five character
+        // prefix, ours among them, plus one padded entry with a zero count.
+        $this->fakeBreachService($suffix.':4218'."\r\n".str_repeat('0', 35).':0');
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => $password,
+            'password_confirmation' => $password,
+        ]);
+
+        $response->assertSessionHasErrors([
+            'password' => 'This password has appeared in a known data breach. Please choose a different one.',
+        ]);
+        $this->assertDatabaseCount('students', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_a_password_is_accepted_when_the_breach_service_answers_with_an_error(): void
+    {
+        Mail::fake();
+
+        Http::fake(['api.pwnedpasswords.com/*' => Http::response('', 503)]);
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.verification.notice'));
+        $this->assertDatabaseHas('students', ['email' => 'nada@example.com']);
+    }
+
+    public function test_a_password_is_accepted_when_the_breach_service_cannot_be_reached(): void
+    {
+        Mail::fake();
+
+        Http::fake([
+            'api.pwnedpasswords.com/*' => function () {
+                throw new ConnectionException('The breach service is unreachable.');
+            },
+        ]);
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.verification.notice'));
+        $this->assertDatabaseHas('students', ['email' => 'nada@example.com']);
     }
 
     public function test_the_demo_student_can_sign_in(): void

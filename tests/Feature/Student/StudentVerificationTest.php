@@ -96,6 +96,8 @@ class StudentVerificationTest extends TestCase
 
     public function test_verifying_after_registering_on_an_enrolled_email_shows_the_request(): void
     {
+
+        $this->fakeBreachService();
         $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
         $student = Student::create(['name' => 'Mona', 'email' => 'mona@example.com']);
         $student->courses()->attach($course->id, ['status' => 'pending']);
@@ -124,6 +126,8 @@ class StudentVerificationTest extends TestCase
 
     public function test_registering_again_replaces_the_password_of_an_unverified_row(): void
     {
+
+        $this->fakeBreachService();
         Mail::fake();
 
         $this->post(route('student.doRegister'), [
