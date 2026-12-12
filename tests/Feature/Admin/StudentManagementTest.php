@@ -130,4 +130,37 @@ class StudentManagementTest extends TestCase
         $response->assertSessionHasErrors('course_id');
         $this->assertDatabaseCount('course_student', 0);
     }
+
+    public function test_a_student_can_be_saved_without_changing_the_email(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create(['name' => 'Mona', 'email' => 'mona@example.com']);
+
+        $response = $this->from(route('admin.students.index'))->post(route('admin.students.update'), [
+            'id' => $student->id,
+            'name' => 'Mona Ibrahim',
+            'email' => 'mona@example.com',
+            'speciality' => 'Backend',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('students', [
+            'id' => $student->id,
+            'name' => 'Mona Ibrahim',
+            'email' => 'mona@example.com',
+        ]);
+    }
+
+    public function test_a_student_email_has_to_look_like_an_email(): void
+    {
+        $this->signInAsAdmin();
+
+        $response = $this->post(route('admin.students.store'), [
+            'name' => 'Mona',
+            'email' => 'not-an-email',
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertDatabaseCount('students', 0);
+    }
 }
