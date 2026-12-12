@@ -2,12 +2,17 @@
 
 
 @section('content')
+    <div id="courses-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
         <h6> Courses</h6>
         <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">Add New</a>
 
     </div>
+    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => 'Search courses by name'])
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <div data-list-part="results" tabindex="-1">
     <table class="table">
         <thead>
         <tr>
@@ -20,7 +25,7 @@
         </tr>
         </thead>
         <tbody>
-        @foreach($courses as $course)
+        @forelse($courses as $course)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
                 <td>
@@ -46,7 +51,15 @@
                 </td>
 
             </tr>
-        @endforeach
+        @empty
+            <tr><td colspan="5">No courses found.</td></tr>
+        @endforelse
         </tbody>
     </table>
+    </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush
