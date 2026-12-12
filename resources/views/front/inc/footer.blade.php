@@ -20,19 +20,27 @@
                           data-ajax-form data-ajax-notice="newsletter-notice" data-ajax-reset
                           data-msg-failed="{{ __('front.footer.newsletter_failed') }}">
                         @csrf
+                        @php
+                            // The box posts as "email", the same field name the
+                            // login and the profile forms use, so its own
+                            // failures are only shown when this form is what
+                            // failed. Otherwise an error from another form on
+                            // the page would appear under the newsletter too.
+                            $newsletterFailed = url()->previous() === route('front.message.newsletter');
+                        @endphp
                         <div class="form-group">
                             <label for="newsletter-email">{{ __('front.footer.newsletter_email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group mb-3">
                                 <input type="email" name="email" id="newsletter-email"
-                                       class="form-control @error('email') is-invalid @enderror"
-                                       value="{{old('email')}}" maxlength="191" autocomplete="email"
+                                       class="form-control @if($newsletterFailed) @error('email') is-invalid @enderror @endif"
+                                       value="{{ $newsletterFailed ? old('email') : '' }}" maxlength="191" autocomplete="email"
                                        placeholder="name@example.com" aria-required="true" required aria-describedby="newsletter-email-error">
                                 <div class="input-group-append">
                                     <button class="btn btn_1" type="submit" aria-label="{{ __('front.footer.newsletter_subscribe') }}">
                                         <i class="ti-angle-right" aria-hidden="true"></i></button>
                                 </div>
                             </div>
-                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
+                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@if($newsletterFailed) @error('email'){{ implode(' ', $errors->get('email')) }}@enderror @endif</div>
                         </div>
                     </form>
                     <p id="newsletter-notice" class="small mb-0" role="status" aria-live="polite"></p>
