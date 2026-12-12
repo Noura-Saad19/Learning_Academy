@@ -1,0 +1,106 @@
+/*
+ * Public site header: nav states
+ *
+ * The template leaves the menu on Bootstrap's "navbar-light" defaults, which
+ * fight the template's own menu rules. On every public page except the homepage
+ * the header sits over the dark page hero, and two states fell through to
+ * Bootstrap's near-black: the current page link, and the dropdown caret while
+ * its menu was open. The only feedback left was the coral hover colour, which
+ * then also stuck to a link that had just been clicked.
+ *
+ * Every state is set here instead, for all three header variants:
+ *   .home_menu         homepage, navy links on the light banner
+ *   .single_page_menu  every other public page, white links on the dark hero
+ *   .menu_fixed        the white sticky header that takes over on scroll
+ */
+
+/* The dropdown caret is a border drawn in the link colour. Pin it to the
+   label colour so it never falls back to Bootstrap's dark grey. */
+.main_menu .navbar-nav .nav-link.dropdown-toggle::after {
+  border-top-color: currentColor;
+  transition: transform 0.2s ease;
+}
+
+/* An open menu turns its caret over. The template opens the dropdown on hover
+   and Bootstrap toggles it on click, so cover both. */
+.main_menu .main-menu-item li.dropdown:hover > .nav-link.dropdown-toggle::after,
+.main_menu .navbar-nav .nav-link.dropdown-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+/* Base label colours, one per header variant. */
+.main_menu.home_menu .main-menu-item ul li .nav-link {
+  color: #0c2e60;
+}
+
+.main_menu.single_page_menu .main-menu-item ul li .nav-link {
+  color: #fff;
+}
+
+.main_menu.menu_fixed .main-menu-item ul li .nav-link {
+  color: #000;
+}
+
+/* The current page keeps its label colour and gains a coral underline, so it
+   reads as "you are here" instead of Bootstrap's near-black on the dark hero. */
+.main_menu .main-menu-item ul li.nav-item.active > .nav-link {
+  position: relative;
+}
+
+.main_menu .main-menu-item ul li.nav-item.active > .nav-link::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: -6px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: #ee390f;
+}
+
+.main_menu.home_menu .main-menu-item ul li.nav-item.active > .nav-link {
+  color: #0c2e60;
+}
+
+.main_menu.single_page_menu .main-menu-item ul li.nav-item.active > .nav-link {
+  color: #fff;
+}
+
+.main_menu.menu_fixed .main-menu-item ul li.nav-item.active > .nav-link {
+  color: #000;
+}
+
+@media only screen and (min-width: 992px) and (max-width: 1200px) {
+  .main_menu .main-menu-item ul li.nav-item.active > .nav-link::before {
+    left: 16px;
+    right: 16px;
+  }
+}
+
+/* Pointing at a link uses the template's coral accent, the current page
+   included. */
+.main_menu .main-menu-item ul li .nav-link:hover,
+.main_menu .main-menu-item ul li.nav-item.active > .nav-link:hover {
+  color: #ee390f;
+}
+
+/* Keyboard focus gets the same coral plus a visible ring. :focus-visible is
+   kept in its own rule so a browser without it still gets the hover rule
+   above, and so a link that was only clicked does not stay coral. */
+.main_menu .main-menu-item ul li .nav-link:focus-visible,
+.main_menu .main-menu-item ul li.nav-item.active > .nav-link:focus-visible {
+  color: #ee390f;
+  outline: 2px solid #ee390f;
+  outline-offset: 6px;
+  border-radius: 3px;
+}
+
+/* Below 992px the menu collapses into the white panel; the template pins those
+   links to black, so only the underline geometry needs adjusting there. */
+@media (max-width: 991px) {
+  .main_menu .main-menu-item ul li.nav-item.active > .nav-link::before {
+    left: 15px;
+    right: 15px;
+    bottom: 0;
+  }
+}
