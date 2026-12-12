@@ -44,10 +44,28 @@ return [
         'search_courses' => 'Search my courses',
         'review_requests' => 'Review requests',
         'pending' => 'pending',
+        // a course card: the number, then the word, in the reader's direction
+        'enrolled_pill' => ':count enrolled',
+        'pending_pill' => ':count pending',
+        'requests_page_empty' => 'No requests on this page',
+        'requests_caught_up' => 'You’re caught up',
+        'courses_page_empty' => 'No courses on this page',
+        'courses_none' => 'No courses assigned yet',
+        'date_unavailable' => 'Date unavailable',
+        'totals_label' => 'Trainer totals',
+        'decision_label' => 'Enrollment for :student in :course',
+        'meta_title' => 'Trainer overview',
     ],
     'action' => [
         'approve' => 'Approve',
         'reject' => 'Reject',
+    ],
+    // The line that confirms one decision, shown after the page comes back.
+    'decisions' => [
+        'approved' => 'Request approved. The student was emailed.',
+        'rejected' => 'Request rejected. The student was emailed.',
+        'unchanged' => 'That request has already been answered.',
+        'delivery_failed' => 'The decision was saved, but the confirmation email could not be sent. Contact the academy to follow up.',
     ],
     'course' => [
         'eyebrow' => 'COURSE ROSTER',
@@ -60,6 +78,9 @@ return [
         'waiting' => ':count waiting for review',
         'waiting_none' => 'Nothing waiting for review',
         'review_waiting' => 'Review them',
+        'students_page_empty' => 'No students on this page',
+        'students_none' => 'No enrolled students yet',
+        'meta_title' => 'Course roster',
     ],
     'profile' => [
         'eyebrow' => 'ACCOUNT SETTINGS',
@@ -81,15 +102,13 @@ return [
     ],
     'auth' => [
         'eyebrow' => 'ACCOUNT ACCESS',
+        'back' => 'Back to sign in',
     ],
     'forgot' => [
         'title' => 'Set or reset your password',
         'body' => 'Enter the email linked by the academy. If it’s registered, we’ll email you a one-time link.',
         'email' => 'Trainer email address',
         'submit' => 'Email me a password link',
-    ],
-    'auth' => [
-        'back' => 'Back to sign in',
     ],
     'reset' => [
         'title' => 'Set your trainer password',
