@@ -47,7 +47,7 @@ class PasswordController extends Controller
         }
 
         return redirect()->route('trainer.password.request')
-            ->with('status', 'If that trainer address is registered, a password link will be sent.');
+            ->with('status', __('trainer.flash.link_sent'));
     }
 
     public function showReset(ResetLinkRequest $request, string $token)
@@ -102,6 +102,6 @@ class PasswordController extends Controller
             ]);
         }
 
-        return redirect()->route('trainer.login')->with('status', 'Password saved. Sign in with your new password.');
+        return redirect()->route('trainer.login')->with('status', __('trainer.flash.password_saved'));
     }
 }
