@@ -11,6 +11,7 @@ Start with the [project README](../README.md) for the website overview. Use thes
 | [Local setup](setup.md) | XAMPP, SQLite, demo accounts and trainer activation |
 | [Language and localisation](localisation.md) | Course language, catalog filtering and UI locale |
 | [Testing](testing.md) | Feature suite and test file cleanup |
+| [The heavy trainer demo](trainer-heavy-demo.md) | Optional script that fills the trainer workspace with a large workload |
 
 ## Workflows
 
