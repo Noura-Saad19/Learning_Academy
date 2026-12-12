@@ -1,0 +1,108 @@
+# HTTP routes
+
+Use `php artisan route:list` to check the router in a running checkout. The table lists explicit application routes from [web.php](../routes/web.php), [trainer.php](../routes/trainer.php) and [api.php](../routes/api.php). Laravel also accepts `HEAD` on `GET` routes. All public, student, trainer and admin routes use the `web` group (including session and CSRF middleware). Guard `None` means no sign-in middleware, not an exemption from validation, CSRF or rate limits.
+
+## Public site
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/` | `front.homepage` | None | None |
+| `GET` | `/category/{id}` | `front.category` | None | None |
+| `GET` | `/category/{id}/course/{c_id}` | `front.show` | None | None |
+| `GET` | `/contact` | `front.contact` | None | None |
+| `POST` | `/message/newsletter` | `front.message.newsletter` | None | `throttle:public-newsletter` |
+| `POST` | `/message/contact` | `front.message.contact` | None | `throttle:public-contact` |
+| `POST` | `/message/enroll` | `front.message.enroll` | None | `throttle:public-enroll` |
+
+## Student
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/student/login` | `student.login` | None | None |
+| `POST` | `/student/do-login` | `student.doLogin` | None | None |
+| `GET` | `/student/register` | `student.register` | None | None |
+| `POST` | `/student/register` | `student.doRegister` | None | None |
+| `GET` | `/student/password/forgot` | `student.password.request` | None | None |
+| `POST` | `/student/password/email` | `student.password.email` | None | `throttle:student-password-email` |
+| `GET` | `/student/password/reset/{id}/{hash}` | `student.password.reset` | None | `signed`, `throttle:6,1` |
+| `POST` | `/student/password/reset/{id}/{hash}` | `student.password.update` | None | `signed`, `throttle:6,1` |
+| `GET` | `/student/email/verify` | `student.verification.notice` | None | None |
+| `GET` | `/student/email/verify/{id}/{hash}` | `student.verification.verify` | None | `signed`, `throttle:6,1` |
+| `POST` | `/student/email/verification-notification` | `student.verification.send` | None | `throttle:6,1` |
+| `POST` | `/student/logout` | `student.logout` | `StudentAuth:student` | None |
+| `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` + `StudentVerified` | None |
+| `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` + `StudentVerified` | None |
+
+## Trainer
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/trainer/login` | `trainer.login` | None | None |
+| `POST` | `/trainer/login` | `trainer.login.store` | None | `throttle:25,1,trainer-login-ip:` |
+| `GET` | `/trainer/forgot-password` | `trainer.password.request` | None | None |
+| `POST` | `/trainer/forgot-password` | `trainer.password.email` | None | `throttle:6,1,trainer-reset-request:` |
+| `GET` | `/trainer/reset-password/{token}` | `trainer.password.reset` | None | `throttle:15,1,trainer-reset-link:` |
+| `GET` | `/trainer/reset-password` | `trainer.password.form` | None | None |
+| `POST` | `/trainer/reset-password` | `trainer.password.update` | None | `throttle:10,1,trainer-reset-submit:` |
+| `GET` | `/trainer` | `trainer.dashboard` | `TrainerAuth` (`trainer` guard) | None |
+| `GET` | `/trainer/courses/{course}` | `trainer.courses.show` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/courses/{course}/requests/{student}` | `trainer.requests.decide` | `TrainerAuth` (`trainer` guard) | None |
+| `GET` | `/trainer/profile` | `trainer.profile.edit` | `TrainerAuth` (`trainer` guard) | None |
+| `PATCH` | `/trainer/profile` | `trainer.profile.update` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/profile/password` | `trainer.profile.password` | `TrainerAuth` (`trainer` guard) | `throttle:8,1,trainer-profile-password:` |
+| `POST` | `/trainer/logout` | `trainer.logout` | `TrainerAuth` (`trainer` guard) | None |
+
+## Admin
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/dashboard/login` | `admin.login` | None | None |
+| `POST` | `/dashboard/do-login` | `admin.doLogin` | None | None |
+| `GET` | `/dashboard` | `admin.home` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/logout` | `admin.logout` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/profile` | `admin.profile.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/profile` | `admin.profile.update` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/profile/password` | `admin.profile.password` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/cats` | `admin.cats.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/cats/create` | `admin.cats.create` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/cats/edit/{id}` | `admin.cats.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/cats/store` | `admin.cats.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/cats/delete/{id}` | `admin.cats.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/cats/update` | `admin.cats.update` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/trainers` | `admin.trainers.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/trainers/create` | `admin.trainers.create` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/trainers/edit/{id}` | `admin.trainers.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/trainers/store` | `admin.trainers.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/trainers/delete/{id}` | `admin.trainers.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/trainers/update` | `admin.trainers.update` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/courses` | `admin.courses.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/courses/create` | `admin.courses.create` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/courses/edit/{id}` | `admin.courses.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/courses/store` | `admin.courses.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/courses/delete/{id}` | `admin.courses.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/courses/update` | `admin.courses.update` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/students` | `admin.students.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/students/create` | `admin.students.create` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/students/edit/{id}` | `admin.students.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/store` | `admin.students.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/delete/{id}` | `admin.students.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/update` | `admin.students.update` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/students/showCourses/{id}` | `admin.students.showCourses` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/courses/{c_id}/approve` | `admin.students.approveCourses` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/courses/{c_id}/reject` | `admin.students.rejectCourses` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/students/{id}/addCourse` | `admin.students.addCourse` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/addCourse` | `admin.students.storeCourse` | `AdminAuth:admin` | None |
+
+## API
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/api/user` | None | `auth:sanctum` | `throttle:api` |
+
+## Route notes
+
+- `public-newsletter` and `public-contact` each allow 5 requests per minute per IP; `public-enroll` allows 10. `student-password-email` allows 6 per minute per IP and 3 per minute per lowercased input address. See [`RouteServiceProvider`](../app/Providers/RouteServiceProvider.php).
+- Student and admin login count failed attempts inside their controllers. Trainer login has a route throttle as listed and also counts failed attempts inside its controller.
+- Trainer course/student path parameters require positive decimal IDs up to 18 digits. The trainer reset token path accepts exactly 64 lowercase hexadecimal characters and redirects to the separate, token-free form path.
+- `/api/user` returns the authenticated request user; the repository does not define catalog or enrolment API routes.
