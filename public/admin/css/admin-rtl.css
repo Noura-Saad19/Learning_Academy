@@ -33,3 +33,40 @@
   border-bottom-left-radius: 14px;
 }
 
+.form-side {
+  border-right: 1px solid var(--line);
+  border-top-left-radius: 15px;
+  border-bottom-left-radius: 15px;
+}
+
+@media (max-width: 1099px) {
+  .form-side {
+    border-right: 0;
+    border-radius: 0 15px 15px 0;
+  }
+
+}
+
+@media (max-width: 900px) {
+  .admin-sidebar {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .admin-topbar .topbar-user {
+    margin-right: auto;
+  }
+
+}
+
+@media (max-width: 640px) {
+  .mini-table td.cell-person {
+    padding-left: 84px;
+  }
+
+  .mini-table td:last-child {
+    left: 0;
+  }
+
+}
+
