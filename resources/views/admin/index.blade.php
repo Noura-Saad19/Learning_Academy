@@ -91,7 +91,7 @@
             </span>
             <div>
                 <h2>Pending enrollment requests</h2>
-                <p>{{ $pending_requests_count }} of {{ $requests_count }} {{ \Illuminate\Support\Str::plural('request', $requests_count) }} still need an answer. Approving one gives the student the course straight away.</p>
+                <p>{{ $pending_requests_count }} of {{ $requests_count }} {{ \Illuminate\Support\Str::plural('request', $requests_count) }} are still waiting for an answer. Approving one records the decision and emails the student; the schedule is confirmed with them afterwards.</p>
             </div>
         </div>
 
