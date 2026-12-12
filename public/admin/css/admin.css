@@ -1729,19 +1729,16 @@ body.admin-body {
     }
 }
 
-/* Search button on the list filter bars: a magnifier instead of the word. */
+/* Search button on the list filter bars: the word, sized to it so the field
+   keeps the free space and the row stays on one line in either direction. */
 .filter-bar .btn-search {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    padding: 0;
+    width: auto;
+    padding: 0 14px;
+    white-space: nowrap;
     align-self: stretch;
-}
-
-.filter-bar .btn-search svg {
-    width: 16px;
-    height: 16px;
 }
 
 /* ---------- column filters on the list screens ---------- */
