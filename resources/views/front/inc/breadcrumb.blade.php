@@ -31,7 +31,18 @@
                 <div class="breadcrumb_iner text-center">
                     <div class="breadcrumb_iner_item">
                         <h2>{{ $heading ?? '' }}</h2>
-                        <p>@foreach($crumbs as $crumb)@if(!$loop->first)<span>/</span>@endif@if($loop->last)<span aria-current="page">{{ $crumb['label'] }}</span>@elseif(!empty($crumb['url']))<a href="{{ $crumb['url'] }}">{{ $crumb['label'] }}</a>@else{{ $crumb['label'] }}@endif@endforeach</p>
+                        <p>
+                            @foreach($crumbs as $crumb)
+                                @if(!$loop->first)<span>/</span>@endif
+                                @if($loop->last)
+                                    <span aria-current="page">{{ $crumb['label'] }}</span>
+                                @elseif(!empty($crumb['url']))
+                                    <a href="{{ $crumb['url'] }}">{{ $crumb['label'] }}</a>
+                                @else
+                                    {{ $crumb['label'] }}
+                                @endif
+                            @endforeach
+                        </p>
                     </div>
                 </div>
             </div>
