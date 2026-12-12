@@ -8,6 +8,7 @@ use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\ListPage;
 use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,8 +42,9 @@ class StudentController extends Controller
 
         $scope = clone $query;
         $data['search'] = ListSearch::term($request);
-        $data['students'] = ListSearch::apply($query, $data['search'], ['name', 'email', 'speciality'])->get();
-        $data['scopeCount'] = $data['search'] === '' ? $data['students']->count() : $scope->count();
+        $data['students'] = ListSearch::apply($query, $data['search'], ['name', 'email', 'speciality'])
+            ->paginate(ListPage::SIZE)->withQueryString();
+        $data['scopeCount'] = $data['search'] === '' ? $data['students']->total() : $scope->count();
         $data['pending_only'] = $request->boolean('pending');
 
         $data['filters'] = [

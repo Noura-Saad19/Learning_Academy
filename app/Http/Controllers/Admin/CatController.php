@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -27,7 +28,7 @@ class CatController extends Controller
             $query->doesntHave('courses');
         }
 
-        $cats = ListSearch::apply($query, $search, ['name'])->get();
+        $cats = ListSearch::apply($query, $search, ['name'])->paginate(ListPage::SIZE)->withQueryString();
 
         $filters = [
             [
