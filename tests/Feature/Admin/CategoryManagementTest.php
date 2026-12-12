@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Category;
+use App\Models\Course;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -105,5 +106,36 @@ class CategoryManagementTest extends TestCase
 
         $response->assertRedirect(route('admin.cats.index'));
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+    }
+
+    public function test_a_category_that_still_has_courses_is_not_deleted(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create(['name' => 'English']);
+        Course::factory()->create(['category_id' => $category->id]);
+
+        $response = $this->followingRedirects()
+            ->from(route('admin.cats.index'))
+            ->post(route('admin.cats.delete', $category->id));
+
+        $response->assertOk();
+        $response->assertSee('English still has 1 course. Move it to another category first, then delete the category.');
+        $response->assertDontSee('SQLSTATE');
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+    }
+
+    public function test_the_refusal_counts_every_course_in_the_category(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create(['name' => 'English']);
+        Course::factory()->count(6)->create(['category_id' => $category->id]);
+
+        $response = $this->followingRedirects()
+            ->from(route('admin.cats.index'))
+            ->post(route('admin.cats.delete', $category->id));
+
+        $response->assertOk();
+        $response->assertSee('English still has 6 courses. Move them to another category first, then delete the category.');
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
     }
 }
