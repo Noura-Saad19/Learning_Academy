@@ -60,12 +60,12 @@ class DashboardTest extends TestCase
         $this->get(route('admin.home'))->assertViewHas('pending_requests_count', 0);
     }
 
-    public function test_the_pending_card_links_to_the_students_waiting_for_an_answer(): void
+    public function test_the_pending_card_links_to_the_requests_queue(): void
     {
         $this->signInAsAdmin();
 
         $this->get(route('admin.home'))
-            ->assertSee(route('admin.students.index', ['pending' => 1]));
+            ->assertSee(route('admin.requests.index'), false);
     }
 
     public function test_the_pending_banner_says_what_approving_does(): void
