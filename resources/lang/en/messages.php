@@ -44,6 +44,7 @@ return [
     ],
 
     'profile' => [
+        'email_changed_verify' => 'Your email address has been changed. We sent a confirmation link to the new address; open it to use your account again.',
         'saved' => 'Your details have been saved.',
         'password_changed' => 'Your password has been changed.',
         'current_password_wrong' => 'That is not your current password.',
