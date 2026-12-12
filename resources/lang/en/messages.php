@@ -23,6 +23,7 @@ return [
         'verification_sent' => 'We sent a verification link to :email.',
         'verification_resent' => 'If that address still needs verifying, we sent a new link.',
         'link_mismatch' => 'This verification link does not belong to that account.',
+        'password_changed_session' => 'Your password was changed, so this session was signed out. Log in with the new password.',
     ],
 
     'front' => [
