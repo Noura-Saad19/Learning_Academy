@@ -57,11 +57,17 @@
 
                 <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>
                 <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
+                <td data-label="{{ __('common.status_label') }}">
+                    @if($course->archived_at)
+                        {{-- archived is not deleted: the course is still here, off the site --}}
+                        <span class="badge bg-secondary">{{ __('common.archived') }}</span>
+                    @else
+                        <span class="badge bg-success">{{ __('common.active') }}</span>
+                    @endif
+                </td>
                 <td data-label="{{ __('common.actions') }}" class="actions-cell">
                     <div class="action-group">
                     @if($course->archived_at)
-                        {{-- archived is not deleted: the course is still here, off the site --}}
-                        <span class="badge bg-secondary">{{ __('admin.badges.archived') }}</span>
                         <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>
