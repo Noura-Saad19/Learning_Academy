@@ -42,15 +42,19 @@
                     <h4 class="mt-5 mb-3">Need a new link?</h4>
                     <form method="post" action="{{route('student.verification.send')}}">
                         @csrf
+                        <p class="small text-muted">All fields are required.</p>
                         <div class="form-group">
-                            <label for="email">Email address</label>
+                            <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" name="email" type="email"
-                                   value="{{old('email', $student->email ?? '')}}" required>
+                                   value="{{old('email', $student->email ?? '')}}"
+                                   maxlength="191" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">
-                            <label for="password">Password</label>
-                            <input class="form-control" id="password" name="password" type="password" required>
-                            <small class="form-text text-muted">We ask for it so nobody can flood your inbox.</small>
+                            <label for="password">Password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input class="form-control" id="password" name="password" type="password"
+                                   autocomplete="current-password" aria-required="true" required
+                                   aria-describedby="password-help">
+                            <small id="password-help" class="form-text text-muted">We ask for it so nobody can flood your inbox.</small>
                         </div>
                         <button type="submit" class="btn_1 mt-3">Send a new link</button>
                     </form>
