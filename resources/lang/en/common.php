@@ -88,6 +88,7 @@ return [
     'extra' => [
         'remove' => 'Remove',
         'showing' => 'Showing :from to :to of :total',
+        'pagination' => 'Pages',
         'page_of' => 'Page :page of :pages',
     ],
 ];

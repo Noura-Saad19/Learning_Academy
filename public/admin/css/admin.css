@@ -1271,6 +1271,19 @@ body.admin-body {
     font-weight: 500;
 }
 
+/* On a phone the count sits above the buttons instead of squeezing the page
+   number between them. */
+@media (max-width: 640px) {
+    .pager {
+        padding: 12px 14px;
+    }
+
+    .pager-links {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+
 /* ---------- smaller screens ---------- */
 
 @media (max-width: 1200px) {
