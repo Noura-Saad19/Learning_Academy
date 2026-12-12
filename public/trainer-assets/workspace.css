@@ -16,7 +16,9 @@ body { margin: 0; background: var(--page); color: var(--ink); font-size: 1rem; l
 a { color: var(--blue); }
 button, input { font: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 3px solid #ce8109; outline-offset: 3px; }
+/* Focus: a blue ring that belongs to this palette, clear on the white cards
+   and on the navy bar alike. */
+:focus-visible { outline: 3px solid #2f6fd0; outline-offset: 2px; }
 p, h1, h2, h3 { margin: 0; overflow-wrap: anywhere; }
 h1, h2, h3 { line-height: 1.2; }
 h1 { font-size: clamp(1.85rem, 4vw, 2.85rem); letter-spacing: -.045em; }
@@ -89,6 +91,8 @@ h3 { font-size: 1rem; }
 .form-stack label { margin: 10px 0 4px; font-size: .9rem; font-weight: 700; }
 .form-stack input { width: 100%; border: 1px solid #aebcd0; border-radius: 8px; background: var(--white); color: var(--ink); padding: 9px 11px; min-height: 44px; }
 .form-stack input[aria-invalid] { border-color: #a12d31; }
+.form-stack input:focus-visible { border-color: #2f6fd0; }
+.form-stack .req { color: #a12d31; font-weight: 700; margin-inline-start: 2px; }
 .form-stack .field-error { color: #7c2630; font-size: .84rem; font-weight: 650; margin: 5px 0 0; }
 .form-stack .button { width: fit-content; margin-top: 16px; }
 .auth-card .button { width: 100%; }

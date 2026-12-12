@@ -99,6 +99,36 @@ return [
     ],
 
 
+    /*
+     * The student's own account: the name and the address the academy writes
+     * to, and the password.
+     */
+    'profile' => [
+        'heading' => 'My Profile',
+        'crumb' => 'My Profile',
+        'meta_description' => 'Your name, email address and password on your Learning Academy student account.',
+        'student_role' => 'Student',
+        'joined' => 'Joined :date',
+        'email_confirmed' => 'Email confirmed',
+        'email_unconfirmed' => 'Email not confirmed',
+        'your_details' => 'Your details',
+        'details_hint' => 'The name and the address the academy uses to reach you.',
+        'name' => 'Name',
+        'name_hint' => 'The name on your reviews and in the academy\'s emails to you.',
+        'email' => 'Email address',
+        'email_hint' => 'If you change it, we send a new confirmation link, and your enrollments stay closed until you open it.',
+        'speciality' => 'Speciality',
+        'speciality_hint' => 'Optional. For example: accountant or web designer.',
+        'save_details' => 'Save details',
+        'change_password' => 'Change password',
+        'password_note' => 'Changing your password signs you out on any other device.',
+        'current_password' => 'Current password',
+        'new_password' => 'New password',
+        'confirm_password' => 'Confirm new password',
+        'password_help' => 'At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+        'update_password' => 'Change password',
+    ],
+
     'forgot' => [
         'heading' => 'Forgot Your Password',
         'title' => 'Set a new password',
