@@ -43,7 +43,7 @@
         </div>
     @else
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle table-stack">
                 <thead>
                 <tr>
                     <th scope="col">#</th>
@@ -57,10 +57,10 @@
                 @foreach($students as $student)
                     <tr>
                         <th scope="row">{{$loop->iteration}}</th>
-                        <td>{{$student->name}}</td>
-                        <td>{{$student->email}}</td>
-                        <td>{{$student->speciality}}</td>
-                        <td class="actions-cell text-end">
+                        <td data-label="Name">{{$student->name}}</td>
+                        <td data-label="Email">{{$student->email}}</td>
+                        <td data-label="Speciality">{{$student->speciality}}</td>
+                        <td data-label="Actions" class="actions-cell text-end">
                             <div class="action-group">
                                 <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
                                 <form method="POST" action="{{route('admin.students.delete',$student->id)}}">
