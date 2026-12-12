@@ -45,6 +45,8 @@ return [
         'cancelled' => 'Your request was cancelled.',
         'cancelled_course' => 'Your request for :course was cancelled.',
         'account_closed' => 'This account has been closed by the academy, so it cannot ask for a new place. Please contact the academy.',
+        'throttled' => 'You have asked for a place a few times already. Please wait :seconds seconds and try again.',
+        'throttled_one' => 'You have asked for a place a few times already. Please wait a second and try again.',
     ],
 
     'profile' => [

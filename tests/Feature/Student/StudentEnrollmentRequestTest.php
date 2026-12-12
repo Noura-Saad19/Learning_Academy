@@ -181,9 +181,19 @@ class StudentEnrollmentRequestTest extends TestCase
                 ->post(route('student.enrollments.request', $course->id));
         }
 
+        // the eleventh ask is answered on the course page, in the sentence a
+        // student reads, not with the one written for a stranger's connection
         $this->actingAs($student, 'student')
+            ->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('student.enrollments.request', $course->id))
-            ->assertStatus(429);
+            ->assertRedirect(route('front.show', [$course->category_id, $course->id]));
+
+        $errors = session('errors');
+        $this->assertTrue($errors->has('enrollment'), 'the refusal is shown beside the request');
+        $this->assertStringStartsWith(
+            'You have asked for a place a few times already.',
+            $errors->first('enrollment')
+        );
 
         // nothing was written by the eleventh ask
         $this->assertDatabaseCount('course_student', 1);
