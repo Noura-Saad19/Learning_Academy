@@ -3,14 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
+use App\Services\DecideEnrollment;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -205,22 +204,14 @@ class StudentController extends Controller
         return view('admin.students.showCourses')->with($data);
     }
 
-    public function approveCourses($id, $c_id)
+    public function approveCourses($id, $c_id, DecideEnrollment $decisions)
     {
-        $changed = $this->recordDecision($id, $c_id, 'approve');
-
-        return back()->with('status', $changed
-            ? 'Request approved and the student has been emailed.'
-            : 'That request was already approved, so nothing changed.');
+        return $this->decide($decisions, $id, $c_id, 'approve');
     }
 
-    public function rejectCourses($id, $c_id)
+    public function rejectCourses($id, $c_id, DecideEnrollment $decisions)
     {
-        $changed = $this->recordDecision($id, $c_id, 'reject');
-
-        return back()->with('status', $changed
-            ? 'Request rejected and the student has been emailed.'
-            : 'That request was already rejected, so nothing changed.');
+        return $this->decide($decisions, $id, $c_id, 'reject');
     }
 
     public function addCourse($id)
@@ -231,7 +222,7 @@ class StudentController extends Controller
         return view('admin.students.addCourse')->with($data);
     }
 
-    public function storeCourse($id, Request $request)
+    public function storeCourse($id, Request $request, DecideEnrollment $decisions)
     {
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id'
@@ -262,11 +253,15 @@ class StudentController extends Controller
             // through the same path the queue uses, which emails the student
             // and leaves a date on the change. Writing the row here instead
             // used to approve a pending or rejected request in silence.
-            $changed = $this->recordDecision($id, $course_id, 'approve');
+            $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
 
-            $status = $changed
-                ? 'Course approved and the student has been emailed.'
-                : 'The student already has this course, so nothing changed.';
+            if ($result === DecideEnrollment::UNCHANGED) {
+                $status = 'The student already has this course, so nothing changed.';
+            } elseif ($result === DecideEnrollment::DELIVERY_FAILED) {
+                $status = 'Course approved, but the confirmation email could not be sent.';
+            } else {
+                $status = 'Course approved and the student has been emailed.';
+            }
         } else {
             DB::table('course_student')->insert([
                 'student_id' => $id,
@@ -283,36 +278,31 @@ class StudentController extends Controller
     }
 
     /**
-     * Record the decision on a request and tell the student about it. A
-     * request that already has this status is left alone, so clicking approve
-     * twice does not send the student a second email.
-     *
-     * Returns whether anything changed.
+     * Record the decision on a request and tell the student about it. The
+     * decision itself is DecideEnrollment's, which the trainer workspace uses
+     * too, so both routes answer a request the same way: a request that
+     * already has this status is left alone and no second email goes out.
      */
-    private function recordDecision($student_id, $course_id, $status): bool
+    private function decide(DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
-        $current = DB::table('course_student')->where('student_id', $student_id)
-            ->where('course_id', $course_id)->value('status');
-
-        if ($current === null || $current === $status) {
-            return false;
+        if (! ctype_digit((string) $studentId) || ! ctype_digit((string) $courseId)) {
+            return back();
         }
 
-        DB::table('course_student')->where('student_id', $student_id)
-            ->where('course_id', $course_id)->update([
-                'status' => $status,
-                // the date the decision was taken, so the row shows when it
-                // changed and not only when it was first asked for
-                'updated_at' => now(),
-            ]);
+        $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
 
-        $student = Student::find($student_id);
-        $course = Course::find($course_id);
-
-        if ($student !== null && $course !== null) {
-            Mail::to($student->email)->send(new EnrollmentDecision($student, $course, $status));
+        if ($result === DecideEnrollment::DELIVERY_FAILED) {
+            return back()->with('error', 'The decision was saved, but the confirmation email could not be sent.');
         }
 
-        return true;
+        if ($result === DecideEnrollment::UNCHANGED) {
+            return back()->with('status', $status === 'approve'
+                ? 'That request was already approved, so nothing changed.'
+                : 'That request was already rejected, so nothing changed.');
+        }
+
+        return back()->with('status', $status === 'approve'
+            ? 'Request approved and the student has been emailed.'
+            : 'Request rejected and the student has been emailed.');
     }
 }
