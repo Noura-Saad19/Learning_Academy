@@ -95,6 +95,12 @@ Route::middleware('AdminAuth:admin')->group(function () {
     Route::post('/dashboard/courses/delete/{id}', [CourseController::class, 'delete'])->name('admin.courses.delete');
     Route::post('/dashboard/courses/update', [CourseController::class, 'update'])->name('admin.courses.update');
 
+    // Archiving takes a course off the public site and keeps its history. It is
+    // the reversible answer for a course that cannot be deleted because it has
+    // enrolments, so it is a POST like every other change of state.
+    Route::post('/dashboard/courses/{id}/archive', [CourseController::class, 'archive'])->name('admin.courses.archive');
+    Route::post('/dashboard/courses/{id}/unarchive', [CourseController::class, 'unarchive'])->name('admin.courses.unarchive');
+
     Route::get('/dashboard/requests', [EnrollmentRequestController::class, 'index'])->name('admin.requests.index');
 
     Route::get('/dashboard/students', [StudentController::class, 'index'])->name('admin.students.index');
@@ -105,8 +111,15 @@ Route::middleware('AdminAuth:admin')->group(function () {
     Route::post('/dashboard/students/update', [StudentController::class, 'update'])->name('admin.students.update');
     Route::get('/dashboard/students/showCourses/{id}', [StudentController::class, 'showCourses'])->name('admin.students.showCourses');
 
+    Route::post('/dashboard/students/{id}/archive', [StudentController::class, 'archive'])->name('admin.students.archive');
+    Route::post('/dashboard/students/{id}/unarchive', [StudentController::class, 'unarchive'])->name('admin.students.unarchive');
+
     Route::post('/dashboard/students/{id}/courses/{c_id}/approve', [StudentController::class, 'approveCourses'])->name('admin.students.approveCourses');
     Route::post('/dashboard/students/{id}/courses/{c_id}/reject', [StudentController::class, 'rejectCourses'])->name('admin.students.rejectCourses');
+
+    // Take one student off one course. The enrolment row goes and the removal
+    // is recorded, which is what makes it traceable afterwards.
+    Route::post('/dashboard/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('admin.students.removeCourse');
 
     Route::get('/dashboard/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('admin.students.addCourse');
     Route::post('/dashboard/students/{id}/addCourse', [StudentController::class, 'storeCourse'])->name('admin.students.storeCourse');

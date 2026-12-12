@@ -13,8 +13,13 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $data['students_count'] = Student::count();
-        $data['courses_count'] = Course::count();
+        // The headline numbers are the records the academy is working with. An
+        // archived course or student is not deleted, so it is counted
+        // separately and shown on the page instead of quietly disappearing.
+        $data['students_count'] = Student::active()->count();
+        $data['courses_count'] = Course::active()->count();
+        $data['archived_students_count'] = Student::archived()->count();
+        $data['archived_courses_count'] = Course::archived()->count();
         $data['trainers_count'] = Trainer::count();
         $data['categories_count'] = Category::count();
 
@@ -34,21 +39,27 @@ class HomeController extends Controller
                 'course_student.student_id',
                 'students.name as student_name',
                 'students.email as student_email',
-                'courses.name as course_name'
+                'students.archived_at as student_archived_at',
+                'courses.name as course_name',
+                'courses.archived_at as course_archived_at'
             )
             ->orderByDesc('course_student.created_at')
             ->orderByDesc('course_student.id')
             ->limit(6)
             ->get();
 
-        $data['courses_by_category'] = Category::withCount('courses')
+        $data['courses_by_category'] = Category::withCount(['courses' => function ($query) {
+            // the same rule as the headline count: an archived course is off
+            // the catalogue, so it does not sit in a category's total
+            $query->whereNull('archived_at');
+        }])
             ->orderByDesc('courses_count')
             ->orderBy('name')
             ->get();
 
         $data['latest_students'] = Student::orderByDesc('id')
             ->limit(5)
-            ->get(['id', 'name', 'email', 'speciality', 'created_at']);
+            ->get(['id', 'name', 'email', 'speciality', 'created_at', 'archived_at']);
 
         $data['admin_name'] = auth('admin')->user()->username ?? 'Admin';
 

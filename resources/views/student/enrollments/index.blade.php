@@ -59,7 +59,14 @@
                             <tr>
                                 <td>{{$loop->iteration}}</td>
                                 <td>
-                                    <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                                    @if($course->archived_at)
+                                        {{-- the course is off the public site, so there is no page to link to.
+                                             The enrolment itself is history and stays. --}}
+                                        {{$course->name}}
+                                        <span class="badge badge-secondary">No longer offered</span>
+                                    @else
+                                        <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                                    @endif
                                 </td>
                                 <td>{{$course->Category->name}}</td>
                                 <td>{{$course->Trainer->name}}</td>
