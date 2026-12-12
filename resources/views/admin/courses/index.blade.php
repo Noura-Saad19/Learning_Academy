@@ -67,6 +67,9 @@
                     @if($course->capacity !== null)
                         @php($placesLeft = max(0, $course->capacity - $course->approved_count))
                         {{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}
+                    @else
+                        {{-- no capacity set: the course takes everyone, so there is no number to show --}}
+                        <span class="text-muted">&mdash;</span>
                     @endif
                 </td>
                 <td data-label="{{ __('common.status_label') }}">
