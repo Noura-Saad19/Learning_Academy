@@ -28,6 +28,7 @@ class AdminRouteProtectionTest extends TestCase
             'course create form' => ['/dashboard/courses/create'],
             'course edit form' => ['/dashboard/courses/edit/1'],
             'students' => ['/dashboard/students'],
+            'enrolment requests' => ['/dashboard/requests'],
             'student create form' => ['/dashboard/students/create'],
             'student edit form' => ['/dashboard/students/edit/1'],
             'student courses' => ['/dashboard/students/showCourses/1'],
