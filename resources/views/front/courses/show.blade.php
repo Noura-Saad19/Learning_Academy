@@ -58,6 +58,12 @@
                             </li>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
+                                    <p>{{ __('reviews.trainer_rating') }}</p>
+                                    <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$course->trainer_id] ?? null])</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#">
                                     <p>Course Fee </p>
                                     <span>{{$course->formatted_price}}</span>
                                 </a>
@@ -137,5 +143,49 @@
     </section>
     <!--================ End Course Details Area =================-->
 
+    <!--================ Start Course Reviews Area =================-->
+    <section class="course_reviews_area section_padding" id="reviews">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-10">
+                    <div class="section_tittle">
+                        <p>{{ __('reviews.section_eyebrow') }}</p>
+                        <h2>{{ __('reviews.section_heading') }}</h2>
+                    </div>
+
+                    @php($courseRating = $courseRatings[$course->id] ?? null)
+
+                    @if ($courseRating === null)
+                        <div class="course_reviews_empty">
+                            <h4>{{ __('reviews.no_reviews') }}</h4>
+                            <p class="mb-0">{{ __('reviews.no_reviews_hint') }}</p>
+                        </div>
+                    @else
+                        <div class="reviews-summary">
+                            <span class="reviews-summary-score">{{ number_format($courseRating['average'], 1) }}<span class="reviews-summary-outof">/ 5</span></span>
+                            <span class="reviews-summary-meta">
+                                <span class="reviews-summary-stars" role="img"
+                                      aria-label="{{ __('reviews.average_out_of_five', ['average' => number_format($courseRating['average'], 1)]) }}">
+                                    <span aria-hidden="true">{{ \App\Models\Review::starsFor($courseRating['average']) }}</span>
+                                </span>
+                                <p class="reviews-summary-count">
+                                    {{ trans_choice('reviews.review_count', $courseRating['count'], ['count' => $courseRating['count']]) }}
+                                </p>
+                            </span>
+                        </div>
+
+                        <div class="row">
+                            @foreach (($reviews ?? []) as $review)
+                                <div class="col-md-6 mb-4">
+                                    @include('front.courses.partials.review-card', ['review' => $review])
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--================ End Course Reviews Area =================-->
 
 @endsection

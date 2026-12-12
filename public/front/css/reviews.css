@@ -1,0 +1,234 @@
+/*
+ * Course reviews.
+ * Path: public/front/css/reviews.css
+ *
+ * One stylesheet for the three places a rating shows up: the review cards and
+ * the summary at the end of a course page, the rating on a course card in the
+ * catalog and on the homepage, and the trainer's rating in the course sidebar.
+ *
+ * It follows the theme it sits in: navy for what matters, the orange accent on
+ * hover, the same soft grey borders and 10px corners the rest of the site uses.
+ */
+
+/* the reviews section is linked to from a course card, so it must not land
+   under the fixed header */
+#reviews {
+    scroll-margin-top: 96px;
+}
+
+/* the theme centres the short line under a heading inside a narrow centred
+   column; here the heading starts the reviews, so the line sits under its
+   first letter */
+.course_reviews_area .section_tittle {
+    margin-bottom: 50px;
+}
+
+.course_reviews_area .section_tittle h2:after {
+    left: 0;
+    right: auto;
+    margin: 0;
+}
+
+/* the average, once, above the cards */
+.reviews-summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    background: #fff;
+    border: 1px solid #ececf4;
+    border-radius: 10px;
+    padding: 20px 26px;
+    margin-bottom: 30px;
+    box-shadow: 0 1px 2px rgba(12, 46, 96, 0.04);
+}
+
+.reviews-summary-score {
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 700;
+    color: #0c2e60;
+}
+
+.reviews-summary-outof {
+    font-size: 15px;
+    font-weight: 500;
+    color: #8a8a9e;
+    margin-left: 2px;
+}
+
+.reviews-summary-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.reviews-summary-stars {
+    color: #f5a623;
+    letter-spacing: 2px;
+    font-size: 16px;
+}
+
+.reviews-summary-count {
+    margin: 0;
+    color: #6b6b80;
+    font-size: 14px;
+}
+
+/* one review */
+.review-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: 100%;
+    background: #fff;
+    border: 1px solid #ececf4;
+    border-radius: 10px;
+    padding: 24px;
+    box-shadow: 0 1px 2px rgba(12, 46, 96, 0.04);
+}
+
+.review-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.review-avatar {
+    flex: 0 0 46px;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #eef1f9;
+    color: #0c2e60;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: 0.5px;
+}
+
+.review-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.review-who {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.review-name {
+    font-weight: 600;
+    color: #0c2e60;
+}
+
+.review-date {
+    color: #8a8a9e;
+    font-size: 13px;
+}
+
+.review-card-stars {
+    margin-left: auto;
+    color: #f5a623;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+.review-text {
+    margin: 0;
+    color: #4a4a5a;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+/* the rating on a course card, in the catalog and on the homepage */
+.course-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.2;
+    color: #6b6b80;
+    text-decoration: none;
+}
+
+a.course-rating:hover,
+a.course-rating:focus {
+    color: #0c2e60;
+    text-decoration: none;
+}
+
+.course-rating-stars {
+    color: #f5a623;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.course-rating-value {
+    font-weight: 700;
+    color: #0c2e60;
+}
+
+a.course-rating:hover .course-rating-value,
+a.course-rating:focus .course-rating-value {
+    color: #ff663b;
+}
+
+.course-rating-count {
+    color: #8a8a9e;
+}
+
+.course-rating-none {
+    color: #a0a0b2;
+}
+
+/* the trainer's rating, in the course sidebar and on a course card */
+.trainer-rating {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.trainer-rating-stars {
+    color: #f5a623;
+    letter-spacing: 1px;
+}
+
+.trainer-rating-value {
+    font-weight: 600;
+}
+
+.trainer-rating-count,
+.trainer-rating-none {
+    color: #8a8a9e;
+}
+
+/* a course nobody has reviewed yet */
+.course_reviews_empty {
+    border: 1px dashed #e0e0ef;
+    background: #fff;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+@media (max-width: 575px) {
+    .reviews-summary {
+        display: flex;
+        width: 100%;
+        padding: 18px 20px;
+    }
+
+    .reviews-summary-score {
+        font-size: 34px;
+    }
+
+    .review-card {
+        padding: 20px;
+    }
+}
