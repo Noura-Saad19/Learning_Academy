@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
+use App\Models\Course;
 use App\Models\Trainer;
 use App\Services\DecideEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
@@ -75,7 +77,11 @@ class DashboardController extends Controller
         $this->validatePages($request, ['page']);
         // Keep the roster query scoped even if ownership changes between reads.
         $trainer = $this->trainer($request);
-        $ownCourse = $trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])->findOrFail($course);
+        $ownCourse = Course::findOrFail($course);
+
+        // Another trainer's course is not this trainer's to open, and the page
+        // answers "not found" rather than confirming that it exists.
+        abort_unless(Gate::allows('view', $ownCourse), 404);
         $students = ListSearch::apply($this->enrollments($trainer, 'approve')->where('courses.id', $ownCourse->id)
             ->select(['students.id', 'students.name', 'course_student.created_at']), ListSearch::term($request), ['students.name'])
             ->orderBy('students.name')->orderBy('students.id')->paginate(20)->withQueryString();
@@ -106,6 +112,10 @@ class DashboardController extends Controller
             'course' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],
         ]);
+        // A course the trainer does not teach is not one they can answer for,
+        // and saying "not found" keeps the rest of the catalog out of reach.
+        abort_unless(Gate::allows('decide', Course::findOrFail($course)), 404);
+
         $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
 
         $message = [

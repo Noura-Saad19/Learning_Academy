@@ -15,6 +15,8 @@ class TrainerController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Trainer::class);
+
         $search = ListSearch::term($request);
 
         // The specialities the table really holds, so the filter offers answers
@@ -42,11 +44,15 @@ class TrainerController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Trainer::class);
+
         return view('admin.trainers.create');
     }
 
     public function store(Request $request)
     {
+        $this->authorize('create', Trainer::class);
+
         $data = $request->validate([
             'name' => 'required|string|max:50',
             'phone' => 'nullable|string|max:20',
@@ -75,6 +81,8 @@ class TrainerController extends Controller
     public function edit($id)
     {
         $data['trainers'] = Trainer::findOrFail($id);
+        $this->authorize('update', $data['trainers']);
+
         return view('admin.trainers.edit')->with($data);
     }
 
@@ -89,6 +97,8 @@ class TrainerController extends Controller
         ]);
 
         $record = Trainer::findOrFail($request->id);
+        $this->authorize('update', $record);
+
         $oldPhoto = $record->img;
         $newPhoto = null;
 
@@ -119,6 +129,7 @@ class TrainerController extends Controller
     public function delete($id)
     {
         $record = Trainer::findOrFail($id);
+        $this->authorize('delete', $record);
 
         // Their courses belong to someone; the foreign key refuses the delete
         // and the page says how many are in the way instead of showing SQL.

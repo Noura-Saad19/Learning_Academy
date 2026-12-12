@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Student;
 use App\Support\EnrollmentRequests;
 use App\Support\ListFilters;
 use App\Support\ListPage;
@@ -21,6 +22,8 @@ class EnrollmentRequestController extends Controller
      */
     public function index(Request $request)
     {
+        $this->authorize('viewEnrollmentQueue', Student::class);
+
         $status = (string) $request->query('status', 'pending');
 
         if (! in_array($status, ['pending', 'approve', 'reject', 'all'], true)) {
