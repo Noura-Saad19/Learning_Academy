@@ -12,6 +12,9 @@ class EncryptCookies extends Middleware
      * @var array<int, string>
      */
     protected $except = [
-        //
+        // The language the visitor picked. It is not a secret, and it has to be
+        // readable on a request that matches no route, where this middleware
+        // never runs and so could not decrypt it.
+        'locale',
     ];
 }

@@ -31,7 +31,10 @@ class LanguageController extends Controller
             }
         }
 
-        return redirect($this->backTo($request));
+        // The browser keeps the choice too, so a page that matches no route
+        // and starts no session is still answered in the right language.
+        return redirect($this->backTo($request))
+            ->withCookie(cookie()->forever(SetLocale::COOKIE_NAME, $locale));
     }
 
     /**

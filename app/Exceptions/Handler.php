@@ -60,12 +60,17 @@ class Handler extends ExceptionHandler
         // SetLocale does not run and the error page would come back in the
         // default language. The chosen language is in the session, so it is
         // applied here before anything is rendered.
-        if ($request->hasSession() && $request->session()->has(\App\Http\Middleware\SetLocale::SESSION_KEY)) {
-            $locale = $request->session()->get(\App\Http\Middleware\SetLocale::SESSION_KEY);
+        $locale = $request->hasSession()
+            ? $request->session()->get(\App\Http\Middleware\SetLocale::SESSION_KEY)
+            : null;
 
-            if (\App\Http\Middleware\SetLocale::isSupported($locale)) {
-                app()->setLocale($locale);
-            }
+        if (! \App\Http\Middleware\SetLocale::isSupported($locale)) {
+            $locale = $request->cookie(\App\Http\Middleware\SetLocale::COOKIE_NAME);
+        }
+
+        if (\App\Http\Middleware\SetLocale::isSupported($locale)) {
+            app()->setLocale($locale);
+            \Illuminate\Support\Carbon::setLocale($locale);
         }
 
         if ($e instanceof TokenMismatchException) {
