@@ -141,29 +141,28 @@ class ArchivingTest extends TestCase
 
         $course = Course::factory()->create();
         $course->archive();
+        $student = Student::factory()->create(['email_verified_at' => now()]);
 
-        $response = $this->post(route('front.message.enroll'), [
-            'email' => 'newcomer@example.com',
-            'course_id' => $course->id,
-        ]);
+        $response = $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
 
         $response->assertSessionHasErrors('enrollment');
-        $this->assertDatabaseCount('students', 0);
         $this->assertDatabaseCount('course_student', 0);
     }
 
-    public function test_an_archived_student_is_not_enrolled_again(): void
+    public function test_a_closed_account_is_not_enrolled_again(): void
     {
         Mail::fake();
 
         $course = Course::factory()->create();
-        $student = Student::factory()->create(['email' => 'mona@example.com']);
+        $student = Student::factory()->create([
+            'email' => 'mona@example.com',
+            'email_verified_at' => now(),
+        ]);
         $student->archive();
 
-        $response = $this->post(route('front.message.enroll'), [
-            'email' => 'mona@example.com',
-            'course_id' => $course->id,
-        ]);
+        $response = $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
 
         $response->assertSessionHasErrors('enrollment');
         $this->assertDatabaseCount('course_student', 0);

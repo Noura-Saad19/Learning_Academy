@@ -114,6 +114,11 @@ return [
         'speciality' => 'Speciality',
         'enroll' => 'Enroll',
         'request_failed' => 'The request didn\'t go through. Try again.',
+        'request_needs_account' => 'A place on a course is asked for from a student account, so the academy knows who is asking and where to send the answer.',
+        'register_to_enroll' => 'Create an account to request a place',
+        'login_to_enroll' => 'Sign in to request a place',
+        'request_place' => 'Request a place',
+        'my_requests' => 'My requests',
     ],
 
 ];
