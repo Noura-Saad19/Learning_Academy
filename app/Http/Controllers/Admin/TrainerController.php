@@ -10,7 +10,6 @@ use App\Support\ListSearch;
 use App\Support\PhotoUpload;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class TrainerController extends Controller
 {
@@ -71,7 +70,7 @@ class TrainerController extends Controller
             throw $exception;
         }
 
-        return redirect(route('admin.trainers.index'))->with('status', 'Trainer created.');
+        return redirect(route('admin.trainers.index'))->with('status', __('admin.flash.trainers.created'));
     }
 
     public function edit($id)
@@ -113,7 +112,7 @@ class TrainerController extends Controller
             PhotoUpload::delete($oldPhoto, 'trainers');
         }
 
-        return redirect(route('admin.trainers.index'))->with('status', 'Trainer updated.');
+        return redirect(route('admin.trainers.index'))->with('status', __('admin.flash.trainers.updated'));
     }
 
     public function delete($id)
@@ -126,18 +125,15 @@ class TrainerController extends Controller
         $courses = $record->courses()->count();
 
         if ($courses > 0) {
-            return back()->with('error', sprintf(
-                '%s still teaches %d %s. Move %s to another trainer first, then delete the trainer.',
-                $record->name,
-                $courses,
-                Str::plural('course', $courses),
-                $courses === 1 ? 'it' : 'them'
-            ));
+            return back()->with('error', trans_choice('admin.flash.trainers.delete_blocked', $courses, [
+                'name' => $record->name,
+                'count' => $courses,
+            ]));
         }
 
         $record->delete();
         PhotoUpload::delete($record->img, 'trainers');
 
-        return back()->with('status', 'Trainer deleted.');
+        return back()->with('status', __('admin.flash.trainers.deleted'));
     }
 }

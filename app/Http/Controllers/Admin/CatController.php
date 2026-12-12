@@ -9,7 +9,6 @@ use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 class CatController extends Controller
 {
@@ -59,7 +58,7 @@ class CatController extends Controller
         $this->authorize('create', Category::class);
 
         Category::create($request->validated());
-        return redirect(route('admin.cats.index'))->with('status', 'Category created.');
+        return redirect(route('admin.cats.index'))->with('status', __('admin.flash.cats.created'));
     }
     public function edit($id){
 
@@ -77,7 +76,7 @@ class CatController extends Controller
 
         $category->update($request->validated());
 
-        return redirect(route('admin.cats.index'))->with('status', 'Category updated.');
+        return redirect(route('admin.cats.index'))->with('status', __('admin.flash.cats.updated'));
     }
 
     public function delete($id){
@@ -91,17 +90,14 @@ class CatController extends Controller
         $courses = $category->courses()->count();
 
         if ($courses > 0) {
-            return back()->with('error', sprintf(
-                '%s still has %d %s. Move %s to another category first, then delete the category.',
-                $category->name,
-                $courses,
-                Str::plural('course', $courses),
-                $courses === 1 ? 'it' : 'them'
-            ));
+            return back()->with('error', trans_choice('admin.flash.cats.delete_blocked', $courses, [
+                'name' => $category->name,
+                'count' => $courses,
+            ]));
         }
 
         $category->delete();
 
-        return back()->with('status', 'Category deleted.');
+        return back()->with('status', __('admin.flash.cats.deleted'));
     }
 }

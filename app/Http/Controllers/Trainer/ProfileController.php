@@ -63,7 +63,7 @@ class ProfileController extends Controller
             Storage::disk('uploads')->delete('trainers/'.$oldPhoto);
         }
 
-        return redirect()->route('trainer.profile.edit')->with('status', 'Your trainer profile has been saved.');
+        return redirect()->route('trainer.profile.edit')->with('status', __('trainer.flash.profile_saved'));
     }
 
     public function changePassword(ChangePasswordRequest $request)
@@ -91,7 +91,7 @@ class ProfileController extends Controller
         $request->session()->regenerate(true);
         $request->session()->put('trainer.password_fingerprint', TrainerAuth::fingerprint($hash));
 
-        return redirect()->route('trainer.profile.edit')->with('status', 'Password changed. Other trainer sessions were signed out.');
+        return redirect()->route('trainer.profile.edit')->with('status', __('trainer.flash.password_changed'));
     }
 
     private function storePhoto(UploadedFile $photo, int $trainerId): string
