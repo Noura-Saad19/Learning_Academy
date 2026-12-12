@@ -105,8 +105,8 @@ class StudentVerificationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
-            'password' => 'another-secret',
-            'password_confirmation' => 'another-secret',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
         ])->assertRedirect(route('student.verification.notice'));
 
         // Nothing on the row is readable before the address is proven.
@@ -129,21 +129,21 @@ class StudentVerificationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona',
             'email' => 'mona@example.com',
-            'password' => 'first-password',
-            'password_confirmation' => 'first-password',
+            'password' => 'First-Password1',
+            'password_confirmation' => 'First-Password1',
         ]);
 
         $this->post(route('student.doRegister'), [
             'name' => 'Mona',
             'email' => 'mona@example.com',
-            'password' => 'second-password',
-            'password_confirmation' => 'second-password',
+            'password' => 'Second-Password1',
+            'password_confirmation' => 'Second-Password1',
         ]);
 
         $this->assertSame(1, Student::count());
         $student = Student::first();
-        $this->assertFalse(Hash::check('first-password', $student->password));
-        $this->assertTrue(Hash::check('second-password', $student->password));
+        $this->assertFalse(Hash::check('First-Password1', $student->password));
+        $this->assertTrue(Hash::check('Second-Password1', $student->password));
     }
 
     public function test_a_new_link_is_sent_only_when_the_password_matches(): void
