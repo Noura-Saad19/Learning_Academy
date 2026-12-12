@@ -41,10 +41,13 @@
             <div class="form-block">
                 <h2 class="form-block-title">{{ __('admin.trainers.current_image') }}</h2>
 
+                @php($trainerPhotoExists = $trainers->img && is_file(public_path('uploads/trainers/'.$trainers->img)))
                 <div class="image-preview" data-image-preview>
-                    <img src="{{asset('uploads/trainers/'.$trainers->img)}}" alt="{{$trainers->name}}"
-                         data-image-preview-img>
-                    <span class="image-preview-empty" data-image-preview-empty hidden>{{ __('common.no_photo') }}</span>
+                    {{-- the frame keeps its image element for the preview script; a
+                         missing file leaves it empty and shows the words instead --}}
+                    <img src="{{ $trainerPhotoExists ? asset('uploads/trainers/'.$trainers->img) : '' }}"
+                         alt="{{ $trainers->name }}" data-image-preview-img @if(! $trainerPhotoExists) hidden @endif>
+                    <span class="image-preview-empty" data-image-preview-empty @if($trainerPhotoExists) hidden @endif>{{ __('common.no_photo') }}</span>
                 </div>
 
                 <div class="mb-3">
