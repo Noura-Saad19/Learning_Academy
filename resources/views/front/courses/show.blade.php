@@ -52,6 +52,12 @@
                             </li>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
+                                    <p>Taught in</p>
+                                    <span class="color">{{$course->languageLabel()}}</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#">
                                     <p>Course Fee </p>
                                     <span>{{$course->formatted_price}}</span>
                                 </a>

@@ -59,10 +59,20 @@
                     </select>
                 </div>
                 <div class="col-lg-2 mb-2">
+                    <div class="form-select">
+                        <select name="language">
+                            <option value="">All languages</option>
+                            @foreach($languages as $code => $label)
+                                <option value="{{$code}}" @if((string) $code === (string) $language) selected @endif>{{$label}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-2">
                     <button type="submit" class="btn_1 w-100" id="course-search-button">Search</button>
                 </div>
                 <div class="col-12" id="course-clear-filters">
-                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id) hidden @endif href="{{route('front.category', $Categories->id)}}">Clear filters</a>
+                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.category', $Categories->id)}}">Clear filters</a>
                 </div>
             </form>
 
