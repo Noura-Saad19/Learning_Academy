@@ -99,6 +99,7 @@ h3 { font-size: 1rem; }
 .auth-link { display: inline-block; margin-top: 14px; font-size: .85rem; font-weight: 650; }
 .field-hint { font-size: .84rem; margin-top: 4px; }
 .profile-photo { object-fit: cover; border-radius: 9px; margin-block: 4px 8px; }
+.profile-photo:not(img) { display: inline-flex; align-items: center; justify-content: center; width: 76px; height: 76px; background: #eef2fb; color: var(--navy, #14284b); font-weight: 700; font-size: 22px; }
 .notice { background: #e7f5ed; color: #234e36; border: 1px solid #8ebca1; border-radius: 10px; padding: 12px 15px; margin-bottom: 14px; }
 .notice-error { background: #fff0ef; color: #7c2630; border-color: #e8abaf; }
 .notice ul { margin: 4px 0 0; padding-inline-start: 19px; }

@@ -16,9 +16,13 @@
                 <label for="phone">{{ __('trainer.profile.phone') }}</label>
                 <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror placeholder="{{ __('placeholders.phone') }}">
                 <label for="photo">{{ __('trainer.profile.photo') }}</label>
-                @if($trainer->img)
-                    <img class="profile-photo" src="{{ asset('uploads/trainers/'.rawurlencode($trainer->img)) }}" alt="Current profile photo" width="76" height="76">
-                @endif
+                @include('shared.photo', [
+                    'photo' => $trainer->img,
+                    'name' => $trainer->name,
+                    'class' => 'profile-photo',
+                    'width' => 76,
+                    'height' => 76,
+                ])
                 <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-hint" @error('photo') aria-invalid="true" @enderror>
                 <span class="field-hint" id="photo-hint">{{ __('trainer.profile.photo_hint') }}</span>
                 <button type="submit" class="button button-primary">{{ __('trainer.profile.save') }}</button>
