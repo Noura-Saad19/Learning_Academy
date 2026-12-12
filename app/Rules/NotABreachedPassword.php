@@ -2,9 +2,10 @@
 
 namespace App\Rules;
 
+use GuzzleHttp\Exception\TransferException;
 use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use Throwable;
 
 /**
  * Refuses a password that is known to have appeared in a data breach.
@@ -83,7 +84,11 @@ class NotABreachedPassword implements Rule
     {
         try {
             $response = Http::timeout(self::TIMEOUT_SECONDS)
-                ->connectTimeout(self::TIMEOUT_SECONDS)
+                // Laravel 8 has no connectTimeout(); the Guzzle option is how
+                // the connection itself is capped. Calling a method this
+                // version does not have threw, was caught below, and quietly
+                // turned the whole check into a no-op.
+                ->withOptions(['connect_timeout' => self::TIMEOUT_SECONDS])
                 ->withHeaders([
                     // Adds fake entries with a zero count, so the reply cannot
                     // be used to work out which password was asked about.
@@ -91,7 +96,10 @@ class NotABreachedPassword implements Rule
                     'User-Agent' => config('app.name', 'Etrain').' password check',
                 ])
                 ->get(self::RANGE_URL.$prefix);
-        } catch (Throwable $e) {
+        } catch (ConnectionException | TransferException $e) {
+            // Only a transport problem may mean "no answer". Anything else is a
+            // fault in this class and has to surface instead of failing open,
+            // which is how the missing method above stayed invisible.
             return null;
         }
 
