@@ -65,14 +65,16 @@
                         <td data-label="{{ __('admin.students.name') }}">{{$student->name}}</td>
                         <td data-label="{{ __('admin.students.email') }}">{{$student->email}}</td>
                         <td data-label="{{ __('admin.students.speciality') }}">{{$student->speciality}}</td>
+                        <td data-label="{{ __('common.status_label') }}">
+                            @if($student->archived_at)
+                                {{-- archived is not deleted: the student is still here, out of the working lists --}}
+                                <span class="badge bg-secondary">{{ __('common.archived') }}</span>
+                            @else
+                                <span class="badge bg-success">{{ __('common.active') }}</span>
+                            @endif
+                        </td>
                         <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
                             <div class="action-group">
-                                @if($student->archived_at)
-                                    {{-- archived is not deleted: the student is still here, out of the working lists --}}
-                                    <span class="badge bg-secondary">{{ __('common.archived') }}</span>
-                                @else
-                                    <span class="badge bg-success">{{ __('common.active') }}</span>
-                                @endif
                                 <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">{{ __('common.edit') }}</a>
                                 @if($student->archived_at)
                                     <form method="POST" action="{{route('admin.students.unarchive',$student->id)}}" class="d-inline">
