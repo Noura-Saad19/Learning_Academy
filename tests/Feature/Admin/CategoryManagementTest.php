@@ -101,7 +101,7 @@ class CategoryManagementTest extends TestCase
         $this->signInAsAdmin();
         $category = Category::factory()->create();
 
-        $response = $this->from(route('admin.cats.index'))->get(route('admin.cats.delete', $category->id));
+        $response = $this->from(route('admin.cats.index'))->post(route('admin.cats.delete', $category->id));
 
         $response->assertRedirect(route('admin.cats.index'));
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
