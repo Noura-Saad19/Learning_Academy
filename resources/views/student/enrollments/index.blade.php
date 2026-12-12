@@ -45,6 +45,8 @@
                     <a class="btn_1" href="{{route('front.homepage')}}">Browse the courses</a>
                 </div>
             @else
+                <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
+
                 <div class="table-responsive">
                     <table class="table">
                         <thead>
@@ -75,9 +77,15 @@
                                 </td>
                                 <td>
                                     @if($course->pivot->status === 'pending')
+                                        {{-- posted without leaving the page
+                                             (public/front/js/form-ajax.js); the confirm stays
+                                             for a browser without JavaScript --}}
                                         <form method="post"
                                               action="{{route('student.enrollments.cancel', $course->id)}}"
-                                              onsubmit="return confirm('Cancel this request?');">
+                                              onsubmit="return confirm('Cancel this request?');"
+                                              data-ajax-form data-ajax-notice="enrollment-notice"
+                                              data-ajax-remove="tr"
+                                              data-msg-failed="The request wasn&#39;t cancelled. Try again.">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-danger">Cancel request</button>
                                         </form>
@@ -88,6 +96,9 @@
                         </tbody>
                     </table>
                 </div>
+
+                <p id="enrollments-empty" hidden>No requests left. When you ask to enroll in a course it
+                    shows up here.</p>
             @endif
         </div>
     </section>

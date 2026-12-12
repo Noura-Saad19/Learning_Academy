@@ -18,7 +18,10 @@
                     <p class="pb-4">Stay updated with our latest trends Seed heaven so said place winged over given forth fruit.
                     </p>
                     @include('front.inc.errors')
-                    <form action="{{route('front.message.newsletter')}}" method="post">
+                    {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
+                    <form action="{{route('front.message.newsletter')}}" method="post"
+                          data-ajax-form data-ajax-notice="newsletter-notice" data-ajax-reset
+                          data-msg-failed="The subscription didn&#39;t go through. Try again.">
                         @csrf
                         <div class="form-group">
                             <div class="input-group mb-3">
@@ -31,6 +34,7 @@
                             </div>
                         </div>
                     </form>
+                    <p id="newsletter-notice" class="small mb-0" role="status" aria-live="polite"></p>
                     <div class="social_icon">
                         <a href="{{$set->fb}}"> <i class="ti-facebook"></i> </a>
                         <a href="{{$set->twitter}}"> <i class="ti-twitter-alt"></i> </a>
@@ -90,6 +94,8 @@
 <script src="{{asset('front/js/waypoints.min.js')}}"></script>
 <!-- custom js -->
 <script src="{{asset('front/js/custom.js')}}"></script>
+<!-- forms that answer without reloading the page -->
+<script src="{{asset('front/js/form-ajax.js')}}"></script>
 
 @yield('scripts');
 
