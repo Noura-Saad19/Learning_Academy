@@ -276,6 +276,7 @@ class CourseManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('PHP Basics has 1 student enrolled or waiting for an answer, so the course cannot be deleted.');
+        $response->assertSee('Archive it instead');
         $response->assertDontSee('SQLSTATE');
         $this->assertDatabaseHas('courses', ['id' => $course->id]);
         $this->assertDatabaseHas('course_student', ['course_id' => $course->id]);

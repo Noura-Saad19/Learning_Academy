@@ -30,7 +30,9 @@ class CourseFactory extends Factory
             'small_desc' => $this->faker->sentence,
             'desc' => $this->faker->paragraph,
             'price' => $this->faker->numberBetween(1000, 5000),
-            'img' => '11.png',
+            // a name no tracked file carries: a test that deletes a course must
+            // never remove one of the photos the project ships
+            'img' => 'test-course.png',
         ];
     }
 }
