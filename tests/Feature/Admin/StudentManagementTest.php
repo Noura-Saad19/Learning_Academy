@@ -213,4 +213,31 @@ class StudentManagementTest extends TestCase
         $response->assertSessionHasErrors('email');
         $this->assertDatabaseCount('students', 0);
     }
+
+    public function test_the_edit_form_is_filled_with_the_student(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create([
+            'name' => 'Mona Fathy',
+            'email' => 'mona@example.test',
+        ]);
+
+        $response = $this->get(route('admin.students.edit', $student->id));
+
+        $response->assertOk();
+        $response->assertSee('Mona Fathy');
+        $response->assertSee('mona@example.test');
+    }
+
+    public function test_the_add_course_form_offers_every_course(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create();
+        Course::factory()->create(['name' => 'PHP Basics']);
+
+        $response = $this->get(route('admin.students.addCourse', $student->id));
+
+        $response->assertOk();
+        $response->assertSee('PHP Basics');
+    }
 }
