@@ -8,7 +8,8 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">Add New</a>
 
     </div>
-    <table class="table">
+    <div class="table-responsive">
+    <table class="table table-stack">
         <thead>
         <tr>
             <th scope="col">#</th>
@@ -23,28 +24,31 @@
         @foreach($trainers as $trainer)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td>
-                    <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px">
+                <td data-label="Image">
+                    <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
-                <td>{{$trainer->name}}</td>
-                <td>
+                <td data-label="Name">{{$trainer->name}}</td>
+                <td data-label="Phone">
                     @if($trainer->phone !== null)
                         {{$trainer->phone}}
                     @else
                         not exist
                     @endif
                 </td>
-                <td>{{$trainer->speciality}}</td>
-                <td>
+                <td data-label="Speciality">{{$trainer->speciality}}</td>
+                <td data-label="Actions" class="actions-cell">
+                    <div class="action-group">
                     <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">Edit</a>
                     <form method="POST" action="{{route('admin.trainers.delete',$trainer->id)}}" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
+                    </div>
                 </td>
 
             </tr>
         @endforeach
         </tbody>
     </table>
+    </div>
 @endsection
