@@ -10,10 +10,22 @@ use Illuminate\Support\Facades\DB;
 
 class StudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data['students'] = Student::select('id', 'name', 'email', 'speciality')
-            ->orderBy('id', 'DESC')->get();
+        $query = Student::select('id', 'name', 'email', 'speciality')
+            ->orderBy('id', 'DESC');
+
+        // The dashboard links here with ?pending=1 to show only the students
+        // who are still waiting for an answer on one of their requests.
+        if ($request->boolean('pending')) {
+            $query->whereHas('courses', function ($courses) {
+                $courses->where('course_student.status', 'pending');
+            });
+        }
+
+        $data['students'] = $query->get();
+        $data['pending_only'] = $request->boolean('pending');
+
         return view('admin.students.index')->with($data);
     }
 
