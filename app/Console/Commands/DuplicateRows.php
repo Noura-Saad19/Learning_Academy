@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\MergeDuplicateStudents;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -205,19 +206,14 @@ class DuplicateRows extends Command
         return $removed;
     }
 
+    /**
+     * Students are merged by the service the unique-index migration runs, so the
+     * command and the migration cannot disagree about which row stays or what
+     * happens to the reviews the extra rows wrote.
+     */
     private function mergeStudents(): int
     {
-        $removed = 0;
-
-        foreach ($this->groups('students', ['email']) as $group) {
-            foreach ($group['remove'] as $id) {
-                $removed += $this->repointEnrolments('student_id', $id, $group['keep']);
-                DB::table('students')->where('id', $id)->delete();
-                $removed++;
-            }
-        }
-
-        return $removed;
+        return count(app(MergeDuplicateStudents::class)->all());
     }
 
     /**
