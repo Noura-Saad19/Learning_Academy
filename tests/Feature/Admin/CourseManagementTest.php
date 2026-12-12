@@ -60,7 +60,7 @@ class CourseManagementTest extends TestCase
         $this->assertSame($trainer->id, $course->trainer_id);
         $this->assertSame(1500, $course->price);
         $this->assertMatchesRegularExpression('/^\d+\.png$/', $course->img);
-        $this->assertFileExists(base_path('uploads/Courses/'.$course->img));
+        $this->assertFileExists(public_path('uploads/Courses/'.$course->img));
     }
 
     public function test_a_course_needs_the_required_fields(): void
