@@ -30,7 +30,7 @@
 
     <div data-list-part="results" tabindex="-1">
         @if($search !== '')
-            <p class="small">{{ $students->count() }} matching {{ \Illuminate\Support\Str::plural('student', $students->count()) }}</p>
+            <p class="small">{{ $students->total() }} matching {{ \Illuminate\Support\Str::plural('student', $students->total()) }}</p>
         @endif
     @if($students->isEmpty())
         <div class="panel">
@@ -64,7 +64,7 @@
                 <tbody>
                 @foreach($students as $student)
                     <tr>
-                        <th scope="row">{{$loop->iteration}}</th>
+                        <th scope="row">{{ $students->firstItem() + $loop->index }}</th>
                         <td data-label="{{ __('admin.students.name') }}">{{$student->name}}</td>
                         <td data-label="{{ __('admin.students.email') }}">{{$student->email}}</td>
                         <td data-label="{{ __('admin.students.speciality') }}">{{$student->speciality}}</td>
@@ -104,6 +104,9 @@
             </table>
         </div>
     @endif
+
+        @include('admin.inc.pager', ['rows' => $students])
+
     </div>
     </div>
 @endsection

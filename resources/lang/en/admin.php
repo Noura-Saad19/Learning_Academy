@@ -108,10 +108,6 @@ return [
         'approve' => 'Approve',
         'reject' => 'Reject',
         'reject_confirm' => 'Reject this request? The student is emailed the decision.',
-        'pager_showing' => 'Showing :from to :to of :total',
-        'pager_previous' => 'Previous',
-        'pager_next' => 'Next',
-        'pager_page' => 'Page :page of :last',
     ],
 
     // The four lists, and the forms behind them.

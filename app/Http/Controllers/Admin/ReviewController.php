@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Review;
 use App\Support\ListFilters;
 use App\Support\ReviewQueue;
+use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -81,7 +82,7 @@ class ReviewController extends Controller
         $query = ListFilters::equals($query, 'reviews.rating', $rating);
         $query = ListFilters::equals($query, 'reviews.course_id', $course);
 
-        $data['reviews'] = $query->paginate(15)->withQueryString();
+        $data['reviews'] = $query->paginate(ListPage::SIZE)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
 

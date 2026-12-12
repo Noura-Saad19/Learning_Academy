@@ -85,6 +85,7 @@ return [
     'extra' => [
         'remove' => 'إزالة',
         'showing' => 'عرض :from إلى :to من :total',
+        'pagination' => 'الصفحات',
         'page_of' => 'صفحة :page من :pages',
     ],
 ];
