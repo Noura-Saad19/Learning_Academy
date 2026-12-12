@@ -14,8 +14,11 @@ class Authenticate extends Middleware
      */
     protected function redirectTo($request)
     {
+        // This application has no "login" route: the two areas have their own.
         if (! $request->expectsJson()) {
-            return route('login');
+            return $request->is('dashboard', 'dashboard/*')
+                ? route('admin.login')
+                : route('student.login');
         }
     }
 }
