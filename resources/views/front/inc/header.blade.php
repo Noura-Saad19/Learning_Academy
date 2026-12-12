@@ -62,6 +62,13 @@
                             <li class="nav-item">
                                 <a class="nav-link" href="{{route('front.contact')}}">Contact</a>
                             </li>
+                            <li class="nav-item">
+                                @if(auth()->guard('student')->check())
+                                    <a class="nav-link" href="{{route('student.enrollments')}}">My Enrollments</a>
+                                @else
+                                    <a class="nav-link" href="{{route('student.login')}}">Student Login</a>
+                                @endif
+                            </li>
 
                         </ul>
                     </div>
