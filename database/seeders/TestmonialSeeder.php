@@ -15,7 +15,7 @@ class TestmonialSeeder extends Seeder
     public function run()
     {
         Testmonial::create([
-            'name' => 'Ahmed Ali',
+            'name' => 'Chris Dawson',
             'spec' => 'Frontend Web Developer ',
             'desc' => 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,
             when an unknown printer took a galley of type and scrambled it to make a type specimen book.
@@ -25,7 +25,7 @@ class TestmonialSeeder extends Seeder
 
         ]);
         Testmonial::create([
-            'name' => 'Ahmed Ashraf',
+            'name' => 'Mark Sullivan',
             'spec' => 'Backend Web Developer ',
             'desc' => 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,
              when an unknown printer took a galley of type and scrambled it to make a type specimen book.
@@ -35,7 +35,7 @@ class TestmonialSeeder extends Seeder
 
         ]);
         Testmonial::create([
-            'name' => 'Osama Amgad',
+            'name' => 'David Nolan',
             'spec' => 'Doctor',
             'desc' => 'Lorem Ipsum has been the industrys standard dummy text ever since the 1500s,
             when an unknown printer took a galley of type and scrambled it to make a type specimen book.
