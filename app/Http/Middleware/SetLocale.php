@@ -24,6 +24,13 @@ class SetLocale
     public const SESSION_KEY = 'locale';
 
     /**
+     * The same choice, kept on the browser as well, because a request that
+     * matches no route never starts a session and still has to know which
+     * language to answer in.
+     */
+    public const COOKIE_NAME = 'locale';
+
+    /**
      * The languages the site is translated into. Anything else is refused, so
      * a hand-edited URL cannot point the translator at a folder that is not
      * there.
@@ -55,6 +62,12 @@ class SetLocale
 
         if (self::isSupported($session)) {
             return $session;
+        }
+
+        $cookie = $request->cookie(self::COOKIE_NAME);
+
+        if (self::isSupported($cookie)) {
+            return $cookie;
         }
 
         foreach (self::GUARDS as $guard) {
