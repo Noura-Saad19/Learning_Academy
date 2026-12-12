@@ -16,12 +16,16 @@ class CourseManagementTest extends TestCase
     public function test_the_course_list_shows_every_course(): void
     {
         $this->signInAsAdmin();
-        Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
 
         $response = $this->get(route('admin.courses.index'));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
+
+        // the row links to the course page, which needs the category id: the
+        // list query has to select it, or building the URL throws
+        $response->assertSee(route('front.show', [$course->category_id, $course->id]), false);
     }
 
     public function test_the_create_form_offers_the_categories_and_trainers(): void
