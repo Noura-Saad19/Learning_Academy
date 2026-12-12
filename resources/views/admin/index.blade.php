@@ -157,7 +157,7 @@
                                     @endif
                                 </td>
                                 <td class="cell-muted">{{ \Illuminate\Support\Carbon::parse($request->created_at)->translatedFormat('d M') }}</td>
-                                <td><span class="status status-{{ $request->status }}">{{ $statusLabels[$request->status] ?? ucfirst($request->status) }}</span></td>
+                                <td><span class="academy-status academy-status--{{ $request->status }}">{{ $statusLabels[$request->status] ?? ucfirst($request->status) }}</span></td>
                             </tr>
                         @endforeach
                         </tbody>
