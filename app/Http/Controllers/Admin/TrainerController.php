@@ -32,8 +32,6 @@ class TrainerController extends Controller
             'phone' => 'nullable|string|max:20',
             'speciality' => 'required|string|max:50',
             'img' => 'required|image|mimes:jpg,jpeg,png',
-        ], [], [
-            'img' => 'image',
         ]);
 
         $photo = null;
@@ -68,8 +66,6 @@ class TrainerController extends Controller
             'speciality' => 'required|string|max:50',
             'img' => 'nullable|image|mimes:jpg,jpeg,png',
 
-        ], [], [
-            'img' => 'image',
         ]);
 
         $record = Trainer::findOrFail($request->id);

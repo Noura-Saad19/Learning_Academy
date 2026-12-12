@@ -61,7 +61,9 @@ class DecideEnrollment
         // Mail runs after the database transaction, never during a lock or retry.
         [$student, $course] = $details;
         try {
-            Mail::to($student->email)->send(new EnrollmentDecision($student, $course, $status));
+            Mail::to($student->email)
+                ->locale($student->locale ?: config('app.locale'))
+                ->send(new EnrollmentDecision($student, $course, $status));
         } catch (Throwable $exception) {
             report($exception);
 

@@ -1,0 +1,117 @@
+<?php
+
+/*
+ * The public site: header, homepage, contact page, category listing, course
+ * page and footer.
+ */
+
+return [
+
+    'title' => 'Etrain',
+
+    'brand_academy' => 'Learning Academy',
+
+    'meta_description' => 'Learning Academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want.',
+
+    'nav' => [
+        'home' => 'Home',
+        'courses' => 'Courses',
+        'contact' => 'Contact',
+        'my_enrollments' => 'My Enrollments',
+        'student_login' => 'Student Login',
+        'toggle' => 'Toggle navigation',
+        'main' => 'Main menu',
+    ],
+
+    'home' => [
+        'feature_title' => 'Awesome<br>Feature',
+        'steps_title' => 'How it <br> works',
+        'steps_intro' => 'Three steps, and a person at the academy answers every request.',
+        'step_browse' => 'Browse the courses',
+        'step_browse_desc' => 'Each course page shows its category, its trainer and its fee, so you can compare before you ask for a place.',
+        'step_request' => 'Send a request',
+        'step_request_desc' => 'Give us the email the answer should go to, and optionally your name and speciality. One form, and no account needed.',
+        'step_answer' => 'Get the answer by email',
+        'step_answer_desc' => 'The academy approves or declines each request and emails you either way. Approved means you are enrolled on that course.',
+        'feature_intro' => 'Set have great you male grass yielding an yielding first their you\'re have called the abundantly fruit were man',
+        'feature_future' => 'Better Future',
+        'feature_future_desc' => 'Set have great you male grasses yielding yielding first their to called deep abundantly Set have great you male',
+        'feature_trainers' => 'Qualified Trainers',
+        'feature_trainers_desc' => 'Set have great you male grasses yielding yielding first their to called deep abundantly Set have great you male',
+        'feature_jobs' => 'Job Oppurtunity',
+        'feature_jobs_desc' => 'Set have great you male grasses yielding yielding first their to called deep abundantly Set have great you male',
+        'counter_courses' => 'All Courses',
+        'counter_trainers' => 'All Trainers',
+        'counter_students' => 'Verified Students',
+        'courses_eyebrow' => 'just added',
+        'courses_title' => 'Latest Courses',
+        'conducted_by' => 'Conduct by:',
+        'testimonials_eyebrow' => 'testimonials',
+        'testimonials_title' => 'Happy Students',
+    ],
+
+    'footer' => [
+        'about' => 'Learning Academy teaches short professional courses in Giza. Browse the courses, read what each one covers, and request a place on the one you want.',
+        'about_second' => 'But when shot real her hamber her',
+        'newsletter_title' => 'Newsletter',
+        'newsletter_desc' => 'New courses and enrolment dates, straight to your inbox.',
+        'newsletter_email' => 'Email address',
+        'newsletter_subscribe' => 'Subscribe to the newsletter',
+        'newsletter_failed' => 'The subscription didn\'t go through. Try again.',
+        'contact_us' => 'Contact us',
+        'address' => 'Address :',
+        'phone' => 'Phone :',
+        'email' => 'Email :',
+        'rights' => 'All rights reserved',
+        'copyright' => 'Copyright',
+        'template_by' => 'This template is made with',
+    ],
+
+    'contact' => [
+        'heading' => 'Contact us',
+        'crumb_home' => 'Home',
+        'title' => 'Get in Touch',
+        'name' => 'Name',
+        'email' => 'Email address',
+        'subject' => 'Subject',
+        'message' => 'Message',
+        'send' => 'Send Message',
+        'anytime' => 'Send us your query anytime!',
+        'failed' => 'The message didn\'t go through. Try again.',
+        'invalid' => 'Please check the fields marked in red.',
+    ],
+
+    // The category listing, which is also the search page.
+    'courses' => [
+        'heading' => 'Our Courses',
+        'crumb_home' => 'Homepage',
+        'crumb_courses' => 'Courses',
+        'eyebrow' => 'popular courses',
+        'title' => 'Special Courses',
+        'search_placeholder' => 'Search by course name',
+        'all_trainers' => 'All trainers',
+        'all_languages' => 'All languages',
+        'search' => 'Search',
+        'clear_filters' => 'Clear filters',
+        'search_failed' => 'The search didn\'t go through. Try again.',
+        'empty' => 'No course matches these filters yet.',
+        'empty_category' => 'No courses are published in this category yet.',
+        'conducted_by' => 'Conduct by:',
+    ],
+
+    // One course, with the enrolment form beside it.
+    'course' => [
+        'heading' => 'Course Details',
+        'crumb_home' => 'Homepage',
+        'crumb_courses' => 'Courses',
+        'trainer_name' => 'Trainer’s Name',
+        'fee' => 'Course Fee',
+        'taught_in' => 'Taught in',
+        'your_name' => 'Your name',
+        'email' => 'Email address',
+        'speciality' => 'Speciality',
+        'enroll' => 'Enroll',
+        'request_failed' => 'The request didn\'t go through. Try again.',
+    ],
+
+];

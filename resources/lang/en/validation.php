@@ -101,6 +101,12 @@ return [
     'not_regex' => 'The :attribute format is invalid.',
     'numeric' => 'The :attribute must be a number.',
     'password' => 'The password is incorrect.',
+
+    // One sentence for every password rule the registration and the profile
+    // form share, so a rejected password says the same thing as the help text
+    // under the field instead of naming one rule at a time.
+    'password_format' => 'The password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol.',
+
     'present' => 'The :attribute field must be present.',
     'prohibited' => 'The :attribute field is prohibited.',
     'prohibited_if' => 'The :attribute field is prohibited when :other is :value.',
@@ -142,8 +148,8 @@ return [
     */
 
     'custom' => [
-        'attribute-name' => [
-            'rule-name' => 'custom-message',
+        'password' => [
+            'regex' => 'The password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol.',
         ],
     ],
 
@@ -158,6 +164,25 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'name' => 'name',
+        'username' => 'name',
+        'email' => 'email address',
+        'password' => 'password',
+        'password_confirmation' => 'password confirmation',
+        'current_password' => 'current password',
+        'subject' => 'subject',
+        'message' => 'message',
+        'phone' => 'phone',
+        'speciality' => 'speciality',
+        'img' => 'image',
+        'price' => 'price',
+        'small_desc' => 'small description',
+        'desc' => 'description',
+        'category_id' => 'category',
+        'trainer_id' => 'trainer',
+        'course_id' => 'course',
+        'q' => 'search text',
+    ],
 
 ];

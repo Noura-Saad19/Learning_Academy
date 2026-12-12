@@ -5,8 +5,8 @@
     <div id="cats-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
-        <h6 > Categories</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">Add New</a>
+        <h6>{{ __('admin.cats.title') }}</h6>
+        <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">{{ __('admin.cats.add') }}</a>
 
     </div>
     @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => 'Search categories by name'])
@@ -27,22 +27,22 @@
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">Name</th>
-            <th scope="col">Actions</th>
+            <th scope="col">{{ __('admin.cats.name') }}</th>
+            <th scope="col">{{ __('admin.cats.actions') }}</th>
         </tr>
         </thead>
         <tbody>
         @forelse($cats as $cat)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td data-label="Name">{{$cat->name}}</td>
-                <td data-label="Actions" class="actions-cell">
+                <td data-label="{{ __('admin.cats.name') }}">{{$cat->name}}</td>
+                <td data-label="{{ __('admin.cats.actions') }}" class="actions-cell">
                     <div class="action-group">
-                    <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">Edit</a>
+                    <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">{{ __('admin.cats.edit') }}</a>
                     <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline"
-                          data-confirm="Delete the category &quot;{{ $cat->name }}&quot;? This cannot be undone.">
+                          data-confirm="{{ __('admin.cats.delete_confirm', ['name' => $cat->name]) }}">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.cats.delete') }}</button>
                     </form>
                     </div>
                 </td>

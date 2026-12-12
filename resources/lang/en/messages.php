@@ -1,0 +1,56 @@
+<?php
+
+/*
+ * Everything the application says back to a person: the answers to the forms
+ * that post without reloading the page, the flash lines, and the sign-in
+ * messages. Controllers read from here instead of building sentences in code.
+ */
+
+return [
+
+    'minutes' => ':count minute|:count minutes',
+    'attempts' => ':count attempt|:count attempts',
+
+    'login' => [
+        'locked' => 'Too many failed sign-in attempts. Please wait :minutes and try again.',
+        'credentials' => 'These credentials do not match our records.',
+        'credentials_left' => 'These credentials do not match our records. :attempts left before this address is locked for :minutes minutes.',
+    ],
+
+    'student' => [
+        'verify_first' => 'Verify your email address first. We can send you a new link.',
+        'account_exists' => 'An account with this email already exists. Please log in instead.',
+        'verification_sent' => 'We sent a verification link to :email.',
+        'verification_resent' => 'If that address still needs verifying, we sent a new link.',
+        'link_mismatch' => 'This verification link does not belong to that account.',
+    ],
+
+    'front' => [
+        'newsletter_thanks' => 'Thanks, you are on the list.',
+        'newsletter_already' => 'You are already on the list.',
+        'contact_thanks' => 'Thanks, your message is with us. We will get back to you.',
+        'enroll_thanks' => 'Your request is in. We emailed you a copy, and the academy will answer it.',
+        'enroll_thanks_no_copy' => 'Your request is saved and the academy will answer it. We could not email you a copy just now.',
+        'this_course' => 'this course',
+        'already_enrolled' => 'You are already enrolled in :course.',
+        'already_rejected' => 'Your earlier request for :course was not approved. Please contact the academy if you would like to ask again.',
+        'already_pending' => 'You already asked for :course. We will email you as soon as there is an answer.',
+    ],
+
+    'enrollments' => [
+        'answered' => 'That request has already been answered, so it cannot be cancelled here.',
+        'cancelled' => 'Your request was cancelled.',
+        'cancelled_course' => 'Your request for :course was cancelled.',
+    ],
+
+    'profile' => [
+        'saved' => 'Your details have been saved.',
+        'password_changed' => 'Your password has been changed.',
+        'current_password_wrong' => 'That is not your current password.',
+    ],
+
+    'password' => [
+        'breach' => 'This password has appeared in a known data breach. Please choose a different one.',
+    ],
+
+];

@@ -7,7 +7,7 @@
 @section('content')
 
     @php
-        $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
+        $statusLabels = __('common.status');
         $statusClasses = ['pending' => 'badge-warning', 'approve' => 'badge-success', 'reject' => 'badge-danger'];
         $reviewLabels = [
             \App\Models\Review::PENDING => __('reviews.status_pending_short'),
@@ -22,11 +22,11 @@
     @endphp
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'My Enrollments',
+        'heading' => __('student.enrollments.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Student'],
-            ['label' => 'My Enrollments'],
+            ['label' => __('student.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('student.crumb_student')],
+            ['label' => __('student.crumb_enrollments')],
         ],
     ])
 
@@ -39,7 +39,7 @@
                 </div>
                 <form method="post" action="{{route('student.logout')}}" class="mb-0">
                     @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">Log out</button>
+                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('student.enrollments.log_out') }}</button>
                 </form>
             </div>
 
@@ -51,10 +51,9 @@
 
             @if($courses->isEmpty())
                 <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
-                    <h4>No requests yet</h4>
-                    <p class="mb-4">When you ask to enroll in a course it shows up here, with the date you asked and
-                        whether it is still pending, approved or rejected.</p>
-                    <a class="btn_1" href="{{route('front.homepage')}}">Browse the courses</a>
+                    <h4>{{ __('student.enrollments.empty_title') }}</h4>
+                    <p class="mb-4">{{ __('student.enrollments.empty_body') }}</p>
+                    <a class="btn_1" href="{{route('front.homepage')}}">{{ __('student.enrollments.browse') }}</a>
                 </div>
             @else
                 <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
@@ -77,20 +76,20 @@
                         @foreach($courses as $course)
                             <tr>
                                 <td>{{$loop->iteration}}</td>
-                                <td data-label="Course">
+                                <td data-label="{{ __('student.enrollments.course') }}">
                                     @if($course->archived_at)
                                         {{-- the course is off the public site, so there is no page to link to.
                                              The enrolment itself is history and stays. --}}
                                         {{$course->name}}
-                                        <span class="badge badge-secondary">No longer offered</span>
+                                        <span class="badge badge-secondary">{{ __('student.enrollments.no_longer_offered') }}</span>
                                     @else
                                         <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
                                     @endif
                                 </td>
-                                <td data-label="Category">{{$course->Category->name}}</td>
-                                <td data-label="Trainer">{{$course->Trainer->name}}</td>
-                                <td data-label="Requested">{{$course->requested_at ? $course->requested_at->format('d M Y') : 'Not recorded'}}</td>
-                                <td data-label="Status">
+                                <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->name}}</td>
+                                <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
+                                <td data-label="{{ __('student.enrollments.requested') }}">{{$course->requested_at ? $course->requested_at->translatedFormat('d M Y') : __('common.not_recorded')}}</td>
+                                <td data-label="{{ __('student.enrollments.status') }}">
                                     <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
@@ -119,12 +118,12 @@
                                              for a browser without JavaScript --}}
                                         <form method="post"
                                               action="{{route('student.enrollments.cancel', $course->id)}}"
-                                              onsubmit="return confirm('Cancel this request?');"
+                                              onsubmit="return confirm('{{ __('student.enrollments.cancel_confirm') }}');"
                                               data-ajax-form data-ajax-notice="enrollment-notice"
                                               data-ajax-remove="tr"
-                                              data-msg-failed="The request wasn&#39;t cancelled. Try again.">
+                                              data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel request</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('student.enrollments.cancel') }}</button>
                                         </form>
                                     @endif
                                 </td>
@@ -134,8 +133,7 @@
                     </table>
                 </div>
 
-                <p id="enrollments-empty" hidden>No requests left. When you ask to enroll in a course it
-                    shows up here.</p>
+                <p id="enrollments-empty" hidden>{{ __('student.enrollments.empty_after_cancel') }}</p>
             @endif
         </div>
     </section>
