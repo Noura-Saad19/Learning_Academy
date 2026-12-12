@@ -1,5 +1,6 @@
 @extends('admin.layout')
 @section('content')
+@php view()->share('inlineErrors', ['name']); @endphp
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.cats.create_title') }}</h6>
     </div>
@@ -15,7 +16,7 @@
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name')}}" maxlength="20" aria-required="true" required
                        aria-describedby="name-error">
-                <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
+                <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
             </div>
         </div>
 

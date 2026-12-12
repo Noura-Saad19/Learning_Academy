@@ -52,7 +52,7 @@
                 <div class="col-lg-8">
                     {{-- an answer that belongs to the whole form rather than one
                          field: an expired session, or too many requests --}}
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['inline' => ['name','email','subject','message']])
 
                     {{-- posted without leaving the page (public/front/js/form-ajax.js);
                          without JavaScript the same form posts and comes back with
@@ -72,7 +72,7 @@
                                     <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
                                            value="{{old('name')}}" maxlength="191" autocomplete="name"
                                            aria-required="true" required aria-describedby="name-error">
-                                    <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{$message}}@enderror</div>
+                                    <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
                                 </div>
                             </div>
                             <div class="col-sm-6">
@@ -81,7 +81,7 @@
                                     <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
                                            value="{{old('email')}}" maxlength="191" autocomplete="email"
                                            aria-required="true" required aria-describedby="email-error">
-                                    <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
+                                    <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
                                 </div>
                             </div>
                             <div class="col-12">
@@ -90,7 +90,7 @@
                                     <input class="form-control @error('subject') is-invalid @enderror" name="subject" id="subject" type="text"
                                            value="{{old('subject')}}" maxlength="191"
                                            aria-describedby="subject-error">
-                                    <div class="invalid-feedback d-block" id="subject-error" data-error-for="subject">@error('subject'){{$message}}@enderror</div>
+                                    <div class="invalid-feedback d-block" id="subject-error" data-error-for="subject">@error('subject'){{ implode(' ', $errors->get('subject')) }}@enderror</div>
                                 </div>
                             </div>
                             <div class="col-12">
@@ -99,7 +99,7 @@
                                     <textarea class="form-control w-100 @error('message') is-invalid @enderror" name="message" id="message"
                                               cols="30" rows="9" maxlength="10000"
                                               aria-required="true" required aria-describedby="message-error">{{old('message')}}</textarea>
-                                    <div class="invalid-feedback d-block" id="message-error" data-error-for="message">@error('message'){{$message}}@enderror</div>
+                                    <div class="invalid-feedback d-block" id="message-error" data-error-for="message">@error('message'){{ implode(' ', $errors->get('message')) }}@enderror</div>
                                 </div>
                             </div>
                         </div>

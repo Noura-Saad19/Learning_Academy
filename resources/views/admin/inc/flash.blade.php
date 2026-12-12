@@ -8,10 +8,15 @@
     <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
 @endif
 
-@if($errors->any())
+{{-- A screen whose fields show their own messages lists them in
+     $inlineErrors (see the form views), so they are not said twice up here. --}}
+@php
+    $leftoverErrors = collect($errors->getMessages())->except($inlineErrors ?? [])->flatten();
+@endphp
+@if($leftoverErrors->isNotEmpty())
     <div class="alert alert-danger" role="alert">
         <ul class="mb-0">
-            @foreach($errors->all() as $error)
+            @foreach($leftoverErrors as $error)
                 <li>{{ $error }}</li>
             @endforeach
         </ul>

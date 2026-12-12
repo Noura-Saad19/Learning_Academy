@@ -77,7 +77,7 @@
                            autocomplete="username" required autofocus
                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
                     @error('email')
-                        <p class="field-error" id="email-error">{{ $message }}</p>
+                        <p class="field-error" id="email-error">{{ implode(' ', $errors->get('email')) }}</p>
                     @enderror
                 </div>
 
@@ -105,7 +105,7 @@
                         </button>
                     </div>
                     @error('password')
-                        <p class="field-error" id="password-error">{{ $message }}</p>
+                        <p class="field-error" id="password-error">{{ implode(' ', $errors->get('password')) }}</p>
                     @enderror
                 </div>
 
