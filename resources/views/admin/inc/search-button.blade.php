@@ -1,1 +1,1 @@
-<button class="btn btn-sm btn-primary btn-search" type="submit">{{ __('search.button') }}</button>
+<button class="btn btn-primary filter-control" type="submit">{{ __('search.button') }}</button>
