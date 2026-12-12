@@ -14,8 +14,10 @@ class CategorySeeder extends Seeder
      */
     public function run()
     {
+        // firstOrCreate on the name, so seeding twice cannot add a second set
+        // of categories and every course keeps pointing at the same row.
         foreach (['Programming', 'Medical', 'English'] as $name) {
-            Category::create(['name' => $name]);
+            Category::firstOrCreate(['name' => $name]);
         }
     }
 }

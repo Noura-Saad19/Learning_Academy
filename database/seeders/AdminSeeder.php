@@ -23,10 +23,12 @@ class AdminSeeder extends Seeder
      */
     public function run()
     {
-        Admin::create([
-            'username' => 'Admin',
-            'email' => self::EMAIL,
-            'password' => Hash::make(self::PASSWORD),
-        ]);
+        // firstOrCreate on the email, so seeding twice cannot add a second
+        // dashboard account, and a password changed since the first seed is
+        // left alone.
+        Admin::firstOrCreate(
+            ['email' => self::EMAIL],
+            ['username' => 'Admin', 'password' => Hash::make(self::PASSWORD)]
+        );
     }
 }
