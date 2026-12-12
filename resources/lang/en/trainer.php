@@ -81,6 +81,29 @@ return [
         'students_page_empty' => 'No students on this page',
         'students_none' => 'No enrolled students yet',
         'meta_title' => 'Course roster',
+        // The line under the heading that says what this list is.
+        'intro' => 'These are the students whose place on this course is confirmed. Requests still waiting are answered from the review queue.',
+        // Taking one student off the course, which gives their place back.
+        'remove' => 'Remove',
+        'remove_confirm' => 'Remove this student from the course? Their place is freed for another student.',
+        'removed' => ':student was removed from :course. The place is free again.',
+        'remove_missing' => 'That student is no longer on this course.',
+        // The roster as a spreadsheet.
+        'export' => 'Download the list (CSV)',
+        'csv' => [
+            'name' => 'Name',
+            'email' => 'Email',
+            'approved_on' => 'Approved on',
+        ],
+        // One message to everyone whose place is confirmed.
+        'email_heading' => 'Email everyone on this course',
+        'email_intro' => 'One message to all :count students whose place is confirmed. Students whose request is still waiting or was rejected are not emailed.',
+        'email_subject' => 'Subject',
+        'email_message' => 'Message',
+        'email_send' => 'Send message',
+        'email_sent' => 'Message sent to :count students.',
+        'email_partial' => 'Message sent to :count students. :failed could not be emailed.',
+        'email_none' => 'Nobody on this course could be emailed.',
     ],
     'profile' => [
         'eyebrow' => 'ACCOUNT SETTINGS',

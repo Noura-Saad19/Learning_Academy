@@ -12,6 +12,7 @@ return [
         'submitted' => 'Enrollment request received',
         'new_request' => 'New enrollment request',
         'verify' => 'Verify your email address',
+        'course_message' => 'A message from your trainer',
     ],
 
     'subjects' => [
@@ -23,6 +24,12 @@ return [
     ],
 
     'greeting' => 'Hello :name,',
+
+    // The frame around a trainer's own words, sent to a course roster.
+    'course_message' => [
+        'course' => 'About your course: :course',
+    ],
+
     'thanks' => 'Thanks,',
 
     'decision' => [
