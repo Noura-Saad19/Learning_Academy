@@ -39,6 +39,7 @@ return [
 
     'enrollments' => [
         'answered' => 'That request has already been answered, so it cannot be cancelled here.',
+        'course_full' => ':course is full, so no place was taken. A request that is still waiting keeps its place in the queue until a seat frees up.',
         'cancelled' => 'Your request was cancelled.',
         'cancelled_course' => 'Your request for :course was cancelled.',
     ],
