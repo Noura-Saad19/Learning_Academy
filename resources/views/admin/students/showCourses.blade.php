@@ -26,12 +26,16 @@
                 <td>{{$course->pivot->status}}</td>
                 <td>
                     @if($course->pivot->status !== 'approve')
-                        <a class="btn btn-sm btn-info"
-                           href="{{route('admin.students.approveCourses',[$student_id,$course->id])}}">Approve</a>
+                        <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-info">Approve</button>
+                        </form>
                     @endif
                     @if($course->pivot->status !== 'reject')
-                        <a class="btn btn-sm btn-danger"
-                           href="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}">Reject</a>
+                        <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                        </form>
                     @endif
                 </td>
 
