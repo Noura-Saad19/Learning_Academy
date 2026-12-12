@@ -1,59 +1,213 @@
 @extends('admin.layout')
 
-
 @section('content')
 
-    <h5 class="mb-4">Dashboard</h5>
+    @php
+        $initials = function ($name) {
+            $parts = preg_split('/\s+/', trim((string) $name));
+            $letters = '';
 
-    <div class="row g-3">
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Students</h6>
-                    <p class="display-6 mb-2">{{$students_count}}</p>
-                    <a class="card-link" href="{{route('admin.students.index')}}">All students</a>
-                </div>
+            foreach (array_slice($parts, 0, 2) as $part) {
+                $letters .= mb_substr($part, 0, 1);
+            }
+
+            return mb_strtoupper($letters);
+        };
+
+        $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
+        $maxCourses = max(1, (int) $courses_by_category->max('courses_count'));
+    @endphp
+
+    <div class="page-head">
+        <div>
+            <h1>Dashboard</h1>
+            <p class="page-sub">Welcome back, {{ $admin_name }}. Here is where the academy stands right now.</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ route('front.homepage') }}" target="_blank" rel="noopener">View the site</a>
+    </div>
+
+    <div class="stat-grid">
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon tint-navy">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+                </span>
+            </div>
+            <div>
+                <p class="stat-value">{{ $students_count }}</p>
+                <p class="stat-label">Students</p>
+            </div>
+            <a class="stat-link" href="{{ route('admin.students.index') }}">All students
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon tint-coral">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </span>
+            </div>
+            <div>
+                <p class="stat-value">{{ $courses_count }}</p>
+                <p class="stat-label">Courses</p>
+            </div>
+            <a class="stat-link" href="{{ route('admin.courses.index') }}">All courses
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon tint-green">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                </span>
+            </div>
+            <div>
+                <p class="stat-value">{{ $trainers_count }}</p>
+                <p class="stat-label">Trainers</p>
+            </div>
+            <a class="stat-link" href="{{ route('admin.trainers.index') }}">All trainers
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-icon tint-amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                </span>
+            </div>
+            <div>
+                <p class="stat-value">{{ $categories_count }}</p>
+                <p class="stat-label">Categories</p>
+            </div>
+            <a class="stat-link" href="{{ route('admin.cats.index') }}">All categories
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+        </article>
+    </div>
+
+    <section class="attention">
+        <div class="attention-copy">
+            <span class="attention-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg>
+            </span>
+            <div>
+                <h2>Pending enrollment requests</h2>
+                <p>{{ $pending_requests_count }} of {{ $requests_count }} {{ \Illuminate\Support\Str::plural('request', $requests_count) }} still need an answer. Approving one gives the student the course straight away.</p>
             </div>
         </div>
 
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Courses</h6>
-                    <p class="display-6 mb-2">{{$courses_count}}</p>
-                    <a class="card-link" href="{{route('admin.courses.index')}}">All courses</a>
-                </div>
-            </div>
+        <div class="attention-actions">
+            <span class="attention-count">{{ $pending_requests_count }}</span>
+            <a class="btn-accent" href="{{ route('admin.students.index', ['pending' => 1]) }}">Review requests</a>
         </div>
+    </section>
 
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Trainers</h6>
-                    <p class="display-6 mb-2">{{$trainers_count}}</p>
-                    <a class="card-link" href="{{route('admin.trainers.index')}}">All trainers</a>
-                </div>
+    <div class="dash-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Latest enrollment requests</h2>
+                <a class="panel-link" href="{{ route('admin.students.index', ['pending' => 1]) }}">View pending</a>
             </div>
-        </div>
 
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Categories</h6>
-                    <p class="display-6 mb-2">{{$categories_count}}</p>
-                    <a class="card-link" href="{{route('admin.cats.index')}}">All categories</a>
+            @if ($latest_requests->isEmpty())
+                <div class="empty-state">
+                    <strong>No requests yet</strong>
+                    Requests appear here as soon as a student enrolls in a course.
                 </div>
-            </div>
-        </div>
+            @else
+                <div class="panel-body">
+                    <table class="mini-table">
+                        <colgroup>
+                            <col>
+                            <col style="width: 196px">
+                            <col style="width: 62px">
+                            <col style="width: 86px">
+                        </colgroup>
+                        <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Course</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($latest_requests as $request)
+                            <tr>
+                                <td>
+                                    <div class="cell-person">
+                                        <span class="avatar">{{ $initials($request->student_name) }}</span>
+                                        <span class="cell-person-text">
+                                            <a class="name" title="{{ $request->student_name }}" href="{{ route('admin.students.showCourses', $request->student_id) }}">{{ $request->student_name }}</a>
+                                            <span class="email" title="{{ $request->student_email }}">{{ $request->student_email }}</span>
+                                        </span>
+                                    </div>
+                                </td>
+                                <td class="cell-course" title="{{ $request->course_name }}">{{ $request->course_name }}</td>
+                                <td class="cell-muted">{{ \Illuminate\Support\Carbon::parse($request->created_at)->format('d M') }}</td>
+                                <td><span class="status status-{{ $request->status }}">{{ $statusLabels[$request->status] ?? ucfirst($request->status) }}</span></td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </section>
 
-        <div class="col-sm-6 col-lg-4">
-            <div class="card h-100 border-warning">
-                <div class="card-body">
-                    <h6 class="card-subtitle mb-2 text-muted">Pending enrollment requests</h6>
-                    <p class="display-6 mb-2">{{$pending_requests_count}}</p>
-                    <a class="card-link" href="{{route('admin.students.index', ['pending' => 1])}}">Review requests</a>
+        <div class="side-stack">
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Courses by category</h2>
+                    <a class="panel-link" href="{{ route('admin.cats.index') }}">Manage</a>
                 </div>
-            </div>
+
+                <div class="panel-body">
+                    @forelse ($courses_by_category as $category)
+                        <div class="bar-row">
+                            <div class="bar-label">
+                                <span>{{ $category->name }}</span>
+                                <strong>{{ $category->courses_count }}</strong>
+                            </div>
+                            <div class="bar-track">
+                                <div class="bar-fill" style="width: {{ round($category->courses_count / $maxCourses * 100) }}%"></div>
+                            </div>
+                        </div>
+                    @empty
+                        <div class="empty-state">
+                            <strong>No categories yet</strong>
+                            Add a category and its courses will show up here.
+                        </div>
+                    @endforelse
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-head">
+                    <h2>Newest students</h2>
+                    <a class="panel-link" href="{{ route('admin.students.index') }}">All students</a>
+                </div>
+
+                <div class="panel-body">
+                    @forelse ($latest_students as $student)
+                        <div class="person-row">
+                            <span class="avatar">{{ $initials($student->name) }}</span>
+                            <span class="person-meta">
+                                <span class="name">{{ $student->name }}</span>
+                                <span class="email">{{ $student->speciality ?: $student->email }}</span>
+                            </span>
+                            <span class="person-when">{{ $student->created_at ? $student->created_at->format('d M') : '' }}</span>
+                        </div>
+                    @empty
+                        <div class="empty-state">
+                            <strong>No students yet</strong>
+                            New students will be listed here.
+                        </div>
+                    @endforelse
+                </div>
+            </section>
         </div>
     </div>
 
