@@ -32,6 +32,7 @@ class EnrolmentEmailsTest extends TestCase
         $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
 
         $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'speciality' => 'Backend',
@@ -57,6 +58,7 @@ class EnrolmentEmailsTest extends TestCase
         Admin::factory()->create();
 
         $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'not-an-email',
             'course_id' => 999,
         ]);

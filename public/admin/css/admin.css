@@ -954,6 +954,132 @@ body.admin-body {
     margin-top: 4px;
 }
 
+/* A create or edit form is two columns: the fields take the wide one and the
+   photo plus the actions take a narrow one. The 720px card above is the
+   fallback for any form that has not been given this class yet. */
+
+.admin-content > form.form-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 330px;
+    align-items: stretch;
+    max-width: 1120px;
+    padding: 0;
+}
+
+.form-main {
+    min-width: 0;
+    padding: 22px 26px 24px;
+}
+
+.form-main > .mb-3:last-child {
+    margin-bottom: 0;
+}
+
+.form-side {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 22px 24px;
+    border-left: 1px solid var(--line);
+    border-top-right-radius: 15px;
+    border-bottom-right-radius: 15px;
+    background: #fbfcfe;
+}
+
+.form-block-title {
+    margin: 0 0 10px;
+    font-family: "Poppins", sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* the current photo, or a frame that fills in as soon as a file is chosen */
+
+.image-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 190px;
+    margin-bottom: 12px;
+    border: 1px dashed #d3dcea;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.image-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.image-preview-empty {
+    padding: 0 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+    text-align: center;
+}
+
+.form-side .form-label {
+    font-size: 12.5px;
+}
+
+.form-side .form-control[type="file"] {
+    padding: 7px 9px;
+    font-size: 12.5px;
+}
+
+.form-side .form-text {
+    display: block;
+    margin-top: 5px;
+    line-height: 1.45;
+}
+
+/* Save and Cancel sit at the foot of the side column and stay in view while a
+   long form is scrolled; the solid background keeps the photo from showing
+   through when it pins. */
+
+.form-actions {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: auto;
+    padding: 14px 0 2px;
+    background: #fbfcfe;
+}
+
+.form-actions .btn {
+    width: 100%;
+    padding: 9px 14px;
+}
+
+/* below a laptop the columns stack: fields first, then the photo, then the
+   actions */
+
+@media (max-width: 1099px) {
+    .admin-content > form.form-split {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .form-side {
+        border-left: 0;
+        border-top: 1px solid var(--line);
+        border-radius: 0 0 15px 15px;
+    }
+
+    .form-actions {
+        position: static;
+        padding-bottom: 0;
+    }
+}
+
 /* ---------- enrolment requests queue ---------- */
 
 .queue-toolbar {
@@ -1014,6 +1140,8 @@ body.admin-body {
 
 .filter-bar {
     display: flex;
+    flex-wrap: wrap;
+    max-width: 100%;
     align-items: center;
     gap: 8px;
 }
@@ -1124,31 +1252,108 @@ body.admin-body {
     }
 }
 
+/* Below 900px the sidebar leaves the layout and becomes a drawer that the
+   menu button in the topbar opens. Keeping the full list on its own panel is
+   the only way every section stays reachable: the old version turned the
+   sidebar into a single horizontally scrolling strip, so anything past the
+   third item (Requests, Profile) sat off-screen with nothing to show it was
+   there. */
+
+.admin-nav-toggle {
+    display: none;
+}
+
+.admin-nav-backdrop {
+    display: none;
+}
+
 @media (max-width: 900px) {
     .admin-shell {
-        flex-direction: column;
+        display: block;
     }
 
     .admin-sidebar {
-        position: relative;
-        width: 100%;
-        height: auto;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 60;
+        width: 268px;
+        max-width: 84vw;
+        height: 100%;
         flex: 0 0 auto;
+        transform: translateX(-100%);
+        transition: transform .22s ease;
+        box-shadow: 0 18px 48px rgba(4, 16, 38, .42);
     }
 
+    body.admin-nav-open .admin-sidebar {
+        transform: translateX(0);
+    }
+
+    .admin-nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgba(6, 20, 44, .48);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .22s ease;
+    }
+
+    body.admin-nav-open .admin-nav-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+    .admin-nav-toggle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 40px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        background: #fff;
+        color: var(--navy);
+    }
+
+    .admin-nav-toggle svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .admin-nav-toggle:focus-visible {
+        outline: 2px solid var(--navy);
+        outline-offset: 2px;
+    }
+
+    /* the drawer keeps the list vertical, labels and footer included */
     .admin-nav {
-        flex-direction: row;
-        overflow-x: auto;
-        padding: 0 12px 12px;
-    }
-
-    .admin-nav-label,
-    .admin-sidebar-foot {
-        display: none;
+        flex-direction: column;
+        overflow: visible;
+        padding: 6px 12px 18px;
     }
 
     .admin-content {
         padding: 20px 16px 40px;
+    }
+
+    .admin-topbar {
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 10px 16px;
+    }
+
+    .admin-topbar > div:first-of-type {
+        min-width: 0;
+    }
+
+    .admin-topbar .topbar-user {
+        margin-left: auto;
     }
 
     .attention {
@@ -1191,4 +1396,294 @@ body.admin-body {
 .admin-brand:focus-visible {
     outline: 2px solid #fff;
     outline-offset: 2px;
+}
+
+/* ---------------------------------------------------------------
+   Phones and small tablets
+   --------------------------------------------------------------- */
+
+/* Page headers built from Bootstrap utilities (the list pages) wrap instead of
+   squeezing the title against the button, and the buttons keep their label on
+   one line. */
+@media (max-width: 720px) {
+    .admin-content > .d-flex.justify-content-between {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .admin-content > .d-flex.justify-content-between .btn {
+        white-space: nowrap;
+    }
+
+    .admin-content > .d-flex.justify-content-between > div.d-flex {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .page-head {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .page-head h1 {
+        font-size: 22px;
+    }
+
+    .page-head .btn {
+        white-space: nowrap;
+    }
+}
+
+/* The queue's search box used to be a fixed 320px, which pushed the Search
+   button past the right edge of the page on a phone. It now takes what is
+   left of the line and the buttons drop to their own line when needed. */
+.filter-bar {
+    flex-wrap: wrap;
+}
+
+.filter-bar .form-control {
+    width: auto;
+    flex: 1 1 220px;
+    min-width: 0;
+}
+
+@media (max-width: 720px) {
+    .queue-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .filter-bar .form-control {
+        flex: 1 1 100%;
+    }
+}
+
+/* Between the drawer breakpoint and the stacking one there is still not enough
+   room for a six-column table: let it scroll inside its own panel rather than
+   push the whole page sideways. */
+@media (min-width: 641px) and (max-width: 900px) {
+    .admin-content .table {
+        min-width: 720px;
+    }
+}
+
+/* ---------- tables become cards on a phone ---------- */
+
+/* A six-column table cannot be read on a 360px screen, and scrolling it
+   sideways hides the one column that matters, the answer buttons. Below 640px
+   each row becomes a card: the header row goes away and every cell carries its
+   column name from data-label. */
+
+@media (max-width: 640px) {
+    .admin-content .table-stack,
+    .admin-content .table-stack tbody,
+    .admin-content .table-stack tr,
+    .admin-content .table-stack td,
+    .admin-content .table-stack th {
+        display: block;
+        width: auto;
+    }
+
+    .admin-content .table-stack {
+        border: 0;
+        background: transparent;
+        border-radius: 0;
+        font-size: 13.5px;
+    }
+
+    .admin-content .table-stack thead {
+        display: none;
+    }
+
+    .admin-content .table-stack tr {
+        margin: 0 0 12px;
+        padding: 2px 16px 8px;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    }
+
+    .admin-content .table-stack tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .admin-content .table-stack tbody tr:hover td,
+    .admin-content .table-stack tbody tr:hover th {
+        background: transparent;
+    }
+
+    .admin-content .table-stack td,
+    .admin-content .table-stack tbody th {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 9px 0;
+        border: 0;
+        border-bottom: 1px solid #f0f3f9;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .admin-content .table-stack tr > *:last-child {
+        border-bottom: 0;
+    }
+
+    .admin-content .table-stack td::before,
+    .admin-content .table-stack tbody th::before {
+        content: attr(data-label);
+        flex: 0 0 84px;
+        padding-top: 1px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .admin-content .table-stack td:not([data-label])::before,
+    .admin-content .table-stack tbody th:not([data-label])::before {
+        content: none;
+    }
+
+    /* the row number means nothing once the rows are cards */
+    .admin-content .table-stack tbody th[scope="row"] {
+        display: none;
+    }
+
+    .admin-content .table-stack .cell-person {
+        min-width: 0;
+    }
+
+    .admin-content .table-stack .cell-course {
+        white-space: normal;
+    }
+
+    .admin-content .table-stack .actions-cell,
+    .admin-content .table-stack td.actions-cell {
+        justify-content: flex-start;
+    }
+
+    .admin-content .table-stack .action-group {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .admin-content .table-stack .action-group form {
+        margin: 0;
+    }
+
+    /* inside a white panel the cards keep the panel's own surface: hairlines
+       instead of a second card */
+    .panel .table-stack tr {
+        margin: 0;
+        padding: 10px 16px;
+        background: transparent;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .panel .table-stack tr:last-child {
+        border-bottom: 0;
+    }
+
+    .panel .table-stack tr:first-child {
+        padding-top: 4px;
+    }
+
+    /* the dashboard's latest-requests table: two columns of names cannot share
+       320px, so the row stacks into a small card of its own */
+    .mini-table,
+    .mini-table tbody,
+    .mini-table tr,
+    .mini-table td {
+        display: block;
+        width: auto;
+    }
+
+    .mini-table {
+        table-layout: auto;
+    }
+
+    .mini-table col {
+        width: auto !important;
+    }
+
+    .mini-table thead {
+        display: none;
+    }
+
+    .mini-table tr {
+        position: relative;
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f3f9;
+    }
+
+    .mini-table tr:first-child {
+        padding-top: 4px;
+    }
+
+    .mini-table tr:last-child {
+        border-bottom: 0;
+    }
+
+    .mini-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .mini-table td.cell-person {
+        padding-right: 84px;
+    }
+
+    .mini-table td.cell-course {
+        margin-top: 8px;
+        font-weight: 600;
+        color: var(--navy);
+        white-space: normal;
+    }
+
+    .mini-table td.cell-muted {
+        display: inline-block;
+        margin-top: 3px;
+        font-size: 11.5px;
+    }
+
+    .mini-table td:last-child {
+        position: absolute;
+        top: 14px;
+        right: 0;
+    }
+
+    .mini-table .avatar {
+        flex: 0 0 32px;
+        width: 32px;
+        height: 32px;
+        font-size: 11px;
+    }
+
+    .admin-content > form {
+        padding: 18px 16px 20px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar-name {
+        display: none;
+    }
+
+    .admin-content {
+        padding: 16px 12px 36px;
+    }
+
+    .stat-grid {
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
 }

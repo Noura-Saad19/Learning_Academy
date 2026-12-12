@@ -2,13 +2,19 @@
 
 
 @section('content')
+    <div id="courses-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
         <h6> Courses</h6>
         <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">Add New</a>
 
     </div>
-    <table class="table">
+    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => 'Search courses by name'])
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <div data-list-part="results" tabindex="-1">
+    <div class="table-responsive">
+    <table class="table table-stack">
         <thead>
         <tr>
             <th scope="col">#</th>
@@ -20,21 +26,22 @@
         </tr>
         </thead>
         <tbody>
-        @foreach($courses as $course)
+        @forelse($courses as $course)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td>
-                    <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px">
+                <td data-label="Image">
+                    <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px" alt="{{$course->name}}">
                 </td>
-                <td>
+                <td data-label="Name">
                     {{-- the course page as a visitor sees it, in its own tab so the
                          list stays where it was --}}
                     <a href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">{{$course->name}}</a>
                 </td>
 
-                <td>{{$course->price}}</td>
-                <td>
+                <td data-label="Price">{{$course->price}}</td>
+                <td data-label="Actions" class="actions-cell">
+                    <div class="action-group">
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">View</a>
@@ -43,10 +50,20 @@
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
+                    </div>
                 </td>
 
             </tr>
-        @endforeach
+        @empty
+            <tr><td colspan="5">No courses found.</td></tr>
+        @endforelse
         </tbody>
     </table>
+    </div>
+    </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush

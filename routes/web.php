@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\CatController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
+use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
 use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -32,15 +33,39 @@ Route::get('/', [HomepageController::class, 'index'])->name('front.homepage');
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');
-Route::post('/message/newsletter', [MessageController::class, 'newsletter'])->name('front.message.newsletter');
-Route::post('/message/contact', [MessageController::class, 'contact'])->name('front.message.contact');
-Route::post('/message/enroll', [MessageController::class, 'enroll'])->name('front.message.enroll');
+// Anyone can post to these three, so each is counted per connection; the
+// limits themselves live in RouteServiceProvider, and the answer to a visitor
+// who has used them up is in App\Exceptions\Handler.
+Route::post('/message/newsletter', [MessageController::class, 'newsletter'])
+    ->middleware('throttle:public-newsletter')
+    ->name('front.message.newsletter');
+Route::post('/message/contact', [MessageController::class, 'contact'])
+    ->middleware('throttle:public-contact')
+    ->name('front.message.contact');
+Route::post('/message/enroll', [MessageController::class, 'enroll'])
+    ->middleware('throttle:public-enroll')
+    ->name('front.message.enroll');
 
 
 Route::get('/student/login', [StudentAuthController::class, 'login'])->name('student.login');
 Route::post('/student/do-login', [StudentAuthController::class, 'doLogin'])->name('student.doLogin');
 Route::get('/student/register', [StudentAuthController::class, 'register'])->name('student.register');
 Route::post('/student/register', [StudentAuthController::class, 'store'])->name('student.doRegister');
+
+// Setting a new password from a link we email. The link is signed and expires
+// like the verification link, and it carries the hash of the password on the
+// row, so it stops working once it has been used.
+Route::get('/student/password/forgot', [StudentPasswordController::class, 'requestForm'])
+    ->name('student.password.request');
+Route::post('/student/password/email', [StudentPasswordController::class, 'sendLink'])
+    ->middleware('throttle:student-password-email')
+    ->name('student.password.email');
+Route::get('/student/password/reset/{id}/{hash}', [StudentPasswordController::class, 'resetForm'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('student.password.reset');
+Route::post('/student/password/reset/{id}/{hash}', [StudentPasswordController::class, 'updatePassword'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('student.password.update');
 
 Route::get('/student/email/verify', [VerificationController::class, 'notice'])
     ->name('student.verification.notice');
@@ -52,7 +77,9 @@ Route::post('/student/email/verification-notification', [VerificationController:
     ->name('student.verification.send');
 
 Route::middleware('StudentAuth:student')->group(function () {
-    Route::get('/student/logout', [StudentAuthController::class, 'logout'])->name('student.logout');
+    // A POST, so another page cannot sign a student out with an image tag, and
+    // the form that sends it carries the CSRF token like every other form.
+    Route::post('/student/logout', [StudentAuthController::class, 'logout'])->name('student.logout');
 });
 
 Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function () {

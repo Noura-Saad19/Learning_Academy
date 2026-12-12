@@ -2,7 +2,11 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Session\TokenMismatchException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -38,5 +42,112 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+    }
+
+    /**
+     * The three framework answers a visitor can run into on this site: an
+     * expired session, too many requests, and a session that is simply gone.
+     * All of them say what happened in words, and all of them offer a way on,
+     * instead of the bare page the framework would show.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Throwable  $e
+     * @return \Symfony\Component\HttpFoundation\Response
+     */
+    public function render($request, Throwable $e)
+    {
+        if ($e instanceof TokenMismatchException) {
+            return $this->sessionExpired($request);
+        }
+
+        if ($e instanceof ThrottleRequestsException) {
+            return $this->tooManyRequests($request, $e);
+        }
+
+        // The public 404 is a page of the site (resources/views/errors/404).
+        // Inside the dashboard that page would take the sidebar away from
+        // whoever is working, so that area keeps a page of its own.
+        if ($e instanceof NotFoundHttpException && ! $request->expectsJson()
+            && $request->is('dashboard', 'dashboard/*')) {
+            return response()->view('errors.404-dashboard', [], 404);
+        }
+
+        return parent::render($request, $e);
+    }
+
+    /**
+     * A form posted after its session expired: the page it came from can be
+     * sent again, so say that rather than showing "CSRF token mismatch".
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    private function sessionExpired($request)
+    {
+        $message = 'Your session expired, so the form was not sent. Reload the page and send it again.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => $message], 419);
+        }
+
+        return $this->backToSignIn($request, $message);
+    }
+
+    /**
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Illuminate\Http\Exceptions\ThrottleRequestsException  $e
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    private function tooManyRequests($request, ThrottleRequestsException $e)
+    {
+        $seconds = (int) ($e->getHeaders()['Retry-After'] ?? 60);
+        $seconds = max(1, $seconds);
+
+        $message = 'Too many requests from your connection. Please wait '
+            .$seconds.' second'.($seconds === 1 ? '' : 's').' and try again.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => $message], 429, ['Retry-After' => $seconds]);
+        }
+
+        return redirect()->back(302, [], route('front.homepage'))->withErrors(['form' => $message]);
+    }
+
+    /**
+     * A session that has gone, on a page that needed one.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Illuminate\Auth\AuthenticationException  $exception
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    protected function unauthenticated($request, AuthenticationException $exception)
+    {
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => false, 'message' => 'Please log in to continue.'], 401);
+        }
+
+        return $this->backToSignIn($request, 'Please log in to continue.');
+    }
+
+    /**
+     * Where a visitor lands after a session problem: the sign-in page for the
+     * part of the site they were in, or the page they came from when the form
+     * was on a public page.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $message
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    private function backToSignIn($request, string $message)
+    {
+        if ($request->is('dashboard', 'dashboard/*')) {
+            return redirect()->route('admin.login')->withErrors(['email' => $message]);
+        }
+
+        if ($request->is('student', 'student/*')) {
+            return redirect()->route('student.login')->withErrors(['email' => $message]);
+        }
+
+        return redirect()->back(302, [], route('front.homepage'))->withErrors(['form' => $message]);
     }
 }
