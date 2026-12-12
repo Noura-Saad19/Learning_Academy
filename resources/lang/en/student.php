@@ -96,4 +96,26 @@ return [
         'no_longer_offered' => 'No longer offered',
     ],
 
+
+    'forgot' => [
+        'heading' => 'Forgot Your Password',
+        'title' => 'Set a new password',
+        'body' => 'Tell us the email address on your account and we will send you a link to set a new password.',
+        'submit' => 'Email me a link',
+        'back_to_login' => 'Back to login',
+        'crumb' => 'Forgot password',
+    ],
+
+    'reset' => [
+        'heading' => 'Set a New Password',
+        'crumb' => 'New password',
+        'title' => 'Choose a new password',
+        'body' => 'Setting it for :email. The link works once.',
+        'all_fields' => 'All fields are required.',
+        'new_password' => 'New password',
+        'type_again' => 'Type it again',
+        'password_help' => 'At least eight characters, with an upper and a lower case letter, a number and a symbol.',
+        'save' => 'Save the new password',
+        'back_to_login' => 'Back to login',
+    ],
 ];

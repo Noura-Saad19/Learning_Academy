@@ -59,4 +59,14 @@ return [
         'ignore' => 'If you did not create this account, ignore this email and nothing will happen.',
     ],
 
+
+    'reset_password' => [
+        'title' => 'Set a new password',
+        'intro' => 'Someone asked to set a new password for the student account on this address. If that was you, choose one below.',
+        'button' => 'Set a new password',
+        'fallback' => 'If the button does not work, copy this link into your browser:',
+        'lifetime' => 'The link works once, and for :hours hour. If it has expired, ask for another one from the login page.',
+        'ignore' => 'If this was not you, ignore this email: your password stays as it is.',
+        'thanks' => 'Thanks,',
+    ],
 ];
