@@ -64,7 +64,10 @@
     @stack('styles')
 </head>
 
-<body class="admin-body">
+<body class="admin-body"
+      data-list-loading="{{ __('common.list.loading') }}"
+      data-list-updated="{{ __('common.list.updated') }}"
+      data-list-failed="{{ __('common.list.failed') }}">
 
 <div class="admin-nav-backdrop" aria-hidden="true"></div>
 
@@ -141,7 +144,7 @@
     <div class="admin-workspace">
         <header class="admin-topbar">
             <button class="admin-nav-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false"
-                    aria-label="Open the menu">
+                    aria-label="{{ __('admin.nav.open_menu') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
             </button>
 
