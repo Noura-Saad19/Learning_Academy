@@ -32,14 +32,14 @@
                         <p class="small text-muted">{{ __('common.all_fields_required') }}</p>
                         <div class="form-group">
                             <label for="email">{{ __('student.login.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="email" name="email" type="email"
+                            <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
                                    value="{{old('email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">
                             <label for="password">{{ __('student.login.password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" placeholder="Your password" type="password"
+                                <input class="form-control" id="password" name="password" placeholder="{{ __('placeholders.password') }}" type="password"
                                        autocomplete="current-password" aria-required="true" required>
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
                             </div>
