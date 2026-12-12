@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
+use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\front\ContactController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\front\CoursesController;
@@ -67,6 +68,10 @@ Route::post('/dashboard/do-login', [AuthController::class, 'doLogin'])->name('ad
 Route::middleware('AdminAuth:admin')->group(function () {
     Route::get('/dashboard', [HomeController::class, 'index'])->name('admin.home');
     Route::post('/dashboard/logout', [AuthController::class, 'logout'])->name('admin.logout');
+
+    Route::get('/dashboard/profile', [ProfileController::class, 'edit'])->name('admin.profile.edit');
+    Route::post('/dashboard/profile', [ProfileController::class, 'update'])->name('admin.profile.update');
+    Route::post('/dashboard/profile/password', [ProfileController::class, 'updatePassword'])->name('admin.profile.password');
     Route::get('/dashboard/cats', [CatController::class, 'index'])->name('admin.cats.index');
     Route::get('/dashboard/cats/create', [CatController::class, 'create'])->name('admin.cats.create');
     Route::get('/dashboard/cats/edit/{id}', [CatController::class, 'edit'])->name('admin.cats.edit');
