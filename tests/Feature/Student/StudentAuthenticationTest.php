@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Student;
 
+use App\Mail\StudentVerifyEmail;
 use App\Models\Student;
 use Database\Seeders\DemoStudentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class StudentAuthenticationTest extends TestCase
@@ -85,8 +87,10 @@ class StudentAuthenticationTest extends TestCase
         $this->assertGuest('student');
     }
 
-    public function test_a_new_student_registers_and_is_signed_in(): void
+    public function test_a_new_student_registers_and_is_sent_a_verification_link(): void
     {
+        Mail::fake();
+
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
@@ -96,14 +100,20 @@ class StudentAuthenticationTest extends TestCase
 
         $student = Student::where('email', 'nada@example.com')->firstOrFail();
 
-        $response->assertRedirect(route('student.enrollments'));
-        $this->assertAuthenticatedAs($student, 'student');
+        $response->assertRedirect(route('student.verification.notice'));
+        $this->assertGuest('student');
         $this->assertSame('Nada Hassan', $student->name);
         $this->assertTrue(Hash::check('another-secret', $student->password));
+        $this->assertFalse($student->hasVerifiedEmail());
+        Mail::assertSent(StudentVerifyEmail::class, function ($mail) {
+            return $mail->hasTo('nada@example.com');
+        });
     }
 
-    public function test_registering_claims_an_enrolled_email_instead_of_creating_a_second_student(): void
+    public function test_registering_takes_over_an_enrolled_email_without_creating_a_second_student(): void
     {
+        Mail::fake();
+
         $student = Student::create(['name' => 'Mona', 'email' => 'mona@example.com']);
 
         $response = $this->post(route('student.doRegister'), [
@@ -113,16 +123,17 @@ class StudentAuthenticationTest extends TestCase
             'password_confirmation' => 'another-secret',
         ]);
 
-        $response->assertRedirect(route('student.enrollments'));
+        $response->assertRedirect(route('student.verification.notice'));
         $this->assertSame(1, Student::count());
-        $this->assertAuthenticatedAs($student, 'student');
+        $this->assertGuest('student');
 
         $student->refresh();
         $this->assertTrue(Hash::check('another-secret', $student->password));
         $this->assertSame('Mona', $student->name);
+        $this->assertFalse($student->hasVerifiedEmail());
     }
 
-    public function test_registering_with_an_email_that_already_has_an_account_is_refused(): void
+    public function test_a_verified_account_cannot_be_registered_again(): void
     {
         $student = $this->studentWithPassword();
 
@@ -179,6 +190,7 @@ class StudentAuthenticationTest extends TestCase
             'email' => 'mona@example.com',
             'speciality' => 'Backend',
             'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
         ], $attributes));
     }
 }

@@ -42,6 +42,8 @@
                     </form>
 
                     <p class="mt-4">No account yet? <a href="{{route('student.register')}}">Create one</a> with the email you used to enroll.</p>
+
+                    <p>Not confirmed your address yet? <a href="{{route('student.verification.notice')}}">Ask for a new verification link</a>.</p>
                 </div>
             </div>
         </div>
