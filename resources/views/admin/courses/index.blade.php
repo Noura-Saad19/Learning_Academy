@@ -24,12 +24,20 @@
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
                 <td>
-                    <img src="{{asset('uploads/courses/'.$course->img)}}" height="50px">
+                    <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px">
                 </td>
-                <td>{{$course->name}}</td>
+                <td>
+                    {{-- the course page as a visitor sees it, in its own tab so the
+                         list stays where it was --}}
+                    <a href="{{route('front.show', [$course->category_id, $course->id])}}"
+                       target="_blank" rel="noopener">{{$course->name}}</a>
+                </td>
 
                 <td>{{$course->price}}</td>
                 <td>
+                    {{-- the same page as the name above --}}
+                    <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
+                       target="_blank" rel="noopener">View</a>
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline">
                         @csrf
