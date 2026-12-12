@@ -50,7 +50,10 @@
                 <div class="col-lg-8">
                     @include('front.inc.errors')
 
-                    <form class="form-contact contact_form" action="{{route('front.message.contact')}}" method="post" id="contactForm" novalidate="novalidate">
+                    {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
+                    <form class="form-contact contact_form" action="{{route('front.message.contact')}}" method="post" id="contactForm" novalidate="novalidate"
+                          data-ajax-form data-ajax-notice="contact-notice" data-ajax-reset
+                          data-msg-failed="The message didn&#39;t go through. Try again.">
                         @csrf
                         <div class="row">
                             <div class="col-12">
@@ -79,6 +82,7 @@
                             <button type="submit" class="button button-contactForm btn_1">Send Message</button>
                         </div>
                     </form>
+                    <p id="contact-notice" class="mb-0" role="status" aria-live="polite"></p>
                 </div>
                 <div class="col-lg-4">
                     <div class="media contact-info">
