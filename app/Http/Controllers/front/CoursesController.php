@@ -50,6 +50,9 @@ class CoursesController extends Controller
             ->when($language, function ($query) use ($language) {
                 $query->where('language', $language);
             })
+            // The card prints the category and the trainer on every course, so
+            // both come with the list instead of one query per course.
+            ->with(['Category:id,name', 'Trainer:id,name,img'])
             ->get();
 
         // Each course card carries its own rating, and the trainer line its
