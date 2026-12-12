@@ -21,7 +21,15 @@
     <div class="page-head">
         <div>
             <h1>Dashboard</h1>
-            <p class="page-sub">Welcome back, {{ $admin_name }}. Here is where the academy stands right now.</p>
+            <p class="page-sub">
+                Welcome back, {{ $admin_name }}. Here is where the academy stands right now.
+                @if ($archived_courses_count > 0 || $archived_students_count > 0)
+                    {{-- archived records are not deleted, so they are counted here rather than dropped --}}
+                    Off the working lists but still on record:
+                    {{ $archived_courses_count }} archived {{ \Illuminate\Support\Str::plural('course', $archived_courses_count) }} and
+                    {{ $archived_students_count }} archived {{ \Illuminate\Support\Str::plural('student', $archived_students_count) }}.
+                @endif
+            </p>
         </div>
         <a class="btn btn-sm btn-outline-primary" href="{{ route('front.homepage') }}" target="_blank" rel="noopener">View the site</a>
     </div>
@@ -139,10 +147,18 @@
                                         <span class="cell-person-text">
                                             <a class="name" title="{{ $request->student_name }}" href="{{ route('admin.students.showCourses', $request->student_id) }}">{{ $request->student_name }}</a>
                                             <span class="email" title="{{ $request->student_email }}">{{ $request->student_email }}</span>
+                                            @if ($request->student_archived_at)
+                                                <span class="badge bg-secondary">Archived student</span>
+                                            @endif
                                         </span>
                                     </div>
                                 </td>
-                                <td class="cell-course" title="{{ $request->course_name }}">{{ $request->course_name }}</td>
+                                <td class="cell-course" title="{{ $request->course_name }}">
+                                    {{ $request->course_name }}
+                                    @if ($request->course_archived_at)
+                                        <span class="badge bg-secondary">Archived course</span>
+                                    @endif
+                                </td>
                                 <td class="cell-muted">{{ \Illuminate\Support\Carbon::parse($request->created_at)->format('d M') }}</td>
                                 <td><span class="status status-{{ $request->status }}">{{ $statusLabels[$request->status] ?? ucfirst($request->status) }}</span></td>
                             </tr>
@@ -191,7 +207,12 @@
                         <div class="person-row">
                             <span class="avatar">{{ $initials($student->name) }}</span>
                             <span class="person-meta">
-                                <span class="name">{{ $student->name }}</span>
+                                <span class="name">
+                                    {{ $student->name }}
+                                    @if ($student->archived_at)
+                                        <span class="badge bg-secondary">Archived</span>
+                                    @endif
+                                </span>
                                 <span class="email">{{ $student->speciality ?: $student->email }}</span>
                             </span>
                             <span class="person-when">{{ $student->created_at ? $student->created_at->format('d M') : '' }}</span>
