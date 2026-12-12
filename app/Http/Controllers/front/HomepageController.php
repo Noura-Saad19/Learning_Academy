@@ -5,6 +5,7 @@ namespace App\Http\Controllers\front;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Review;
 use App\Models\Setting;
 use App\Models\SiteContent;
 use App\Models\Student;
@@ -24,6 +25,9 @@ class HomepageController extends Controller
             ->orderBy('id', 'desc')
             ->take(3)
             ->get();
+        // The rating each of these three cards shows, from the published
+        // reviews only, in one query.
+        $data['courseRatings'] = Review::summaryByCourse($data['courses']->pluck('id')->all());
         $data['courses_count']=Course::active()->count();
         $data['trainers_count']=Trainer::count();
         // Only students who confirmed their email address have an account they

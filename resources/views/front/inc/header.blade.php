@@ -34,6 +34,8 @@
     <link rel="stylesheet" href="{{asset('front/css/site-header.css')}}">
     <!-- phone-width fixes for the tables the template never styled -->
     <link rel="stylesheet" href="{{asset('front/css/site-responsive.css')}}">
+    <!-- course and trainer reviews -->
+    <link rel="stylesheet" href="{{asset('front/css/reviews.css')}}">
 
     @yield('styles')
 
