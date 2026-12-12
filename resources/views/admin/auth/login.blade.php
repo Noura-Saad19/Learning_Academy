@@ -55,7 +55,7 @@
 
                 <div class="login-field">
                     <label for="email">Email address <span class="req" aria-hidden="true">*</span></label>
-                    <input type="email" name="email" id="email" value="{{ old('email') }}"
+                    <input type="email" name="email" placeholder="name@example.com" id="email" value="{{ old('email') }}"
                            class="form-control @error('email') is-invalid @enderror"
                            autocomplete="username" required autofocus
                            @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
@@ -67,7 +67,7 @@
                 <div class="login-field">
                     <label for="password">Password <span class="req" aria-hidden="true">*</span></label>
                     <div class="password-wrap">
-                        <input type="password" name="password" id="password"
+                        <input type="password" name="password" placeholder="Your password" id="password"
                                class="form-control @error('password') is-invalid @enderror"
                                autocomplete="current-password" required
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>

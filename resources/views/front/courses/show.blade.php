@@ -100,7 +100,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="name">Your name <span class="text-muted">(optional)</span></label>
-                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
+                                        <input class="form-control @error('name') is-invalid @enderror" name="name" placeholder="e.g. Sara Ahmed" id="name" type="text"
                                                value="{{old('name')}}" maxlength="191" autocomplete="name"
                                                aria-describedby="name-error">
                                         <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{$message}}@enderror</div>
@@ -109,7 +109,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
+                                        <input class="form-control @error('email') is-invalid @enderror" name="email" placeholder="name@example.com" id="email" type="email"
                                                value="{{old('email')}}" maxlength="191" autocomplete="email"
                                                aria-required="true" required aria-describedby="email-error">
                                         <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
@@ -118,7 +118,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="speciality">Speciality <span class="text-muted">(optional)</span></label>
-                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" type="text"
+                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" placeholder="e.g. Accountant or web designer" id="speciality" type="text"
                                                value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
                                         <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{$message}}@enderror</div>
                                     </div>

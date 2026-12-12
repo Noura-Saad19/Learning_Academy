@@ -12,7 +12,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" placeholder="e.g. Web Development" id="name" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name')}}" maxlength="20" aria-required="true" required
                        aria-describedby="name-error">
                 <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>

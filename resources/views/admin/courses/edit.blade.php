@@ -13,7 +13,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" placeholder="e.g. Laravel for Beginners" id="name" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name', $courses->name)}}" maxlength="50" aria-required="true" required
                        aria-describedby="name-error">
                 <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
@@ -67,7 +67,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="small_desc">Small description <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="small_desc" id="small_desc" class="form-control @error('small_desc') is-invalid @enderror"
+                <input type="text" name="small_desc" placeholder="One line about the course, e.g. Build a complete web app in six weeks" id="small_desc" class="form-control @error('small_desc') is-invalid @enderror"
                        value="{{old('small_desc', $courses->small_desc)}}" maxlength="191" aria-required="true" required
                        aria-describedby="small_desc-help small_desc-error">
                 <small class="form-text text-muted" id="small_desc-help">One line, shown on the course cards.</small>
@@ -76,7 +76,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="desc">Description <span class="text-danger" aria-hidden="true">*</span></label>
-                <textarea name="desc" id="desc" class="form-control @error('desc') is-invalid @enderror"
+                <textarea name="desc" placeholder="What the course covers, who it is for and what students will build." id="desc" class="form-control @error('desc') is-invalid @enderror"
                           cols="30" rows="10" aria-required="true" required aria-describedby="desc-error">{{old('desc', $courses->desc)}}</textarea>
                 <div class="invalid-feedback" id="desc-error">@error('desc'){{$message}}@enderror</div>
             </div>
