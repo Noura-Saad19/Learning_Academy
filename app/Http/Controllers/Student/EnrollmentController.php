@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Review;
 use App\Models\Setting;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -28,6 +29,10 @@ class EnrollmentController extends Controller
                     ? Carbon::parse($course->pivot->created_at)
                     : null;
             });
+        // The review this student wrote for each course, so the list can offer
+        // to write one or to edit the one they have. Only their own: another
+        // student's review is not theirs to read before the academy publishes it.
+        $data['reviews'] = Review::where('student_id', $student->id)->get()->keyBy('course_id');
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();

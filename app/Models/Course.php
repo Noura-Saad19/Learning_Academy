@@ -19,4 +19,16 @@ class Course extends Model
      return   $this->belongsToMany('App\Models\Student');
     }
 
+    public function reviews(){
+        return $this->hasMany('App\Models\Review');
+    }
+
+    /**
+     * The reviews the academy has published. Everything else stays off the
+     * course page and out of the averages.
+     */
+    public function publishedReviews(){
+        return $this->hasMany('App\Models\Review')->published();
+    }
+
 }
