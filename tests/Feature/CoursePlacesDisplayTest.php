@@ -30,9 +30,9 @@ class CoursePlacesDisplayTest extends TestCase
         $this->enrollment($course, 'pending');
         $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::PASSWORD])->assertRedirect('/trainer');
 
-        $this->get('/trainer')->assertOk()->assertSee('2 places left');
+        $this->withSession(['locale' => 'en'])->get('/trainer')->assertOk()->assertSee('2 places left');
         $course->update(['capacity' => 1]);
-        $this->get('/trainer')->assertOk()->assertSee('Full');
+        $this->withSession(['locale' => 'en'])->get('/trainer')->assertOk()->assertSee('Full');
         $this->withSession(['locale' => 'ar'])->get('/trainer')->assertOk()->assertSee('مكتملة العدد');
     }
 
@@ -44,11 +44,11 @@ class CoursePlacesDisplayTest extends TestCase
         $this->enrollment($limited, 'pending');
         Course::factory()->create(['name' => 'Unlimited course', 'capacity' => null]);
 
-        $this->get(route('admin.courses.index'))->assertOk()->assertSee('2 places left');
+        $this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->assertOk()->assertSee('2 places left');
         $this->withSession(['locale' => 'ar'])->get(route('admin.courses.index'))->assertOk()->assertSee('مقعدان متبقيان');
         $limited->update(['capacity' => 1]);
-        $this->get(route('admin.courses.index'))->assertSee('Full');
-        $this->assertSame(1, substr_count($this->get(route('admin.courses.index'))->getContent(), 'Full'));
+        $this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->assertSee('Full');
+        $this->assertSame(1, substr_count($this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->getContent(), 'Full'));
     }
 
     public function test_public_course_page_shows_remaining_places_and_full_state_in_both_languages(): void
@@ -57,14 +57,16 @@ class CoursePlacesDisplayTest extends TestCase
         $this->enrollment($course, 'approve');
         $this->enrollment($course, 'pending');
 
-        $this->get(route('front.show', [$course->category_id, $course->id]))->assertOk()->assertSee('2 places left');
+        $this->withSession(['locale' => 'en'])->get(route('front.show', [$course->category_id, $course->id]))->assertOk()->assertSee('2 places left');
         $this->withSession(['locale' => 'ar'])->get(route('front.show', [$course->category_id, $course->id]))
             ->assertOk()->assertSee('مقعدان متبقيان');
         $course->update(['capacity' => 1]);
-        $this->get(route('front.show', [$course->category_id, $course->id]))->assertSee('Full');
+        $this->withSession(['locale' => 'en'])->get(route('front.show', [$course->category_id, $course->id]))->assertSee('Full');
         $course->update(['capacity' => null]);
-        $this->get(route('front.show', [$course->category_id, $course->id]))
-            ->assertDontSee('Places left')->assertDontSee('مقاعد متبقية');
+        $this->withSession(['locale' => 'en'])->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertDontSee('Places left');
+        $this->withSession(['locale' => 'ar'])->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertDontSee('مقاعد متبقية');
     }
 
     private function trainer(): Trainer
