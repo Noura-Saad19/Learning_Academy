@@ -48,7 +48,7 @@
                         <div class="form-group">
                             <label for="password">{{ __('student.verify.password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" type="password"
+                                <input class="form-control" id="password" name="password" placeholder="Your password" type="password"
                                        autocomplete="current-password" aria-required="true" required
                                        aria-describedby="password-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
