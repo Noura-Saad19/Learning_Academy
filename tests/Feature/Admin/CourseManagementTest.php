@@ -122,7 +122,7 @@ class CourseManagementTest extends TestCase
         $this->signInAsAdmin();
         $course = Course::factory()->create(['img' => 'nonexistent-photo.png']);
 
-        $response = $this->from(route('admin.courses.index'))->get(route('admin.courses.delete', $course->id));
+        $response = $this->from(route('admin.courses.index'))->post(route('admin.courses.delete', $course->id));
 
         $response->assertRedirect(route('admin.courses.index'));
         $this->assertDatabaseMissing('courses', ['id' => $course->id]);

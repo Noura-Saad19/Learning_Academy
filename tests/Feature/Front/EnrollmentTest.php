@@ -82,7 +82,7 @@ class EnrollmentTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $response = $this->from(route('admin.students.showCourses', $student->id))
-            ->get(route('admin.students.approveCourses', [$student->id, $course->id]));
+            ->post(route('admin.students.approveCourses', [$student->id, $course->id]));
 
         $response->assertRedirect(route('admin.students.showCourses', $student->id));
         $this->assertSame('approve', $this->enrollmentStatus($student->id, $course->id));
@@ -96,7 +96,7 @@ class EnrollmentTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $response = $this->from(route('admin.students.showCourses', $student->id))
-            ->get(route('admin.students.rejectCourses', [$student->id, $course->id]));
+            ->post(route('admin.students.rejectCourses', [$student->id, $course->id]));
 
         $response->assertRedirect(route('admin.students.showCourses', $student->id));
         $this->assertSame('reject', $this->enrollmentStatus($student->id, $course->id));
