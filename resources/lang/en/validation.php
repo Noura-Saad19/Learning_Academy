@@ -102,10 +102,14 @@ return [
     'numeric' => 'The :attribute must be a number.',
     'password' => 'The password is incorrect.',
 
-    // One sentence for every password rule the registration and the profile
-    // form share, so a rejected password says the same thing as the help text
-    // under the field instead of naming one rule at a time.
-    'password_format' => 'The password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol.',
+    // One sentence for every password rule, so a rejected password says the
+    // same thing as the help text under the field instead of naming one rule
+    // at a time.
+    'password_format' => 'The password must be at least 12 characters and include an uppercase letter, a lowercase letter, a number and a symbol.',
+
+    // The byte guard the trainer forms used to keep to themselves: bcrypt cuts
+    // a password after 72 bytes, so a longer one would be silently shortened.
+    'password_bytes' => 'Use no more than 72 bytes and no null characters.',
 
     'present' => 'The :attribute field must be present.',
     'prohibited' => 'The :attribute field is prohibited.',
@@ -147,11 +151,7 @@ return [
     |
     */
 
-    'custom' => [
-        'password' => [
-            'regex' => 'The password must be at least 8 characters and include an uppercase letter, a lowercase letter, a number and a symbol.',
-        ],
-    ],
+    'custom' => [],
 
     /*
     |--------------------------------------------------------------------------

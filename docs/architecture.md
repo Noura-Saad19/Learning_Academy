@@ -10,7 +10,7 @@ Learning Academy is a Laravel 8 application. The public catalog, student pages, 
 4. Controllers return views under [`resources/views`](../resources/views), redirect with flash messages, or return JSON for forms that request it. The contact, newsletter and course enquiry forms post back to Laravel. The newsletter stores a normalised address; the contact form stores a message without sending mail. [`Handler`](../app/Exceptions/Handler.php) handles expired CSRF tokens and rate limits, including 419/429 JSON responses where expected, and has a separate 404 view for the admin dashboard.
 5. Where mail is part of a workflow, the controller or service uses the configured Laravel mail transport. The enrolment submission and decision paths save before sending. A failed delivery does not undo the enrolment or its decision.
 
-[`AppServiceProvider`](../app/Providers/AppServiceProvider.php) supplies settings and categories to the front header/footer and public 404 view when the caller didn't pass them. `HomepageController` loads the `banner` site-content row and homepage testimonials. Course and trainer images use filenames stored on the records and files under `public/uploads/Courses` and `public/uploads/trainers`, respectively.
+[`AppServiceProvider`](../app/Providers/AppServiceProvider.php) supplies settings and categories to the front header/footer and public 404 view when the caller didn't pass them, and declares the one new-password policy through `Password::defaults()`. Old accounts keep the passwords they have: only a new password is checked against it. `HomepageController` loads the `banner` site-content row and homepage testimonials. Course and trainer images use filenames stored on the records and files under `public/uploads/Courses` and `public/uploads/trainers`, respectively.
 
 ## Shared code
 
@@ -22,9 +22,9 @@ Learning Academy is a Laravel 8 application. The public catalog, student pages, 
 | [`ReviewQueue`](../app/Support/ReviewQueue.php) | Supplies moderation counts to the reviews queue and admin sidebar. |
 | [`PhotoUpload`](../app/Support/PhotoUpload.php) | Stores admin course/trainer uploads with generated names and removes replaced files after the new record has been saved. The trainer self-service photo path separately decodes and re-encodes the image. |
 | [`FormFillTime`](../app/Support/FormFillTime.php) | Issues and checks an encrypted timestamp from the course enrolment form. |
-| [`TrainerPassword`](../app/Support/TrainerPassword.php) | Applies the same new-password rules to trainer reset and profile change. |
+| [`PasswordPolicy`](../app/Rules/PasswordPolicy.php) | The one new-password rule every form that sets a password is checked against. The policy is declared once in `AppServiceProvider::boot()` through `Password::defaults()`; this class supplies the site's sentences for it, the 72-byte and null-byte guard, and the length the browser check reads. |
 | [`ThrottlesLogins`](../app/Http/Controllers/Concerns/ThrottlesLogins.php) | Counts failed logins for a lowercased email/IP pair in student and trainer sign-in. Admin login implements its own counter. |
-| [`NotABreachedPassword`](../app/Rules/NotABreachedPassword.php) | Checks new student passwords against a breach-password service. Admin and trainer password forms do not use this rule. |
+| [`NotABreachedPassword`](../app/Rules/NotABreachedPassword.php) | Checks a new password against the breach-password service. Every password form goes through it now, as the last step of `PasswordPolicy`, so a password that fails a local rule never costs a round trip. |
 | [`app/Http/Requests`](../app/Http/Requests) | One form request per form: the rules, messages and field names a submission is checked against, grouped by the area that posts it. |
 | [`app/Policies`](../app/Policies) | What a signed-in admin or trainer may do with the records their area guards. Registered in [`AuthServiceProvider`](../app/Providers/AuthServiceProvider.php). |
 

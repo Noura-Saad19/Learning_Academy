@@ -296,7 +296,7 @@ return [
         'change_password' => 'Change password',
         'current_password' => 'Current password',
         'new_password' => 'New password',
-        'password_help' => 'At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+        'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'confirm_password' => 'Confirm new password',
         'update_password' => 'Update password',
         'manages' => 'What this account manages',

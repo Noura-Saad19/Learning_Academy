@@ -4,8 +4,10 @@ namespace App\Providers;
 
 use App\Models\Category;
 use App\Models\Setting;
+use App\Rules\PasswordPolicy;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // One new-password policy for the whole site: the student registration,
+        // reset and profile forms, the admin profile form, and the trainer
+        // reset and profile forms all ask for Password::defaults(), so the
+        // rules are written here once and nowhere else. Twelve characters with
+        // both cases, a number and a symbol; not one that has turned up in a
+        // breach; and no more than 72 bytes, because bcrypt cuts a longer
+        // password silently instead of refusing it.
+        Password::defaults(function () {
+            return PasswordPolicy::min(PasswordPolicy::MIN_LENGTH)
+                ->mixedCase()
+                ->numbers()
+                ->symbols()
+                ->uncompromised()
+                ->maxBytes(72);
+        });
+
         // The header and the footer read the site settings and the category
         // menu, and every page hands them over. The error pages are rendered by
         // the framework with no controller behind them, so they get the same
