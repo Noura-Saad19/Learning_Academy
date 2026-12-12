@@ -21,7 +21,9 @@ class AuthController extends Controller
         ]);
 
         if (!auth()->guard('admin')->attempt(['email' => $data['email'], 'password' => $data['password']])) {
-            return back();
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'These credentials do not match our records.']);
         } else {
             return redirect(route('admin.home'));
 
