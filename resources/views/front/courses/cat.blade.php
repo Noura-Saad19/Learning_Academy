@@ -5,6 +5,30 @@
     {{-- custom.js turns every select into a nice-select box, and this is the
          stylesheet that plugin needs to draw it as one closed box. --}}
     <link rel="stylesheet" href="{{asset('front/css/nice-select.css')}}">
+    <style>
+        /* the trainer's rating, from the published reviews of every course
+           they teach */
+        .trainer-rating {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .trainer-rating-stars {
+            color: #f5a623;
+            letter-spacing: 1px;
+        }
+
+        .trainer-rating-value {
+            font-weight: 600;
+        }
+
+        .trainer-rating-count,
+        .trainer-rating-none {
+            color: #8a8a9e;
+        }
+    </style>
 @endsection
 
 @section('content')
@@ -97,6 +121,7 @@
                                         <div class="author_info_text">
                                             <p>Conduct by:</p>
                                             <h5>{{$c->Trainer->name}}</h5>
+                                            @include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$c->trainer_id] ?? null])
                                         </div>
                                     </div>
 

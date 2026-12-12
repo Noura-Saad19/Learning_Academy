@@ -5,6 +5,7 @@ namespace App\Http\Controllers\front;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
@@ -47,6 +48,11 @@ class CoursesController extends Controller
             })
             ->get();
 //        paginate(3);
+        // The trainers on this page, each with the average of their published
+        // reviews across every course they teach, in one query.
+        $data['trainerRatings'] = Review::summaryByTrainer(
+            $data['Courses']->pluck('trainer_id')->unique()->values()->all()
+        );
         $data['Trainers'] = Trainer::select('id', 'name')->orderBy('name')->get();
         $data['q'] = $search;
         $data['trainer_id'] = $trainerId;
@@ -62,6 +68,16 @@ class CoursesController extends Controller
     public function show($id,$c_id)
     {
         $data['course'] = Course::findOrFail($c_id);
+
+        // Only published reviews are read here, and the averages are taken from
+        // those same reviews: a review waiting for the academy changes nothing.
+        $data['reviews'] = $data['course']->publishedReviews()
+            ->with('student:id,name')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->get();
+        $data['courseRatings'] = Review::summaryByCourse([$data['course']->id]);
+        $data['trainerRatings'] = Review::summaryByTrainer([$data['course']->trainer_id]);
 //        $data['Courses'] = Course::where('category_id', $id)->get();
         $data['Category'] = Category::select('id', 'name')
             ->get();

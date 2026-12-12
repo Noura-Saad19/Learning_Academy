@@ -12,8 +12,10 @@ use App\Http\Controllers\front\MessageController;
 use App\Http\Controllers\Admin\CatController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\EnrollmentController;
+use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
 use Illuminate\Support\Facades\Route;
 
@@ -59,6 +61,13 @@ Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function ()
     Route::get('/student/enrollments', [EnrollmentController::class, 'index'])->name('student.enrollments');
     Route::post('/student/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
         ->name('student.enrollments.cancel');
+
+    // One page per course the student was approved for: the review they wrote,
+    // or the form to write it.
+    Route::get('/student/enrollments/{course_id}/review', [StudentReviewController::class, 'edit'])
+        ->name('student.reviews.edit');
+    Route::post('/student/enrollments/{course_id}/review', [StudentReviewController::class, 'store'])
+        ->name('student.reviews.store');
 });
 
 
@@ -96,6 +105,10 @@ Route::middleware('AdminAuth:admin')->group(function () {
     Route::post('/dashboard/courses/update', [CourseController::class, 'update'])->name('admin.courses.update');
 
     Route::get('/dashboard/requests', [EnrollmentRequestController::class, 'index'])->name('admin.requests.index');
+
+    Route::get('/dashboard/reviews', [AdminReviewController::class, 'index'])->name('admin.reviews.index');
+    Route::post('/dashboard/reviews/{id}/approve', [AdminReviewController::class, 'approve'])->name('admin.reviews.approve');
+    Route::post('/dashboard/reviews/{id}/reject', [AdminReviewController::class, 'reject'])->name('admin.reviews.reject');
 
     Route::get('/dashboard/students', [StudentController::class, 'index'])->name('admin.students.index');
     Route::get('/dashboard/students/create', [StudentController::class, 'create'])->name('admin.students.create');

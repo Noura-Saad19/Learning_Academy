@@ -4,6 +4,16 @@
     @php
         $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
         $statusClasses = ['pending' => 'badge-warning', 'approve' => 'badge-success', 'reject' => 'badge-danger'];
+        $reviewLabels = [
+            \App\Models\Review::PENDING => __('reviews.status_pending_short'),
+            \App\Models\Review::PUBLISHED => __('reviews.status_published_short'),
+            \App\Models\Review::REJECTED => __('reviews.status_rejected_short'),
+        ];
+        $reviewClasses = [
+            \App\Models\Review::PENDING => 'badge-warning',
+            \App\Models\Review::PUBLISHED => 'badge-success',
+            \App\Models\Review::REJECTED => 'badge-danger',
+        ];
     @endphp
 
     @include('front.inc.breadcrumb', [
@@ -51,6 +61,7 @@
                             <th scope="col">Trainer</th>
                             <th scope="col">Requested</th>
                             <th scope="col">Status</th>
+                            <th scope="col">{{ __('reviews.column_heading') }}</th>
                             <th scope="col"></th>
                         </tr>
                         </thead>
@@ -68,6 +79,23 @@
                                     <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
+                                </td>
+                                <td>
+                                    @php($ownReview = $reviews[$course->id] ?? null)
+                                    @if($course->pivot->status !== 'approve')
+                                        <span class="text-muted">&mdash;</span>
+                                    @elseif($ownReview)
+                                        <span class="badge {{ $reviewClasses[$ownReview->status] ?? 'badge-secondary' }}">
+                                            {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
+                                        </span>
+                                        <a class="d-block small mt-1" href="{{ route('student.reviews.edit', $course->id) }}">
+                                            {{ __('reviews.edit_review') }}
+                                        </a>
+                                    @else
+                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('student.reviews.edit', $course->id) }}">
+                                            {{ __('reviews.write_review') }}
+                                        </a>
+                                    @endif
                                 </td>
                                 <td>
                                     @if($course->pivot->status === 'pending')
