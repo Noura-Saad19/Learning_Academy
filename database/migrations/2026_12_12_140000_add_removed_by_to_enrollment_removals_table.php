@@ -36,13 +36,10 @@ class AddRemovedByToEnrollmentRemovalsTable extends Migration
 
         Schema::table('enrollment_removals', function (Blueprint $table) {
             // The model that ended the enrolment, an admin or a trainer, and
-            // its id. Both are null when the removal named nobody.
-            $table->string('removed_by_type')->nullable()->after('removed_by_name');
-            $table->unsignedBigInteger('removed_by_id')->nullable()->after('removed_by_type');
-
-            // Read the history of one course, or one trainer's removals, from
-            // the pair rather than from the admin columns.
-            $table->index(['removed_by_type', 'removed_by_id']);
+            // its id, both null when the removal named nobody. nullableMorphs
+            // writes the two columns and the index that reads the history of
+            // one course or one trainer from them, so nothing is added twice.
+            $table->nullableMorphs('removed_by');
         });
 
         $this->backfill();
