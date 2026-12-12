@@ -1,5 +1,17 @@
 
 @extends('front.layout')
+
+@section('styles')
+    <style>
+        /* the theme's own .form-contact .form-control border is as specific as
+           Bootstrap's .form-control.is-invalid and loads later, so a field the
+           server refused needs this to show the red edge */
+        .form-contact .form-control.is-invalid {
+            border-color: #dc3545;
+        }
+    </style>
+@endsection
+
 @section('content')
     @include('front.inc.breadcrumb', [
         'heading' => 'Course Details',
@@ -47,28 +59,40 @@
 
                     <div class="my-5">
 
-                        @include('front.inc.errors')
-
-                        {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
+                        {{-- posted without leaving the page (public/front/js/form-ajax.js);
+                             without JavaScript the same form posts and comes back with each
+                             error under its own field --}}
                         <form class="form-contact pt-5 contact_form" action="{{route('front.message.enroll')}}" method="post" id="contactForm" novalidate="novalidate"
                               data-ajax-form data-ajax-notice="enroll-notice" data-ajax-reset
                               data-msg-failed="The request didn&#39;t go through. Try again.">
                             @csrf
+                            <p class="small text-muted">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
                             <div class="row">
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <input class="form-control" name="name" id="name" type="text" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your name'" placeholder = 'Enter your name'>
+                                        <label for="name">Your name <span class="text-muted">(optional)</span></label>
+                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
+                                               value="{{old('name')}}" maxlength="191" autocomplete="name"
+                                               aria-describedby="name-error">
+                                        <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{$message}}@enderror</div>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <input class="form-control" name="email" id="email" type="email" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter email address'" placeholder = 'Enter email address'>
+                                        <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
+                                               value="{{old('email')}}" maxlength="191" autocomplete="email"
+                                               aria-required="true" required aria-describedby="email-error">
+                                        <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <input class="form-control" name="speciality" id="speciality" type="text" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter Speciality'" placeholder = 'Enter Speciality'>
+                                        <label for="speciality">Speciality <span class="text-muted">(optional)</span></label>
+                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" type="text"
+                                               value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
+                                        <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{$message}}@enderror</div>
                                     </div>
                                 </div>
                             </div>

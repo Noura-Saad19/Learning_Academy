@@ -4,26 +4,33 @@
         <h6>Students / Add New</h6>
         <a class="btn btn-primary" href="{{route('admin.students.index')}}">Back</a>
     </div>
-    @include('admin.inc.errors')
-<form method="post"  action="{{route('admin.students.store')}}" enctype="multipart/form-data">
-    @csrf
-    <div class="form-group">
+
+    <form method="post" action="{{route('admin.students.store')}}">
+        @csrf
+        <p class="form-note">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
+
         <div class="mb-3">
-            <label  class="form-label">Name</label>
-            <input type="text" name="name" class="form-control" >
+            <label class="form-label" for="name">Name <span class="text-muted">(optional)</span></label>
+            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                   value="{{old('name')}}" maxlength="50" autocomplete="name" aria-describedby="name-error">
+            <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
         </div>
+
         <div class="mb-3">
-            <label  class="form-label">Email</label>
-            <input type="text" name="email" class="form-control" >
+            <label class="form-label" for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror"
+                   value="{{old('email')}}" maxlength="50" autocomplete="email" aria-required="true" required
+                   aria-describedby="email-error">
+            <div class="invalid-feedback" id="email-error">@error('email'){{$message}}@enderror</div>
         </div>
+
         <div class="mb-3">
-            <label  class="form-label">Speciality</label>
-            <input type="text" name="speciality" class="form-control" >
+            <label class="form-label" for="speciality">Speciality <span class="text-muted">(optional)</span></label>
+            <input type="text" name="speciality" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
+                   value="{{old('speciality')}}" maxlength="20" aria-describedby="speciality-error">
+            <div class="invalid-feedback" id="speciality-error">@error('speciality'){{$message}}@enderror</div>
         </div>
 
         <button type="submit" class="btn btn-primary">Submit</button>
-    </div>
-</form>
-
-
+    </form>
 @endsection

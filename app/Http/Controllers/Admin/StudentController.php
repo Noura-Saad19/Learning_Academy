@@ -113,6 +113,8 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id'
+        ], [], [
+            'course_id' => 'course',
         ]);
         DB::table('course_student')->insert([
             'student_id' => $id,
