@@ -8,6 +8,16 @@
 {{--@endsection--}}
 
 @section('content')
+@php
+    // The banner is content the academy writes in the dashboard, so the words
+    // on the page are the ones it wrote. Arabic has its own wording in the
+    // language file, because that stored copy exists in one language only.
+    $bannerContent = json_decode($banner->content);
+    $bannerIsTranslated = \Illuminate\Support\Facades\Lang::has('front.banner.headline', app()->getLocale(), false);
+    $heroEyebrow = $bannerIsTranslated ? __('front.banner.eyebrow') : $bannerContent->title;
+    $heroHeadline = $bannerIsTranslated ? __('front.banner.headline') : $bannerContent->subtitle;
+    $heroDesc = $bannerIsTranslated ? __('front.banner.desc') : $bannerContent->desc;
+@endphp
 <!-- banner part start-->
 <section class="banner_part">
     <div class="container">
@@ -15,9 +25,9 @@
             <div class="col-lg-6 col-xl-6">
                 <div class="banner_text">
                     <div class="banner_text_iner">
-                        <h5>{{ json_decode($banner->content)->title  }}</h5>
-                        <h1>{{ json_decode($banner->content)->subtitle  }}</h1>
-                        <p>{{ json_decode($banner->content)->desc  }}</p>
+                        <h5>{{ $heroEyebrow }}</h5>
+                        <h1>{{ $heroHeadline }}</h1>
+                        <p>{{ $heroDesc }}</p>
 
                     </div>
                 </div>
@@ -33,17 +43,16 @@
         <div class="row">
             <div class="col-sm-6 col-xl-3 align-self-center">
                 <div class="single_feature_text ">
-                    <h2>How it <br> works</h2>
-                    <p>Three steps, and a person at the academy answers every request.</p>
+                    <h2>{!! __('front.home.steps_title') !!}</h2>
+                    <p>{{ __('front.home.steps_intro') }}</p>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-layers"></i></span>
-                        <h4>Browse the courses</h4>
-                        <p>Each course page shows its category, its trainer and its fee, so
-                            you can compare before you ask for a place.</p>
+                        <h4>{{ __('front.home.step_browse') }}</h4>
+                        <p>{{ __('front.home.step_browse_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -51,9 +60,8 @@
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-new-window"></i></span>
-                        <h4>Send a request</h4>
-                        <p>Give us the email the answer should go to, and optionally your name
-                            and speciality. One form, and no account needed.</p>
+                        <h4>{{ __('front.home.step_request') }}</h4>
+                        <p>{{ __('front.home.step_request_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -61,9 +69,8 @@
                 <div class="single_feature">
                     <div class="single_feature_part single_feature_part_2">
                         <span class="single_service_icon style_icon"><i class="ti-light-bulb"></i></span>
-                        <h4>Get the answer by email</h4>
-                        <p>The academy approves or declines each request and emails you either
-                            way. Approved means you are enrolled on that course.</p>
+                        <h4>{{ __('front.home.step_answer') }}</h4>
+                        <p>{{ __('front.home.step_answer_desc') }}</p>
                     </div>
                 </div>
             </div>
@@ -81,19 +88,19 @@
                 <div class="single_member_counter">
 
                     <span class="counter">{{$courses_count}}</span>
-                    <h4>All Courses</h4>
+                    <h4>{{ __('front.home.counter_courses') }}</h4>
                 </div>
             </div>
             <div class="col-lg-4 col-sm-6">
                 <div class="single_member_counter">
                     <span class="counter">{{$trainers_count}}</span>
-                    <h4> All Trainers</h4>
+                    <h4>{{ __('front.home.counter_trainers') }}</h4>
                 </div>
             </div>
             <div class="col-lg-4 col-sm-6">
                 <div class="single_member_counter">
                     <span class="counter">{{$students_count}}</span>
-                    <h4>Verified Students</h4>
+                    <h4>{{ __('front.home.counter_students') }}</h4>
                 </div>
             </div>
         </div>
@@ -107,8 +114,8 @@
         <div class="row justify-content-center">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>just added</p>
-                    <h2>Latest Courses</h2>
+                    <p>{{ __('front.home.courses_eyebrow') }}</p>
+                    <h2>{{ __('front.home.courses_title') }}</h2>
                 </div>
             </div>
         </div>
@@ -127,7 +134,7 @@
                             <div class="author_img">
                                 <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="{{$c->Trainer->name}}">
                                 <div class="author_info_text">
-                                    <p>Conduct by:</p>
+                                    <p>{{ __('front.home.conducted_by') }}</p>
                                     <h5>{{$c->Trainer->name}}</h5>
                                 </div>
                             </div>
@@ -153,8 +160,8 @@
         <div class="row justify-content-center  ">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>testimonials</p>
-                    <h2>Happy Students</h2>
+                    <p>{{ __('front.home.testimonials_eyebrow') }}</p>
+                    <h2>{{ __('front.home.testimonials_title') }}</h2>
                 </div>
             </div>
         </div>

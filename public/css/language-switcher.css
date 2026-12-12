@@ -1,0 +1,87 @@
+/*
+ * The language switcher, shared by the public site and the dashboard.
+ *
+ * It sits in the header of both, so it is written in logical properties
+ * (inline-start / inline-end) and mirrors itself with the page direction
+ * instead of needing a second set of rules for Arabic.
+ */
+
+.language-switcher {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.language-switcher__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.28rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.85;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.language-switcher__link:hover,
+.language-switcher__link:focus-visible {
+  opacity: 1;
+  text-decoration: none;
+  background-color: rgba(127, 127, 127, 0.12);
+}
+
+.language-switcher__globe {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The public header puts the switcher beside the last menu item, and the
+   template's menu is a flex row that centres its items on mobile. */
+.main_menu .language-switcher {
+  margin-inline-start: 0.75rem;
+}
+
+.main_menu .navbar-nav .language-switcher__link {
+  color: inherit;
+}
+
+@media (max-width: 991px) {
+  .main_menu .language-switcher {
+    margin-inline-start: 0;
+    margin-block: 0.75rem;
+  }
+}
+
+/* Inside the dashboard it sits in the top bar, next to the signed-in name. */
+.admin-topbar .language-switcher {
+  margin-inline-end: 0.75rem;
+}
+
+.admin-topbar .language-switcher__link {
+  color: #33415c;
+  border-color: #d3dae6;
+}
+
+.admin-topbar .language-switcher__link:hover {
+  background-color: #eef2f9;
+}
+
+/* The two sign-in screens have no top bar, so the switcher floats in the
+   corner of the card. */
+.auth-language {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+}
+
+.login-body .language-switcher__link,
+.login-card .language-switcher__link {
+  color: #33415c;
+  border-color: #d3dae6;
+}

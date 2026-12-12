@@ -31,7 +31,7 @@ class VerificationController extends Controller
         $student = Student::findOrFail($id);
 
         if (! hash_equals((string) $hash, sha1($student->getEmailForVerification()))) {
-            abort(403, 'This verification link does not belong to that account.');
+            abort(403, __('messages.student.link_mismatch'));
         }
 
         if (! $student->hasVerifiedEmail()) {
@@ -66,6 +66,6 @@ class VerificationController extends Controller
             $student->sendEmailVerificationNotification();
         }
 
-        return back()->with('status', 'If that address still needs verifying, we sent a new link.');
+        return back()->with('status', __('messages.student.verification_resent'));
     }
 }

@@ -6,18 +6,22 @@
 
     <div data-list-part="heading" class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h6> Students @if($pending_only) with pending requests @endif</h6>
+            <h6>{{ __('admin.students.title') }} @if($pending_only) {{ __('admin.students.with_pending') }} @endif</h6>
             <p class="page-sub">
-                {{ $scopeCount }} {{ \Illuminate\Support\Str::plural('student', $scopeCount) }}@if($pending_only) waiting for an answer on a course request @endif
+                @if($pending_only)
+                    {{ __('admin.students.count_pending', ['count' => $scopeCount]) }}
+                @else
+                    {{ __('admin.students.count', ['count' => $scopeCount]) }}
+                @endif
             </p>
         </div>
 
         <div class="d-flex gap-2">
             <a class="btn btn-sm btn-info" data-list-link data-list-filter="pending"
                href="{{ route('admin.students.index', array_filter(['pending' => $pending_only ? null : 1, 'q' => $search], fn ($value) => $value !== null && $value !== '')) }}">
-                {{ $pending_only ? 'Show all students' : 'Pending only' }}
+                {{ $pending_only ? __('admin.students.show_all') : __('admin.students.with_pending') }}
             </a>
-            <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">Add New</a>
+            <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">{{ __('admin.students.add') }}</a>
         </div>
     </div>
 
@@ -31,13 +35,13 @@
     @if($students->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>Nothing to show</strong>
+                <strong>{{ __('admin.students.empty_title') }}</strong>
                 @if($search !== '')
-                    No students match this search.
+                    {{ __('admin.students.empty_search', ['search' => $search]) }}
                 @elseif($pending_only)
-                    Every request has an answer. <a data-list-link href="{{route('admin.students.index')}}">Show every student</a>.
+                    {{ __('admin.students.empty_pending', ['link' => '']) }}<a data-list-link href="{{route('admin.students.index')}}">{{ __('admin.students.show_every') }}</a>.
                 @else
-                    Students appear here once they enroll. <a href="{{route('admin.students.create')}}">Add the first one</a>.
+                    {{ __('admin.students.empty_all', ['link' => '']) }}<a href="{{route('admin.students.create')}}">{{ __('admin.students.add_first') }}</a>.
                 @endif
             </div>
         </div>
@@ -47,46 +51,46 @@
                 <thead>
                 <tr>
                     <th scope="col">#</th>
-                    <th scope="col">Name</th>
-                    <th scope="col">Email</th>
-                    <th scope="col">Speciality</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="text-end">Actions</th>
+                    <th scope="col">{{ __('admin.students.name') }}</th>
+                    <th scope="col">{{ __('admin.students.email') }}</th>
+                    <th scope="col">{{ __('admin.students.speciality') }}</th>
+                    <th scope="col">{{ __('common.status_label') }}</th>
+                    <th scope="col" class="text-end">{{ __('common.actions') }}</th>
                 </tr>
                 </thead>
                 <tbody>
                 @foreach($students as $student)
                     <tr>
                         <th scope="row">{{$loop->iteration}}</th>
-                        <td data-label="Name">{{$student->name}}</td>
-                        <td data-label="Email">{{$student->email}}</td>
-                        <td data-label="Speciality">{{$student->speciality}}</td>
-                        <td data-label="Actions" class="actions-cell text-end">
+                        <td data-label="{{ __('admin.students.name') }}">{{$student->name}}</td>
+                        <td data-label="{{ __('admin.students.email') }}">{{$student->email}}</td>
+                        <td data-label="{{ __('admin.students.speciality') }}">{{$student->speciality}}</td>
+                        <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
                             <div class="action-group">
                                 @if($student->archived_at)
                                     {{-- archived is not deleted: the student is still here, out of the working lists --}}
-                                    <span class="badge bg-secondary">Archived</span>
+                                    <span class="badge bg-secondary">{{ __('common.archived') }}</span>
                                 @else
-                                    <span class="badge bg-success">Active</span>
+                                    <span class="badge bg-success">{{ __('common.active') }}</span>
                                 @endif
-                                <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
+                                <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">{{ __('common.edit') }}</a>
                                 @if($student->archived_at)
                                     <form method="POST" action="{{route('admin.students.unarchive',$student->id)}}" class="d-inline">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-success">Unarchive</button>
+                                        <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>
                                     </form>
                                 @else
                                     <form method="POST" action="{{route('admin.students.archive',$student->id)}}" class="d-inline">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-warning">Archive</button>
+                                        <button type="submit" class="btn btn-sm btn-warning">{{ __('common.archive') }}</button>
                                     </form>
                                 @endif
                                 <form method="POST" action="{{route('admin.students.delete',$student->id)}}"
-                                      data-confirm="Delete the student &quot;{{ $student->name }}&quot;? This cannot be undone.">
+                                      data-confirm="{{ __('admin.students.delete_confirm', ['name' => $student->name]) }}">
                                     @csrf
-                                    <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.students.delete') }}</button>
                                 </form>
-                                <a class="btn btn-sm btn-outline-primary" href="{{route('admin.students.showCourses',$student->id)}}">Show Courses</a>
+                                <a class="btn btn-sm btn-outline-primary" href="{{route('admin.students.showCourses',$student->id)}}">{{ __('admin.students.show_courses') }}</a>
                             </div>
                         </td>
                     </tr>

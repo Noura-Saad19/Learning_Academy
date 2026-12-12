@@ -5,8 +5,8 @@
     <div id="courses-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
-        <h6> Courses</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">Add New</a>
+        <h6>{{ __('admin.courses.title') }}</h6>
+        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
 
     </div>
     @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => 'Search courses by name'])
@@ -27,23 +27,23 @@
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">Image</th>
-            <th scope="col">Name</th>
-            <th scope="col">Language</th>
-            <th scope="col">Price</th>
-            <th scope="col">Status</th>
+            <th scope="col">{{ __('admin.courses.image') }}</th>
+            <th scope="col">{{ __('admin.courses.name') }}</th>
+            <th scope="col">{{ __('common.language') }}</th>
+            <th scope="col">{{ __('admin.courses.price') }}</th>
+            <th scope="col">{{ __('common.status_label') }}</th>
 
-            <th scope="col">Actions</th>
+            <th scope="col">{{ __('admin.courses.actions') }}</th>
         </tr>
         </thead>
         <tbody>
         @forelse($courses as $course)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td data-label="Image">
+                <td data-label="{{ __('admin.courses.image') }}">
                     <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px" alt="{{$course->name}}">
                 </td>
-                <td data-label="Name">
+                <td data-label="{{ __('admin.courses.name') }}">
                     {{-- the course page as a visitor sees it, in its own tab so the
                          list stays where it was. An archived course has no public
                          page, so its name is plain text here. --}}
@@ -55,31 +55,31 @@
                     @endif
                 </td>
 
-                <td data-label="Language">{{$course->languageLabel()}}</td>
-                <td data-label="Price">{{$course->formatted_price}}</td>
-                <td data-label="Actions" class="actions-cell">
+                <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>
+                <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
+                <td data-label="{{ __('common.actions') }}" class="actions-cell">
                     <div class="action-group">
                     @if($course->archived_at)
                         {{-- archived is not deleted: the course is still here, off the site --}}
                         <span class="badge bg-secondary">Archived</span>
                         <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-success">Unarchive</button>
+                            <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>
                         </form>
                     @else
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
-                       target="_blank" rel="noopener">View</a>
+                       target="_blank" rel="noopener">{{ __('admin.courses.view') }}</a>
                     <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-warning">Archive</button>
+                        <button type="submit" class="btn btn-sm btn-warning">{{ __('common.archive') }}</button>
                     </form>
                     @endif
-                    <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
+                    <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">{{ __('common.edit') }}</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline"
-                          data-confirm="Delete the course &quot;{{ $course->name }}&quot;? This cannot be undone.">
+                          data-confirm="{{ __('admin.courses.delete_confirm', ['name' => $course->name]) }}">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.courses.delete') }}</button>
                     </form>
                     </div>
                 </td>

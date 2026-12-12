@@ -1,0 +1,128 @@
+/*
+ * The Arabic type face.
+ *
+ * The templates ask for Roboto and Poppins, and neither of them has an Arabic
+ * glyph in it, so Arabic text was falling back to whatever the device happened
+ * to have: a different shape on every phone. Cairo is a modern naskh that sets
+ * headings and body text well, is licensed under the SIL Open Font License, and
+ * is served from this site so the page does not depend on a third party.
+ *
+ * Only Arabic pages load it, and the Latin subsets are here as well so numbers
+ * and any English word inside an Arabic sentence keep the same face.
+ */
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-arabic.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF,
+    U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Cairo";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../fonts/cairo/cairo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Arabic gets the Arabic face everywhere, including inside the template's own
+   font rules, which are more specific than a rule on body alone. */
+html[dir="rtl"] body,
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6,
+html[dir="rtl"] p,
+html[dir="rtl"] a,
+html[dir="rtl"] li,
+html[dir="rtl"] span,
+html[dir="rtl"] div,
+html[dir="rtl"] input,
+html[dir="rtl"] textarea,
+html[dir="rtl"] select,
+html[dir="rtl"] button,
+html[dir="rtl"] table,
+html[dir="rtl"] label,
+html[dir="rtl"] .btn,
+html[dir="rtl"] .btn_1,
+html[dir="rtl"] .nav-link,
+html[dir="rtl"] .nice-select,
+html[dir="rtl"] .breadcrumb_iner_item,
+html[dir="rtl"] .section_tittle h2,
+html[dir="rtl"] .admin-body {
+  font-family: "Cairo", "Segoe UI", Tahoma, sans-serif;
+}
+
+/* Arabic sits lower on the line than Latin at the same size, and its
+   letterforms are wider, so a touch more line height keeps paragraphs even. */
+html[dir="rtl"] body {
+  line-height: 1.9;
+}
+
+html[dir="rtl"] h1,
+html[dir="rtl"] h2,
+html[dir="rtl"] h3,
+html[dir="rtl"] h4,
+html[dir="rtl"] h5,
+html[dir="rtl"] h6 {
+  line-height: 1.55;
+}
+
+/* The theme letter-spaces its small uppercase labels, which Arabic does not
+   use: connected script must not be spaced apart. */
+html[dir="rtl"] .section_tittle p,
+html[dir="rtl"] .banner_text h5,
+html[dir="rtl"] .single_feature_text h2,
+html[dir="rtl"] .admin-nav-label,
+html[dir="rtl"] .login-eyebrow {
+  letter-spacing: 0;
+  text-transform: none;
+}

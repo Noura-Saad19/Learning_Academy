@@ -39,12 +39,12 @@ class MessageController extends Controller
         try {
             $subscription = Newsletter::firstOrCreate(['email' => $email]);
             $message = $subscription->wasRecentlyCreated
-                ? 'Thanks, you are on the list.'
-                : 'You are already on the list.';
+                ? __('messages.front.newsletter_thanks')
+                : __('messages.front.newsletter_already');
         } catch (QueryException $e) {
             // Another box answered at the same moment: the unique index kept
             // one row, and this visitor is told the same thing as any repeat.
-            $message = 'You are already on the list.';
+            $message = __('messages.front.newsletter_already');
         }
 
         // the footer asks for json, so the answer can be shown where the box is
@@ -73,7 +73,7 @@ class MessageController extends Controller
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => true,
-                'message' => 'Thanks, your message is with us. We will get back to you.',
+                'message' => __('messages.front.contact_thanks'),
             ]);
         }
 
@@ -105,8 +105,6 @@ class MessageController extends Controller
             'email' => 'required|email|max:191',
             'speciality' => 'nullable|string|max:191',
             'course_id' => 'required|exists:courses,id',
-        ], [], [
-            'course_id' => 'course',
         ]);
 
 
@@ -174,11 +172,14 @@ class MessageController extends Controller
         // The row is saved, so the request stands. Mail goes out afterwards and
         // a mail server that is down must not turn a saved request into an
         // error page: the student would think it failed, ask again, and be told
-        // they had already asked.
+        // they had already asked. Each message is written in the language of
+        // the person receiving it.
         $copy_sent = true;
 
         try {
-            Mail::to($student->email)->send(new EnrollmentSubmitted($student, $course));
+            Mail::to($student->email)
+                ->locale($student->locale ?: config('app.locale'))
+                ->send(new EnrollmentSubmitted($student, $course));
         } catch (\Throwable $e) {
             $copy_sent = false;
             Log::error('Enrolment request saved, but the student copy did not go out', [
@@ -190,9 +191,11 @@ class MessageController extends Controller
 
         // Each admin gets their own copy, so nobody sees the other addresses.
         // One address failing does not stop the rest.
-        foreach (Admin::pluck('email') as $admin_email) {
+        foreach (Admin::query()->get(['email', 'locale']) as $admin) {
             try {
-                Mail::to($admin_email)->send(new NewEnrollmentRequest($student, $course));
+                Mail::to($admin->email)
+                    ->locale($admin->locale ?: config('app.locale'))
+                    ->send(new NewEnrollmentRequest($student, $course));
             } catch (\Throwable $e) {
                 Log::error('Enrolment request saved, but an admin copy did not go out', [
                     'course_id' => $course->id,
@@ -211,8 +214,8 @@ class MessageController extends Controller
     private function enrolled(Request $request, bool $copy_sent)
     {
         $message = $copy_sent
-            ? 'Your request is in. We emailed you a copy, and the academy will answer it.'
-            : 'Your request is saved and the academy will answer it. We could not email you a copy just now.';
+            ? __('messages.front.enroll_thanks')
+            : __('messages.front.enroll_thanks_no_copy');
 
         if ($request->wantsJson()) {
             return response()->json([
@@ -270,16 +273,16 @@ class MessageController extends Controller
      */
     private function alreadyAsked($status, $course)
     {
-        $name = $course === null ? 'this course' : $course->name;
+        $name = $course === null ? __('messages.front.this_course') : $course->name;
 
         if ($status === 'approve') {
-            return 'You are already enrolled in '.$name.'.';
+            return __('messages.front.already_enrolled', ['course' => $name]);
         }
 
         if ($status === 'reject') {
-            return 'Your earlier request for '.$name.' was not approved. Please contact the academy if you would like to ask again.';
+            return __('messages.front.already_rejected', ['course' => $name]);
         }
 
-        return 'You already asked for '.$name.'. We will email you as soon as there is an answer.';
+        return __('messages.front.already_pending', ['course' => $name]);
     }
 }

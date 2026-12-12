@@ -70,7 +70,7 @@ class NotABreachedPassword implements Rule
      */
     public function message()
     {
-        return 'This password has appeared in a known data breach. Please choose a different one.';
+        return __('messages.password.breach');
     }
 
     /**

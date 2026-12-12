@@ -17,10 +17,10 @@
     <div id="front-course-listing" data-ajax-list>
     <div data-list-part="breadcrumb">
     @include('front.inc.breadcrumb', [
-        'heading' => 'Our Courses',
+        'heading' => __('front.courses.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
+            ['label' => __('front.courses.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('front.courses.crumb_courses'), 'url' => route('front.homepage').'#courses'],
             ['label' => $Categories->name],
         ],
     ])
@@ -32,8 +32,8 @@
             <div class="row justify-content-center">
                 <div class="col-xl-5 ">
                     <div class="section_tittle text-center">
-                        <p>popular courses</p>
-                        <h2>Special Courses</h2>
+                        <p>{{ __('front.courses.eyebrow') }}</p>
+                        <h2>{{ __('front.courses.title') }}</h2>
                     </div>
                 </div>
             </div>
@@ -41,7 +41,7 @@
                   data-list-form id="course-search-form" data-list-category="{{$Categories->id}}">
                 <div class="col-lg-4 mb-2">
                     <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
-                           placeholder="Search by course name" aria-label="Search by course name">
+                           placeholder="{{ __('front.courses.search_placeholder') }}" aria-label="{{ __('front.courses.search_placeholder') }}">
                 </div>
                 <div class="col-lg-3 mb-2">
                     <select name="category_id" class="form-control" aria-label="Category" data-native-select>
@@ -52,7 +52,7 @@
                 </div>
                 <div class="col-lg-3 mb-2">
                     <select name="trainer_id" class="form-control" aria-label="Trainer" data-native-select>
-                        <option value="">All trainers</option>
+                        <option value="">{{ __('front.courses.all_trainers') }}</option>
                         @foreach($Trainers as $trainer)
                             <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
                         @endforeach
@@ -60,8 +60,8 @@
                 </div>
                 <div class="col-lg-2 mb-2">
                     <div class="form-select">
-                        <select name="language">
-                            <option value="">All languages</option>
+                        <select name="language" class="form-control" aria-label="{{ __('front.courses.all_languages') }}" data-native-select>
+                            <option value="">{{ __('front.courses.all_languages') }}</option>
                             @foreach($languages as $code => $label)
                                 <option value="{{$code}}" @if((string) $code === (string) $language) selected @endif>{{$label}}</option>
                             @endforeach
@@ -69,10 +69,10 @@
                     </div>
                 </div>
                 <div class="col-lg-2 mb-2">
-                    <button type="submit" class="btn_1 w-100" id="course-search-button">Search</button>
+                    <button type="submit" class="btn_1 w-100" id="course-search-button">{{ __('front.courses.search') }}</button>
                 </div>
                 <div class="col-12" id="course-clear-filters">
-                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.category', $Categories->id)}}">Clear filters</a>
+                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
                 </div>
             </form>
 
@@ -81,11 +81,11 @@
             <div class="row" id="course-results" data-list-part="results" tabindex="-1">
                 @if($Courses->isEmpty())
                     <div class="col-12">
-                        @if($q === '' && !$trainer_id)
+                        @if($q === '' && !$trainer_id && !$language)
                             {{-- nothing was filtered: the category is simply empty --}}
-                            <p class="text-center">No courses are published in this category yet.</p>
+                            <p class="text-center">{{ __('front.courses.empty_category') }}</p>
                         @else
-                            <p class="text-center">No course matches these filters yet.</p>
+                            <p class="text-center">{{ __('front.courses.empty') }}</p>
                         @endif
                     </div>
                 @endif
@@ -104,7 +104,7 @@
                                     <div class="author_img">
                                         <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="">
                                         <div class="author_info_text">
-                                            <p>Conduct by:</p>
+                                            <p>{{ __('front.courses.conducted_by') }}</p>
                                             <h5>{{$c->Trainer->name}}</h5>
                                             @include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$c->trainer_id] ?? null])
                                         </div>

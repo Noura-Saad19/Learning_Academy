@@ -10,7 +10,6 @@ use App\Models\Trainer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
@@ -51,7 +50,7 @@ class ProfileController extends Controller
 
         return redirect()
             ->route('admin.profile.edit')
-            ->with('profile_status', 'Your details have been saved.');
+            ->with('profile_status', __('messages.profile.saved'));
     }
 
     /**
@@ -65,10 +64,18 @@ class ProfileController extends Controller
         $request->validate([
             'current_password' => 'required|string',
             'password' => [
+                'bail',
                 'required',
                 'string',
                 'confirmed',
-                Password::min(8)->mixedCase()->numbers()->symbols(),
+                'min:8',
+                // Spelled out rather than left to the framework's Password
+                // rule, whose messages are English whatever the page language
+                // is. See validation.custom.password.regex.
+                'regex:/\p{Ll}/u',
+                'regex:/\p{Lu}/u',
+                'regex:/\p{N}/u',
+                'regex:/[\p{Z}\p{S}\p{P}]/u',
             ],
         ]);
 
@@ -76,13 +83,13 @@ class ProfileController extends Controller
         if (! Hash::check($request->input('current_password'), $admin->password)) {
             return redirect()
                 ->route('admin.profile.edit')
-                ->withErrors(['current_password' => 'That is not your current password.']);
+                ->withErrors(['current_password' => __('messages.profile.current_password_wrong')]);
         }
 
         $admin->update(['password' => Hash::make($request->input('password'))]);
 
         return redirect()
             ->route('admin.profile.edit')
-            ->with('password_status', 'Your password has been changed.');
+            ->with('password_status', __('messages.profile.password_changed'));
     }
 }
