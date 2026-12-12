@@ -1,12 +1,22 @@
 @if(session('status'))
     <p class="notice" role="status">{{ session('status') }}</p>
 @endif
-@if($errors->any())
+@php
+    // Errors with a field under them are shown there, not in this box.
+    $inline = $inlineFields ?? [];
+    $summary = $errors->toArray();
+    foreach ($inline as $field) {
+        unset($summary[$field]);
+    }
+@endphp
+@if(! empty($summary))
     <div class="notice notice-error" role="alert">
         <strong>{{ __('trainer.status.check') }}</strong>
         <ul>
-            @foreach($errors->all() as $message)
-                <li>{{ $message }}</li>
+            @foreach($summary as $messages)
+                @foreach($messages as $message)
+                    <li>{{ $message }}</li>
+                @endforeach
             @endforeach
         </ul>
     </div>

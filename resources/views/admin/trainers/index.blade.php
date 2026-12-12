@@ -38,7 +38,7 @@
         @forelse($trainers as $trainer)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td data-label="Image">
+                <td data-label="{{ __('admin.trainers.image') }}">
                     <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
                 <td data-label="{{ __('admin.trainers.name') }}">{{$trainer->name}}</td>

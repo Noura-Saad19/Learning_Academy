@@ -106,7 +106,7 @@
 
                             <div class="form-group mt-4">
                                 <label for="body" class="mb-2">{{ __('reviews.your_review') }}</label>
-                                <textarea class="form-control @error('body') is-invalid @enderror" name="body" placeholder="{{ __('placeholders.review') }}" id="body" placeholder="{{ __('placeholders.review') }}"
+                                <textarea class="form-control @error('body') is-invalid @enderror" name="body" placeholder="{{ __('placeholders.review') }}" id="body"
                                           rows="6" maxlength="2000" required
                                           aria-describedby="body-hint">{{ old('body', $review->body ?? '') }}</textarea>
                                 <small class="form-text text-muted" id="body-hint">{{ __('reviews.review_hint') }}</small>

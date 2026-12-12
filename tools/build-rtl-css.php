@@ -26,6 +26,7 @@ $sources = [
     'public/admin/css/admin.css' => 'public/admin/css/admin-rtl.css',
     'public/admin/css/profile.css' => 'public/admin/css/profile-rtl.css',
     'public/admin/css/login.css' => 'public/admin/css/login-rtl.css',
+    'public/trainer-assets/workspace.css' => 'public/trainer-assets/workspace-rtl.css',
 ];
 
 /**

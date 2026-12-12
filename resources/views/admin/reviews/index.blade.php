@@ -15,9 +15,9 @@
         };
 
         $statusLabels = [
-            \App\Models\Review::PENDING => 'Waiting',
-            \App\Models\Review::PUBLISHED => 'Published',
-            \App\Models\Review::REJECTED => 'Rejected',
+            \App\Models\Review::PENDING => __('reviews.status_pending_short'),
+            \App\Models\Review::PUBLISHED => __('reviews.status_published_short'),
+            \App\Models\Review::REJECTED => __('reviews.status_rejected_short'),
         ];
 
         $tabs = [
@@ -157,7 +157,7 @@
             </div>
 
             <div class="pager">
-                <span class="pager-info">{{ __('common.showing', ['from' => $reviews->firstItem(), 'to' => $reviews->lastItem(), 'total' => $reviews->total()]) }}</span>
+                <span class="pager-info">{{ __('common.extra.showing', ['from' => $reviews->firstItem(), 'to' => $reviews->lastItem(), 'total' => $reviews->total()]) }}</span>
 
                 <span class="pager-links">
                     @if ($reviews->onFirstPage())
@@ -166,7 +166,7 @@
                         <a class="pager-btn" href="{{ $reviews->previousPageUrl() }}">{{ __('common.previous') }}</a>
                     @endif
 
-                    <span class="pager-page">{{ __('common.page_of', ['page' => $reviews->currentPage(), 'pages' => $reviews->lastPage()]) }}</span>
+                    <span class="pager-page">{{ __('common.extra.page_of', ['page' => $reviews->currentPage(), 'pages' => $reviews->lastPage()]) }}</span>
 
                     @if ($reviews->hasMorePages())
                         <a class="pager-btn" href="{{ $reviews->nextPageUrl() }}">{{ __('common.next') }}</a>
