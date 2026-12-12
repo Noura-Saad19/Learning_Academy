@@ -152,6 +152,17 @@ return [
             'delete_blocked' => ':name still has :count course. Move it to another category first, then delete the category.'
                 .'|:name still has :count courses. Move them to another category first, then delete the category.',
         ],
+    // The line that confirms one decision, shown after the page comes back.
+    'decisions' => [
+        'approved' => 'Request approved and the student has been emailed.',
+        'rejected' => 'Request rejected and the student has been emailed.',
+        'already_approved' => 'That request was already approved, so nothing changed.',
+        'already_rejected' => 'That request was already rejected, so nothing changed.',
+        'delivery_failed' => 'The decision was saved, but the confirmation email could not be sent.',
+        'course_assigned' => 'Course assigned. The student now has it.',
+        'course_approved' => 'Course approved and the student has been emailed.',
+        'course_already' => 'The student already has this course, so nothing changed.',
+        'course_email_failed' => 'Course approved, but the confirmation email could not be sent.',
     ],
 
     // The four lists, and the forms behind them.
@@ -299,6 +310,9 @@ return [
         'no_courses_found' => 'No courses found.',
         'no_trainers' => 'No trainers yet',
         'no_trainers_found' => 'No trainers found.',
+        'no_courses_hint' => 'Visitors only see the courses listed here.',
+        'no_categories_hint' => 'Courses are grouped by category, so a category comes first.',
+        'no_trainers_hint' => 'Every course names the trainer who teaches it, so a trainer comes first.',
         'assign_one' => 'Assign one',
         'removed_heading' => 'Removed from courses',
         'th_course' => 'Course',
