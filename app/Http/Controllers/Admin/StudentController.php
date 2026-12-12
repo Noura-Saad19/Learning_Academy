@@ -116,10 +116,30 @@ class StudentController extends Controller
         ], [], [
             'course_id' => 'course',
         ]);
-        DB::table('course_student')->insert([
-            'student_id' => $id,
-            'course_id' => $data['course_id']
-        ]);
+
+        // Assigning a course is a decision the admin has already taken, not a
+        // request waiting for an answer, so the row goes in approved and never
+        // reaches the pending queue. Re-assigning the same course keeps the
+        // date the student first had it.
+        $existing = DB::table('course_student')
+            ->where('student_id', $id)
+            ->where('course_id', $data['course_id']);
+
+        if ($existing->exists()) {
+            $existing->update([
+                'status' => 'approve',
+                'updated_at' => now(),
+            ]);
+        } else {
+            DB::table('course_student')->insert([
+                'student_id' => $id,
+                'course_id' => $data['course_id'],
+                'status' => 'approve',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }
+
         return redirect(route('admin.students.showCourses', $id));
     }
 
