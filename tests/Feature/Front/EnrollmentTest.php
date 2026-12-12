@@ -27,6 +27,7 @@ class EnrollmentTest extends TestCase
 
         $response = $this->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('front.message.enroll'), [
+                'form_token' => $this->enrolFormToken(),
                 'name' => 'Mona Ibrahim',
                 'email' => 'mona@example.com',
                 'speciality' => 'Backend',
@@ -50,6 +51,7 @@ class EnrollmentTest extends TestCase
         $student = Student::factory()->create(['name' => 'Mona', 'email' => 'mona@example.com']);
 
         $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'speciality' => '',
@@ -57,7 +59,10 @@ class EnrollmentTest extends TestCase
         ]);
 
         $this->assertSame(1, Student::count());
-        $this->assertSame('Mona Ibrahim', $student->fresh()->name);
+
+        // The address links the request to the row; it never rewrites it. An
+        // anonymous post used to change the name on somebody else's account.
+        $this->assertSame('Mona', $student->fresh()->name);
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
@@ -69,6 +74,7 @@ class EnrollmentTest extends TestCase
         $course = Course::factory()->create();
 
         $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'newcomer@example.com',
             'course_id' => $course->id,
         ])->assertSessionHasNoErrors();
@@ -92,6 +98,7 @@ class EnrollmentTest extends TestCase
         ]);
 
         $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ])->assertSessionHasNoErrors();
@@ -104,6 +111,7 @@ class EnrollmentTest extends TestCase
     public function test_enrolling_needs_a_valid_email_and_a_real_course(): void
     {
         $response = $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'not-an-email',
             'course_id' => 999,
         ]);
@@ -159,6 +167,7 @@ class EnrollmentTest extends TestCase
             'name' => 'Mona',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
+            'form_token' => $this->enrolFormToken(),
         ];
 
         $this->post(route('front.message.enroll'), $request);
@@ -184,6 +193,7 @@ class EnrollmentTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'approve']);
 
         $response = $this->post(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ]);
@@ -200,6 +210,7 @@ class EnrollmentTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $this->postJson(route('front.message.enroll'), [
+            'form_token' => $this->enrolFormToken(),
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ])

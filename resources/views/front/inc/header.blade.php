@@ -25,6 +25,8 @@
     <link rel="stylesheet" href="{{asset('front/css/style.css')}}">
     <!-- public header nav states -->
     <link rel="stylesheet" href="{{asset('front/css/site-header.css')}}">
+    <!-- phone-width fixes for the tables the template never styled -->
+    <link rel="stylesheet" href="{{asset('front/css/site-responsive.css')}}">
 
     @yield('styles')
 

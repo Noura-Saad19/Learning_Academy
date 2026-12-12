@@ -23,10 +23,10 @@
     $adminInitials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminName, 0, 1));
 
     // The sidebar shows how many enrolment requests are still waiting, on every
-    // dashboard page, so nobody has to open the dashboard to notice them.
-    $pendingRequests = \Illuminate\Support\Facades\DB::table('course_student')
-        ->where('status', 'pending')
-        ->count();
+    // dashboard page, so nobody has to open the dashboard to notice them. The
+    // dashboard banner and the requests queue ask the same class, so the three
+    // numbers cannot drift apart.
+    $pendingRequests = \App\Support\EnrollmentRequests::pendingCount();
 @endphp
 <!doctype html>
 <html lang="en">
@@ -45,8 +45,10 @@
 
 <body class="admin-body">
 
+<div class="admin-nav-backdrop" aria-hidden="true"></div>
+
 <div class="admin-shell">
-    <aside class="admin-sidebar">
+    <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="{{ route('admin.home') }}">
             <span class="brand-mark">E</span>
             <span class="brand-text">
@@ -89,6 +91,8 @@
                 @if ($pendingRequests > 0)
                     <span class="nav-badge">{{ $pendingRequests }}</span>
                 @endif
+            </a>
+
             <span class="admin-nav-label">Account</span>
 
             <a class="{{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.edit') }}">
@@ -107,6 +111,11 @@
 
     <div class="admin-workspace">
         <header class="admin-topbar">
+            <button class="admin-nav-toggle" type="button" aria-controls="admin-sidebar" aria-expanded="false"
+                    aria-label="Open the menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+            </button>
+
             <div>
                 {{-- the page name is already the title on the line above, so the
                      trail that repeated it ("Admin / Trainers") is gone --}}

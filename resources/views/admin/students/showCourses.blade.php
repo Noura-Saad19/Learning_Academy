@@ -9,7 +9,8 @@
 
         </div>
           </div>
-    <table class="table">
+    <div class="table-responsive">
+    <table class="table table-stack">
         <thead>
         <tr>
             <th scope="col">#</th>
@@ -22,11 +23,11 @@
         @foreach($courses as $course)
             <tr>
                 <td>{{$loop->iteration}}</td>
-                <td>{{$course->name}}</td>
-                <td>
+                <td data-label="Course">{{$course->name}}</td>
+                <td data-label="Status">
                     <span class="status status-{{ $course->pivot->status }}">{{ ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'][$course->pivot->status] ?? ucfirst($course->pivot->status) }}</span>
                 </td>
-                <td class="actions-cell text-end">
+                <td data-label="Actions" class="actions-cell text-end">
                     <div class="action-group">
                         @if($course->pivot->status !== 'approve')
                             <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}">
@@ -48,5 +49,6 @@
         @endforeach
         </tbody>
     </table>
+    </div>
 
 @endsection
