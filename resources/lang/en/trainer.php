@@ -88,6 +88,8 @@ return [
         'remove_confirm' => 'Remove this student from the course? Their place is freed for another student.',
         'removed' => ':student was removed from :course. The place is free again.',
         'remove_missing' => 'That student is no longer on this course.',
+        // Said to a trainer the academy has not granted the ability to.
+        'remove_forbidden' => 'The academy has not given you permission to remove students from a course.',
         // The roster as a spreadsheet.
         'export' => 'Download the list (CSV)',
         'csv' => [

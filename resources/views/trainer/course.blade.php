@@ -54,19 +54,23 @@
                 </div>
                 {{-- Taking a student off the course gives their place back. The
                      browser asks first, because the enrolment goes and the
-                     removal is recorded. --}}
-                <form class="row-actions" method="post"
-                      action="{{ route('trainer.courses.remove', [$course, $student->id]) }}"
-                      onsubmit="return confirm('{{ __('trainer.course.remove_confirm') }}');">
-                    @csrf
-                    @if($search !== '')
-                        <input type="hidden" name="q" value="{{ $search }}">
-                    @endif
-                    @if($students->currentPage() > 1)
-                        <input type="hidden" name="page" value="{{ $students->currentPage() }}">
-                    @endif
-                    <button class="button button-quiet button-danger" type="submit">{{ __('trainer.course.remove') }}</button>
-                </form>
+                     removal is recorded. Only a trainer the admin has granted
+                     the ability sees this: everyone else has no button, and
+                     the server refuses the request if one is sent anyway. --}}
+                @can('removeStudent', $course)
+                    <form class="row-actions" method="post"
+                          action="{{ route('trainer.courses.remove', [$course, $student->id]) }}"
+                          onsubmit="return confirm('{{ __('trainer.course.remove_confirm') }}');">
+                        @csrf
+                        @if($search !== '')
+                            <input type="hidden" name="q" value="{{ $search }}">
+                        @endif
+                        @if($students->currentPage() > 1)
+                            <input type="hidden" name="page" value="{{ $students->currentPage() }}">
+                        @endif
+                        <button class="button button-quiet button-danger" type="submit">{{ __('trainer.course.remove') }}</button>
+                    </form>
+                @endcan
             </article>
         @empty
             @if($search !== '')

@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Models\TrainerPermission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -49,6 +50,9 @@ class TrainerRosterActionsTest extends TestCase
     public function test_removing_a_student_frees_the_place_and_keeps_the_record(): void
     {
         $trainer = $this->trainer();
+        // The admin grants the ability to remove students; this branch's own
+        // tests are about what the roster does once a trainer holds it.
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         // One place, and it is taken: the removal is the only way back.
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 1]);
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
@@ -77,6 +81,7 @@ class TrainerRosterActionsTest extends TestCase
     public function test_the_remove_button_asks_first_and_says_the_place_is_freed(): void
     {
         $trainer = $this->trainer();
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $course = Course::factory()->for($trainer)->create();
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
         $this->signIn($trainer);
@@ -91,6 +96,8 @@ class TrainerRosterActionsTest extends TestCase
     public function test_a_trainer_cannot_remove_a_student_from_another_trainers_course(): void
     {
         $trainer = $this->trainer();
+        // Even holding the ability, another trainer's course stays out of reach.
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $someoneElse = $this->trainer();
         $course = Course::factory()->for($someoneElse)->create();
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
@@ -105,6 +112,7 @@ class TrainerRosterActionsTest extends TestCase
     public function test_a_request_still_waiting_is_answered_in_the_queue_not_removed_from_the_roster(): void
     {
         $trainer = $this->trainer();
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $course = Course::factory()->for($trainer)->create();
         $student = $this->enrol($course, 'Waiting Person', 'waiting@example.test', 'pending');
         $this->signIn($trainer);
@@ -292,6 +300,7 @@ class TrainerRosterActionsTest extends TestCase
     public function test_the_roster_actions_read_in_arabic(): void
     {
         $trainer = $this->trainer();
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $course = Course::factory()->for($trainer)->create();
         $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
         $this->signIn($trainer);

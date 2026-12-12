@@ -129,7 +129,15 @@ class DashboardController extends Controller
     public function remove(RemoveStudentRequest $request, int $course, int $student, RemoveEnrollment $removals)
     {
         $ownCourse = Course::findOrFail($course);
-        abort_unless(Gate::allows('removeStudent', $ownCourse), 404);
+        // Another trainer's course is not this trainer's to open, and the page
+        // answers "not found" rather than confirming that it exists.
+        abort_unless(Gate::allows('view', $ownCourse), 404);
+
+        // Teaching the course is not enough to take a student off it. The
+        // admin grants that ability, and a request that skips the button the
+        // page would have hidden is refused here, the way the rest of the app
+        // refuses what it will not do, instead of quietly doing nothing.
+        abort_unless(Gate::allows('removeStudent', $ownCourse), 403, __('trainer.course.remove_forbidden'));
 
         $studentModel = Student::findOrFail($student);
 

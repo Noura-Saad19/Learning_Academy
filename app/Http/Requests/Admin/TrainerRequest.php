@@ -27,6 +27,9 @@ class TrainerRequest extends FormRequest
             'phone' => 'nullable|string|max:20',
             'speciality' => 'required|string|max:50',
             'img' => ($this->routeIs('admin.trainers.update') ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
+            // The capability checkbox. Its hidden field makes an unticked box
+            // arrive as 0, so the value is always one of the two answers.
+            'can_remove_students' => 'nullable|boolean',
         ];
     }
 }

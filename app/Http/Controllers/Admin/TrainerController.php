@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TrainerRequest;
 use App\Models\Trainer;
+use App\Models\TrainerPermission;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TrainerController extends Controller
 {
@@ -54,6 +56,8 @@ class TrainerController extends Controller
         $this->authorize('create', Trainer::class);
 
         $data = $request->validated();
+        $canRemoveStudents = $this->canRemoveStudents($request);
+        unset($data['can_remove_students']);
 
         $photo = null;
 
@@ -63,7 +67,12 @@ class TrainerController extends Controller
         }
 
         try {
-            Trainer::create($data);
+            // The trainer and their one capability are saved together: a
+            // trainer the form said may remove students is never left without
+            // the grant because the second write failed.
+            DB::transaction(function () use ($data, $canRemoveStudents) {
+                $this->saveRemoveStudentAbility(Trainer::create($data), $canRemoveStudents);
+            });
         } catch (\Throwable $exception) {
             PhotoUpload::delete($photo, 'trainers');
 
@@ -78,12 +87,17 @@ class TrainerController extends Controller
         $data['trainers'] = Trainer::findOrFail($id);
         $this->authorize('update', $data['trainers']);
 
+        // What the form's checkbox shows: the grant as it stands today.
+        $data['canRemoveStudents'] = $data['trainers']->hasAbility(TrainerPermission::REMOVE_STUDENT);
+
         return view('admin.trainers.edit')->with($data);
     }
 
     public function update(TrainerRequest $request)
     {
         $data = $request->validated();
+        $canRemoveStudents = $this->canRemoveStudents($request);
+        unset($data['can_remove_students']);
 
         $record = Trainer::findOrFail($request->id);
         $this->authorize('update', $record);
@@ -99,7 +113,10 @@ class TrainerController extends Controller
         }
 
         try {
-            $record->update($data);
+            DB::transaction(function () use ($record, $data, $canRemoveStudents) {
+                $record->update($data);
+                $this->saveRemoveStudentAbility($record, $canRemoveStudents);
+            });
         } catch (\Throwable $exception) {
             PhotoUpload::delete($newPhoto, 'trainers');
 
@@ -135,5 +152,33 @@ class TrainerController extends Controller
         PhotoUpload::delete($record->img, 'trainers');
 
         return back()->with('status', __('admin.flash.trainers.deleted'));
+    }
+
+    /**
+     * The checkbox on the trainer form. The form always posts it, with the
+     * hidden field in front so an unticked box arrives as a plain "no" rather
+     * than not arriving at all.
+     */
+    private function canRemoveStudents(Request $request): bool
+    {
+        return $request->boolean('can_remove_students');
+    }
+
+    /**
+     * Save the one capability the trainer form carries: whether this trainer
+     * may take a student off their own roster.
+     *
+     * The table behind it holds any ability by name, so the next capability
+     * gets a checkbox and a line here instead of a new column and a migration.
+     */
+    private function saveRemoveStudentAbility(Trainer $trainer, bool $granted): void
+    {
+        if ($granted) {
+            $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
+
+            return;
+        }
+
+        $trainer->revokeAbility(TrainerPermission::REMOVE_STUDENT);
     }
 }
