@@ -120,9 +120,9 @@ class DashboardController extends Controller
         $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
 
         $message = [
-            DecideEnrollment::UNCHANGED => 'That request has already been answered.',
-            DecideEnrollment::SENT => $data['decision'] === 'approve' ? 'Request approved. The student was emailed.' : 'Request rejected. The student was emailed.',
-            DecideEnrollment::DELIVERY_FAILED => 'The decision was saved, but the confirmation email could not be sent. Contact the academy to follow up.',
+            DecideEnrollment::UNCHANGED => __('trainer.decisions.unchanged'),
+            DecideEnrollment::SENT => $data['decision'] === 'approve' ? __('trainer.decisions.approved') : __('trainer.decisions.rejected'),
+            DecideEnrollment::DELIVERY_FAILED => __('trainer.decisions.delivery_failed'),
         ][$result];
 
         return redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests')->with('status', $message);

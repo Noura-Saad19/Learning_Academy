@@ -122,6 +122,25 @@ class AdminLocalisationTest extends TestCase
             ->assertDontSee('matching student');
     }
 
+    public function test_the_empty_lists_read_in_arabic(): void
+    {
+        $this->signInAsAdmin();
+
+        $pages = [
+            'courses' => [route('admin.courses.index'), 'لا توجد دورات بعد', 'Visitors only see the courses listed here.'],
+            'categories' => [route('admin.cats.index'), 'لا توجد تصنيفات بعد', 'Courses are grouped by category'],
+            'trainers' => [route('admin.trainers.index'), 'لا يوجد مدرّبون بعد', 'Every course names the trainer'],
+        ];
+
+        foreach ($pages as $name => [$url, $heading, $english]) {
+            $this->withSession(['locale' => 'ar'])
+                ->get($url)
+                ->assertOk()
+                ->assertSee($heading)
+                ->assertDontSee($english);
+        }
+    }
+
     public function test_a_students_courses_page_reads_in_arabic(): void
     {
         $this->signInAsAdmin();
