@@ -131,4 +131,18 @@ class TrainerManagementTest extends TestCase
         $response->assertDontSee('SQLSTATE');
         $this->assertDatabaseHas('trainers', ['id' => $trainer->id]);
     }
+
+    public function test_the_edit_form_is_filled_with_the_trainer(): void
+    {
+        $this->signInAsAdmin();
+        $trainer = Trainer::factory()->create([
+            'name' => 'Yahia Srour',
+            'img' => 'nonexistent-photo.png',
+        ]);
+
+        $response = $this->get(route('admin.trainers.edit', $trainer->id));
+
+        $response->assertOk();
+        $response->assertSee('Yahia Srour');
+    }
 }

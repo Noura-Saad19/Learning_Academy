@@ -268,4 +268,15 @@ class CourseManagementTest extends TestCase
         $this->assertDatabaseHas('courses', ['id' => $course->id]);
         $this->assertDatabaseHas('course_student', ['course_id' => $course->id]);
     }
+
+    public function test_the_edit_form_is_filled_with_the_course(): void
+    {
+        $this->signInAsAdmin();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        $response = $this->get(route('admin.courses.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('Laravel From Scratch');
+    }
 }
