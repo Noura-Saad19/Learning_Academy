@@ -229,6 +229,13 @@
                     trainer.value = '';
                 }
 
+                // every other filter the form carries, so clearing really clears
+                Array.prototype.forEach.call(form.elements, function (element) {
+                    if (element.name && element.name !== 'q' && element.name !== 'category_id') {
+                        element.value = '';
+                    }
+                });
+
                 if (select && category !== null) {
                     select.value = category;
                 }

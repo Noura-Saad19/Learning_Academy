@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -15,7 +16,7 @@ class CourseController extends Controller
     {
         // the row links to the public course page, which needs the category it
         // sits in, so the list has to select it as well
-        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id')
+        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id', 'language')
             ->orderBy('id', 'DESC')->get();
         return view('admin.courses.index')->with($data);
     }
@@ -24,6 +25,7 @@ class CourseController extends Controller
     {
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
+        $data['languages']=Course::LANGUAGES;
         return view('admin.courses.create')->with($data);
     }
 
@@ -36,6 +38,7 @@ class CourseController extends Controller
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
+            'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
             'img' => 'required|image|mimes:jpg,jpeg,png',
         ], [], [
             'small_desc' => 'small description',
@@ -64,6 +67,7 @@ class CourseController extends Controller
     {
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
+        $data['languages']=Course::LANGUAGES;
         $data['courses'] = Course::findOrFail($id);
         return view('admin.courses.edit')->with($data);
 
@@ -79,6 +83,7 @@ class CourseController extends Controller
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
+            'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
             'img' => 'nullable|image|mimes:jpg,jpeg,png',
 
         ], [], [

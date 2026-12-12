@@ -35,7 +35,7 @@
                  form still submits and the page comes back as it used to --}}
             <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5"
                   id="course-search-form" data-search-category="{{$Categories->id}}">
-                <div class="col-lg-4 mb-2">
+                <div class="col-lg-3 mb-2">
                     <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
                            placeholder="Search by course name">
                 </div>
@@ -48,7 +48,7 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-lg-3 mb-2">
+                <div class="col-lg-2 mb-2">
                     <div class="form-select">
                         <select name="trainer_id">
                             <option value="">All trainers</option>
@@ -59,9 +59,19 @@
                     </div>
                 </div>
                 <div class="col-lg-2 mb-2">
+                    <div class="form-select">
+                        <select name="language">
+                            <option value="">All languages</option>
+                            @foreach($languages as $code => $label)
+                                <option value="{{$code}}" @if((string) $code === (string) $language) selected @endif>{{$label}}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+                <div class="col-lg-2 mb-2">
                     <button type="submit" class="btn_1 w-100" id="course-search-button">Search</button>
                 </div>
-                <div class="col-12" id="course-clear-filters" @if($q === '' && !$trainer_id) hidden @endif>
+                <div class="col-12" id="course-clear-filters" @if($q === '' && !$trainer_id && !$language) hidden @endif>
                     <a href="{{route('front.category', $Categories->id)}}">Clear filters</a>
                 </div>
             </form>
