@@ -20,6 +20,8 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
     Route::middleware(TrainerAuth::class)->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses/{course}', [DashboardController::class, 'course'])->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
+        Route::get('/requests/{enrollment}', [DashboardController::class, 'show'])->where('enrollment', '[1-9][0-9]{0,17}')->name('requests.show');
+        Route::post('/requests/decide', [DashboardController::class, 'decideMany'])->name('requests.decide-many');
         Route::post('/courses/{course}/requests/{student}', [DashboardController::class, 'decide'])
             ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('requests.decide');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

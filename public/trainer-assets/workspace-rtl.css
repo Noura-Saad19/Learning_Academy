@@ -11,3 +11,11 @@
   right: 16px;
 }
 
+@media (max-width: 600px) {
+  .bulk-bar {
+    right: 0;
+    left: 0;
+  }
+
+}
+
