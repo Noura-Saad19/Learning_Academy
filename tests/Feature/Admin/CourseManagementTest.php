@@ -173,6 +173,7 @@ class CourseManagementTest extends TestCase
                 'desc' => 'A longer description of the course.',
                 'category_id' => $category->id,
                 'trainer_id' => $trainer->id,
+                'language' => 'en',
                 'img' => UploadedFile::fake()->image('course.png'),
             ]);
 
@@ -210,6 +211,7 @@ class CourseManagementTest extends TestCase
                 'desc' => 'A longer description of the course.',
                 'category_id' => $category->id,
                 'trainer_id' => $trainer->id,
+                'language' => 'en',
                 'img' => UploadedFile::fake()->image('course.png'),
             ])->assertSessionHasNoErrors();
 
@@ -245,6 +247,7 @@ class CourseManagementTest extends TestCase
                 'desc' => 'A longer description of the course.',
                 'category_id' => $course->category_id,
                 'trainer_id' => $course->trainer_id,
+                'language' => 'en',
                 'img' => UploadedFile::fake()->image('course.png'),
             ]);
 
