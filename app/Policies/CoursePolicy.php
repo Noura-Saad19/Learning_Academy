@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Trainer;
+use App\Models\TrainerPermission;
 
 /**
  * Courses, in both areas that guard them.
@@ -62,10 +63,19 @@ class CoursePolicy
     /**
      * Taking a student off the roster. The place they held goes back to the
      * course, which is why it is not a decision the student's own area makes.
+     *
+     * Teaching the course is not enough on its own: the admin grants the
+     * ability, and until they do, the trainer's roster carries no Remove
+     * button and this answers no for a request that skips the button.
      */
     public function removeStudent($user, Course $course): bool
     {
-        return $this->manages($user, $course);
+        if (! $this->manages($user, $course)) {
+            return false;
+        }
+
+        // The admin is the one who grants it, so the admin already holds it.
+        return ! $user instanceof Trainer || $user->hasAbility(TrainerPermission::REMOVE_STUDENT);
     }
 
     /**
