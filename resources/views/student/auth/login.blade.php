@@ -39,8 +39,11 @@
                         </div>
                         <div class="form-group">
                             <label for="password">Password <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="password" name="password" type="password"
-                                   autocomplete="current-password" aria-required="true" required>
+                            <div class="input-group">
+                                <input class="form-control" id="password" name="password" type="password"
+                                       autocomplete="current-password" aria-required="true" required>
+                                @include('student.auth.partials.password-toggle', ['target' => 'password'])
+                            </div>
                         </div>
                         <button type="submit" class="btn_1 mt-3">Log in</button>
                     </form>
@@ -52,5 +55,7 @@
             </div>
         </div>
     </section>
+
+    @include('student.auth.partials.password-toggle-script')
 
 @endsection

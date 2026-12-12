@@ -43,16 +43,24 @@
                         </div>
                         <div class="form-group">
                             <label for="password">Password <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="password" name="password" type="password"
-                                   minlength="8" autocomplete="new-password" aria-required="true" required
-                                   aria-describedby="password-help">
-                            <small id="password-help" class="form-text text-muted">At least 8 characters.</small>
+                            <div class="input-group">
+                                <input class="form-control" id="password" name="password" type="password"
+                                       minlength="8" autocomplete="new-password" aria-required="true" required
+                                       aria-describedby="password-help">
+                                @include('student.auth.partials.password-toggle', ['target' => 'password'])
+                            </div>
+                            <small id="password-help" class="form-text text-muted">
+                                At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.
+                            </small>
                         </div>
                         <div class="form-group">
                             <label for="password_confirmation">Confirm password <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="password_confirmation" name="password_confirmation" type="password"
-                                   minlength="8" autocomplete="new-password" aria-required="true" required
-                                   aria-describedby="password-confirmation-help">
+                            <div class="input-group">
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" type="password"
+                                       minlength="8" autocomplete="new-password" aria-required="true" required
+                                       aria-describedby="password-confirmation-help">
+                                @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
+                            </div>
                             <small id="password-confirmation-help" class="form-text text-muted">Type the same password again.</small>
                         </div>
                         <button type="submit" class="btn_1 mt-3">Create account</button>
@@ -65,14 +73,57 @@
     </section>
 
     <script>
-        // The two passwords are checked against each other before the form is
-        // sent, so a mismatch shows on the field instead of after a round trip.
+        // Checked in the browser before the form is sent, so the visitor hears
+        // what is missing on the field instead of after a round trip. The
+        // server applies the same rules through Laravel's Password rule.
         (function () {
             var password = document.getElementById('password');
             var confirmation = document.getElementById('password_confirmation');
 
             if (! password || ! confirmation) {
                 return;
+            }
+
+            function rule(pattern) {
+                try {
+                    return new RegExp(pattern, 'u');
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            var rules = [
+                { test: function (v) { return v.length >= 8; }, label: 'at least 8 characters' },
+                { test: function (v) { return rule('\\p{Lu}').test(v); }, label: 'an uppercase letter' },
+                { test: function (v) { return rule('\\p{Ll}').test(v); }, label: 'a lowercase letter' },
+                { test: function (v) { return rule('\\p{N}').test(v); }, label: 'a number' },
+                { test: function (v) { return rule('[\\p{Z}\\p{S}\\p{P}]').test(v); }, label: 'a symbol' }
+            ];
+
+            function list(items) {
+                if (items.length < 2) {
+                    return items.join('');
+                }
+
+                return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+            }
+
+            function checkPassword() {
+                if (password.value === '') {
+                    password.setCustomValidity('');
+
+                    return;
+                }
+
+                var missing = rules.filter(function (entry) {
+                    return ! entry.test(password.value);
+                }).map(function (entry) {
+                    return entry.label;
+                });
+
+                password.setCustomValidity(
+                    missing.length ? 'The password needs ' + list(missing) + '.' : ''
+                );
             }
 
             function checkMatch() {
@@ -83,9 +134,15 @@
                 );
             }
 
-            password.addEventListener('input', checkMatch);
+            password.addEventListener('input', function () {
+                checkPassword();
+                checkMatch();
+            });
+
             confirmation.addEventListener('input', checkMatch);
         })();
     </script>
+
+    @include('student.auth.partials.password-toggle-script')
 
 @endsection
