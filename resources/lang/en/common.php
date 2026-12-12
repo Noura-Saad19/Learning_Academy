@@ -85,6 +85,13 @@ return [
     'days' => 'day|days',
 
 
+    // The words the live list update writes into its status line.
+    'list' => [
+        'loading' => 'Loading results…',
+        'updated' => 'Results updated.',
+        'failed' => 'Could not update the results. Try again.',
+    ],
+
     'extra' => [
         'remove' => 'Remove',
         'showing' => 'Showing :from to :to of :total',

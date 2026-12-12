@@ -14,6 +14,8 @@
     if (!form || !notice || !results) return;
 
     const search = form.elements.namedItem('q');
+    // The three status words come from the page, so the notice speaks its language.
+    const words = document.body.dataset;
     let requestId = 0;
     let controller;
     let pending;
@@ -66,7 +68,7 @@
         pending = url.href;
         const typed = search && search.value;
         results.setAttribute('aria-busy', 'true');
-        notice.textContent = 'Loading results…';
+        notice.textContent = words.listLoading || 'Loading results…';
 
         try {
             const response = await fetch(url, {
@@ -95,7 +97,7 @@
             if (freshClear) freshClear.setAttribute('href', new URL(freshClear.getAttribute('href'), shown).href);
             syncForm(freshForm, keepSearch && search.value === typed);
             parts.forEach((part, i) => part.replaceChildren(...updates[i].childNodes));
-            notice.textContent = 'Results updated.';
+            notice.textContent = words.listUpdated || 'Results updated.';
             if (focus) results.focus({preventScroll: true});
         } catch (error) {
             if (mine !== requestId) return;
@@ -104,7 +106,7 @@
                 location.reload();
                 return;
             }
-            notice.textContent = 'Could not update the results. Try again.';
+            notice.textContent = words.listFailed || 'Could not update the results. Try again.';
         } finally {
             if (mine === requestId) {
                 pending = null;
