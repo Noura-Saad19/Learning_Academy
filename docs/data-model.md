@@ -8,6 +8,11 @@ erDiagram
     TRAINERS ||--o{ COURSES : teaches
     COURSES ||--o{ COURSE_STUDENT : has
     STUDENTS ||--o{ COURSE_STUDENT : has
+    COURSES ||--o{ REVIEWS : receives
+    STUDENTS ||--o{ REVIEWS : writes
+    COURSES |o..o{ ENROLLMENT_REMOVALS : references
+    STUDENTS |o..o{ ENROLLMENT_REMOVALS : references
+    ADMINS |o..o{ ENROLLMENT_REMOVALS : records
     CATEGORIES {
         bigint id PK
         string name
@@ -20,10 +25,25 @@ erDiagram
         bigint id PK
         bigint category_id FK
         bigint trainer_id FK
+        string language
+        timestamp archived_at
     }
     STUDENTS {
         bigint id PK
         string email
+    }
+    REVIEWS {
+        bigint id PK
+        bigint student_id FK
+        bigint course_id FK
+        enum status
+    }
+    ENROLLMENT_REMOVALS {
+        bigint id PK
+        bigint student_id FK
+        bigint course_id FK
+        bigint admin_id FK
+        timestamp removed_at
     }
     COURSE_STUDENT {
         bigint id PK
@@ -44,9 +64,11 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 | `admins` | `id`, strings `username`, `email`, `password`, timestamps | No unique index on email in migrations. |
 | `categories` | `id`, string `name`, timestamps | Referenced by courses. |
 | `trainers` | `id`, strings `name`, `phone` (nullable), `speciality`, `img`, `email` (191, nullable), `password` (nullable), `remember_token` (100, nullable), timestamps | Unique `email`; referenced by courses. |
-| `courses` | `id`, unsigned bigints `category_id`, `trainer_id`, strings `name`, `small_desc`, `img`, text `desc`, integer `price`, timestamps | FKs to `categories.id` and `trainers.id`. |
-| `students` | `id`, strings `name`, `email`, `speciality` (nullable), `password` (nullable), `remember_token` (100, nullable), timestamp `email_verified_at` (nullable), timestamps | No unique index on email in migrations. |
+| `courses` | `id`, unsigned bigints `category_id`, `trainer_id`, strings `name`, `small_desc`, `img`, text `desc`, integer `price`, string `language` (5, default `en`), timestamp `archived_at` (nullable), timestamps | FKs to `categories.id` and `trainers.id`. |
+| `students` | `id`, strings `name`, `email`, `speciality` (nullable), `password` (nullable), `remember_token` (100, nullable), timestamps `email_verified_at` and `archived_at` (both nullable), plus `created_at` and `updated_at` | No unique index on email in migrations. |
 | `course_student` | `id`, unsigned bigints `course_id`, `student_id`, enum `status` (`pending`, `approve`, `reject`; default `pending`), timestamps | FKs to `courses.id` and `students.id`; unique `(student_id, course_id)`; index `(course_id, status)`. |
+| `reviews` | `id`, unsigned bigints `student_id`, `course_id`, unsigned tiny integer `rating`, text `body`, enum `status` (`pending`, `published`, `rejected`; default `pending`), timestamps | FKs to student and course, both cascade on delete; unique `(student_id, course_id)`. The controller validates ratings from 1 to 5. |
+| `enrollment_removals` | `id`, unsigned bigints `student_id`, `course_id`, `admin_id` (all nullable), strings `student_name`, `student_email`, `course_name`, `admin_username` (all nullable), string `status_at_removal`, timestamp `removed_at`, timestamps | FKs to student, course and admin, each set null on delete; index `(student_id, removed_at)`. Names and email are snapshots. |
 | `trainer_password_resets` | String `email` (191, primary key), string `token`, timestamp `created_at` (nullable) | None. The broker stores the token hash. |
 | `testmonials` | `id`, strings `name`, `spec` (nullable), `img`, text `desc`, timestamps | Standalone homepage testimonials. The spelling is intentional here because it matches the code and table. |
 | `settings` | `id`, strings `name`, `logo`, `favicon`, `city`, `address`, `phone`, `work_hours`, `email`, `fb`, `twitter`, `insta`, text `map`, timestamps | Front pages read the first row; no single-row constraint. |
@@ -60,5 +82,5 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 
 - `Category::courses()` and `Trainer::courses()` are one-to-many. `Course::Category()` and `Course::trainer()` are the inverse relationships.
 - `Student::courses()` and `Course::students()` are many-to-many. `Student::courses()` loads the pivot's `status` and `created_at` for the student enrolments view.
-- Foreign keys do not define cascade deletes. A referenced parent cannot be deleted while child rows remain on a database enforcing the constraints. See [deletion and withdrawal](flows/deletion.md).
+- `course_student` and the course-to-category/trainer foreign keys do not cascade. `Review::student()` and `Review::course()` point to the review parents, and deleting either parent cascades to its reviews. Removal-log rows survive parent deletion: their relevant FK is cleared and snapshot columns remain. See [deletion and withdrawal](flows/deletion.md).
 - The framework `User` model and default `users` password broker refer to `users` and `password_resets`, but this project has no migrations for those tables. Students use signed URLs instead of the trainer or default reset table.
