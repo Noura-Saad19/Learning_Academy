@@ -122,10 +122,18 @@ html[dir="rtl"] .nice-select .list {
    picture belongs on the side away from the words. */
 html[dir="rtl"] .banner_part {
   background-position: top left;
-  /* The picture is 68% wide on the left-to-right page and the words sit in
-     the other half. Mirrored, that would put both in the same half, so the
-     picture is narrowed to the half the words leave free. */
-  background-size: 50%;
+}
+
+/* The illustration is its own layer, pinned 9% from the side the words are
+   not on. Mirrored it starts at the left edge and still reaches into the
+   column the Arabic headline occupies, so it is pulled further out and made a
+   little narrower until the two never touch. */
+html[dir="rtl"] .banner_part:after {
+  /* Both sides are pinned in the theme's rule, and an over-constrained box in
+     a right-to-left page keeps `right` and drops `left`. */
+  right: auto;
+  left: 2%;
+  width: 37%;
 }
 
 /* The newsletter box and the password box put an add-on beside a field. In a
