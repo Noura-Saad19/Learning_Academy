@@ -33,13 +33,14 @@
                        target="_blank" rel="noopener">{{$course->name}}</a>
                 </td>
 
-                <td>{{$course->price}}</td>
+                <td>{{$course->formatted_price}}</td>
                 <td>
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">View</a>
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
-                    <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline">
+                    <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline"
+                          data-confirm="Delete the course &quot;{{ $course->name }}&quot;? This cannot be undone.">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>

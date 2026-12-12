@@ -4,9 +4,13 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Student;
 use App\Models\Trainer;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Tests\TestCase;
 
 class CourseManagementTest extends TestCase
@@ -63,7 +67,9 @@ class CourseManagementTest extends TestCase
         $this->assertSame($category->id, $course->category_id);
         $this->assertSame($trainer->id, $course->trainer_id);
         $this->assertSame(1500, $course->price);
-        $this->assertMatchesRegularExpression('/^\d+\.png$/', $course->img);
+        // a name of its own, so a second upload in the same second cannot
+        // land on this file
+        $this->assertMatchesRegularExpression('/^\d{14}-[a-z0-9]{12}\.png$/', $course->img);
         $this->assertFileExists(public_path('uploads/Courses/'.$course->img));
     }
 
@@ -130,5 +136,131 @@ class CourseManagementTest extends TestCase
 
         $response->assertRedirect(route('admin.courses.index'));
         $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+    }
+
+    public function test_a_price_that_is_not_a_whole_number_of_dollars_is_refused(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create();
+        $trainer = Trainer::factory()->create();
+
+        $attempts = [
+            'abc' => 'The price has to be a whole number of dollars, with no cents.',
+            '-500' => 'The price cannot be negative.',
+            '12.50' => 'The price has to be a whole number of dollars, with no cents.',
+            '1000001' => 'The price cannot be more than 1,000,000.',
+        ];
+
+        foreach ($attempts as $price => $message) {
+            $response = $this->post(route('admin.courses.store'), [
+                'name' => 'PHP Basics',
+                'price' => (string) $price,
+                'small_desc' => 'Start with PHP',
+                'desc' => 'A longer description of the course.',
+                'category_id' => $category->id,
+                'trainer_id' => $trainer->id,
+                'img' => UploadedFile::fake()->image('course.png'),
+            ]);
+
+            $response->assertSessionHasErrors(['price' => $message]);
+        }
+
+        $this->assertDatabaseCount('courses', 0);
+    }
+
+    public function test_the_fee_is_stored_as_a_number_and_printed_with_thousands(): void
+    {
+        $this->signInAsAdmin();
+        $this->seedSiteWideContent();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch', 'price' => 1500]);
+
+        $this->get(route('admin.courses.index'))->assertSee('$1,500');
+
+        $this->get(route('front.show', [$course->category_id, $course->id]))->assertSee('$1,500');
+    }
+
+    public function test_two_photos_uploaded_in_the_same_second_keep_separate_files(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create();
+        $trainer = Trainer::factory()->create();
+
+        $names = [];
+
+        foreach (['First course', 'Second course'] as $name) {
+            $this->post(route('admin.courses.store'), [
+                'name' => $name,
+                'price' => '1000',
+                'small_desc' => 'Start with PHP',
+                'desc' => 'A longer description of the course.',
+                'category_id' => $category->id,
+                'trainer_id' => $trainer->id,
+                'img' => UploadedFile::fake()->image('course.png'),
+            ])->assertSessionHasNoErrors();
+
+            $names[] = Course::where('name', $name)->firstOrFail()->img;
+        }
+
+        $this->assertNotSame($names[0], $names[1], 'the second upload took the first one\'s name');
+        $this->assertFileExists(public_path('uploads/Courses/'.$names[0]));
+        $this->assertFileExists(public_path('uploads/Courses/'.$names[1]));
+    }
+
+    public function test_the_old_photo_stays_until_the_new_one_has_been_saved(): void
+    {
+        $this->signInAsAdmin();
+        $course = Course::factory()->create(['name' => 'PHP Basics', 'img' => 'old-photo-'.uniqid().'.png']);
+
+        File::ensureDirectoryExists(public_path('uploads/Courses'));
+        File::put(public_path('uploads/Courses/'.$course->img), 'the old photo');
+
+        // Nothing in the form makes the save fail, so the database is told to
+        // refuse it. What is being checked is the order of the two steps: the
+        // old photo must not go before the record has the new one.
+        DB::statement("CREATE TRIGGER courses_update_fails BEFORE UPDATE ON courses BEGIN SELECT RAISE(ABORT, 'the save failed'); END");
+
+        $filesBefore = count(File::files(public_path('uploads/Courses')));
+
+        try {
+            $this->withoutExceptionHandling()->post(route('admin.courses.update'), [
+                'id' => $course->id,
+                'name' => 'PHP Basics',
+                'price' => '1500',
+                'small_desc' => 'Start with PHP',
+                'desc' => 'A longer description of the course.',
+                'category_id' => $course->category_id,
+                'trainer_id' => $course->trainer_id,
+                'img' => UploadedFile::fake()->image('course.png'),
+            ]);
+
+            $this->fail('the update should have failed');
+        } catch (QueryException $exception) {
+            $this->assertStringContainsString('the save failed', $exception->getMessage());
+        }
+
+        $this->assertFileExists(public_path('uploads/Courses/'.$course->img));
+        $this->assertSame($course->img, $course->fresh()->img);
+
+        // and the photo uploaded for the save that failed is not left behind
+        $this->assertSame($filesBefore, count(File::files(public_path('uploads/Courses'))));
+    }
+
+    public function test_a_course_with_enrolments_is_not_deleted(): void
+    {
+        $this->signInAsAdmin();
+        $course = Course::factory()->create(['name' => 'PHP Basics']);
+        $student = Student::factory()->create();
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $response = $this->followingRedirects()
+            ->from(route('admin.courses.index'))
+            ->post(route('admin.courses.delete', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('PHP Basics has 1 student enrolled or waiting for an answer, so the course cannot be deleted.');
+        $response->assertDontSee('SQLSTATE');
+        $this->assertDatabaseHas('courses', ['id' => $course->id]);
+        $this->assertDatabaseHas('course_student', ['course_id' => $course->id]);
     }
 }

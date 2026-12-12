@@ -106,4 +106,25 @@ class StateChangingActionsTest extends TestCase
         $this->post(route('admin.logout'));
         $this->assertGuest('admin');
     }
+
+    public function test_every_destructive_delete_asks_before_it_runs(): void
+    {
+        $this->signInAsAdmin();
+
+        Category::factory()->create(['name' => 'English']);
+        Trainer::factory()->create(['name' => 'Robert Hayes']);
+        Course::factory()->create(['name' => 'PHP Basics']);
+        Student::factory()->create(['name' => 'Mona Ibrahim']);
+
+        $pages = [
+            route('admin.cats.index') => 'Delete the category',
+            route('admin.trainers.index') => 'Delete the trainer',
+            route('admin.courses.index') => 'Delete the course',
+            route('admin.students.index') => 'Delete the student',
+        ];
+
+        foreach ($pages as $url => $wording) {
+            $this->get($url)->assertOk()->assertSee('data-confirm="'.$wording, false);
+        }
+    }
 }
