@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Models\TrainerPermission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,9 @@ class EnrollmentRemovalAttributionTest extends TestCase
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics']);
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
+        // Removing a student is a granted ability now; these two tests are
+        // about who the record names, so the trainer holds it first.
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $this->signIn($trainer);
 
         $this->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove')
@@ -131,6 +135,9 @@ class EnrollmentRemovalAttributionTest extends TestCase
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics']);
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
+        // Removing a student is a granted ability now; these two tests are
+        // about who the record names, so the trainer holds it first.
+        $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
         $this->signIn($trainer);
 
         $this->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove');
