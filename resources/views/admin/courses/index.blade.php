@@ -14,6 +14,7 @@
             <th scope="col">#</th>
             <th scope="col">Image</th>
             <th scope="col">Name</th>
+            <th scope="col">Language</th>
             <th scope="col">Price</th>
 
             <th scope="col">Actions</th>
@@ -33,6 +34,7 @@
                        target="_blank" rel="noopener">{{$course->name}}</a>
                 </td>
 
+                <td>{{$course->languageLabel()}}</td>
                 <td>{{$course->price}}</td>
                 <td>
                     {{-- the same page as the name above --}}
