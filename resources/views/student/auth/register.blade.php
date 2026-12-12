@@ -1,20 +1,14 @@
 @extends('front.layout')
 @section('content')
 
-    <section class="breadcrumb breadcrumb_bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="breadcrumb_iner text-center">
-                        <div class="breadcrumb_iner_item">
-                            <h2>Student Registration</h2>
-                            <p>Homepage<span>/</span>Student<span>/</span>Register</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    @include('front.inc.breadcrumb', [
+        'heading' => 'Student Registration',
+        'crumbs' => [
+            ['label' => 'Homepage', 'url' => route('front.homepage')],
+            ['label' => 'Student'],
+            ['label' => 'Register'],
+        ],
+    ])
 
     <section class="section_padding">
         <div class="container">
