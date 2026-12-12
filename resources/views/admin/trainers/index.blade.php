@@ -2,12 +2,17 @@
 
 
 @section('content')
+    <div id="trainers-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.trainers.title') }}</h6>
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
+    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label')])
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <div data-list-part="results" tabindex="-1">
     <table class="table">
         <thead>
         <tr>
@@ -20,7 +25,7 @@
         </tr>
         </thead>
         <tbody>
-        @foreach($trainers as $trainer)
+        @forelse($trainers as $trainer)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
                 <td>
@@ -44,7 +49,15 @@
                 </td>
 
             </tr>
-        @endforeach
+        @empty
+            <tr><td colspan="6">No trainers found.</td></tr>
+        @endforelse
         </tbody>
     </table>
+    </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush

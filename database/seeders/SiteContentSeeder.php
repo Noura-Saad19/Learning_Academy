@@ -14,8 +14,9 @@ class SiteContentSeeder extends Seeder
      */
     public function run()
     {
-        SiteContent::create([
-            'name' => 'banner',
+        // firstOrCreate on the name, so seeding twice cannot add a second
+        // banner row.
+        SiteContent::firstOrCreate(['name' => 'banner'], [
             'content' => json_encode([
                 'title' => 'EVERY STUDENT YEARNS TO LEARN',
                 'subtitle' => 'Making Your Students World Better',

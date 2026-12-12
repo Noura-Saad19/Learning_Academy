@@ -77,6 +77,8 @@ return [
         'eyebrow' => 'popular courses',
         'title' => 'Special Courses',
         'search_placeholder' => 'Search by course name',
+        'category' => 'Category',
+        'trainer' => 'Trainer',
         'all_trainers' => 'All trainers',
         'search' => 'Search',
         'clear_filters' => 'Clear filters',

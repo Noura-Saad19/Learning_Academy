@@ -11,7 +11,7 @@ use Tests\TestCase;
 
 /**
  * The search and the forms on the public pages answer in place instead of
- * reloading the page (public/front/js/search-ajax.js and form-ajax.js).
+ * reloading the page (public/js/list-search.js and public/front/js/form-ajax.js).
  *
  * The markup these tests read is what those two scripts hook on to: the block a
  * search replaces, the notice that speaks when something fails, and the forms
@@ -36,16 +36,14 @@ class NoReloadFormsTest extends TestCase
         $response = $this->get(route('front.category', $category->id));
 
         $response->assertOk();
-        $response->assertSee('front/js/search-ajax.js', false);
+        $response->assertSee('js/list-search.js', false);
         $response->assertSee('id="course-search-form"', false);
-        $response->assertSee('data-search-category="'.$category->id.'"', false);
+        $response->assertSee('data-list-category="'.$category->id.'"', false);
         $response->assertSee('id="course-results"', false);
-        $response->assertSee('data-search-ajax', false);
-        $response->assertSee('data-search-form="course-search-form"', false);
-        $response->assertSee('data-search-input="course-search-input"', false);
-        $response->assertSee('data-search-button="course-search-button"', false);
-        $response->assertSee('data-search-notice="course-search-notice"', false);
-        $response->assertSee('data-search-clear="course-clear-filters"', false);
+        foreach (['data-ajax-list', 'data-list-form', 'data-list-notice',
+            'data-list-part="breadcrumb"', 'data-list-part="results"', 'data-list-clear'] as $hook) {
+            $response->assertSee($hook, false);
+        }
     }
 
     public function test_a_search_that_fails_says_so_in_a_polite_live_region(): void
@@ -57,13 +55,7 @@ class NoReloadFormsTest extends TestCase
         $response->assertSee('id="course-search-notice"', false);
         $response->assertSee('role="status"', false);
         $response->assertSee('aria-live="polite"', false);
-        $response->assertSee('data-msg-failed="The search didn&#039;t go through. Try again."', false);
-
-        // the notice holds no text until something fails
-        $this->assertStringNotContainsString(
-            'data-msg-failed="The search didn&#039;t go through. Try again.">The search',
-            $response->getContent()
-        );
+        $response->assertSee('role="status" aria-live="polite"></p>', false);
     }
 
     public function test_the_results_block_holds_what_a_search_replaces(): void
@@ -91,10 +83,10 @@ class NoReloadFormsTest extends TestCase
         $category = Category::factory()->create();
 
         $plain = $this->get(route('front.category', $category->id))->assertOk();
-        $this->assertMatchesRegularExpression('/id="course-clear-filters"\s+hidden/', $plain->getContent());
+        $this->assertMatchesRegularExpression('/data-list-clear data-list-link\s+hidden/', $plain->getContent());
 
         $filtered = $this->get(route('front.category', ['id' => $category->id, 'q' => 'laravel']))->assertOk();
-        $this->assertDoesNotMatchRegularExpression('/id="course-clear-filters"\s+hidden/', $filtered->getContent());
+        $this->assertDoesNotMatchRegularExpression('/data-list-clear data-list-link\s+hidden/', $filtered->getContent());
     }
 
     public function test_every_form_that_posts_hands_itself_to_the_script(): void

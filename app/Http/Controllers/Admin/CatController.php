@@ -4,13 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 
 class CatController extends Controller
 {
-    public function index(){
-        $data['cats']=Category::select('id','name')->orderBy('id','DESC')->get();
-        return view('admin.cats.index')->with($data);
+    public function index(Request $request)
+    {
+        $search = ListSearch::term($request);
+        $query = Category::select('id', 'name')->orderByDesc('id');
+        $cats = ListSearch::apply($query, $search, ['name'])->get();
+
+        return view('admin.cats.index', compact('cats', 'search'));
     }
 
     public function create(){

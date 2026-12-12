@@ -24,7 +24,8 @@
         ];
     @endphp
 
-    <div class="page-head">
+    <div id="requests-listing" data-ajax-list>
+    <div class="page-head" data-list-part="heading">
         <div>
             <h1>{{ __('admin.requests.title') }}</h1>
             <p class="page-sub">
@@ -34,29 +35,30 @@
     </div>
 
     <div class="queue-toolbar">
-        <nav class="queue-tabs" aria-label="{{ __('admin.requests.status_filter') }}">
+        <nav data-list-part="tabs" class="queue-tabs" aria-label="{{ __('admin.requests.status_filter') }}">
             @foreach ($tabs as $key => $label)
-                <a class="queue-tab {{ $status === $key ? 'active' : '' }}"
-                   href="{{ route('admin.requests.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null])) }}">
+                <a data-list-link data-list-filter="status" @if($status === $key) aria-current="page" @endif class="queue-tab {{ $status === $key ? 'active' : '' }}"
+                   href="{{ route('admin.requests.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null], fn ($value) => $value !== null)) }}">
                     {{ $label }}
                     <span class="queue-tab-count">{{ $counts[$key] }}</span>
                 </a>
             @endforeach
         </nav>
 
-        <form class="filter-bar" method="GET" action="{{ route('admin.requests.index') }}">
+        <form data-list-form class="filter-bar" method="GET" action="{{ route('admin.requests.index') }}">
             <input type="hidden" name="status" value="{{ $status }}">
+            <input class="form-control" type="search" name="q" value="{{ $search }}"
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
             <button class="btn btn-sm btn-primary" type="submit">{{ __('admin.requests.search') }}</button>
-            @if ($search !== '')
-                <a class="btn btn-sm btn-outline-secondary"
+            <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary" @if($search === '') hidden @endif
                    href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
-            @endif
         </form>
     </div>
 
-    <section class="panel">
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <section class="panel" data-list-part="results" tabindex="-1">
         <div class="panel-head">
             <h2>{{ $tabs[$status] }}</h2>
             <span class="panel-count">{{ trans_choice('common.requests', $requests->total(), ['count' => $requests->total()]) }}</span>
@@ -66,9 +68,9 @@
             <div class="empty-state">
                 <strong>{{ __('admin.requests.empty_title') }}</strong>
                 @if ($search !== '')
-                    {{ __('admin.requests.empty_search', ['search' => $search, 'clear' => '']) }}<a href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear_search') }}</a>.
+                    {{ __('admin.requests.empty_search', ['search' => $search, 'clear' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear_search') }}</a>.
                 @elseif ($status === 'pending')
-                    {{ __('admin.requests.empty_pending', ['all' => '']) }}<a href="{{ route('admin.requests.index', ['status' => 'all']) }}">{{ __('admin.requests.see_all') }}</a>.
+                    {{ __('admin.requests.empty_pending', ['all' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => 'all']) }}">{{ __('admin.requests.see_all') }}</a>.
                 @else
                     {{ __('admin.requests.empty_status') }}
                 @endif
@@ -154,13 +156,13 @@
                     @if ($requests->onFirstPage())
                         <span class="pager-btn disabled">{{ __('admin.requests.pager_previous') }}</span>
                     @else
-                        <a class="pager-btn" href="{{ $requests->previousPageUrl() }}">{{ __('admin.requests.pager_previous') }}</a>
+                        <a data-list-link class="pager-btn" href="{{ $requests->previousPageUrl() }}">{{ __('admin.requests.pager_previous') }}</a>
                     @endif
 
                     <span class="pager-page">{{ __('admin.requests.pager_page', ['page' => $requests->currentPage(), 'last' => $requests->lastPage()]) }}</span>
 
                     @if ($requests->hasMorePages())
-                        <a class="pager-btn" href="{{ $requests->nextPageUrl() }}">{{ __('admin.requests.pager_next') }}</a>
+                        <a data-list-link class="pager-btn" href="{{ $requests->nextPageUrl() }}">{{ __('admin.requests.pager_next') }}</a>
                     @else
                         <span class="pager-btn disabled">{{ __('admin.requests.pager_next') }}</span>
                     @endif
@@ -169,4 +171,9 @@
         @endif
     </section>
 
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush

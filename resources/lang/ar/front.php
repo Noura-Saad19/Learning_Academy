@@ -86,6 +86,8 @@ return [
         'eyebrow' => 'الدورات الأكثر رواجًا',
         'title' => 'دورات مختارة',
         'search_placeholder' => 'ابحث باسم الدورة',
+        'category' => 'التصنيف',
+        'trainer' => 'المدرب',
         'all_trainers' => 'جميع المدربين',
         'search' => 'بحث',
         'clear_filters' => 'مسح عوامل التصفية',

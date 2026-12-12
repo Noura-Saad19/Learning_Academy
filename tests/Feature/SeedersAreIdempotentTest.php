@@ -1,0 +1,64 @@
+<?php
+
+namespace Tests\Feature;
+
+use Database\Seeders\CourseStudentSeeder;
+use Database\Seeders\StudentSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Seeding is something people run again, on a database that already has the
+ * demo data. It used to add a second copy of everything every time.
+ */
+class SeedersAreIdempotentTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, int>
+     */
+    private function counts(): array
+    {
+        $counts = [];
+
+        foreach (['admins', 'categories', 'trainers', 'courses', 'students', 'course_student', 'testmonials', 'settings', 'site_contents'] as $table) {
+            $counts[$table] = DB::table($table)->count();
+        }
+
+        return $counts;
+    }
+
+    public function test_seeding_again_changes_nothing(): void
+    {
+        $this->seed();
+
+        $afterOne = $this->counts();
+
+        $this->seed();
+        $this->seed();
+
+        $this->assertSame($afterOne, $this->counts());
+    }
+
+    public function test_a_seeded_database_holds_one_set_of_demo_rows(): void
+    {
+        $this->seed();
+        $this->seed();
+
+        $this->assertSame(1, DB::table('admins')->count());
+        $this->assertSame(3, DB::table('categories')->count());
+        $this->assertSame(5, DB::table('trainers')->count());
+        $this->assertSame(18, DB::table('courses')->count());
+        $this->assertSame(3, DB::table('testmonials')->count());
+        $this->assertSame(1, DB::table('settings')->count());
+        $this->assertSame(1, DB::table('site_contents')->count());
+
+        // the demo students, plus the demo account the seeder adds
+        $this->assertSame(StudentSeeder::DEMO_STUDENTS + 1, DB::table('students')->count());
+
+        // the demo enrolments, plus the three the demo account gets
+        $this->assertSame(CourseStudentSeeder::DEMO_ENROLMENTS + 3, DB::table('course_student')->count());
+    }
+}

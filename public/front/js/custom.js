@@ -72,7 +72,7 @@
     });
   }
   $(document).ready(function() {
-    $('select').niceSelect();
+    $('select:not([data-native-select])').niceSelect();
   });
   // menu fixed js code
   $(window).scroll(function () {

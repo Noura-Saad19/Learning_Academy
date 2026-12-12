@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\EnrollmentRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -67,12 +68,8 @@ class EnrollmentRequestController extends Controller
         $data['status'] = $status;
         $data['search'] = $search;
 
-        $data['counts'] = [
-            'pending' => DB::table('course_student')->where('status', 'pending')->count(),
-            'approve' => DB::table('course_student')->where('status', 'approve')->count(),
-            'reject' => DB::table('course_student')->where('status', 'reject')->count(),
-        ];
-        $data['counts']['all'] = $data['counts']['pending'] + $data['counts']['approve'] + $data['counts']['reject'];
+        // The same counts the sidebar badge and the dashboard banner show.
+        $data['counts'] = EnrollmentRequests::counts();
 
         return view('admin.requests.index')->with($data);
     }
