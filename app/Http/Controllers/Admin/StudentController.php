@@ -317,11 +317,11 @@ class StudentController extends Controller
             $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
 
             if ($result === DecideEnrollment::UNCHANGED) {
-                $status = 'The student already has this course, so nothing changed.';
+                $status = __('admin.decisions.course_already');
             } elseif ($result === DecideEnrollment::DELIVERY_FAILED) {
-                $status = 'Course approved, but the confirmation email could not be sent.';
+                $status = __('admin.decisions.course_email_failed');
             } else {
-                $status = 'Course approved and the student has been emailed.';
+                $status = __('admin.decisions.course_approved');
             }
         } else {
             DB::table('course_student')->insert([
@@ -332,7 +332,7 @@ class StudentController extends Controller
                 'updated_at' => now(),
             ]);
 
-            $status = 'Course assigned. The student now has it.';
+            $status = __('admin.decisions.course_assigned');
         }
 
         return redirect(route('admin.students.showCourses', $id))->with('status', $status);
@@ -354,17 +354,17 @@ class StudentController extends Controller
         $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
 
         if ($result === DecideEnrollment::DELIVERY_FAILED) {
-            return back()->with('error', 'The decision was saved, but the confirmation email could not be sent.');
+            return back()->with('error', __('admin.decisions.delivery_failed'));
         }
 
         if ($result === DecideEnrollment::UNCHANGED) {
             return back()->with('status', $status === 'approve'
-                ? 'That request was already approved, so nothing changed.'
-                : 'That request was already rejected, so nothing changed.');
+                ? __('admin.decisions.already_approved')
+                : __('admin.decisions.already_rejected'));
         }
 
         return back()->with('status', $status === 'approve'
-            ? 'Request approved and the student has been emailed.'
-            : 'Request rejected and the student has been emailed.');
+            ? __('admin.decisions.approved')
+            : __('admin.decisions.rejected'));
     }
 }
