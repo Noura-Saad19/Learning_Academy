@@ -28,7 +28,7 @@
         </span>
         <span class="review-who">
             <span class="review-name">{{ $student->name }}</span>
-            <span class="review-date">{{ $review->created_at->format('d M Y') }}</span>
+            <span class="review-date">{{ $review->created_at->translatedFormat('d M Y') }}</span>
         </span>
         <span class="review-card-stars" role="img"
               aria-label="{{ __('reviews.rating_label_of_five', ['rating' => $review->rating]) }}">

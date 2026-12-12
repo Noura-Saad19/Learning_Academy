@@ -22,7 +22,7 @@
                     <a data-list-link href="{{ route('admin.trainers.index') }}">{{ __('common.filter.clear') }}</a>.
                 @else
                     <strong>{{ __('admin.empty.no_trainers') }}</strong>
-                    Every course names the trainer who teaches it, so a trainer comes first.
+                    {{ __('admin.empty.no_trainers_hint') }}
                     <a href="{{route('admin.trainers.create')}}">{{ __('admin.empty.add_first') }}</a>.
                 @endif
             </div>
