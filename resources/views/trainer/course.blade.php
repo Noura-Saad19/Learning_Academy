@@ -1,5 +1,5 @@
 @extends('trainer.layout')
-@section('title', 'Course roster')
+@section('title', __('trainer.course.meta_title'))
 @section('content')
     <a class="back-link" href="{{ route('trainer.dashboard') }}#courses">{{ __('trainer.course.back') }}</a>
     <section class="hero">
@@ -49,7 +49,7 @@
             @if($search !== '')
                 <div class="empty"><h3>{{ __('common.filter.no_match') }}</h3><p><a href="{{ route('trainer.courses.show', $course) }}">{{ __('common.clear') }}</a></p></div>
             @else
-                <div class="empty"><h3>{{ $students->total() ? 'No students on this page' : 'No enrolled students yet' }}</h3><p>{{ __('trainer.course.empty') }}</p></div>
+                <div class="empty"><h3>{{ $students->total() ? __('trainer.course.students_page_empty') : __('trainer.course.students_none') }}</h3><p>{{ __('trainer.course.empty') }}</p></div>
             @endif
         @endforelse
     </div>

@@ -22,7 +22,7 @@
                     <a data-list-link href="{{ route('admin.cats.index') }}">{{ __('common.filter.clear') }}</a>.
                 @else
                     <strong>{{ __('admin.empty.no_categories') }}</strong>
-                    Courses are grouped by category, so a category comes first.
+                    {{ __('admin.empty.no_categories_hint') }}
                     <a href="{{route('admin.cats.create')}}">{{ __('admin.empty.add_first') }}</a>.
                 @endif
             </div>

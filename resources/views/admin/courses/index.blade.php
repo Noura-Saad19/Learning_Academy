@@ -22,7 +22,7 @@
                     <a data-list-link href="{{ route('admin.courses.index') }}">{{ __('common.filter.clear') }}</a>.
                 @else
                     <strong>{{ __('admin.empty.no_courses') }}</strong>
-                    Visitors only see the courses listed here.
+                    {{ __('admin.empty.no_courses_hint') }}
                     <a href="{{route('admin.courses.create')}}">{{ __('admin.empty.add_first') }}</a>.
                 @endif
             </div>

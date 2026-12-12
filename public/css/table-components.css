@@ -59,6 +59,10 @@
     text-align: center;
     text-decoration: none;
     cursor: pointer;
+    /* an action is read as one phrase ("Cancel request", "إلغاء الطلب"): it stays
+       on one line in the table instead of splitting between its words in a
+       squeezed cell at tablet width. */
+    white-space: nowrap;
 }
 
 .academy-table-action--danger {
@@ -89,11 +93,13 @@
 .enrollment-filters { gap: .5rem; }
 
 /* Between the stacked phone layout and a full desktop, the eight-column student
-   table is tight: the status column now keeps its label on one line, so give the
-   cells a little less side padding instead of letting the table scroll sideways. */
+   table is tight: the status column and the action buttons now keep their words
+   on one line, so give the cells a little less side padding instead of letting
+   the table scroll sideways. */
 @media (min-width: 641px) and (max-width: 900px) {
     .enrollment-table th,
-    .enrollment-table td { padding-inline: .5rem; }
+    .enrollment-table td { padding-inline: .25rem; }
+    .enrollment-table .academy-table-action { padding-inline: .5rem; }
 }
 
 @media (max-width: 640px) {
