@@ -83,7 +83,7 @@ class StudentAuthenticationTest extends TestCase
         $student = $this->studentWithPassword();
         $this->actingAs($student, 'student');
 
-        $response = $this->get(route('student.logout'));
+        $response = $this->post(route('student.logout'));
 
         $response->assertRedirect(route('student.login'));
         $this->assertGuest('student');
@@ -262,7 +262,7 @@ class StudentAuthenticationTest extends TestCase
         ])->assertRedirect(route('student.enrollments'));
 
         $this->assertAuthenticated('student');
-        $this->get(route('student.logout'));
+        $this->post(route('student.logout'));
 
         // The count started again, so four more failures are still not a lock.
         for ($attempt = 0; $attempt < 4; $attempt++) {
