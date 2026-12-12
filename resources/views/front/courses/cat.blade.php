@@ -37,21 +37,21 @@
                     </div>
                 </div>
             </div>
-            <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5"
+            <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5 filter-bar--site"
                   data-list-form id="course-search-form" data-list-category="{{$Categories->id}}">
                 <div class="col-lg-3 mb-2">
-                    <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
+                    <input class="form-control filter-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
                            placeholder="{{ __('front.courses.search_placeholder') }}" aria-label="{{ __('front.courses.search_placeholder') }}">
                 </div>
                 <div class="col-lg-3 mb-2">
-                    <select name="category_id" class="form-control" aria-label="Category" data-native-select>
+                    <select name="category_id" class="form-control filter-control" aria-label="Category" data-native-select>
                         @foreach($Category as $cat)
                             <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->name}}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="col-lg-2 mb-2">
-                    <select name="trainer_id" class="form-control" aria-label="Trainer" data-native-select>
+                    <select name="trainer_id" class="form-control filter-control" aria-label="Trainer" data-native-select>
                         <option value="">{{ __('front.courses.all_trainers') }}</option>
                         @foreach($Trainers as $trainer)
                             <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
@@ -60,7 +60,7 @@
                 </div>
                 <div class="col-lg-2 mb-2">
                     <div class="form-select">
-                        <select name="language" class="form-control" aria-label="{{ __('front.courses.all_languages') }}" data-native-select>
+                        <select name="language" class="form-control filter-control" aria-label="{{ __('front.courses.all_languages') }}" data-native-select>
                             <option value="">{{ __('front.courses.all_languages') }}</option>
                             @foreach($languages as $code => $label)
                                 <option value="{{$code}}" @if((string) $code === (string) $language) selected @endif>{{$label}}</option>
@@ -69,7 +69,7 @@
                     </div>
                 </div>
                 <div class="col-12 col-lg-auto mb-2">
-                    <button type="submit" class="btn_1 search-icon-btn" id="course-search-button"
+                    <button type="submit" class="btn_1 search-icon-btn filter-control filter-control--icon" id="course-search-button"
                             aria-label="{{ __('search.button') }}" title="{{ __('search.button') }}">
                         <i class="ti-search" aria-hidden="true"></i></button>
                 </div>

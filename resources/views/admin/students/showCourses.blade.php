@@ -17,9 +17,9 @@
     {{-- One student's own courses, narrowed by the state of each request. --}}
     <form class="filter-bar mb-3" method="get" action="{{ route('admin.students.showCourses', $student_id) }}">
         @include('shared.filter-selects', ['filters' => $filters])
-        <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
+        @include('admin.inc.search-button')
         @if(\App\Support\ListFilters::any($filters))
-            <a class="btn btn-sm btn-outline-secondary"
+            <a class="btn btn-outline-secondary filter-control"
                href="{{ route('admin.students.showCourses', $student_id) }}">{{ __('common.filter.clear') }}</a>
         @endif
     </form>

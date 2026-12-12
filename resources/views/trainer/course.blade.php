@@ -9,11 +9,11 @@
     <div class="section-heading"><div><p class="eyebrow">APPROVED ENROLLMENTS</p><h2>{{ __('trainer.course.students') }}</h2></div></div>
     {{-- Find one student by name in a long roster. --}}
     <form class="list-filter" method="get" action="{{ route('trainer.courses.show', $course) }}">
-        <input class="list-filter-field" type="search" name="q" value="{{ $search }}" maxlength="100"
+        <input class="list-filter-field filter-control" type="search" name="q" value="{{ $search }}" maxlength="100"
                placeholder="{{ __('trainer.course.search_students') }}" aria-label="{{ __('trainer.course.search_students') }}">
-        <button class="button button-quiet" type="submit">{{ __('common.search') }}</button>
+        <button class="button button-quiet filter-control" type="submit">{{ __('common.search') }}</button>
         @if($search !== '')
-            <a class="button button-quiet" href="{{ route('trainer.courses.show', $course) }}">{{ __('common.clear') }}</a>
+            <a class="button button-quiet filter-control" href="{{ route('trainer.courses.show', $course) }}">{{ __('common.clear') }}</a>
         @endif
     </form>
     <div class="card roster" aria-label="{{ __('trainer.course.students') }}">

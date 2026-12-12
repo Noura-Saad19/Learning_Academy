@@ -141,23 +141,17 @@ h3 { font-size: 1rem; }
 
 /* ---------- filters above a list ---------- */
 
-/* A search field or a select above a list, in the same box as the profile
-   fields so the workspace keeps one shape for anything you type into. */
+/* The row, and the height and radius of everything in it, come from
+   css/filter-bar.css; this keeps the workspace's own spacing and the field's
+   own colours. */
 .list-filter {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
     margin: 0 0 12px;
 }
 
 .list-filter-field {
     border: 1px solid #aebcd0;
-    border-radius: 8px;
     background: var(--white);
     color: var(--ink);
-    padding: 8px 11px;
-    min-height: 40px;
     max-width: 260px;
 }
 

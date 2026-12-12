@@ -42,27 +42,21 @@
             @if($hasAny)
                 {{-- Narrow the student's own list: the state of each request, and a
                      search over the course names. --}}
-                <form class="enrollment-filters d-flex flex-wrap align-items-center gap-2 mb-3" method="get"
+                <form class="filter-bar filter-bar--site enrollment-filters mb-3" method="get"
                       action="{{ route('student.enrollments') }}">
                     {{-- The select is a native one here: the front script turns
                          every other select into a plugin box this page does not
-                         load. --}}
-                    <style>
-                        .enrollment-filters .enrollment-filter { flex: 0 1 220px; min-width: 160px; }
-                    </style>
-                    <input class="form-control" style="max-width: 280px" type="search" name="q"
+                         load, so it keeps the same class as the field beside
+                         it. The row, and the height of everything in it, come
+                         from css/filter-bar.css. --}}
+                    <input class="form-control filter-control filter-search" type="search" name="q"
                            value="{{ $search }}" maxlength="100"
                            placeholder="{{ __('student.enrollments.search_placeholder') }}"
                            aria-label="{{ __('student.enrollments.search_placeholder') }}">
-                    {{-- The front stylesheet dresses .form-select for the
-                         nice-select plugin, so the plain select uses the same
-                         class as the field beside it. --}}
-                    <span class="enrollment-filter">
-                        @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true])
-                    </span>
-                    <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
+                    @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true])
+                    <button class="btn btn-primary filter-control" type="submit">{{ __('common.search') }}</button>
                     @if($search !== '' || \App\Support\ListFilters::any($filters))
-                        <a class="btn btn-sm btn-outline-secondary"
+                        <a class="btn btn-outline-secondary filter-control"
                            href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
                     @endif
                 </form>
