@@ -188,6 +188,136 @@ class StudentAuthenticationTest extends TestCase
             ->assertSee('aria-required="true"', false);
     }
 
+    public function test_five_failed_student_sign_ins_lock_that_email_and_ip_out(): void
+    {
+        $this->seed(DemoStudentSeeder::class);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->from(route('student.login'))->post(route('student.doLogin'), [
+                'email' => DemoStudentSeeder::EMAIL,
+                'password' => 'not-the-password',
+            ])->assertRedirect(route('student.login'));
+        }
+
+        $response = $this->from(route('student.login'))->post(route('student.doLogin'), [
+            'email' => DemoStudentSeeder::EMAIL,
+            'password' => 'not-the-password',
+        ]);
+
+        $response->assertRedirect(route('student.login'));
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString(
+            'Too many failed sign-in attempts. Please wait 15 minutes and try again.',
+            session('errors')->first('email')
+        );
+        $this->assertGuest('student');
+    }
+
+    public function test_the_right_student_password_is_refused_while_the_lock_holds(): void
+    {
+        $this->seed(DemoStudentSeeder::class);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('student.doLogin'), [
+                'email' => DemoStudentSeeder::EMAIL,
+                'password' => 'not-the-password',
+            ]);
+        }
+
+        $response = $this->post(route('student.doLogin'), [
+            'email' => DemoStudentSeeder::EMAIL,
+            'password' => DemoStudentSeeder::PASSWORD,
+        ]);
+
+        $response->assertSessionHasErrors('email');
+        $this->assertGuest('student');
+    }
+
+    public function test_a_good_student_sign_in_clears_the_failed_attempts(): void
+    {
+        $this->seed(DemoStudentSeeder::class);
+
+        for ($attempt = 0; $attempt < 4; $attempt++) {
+            $this->post(route('student.doLogin'), [
+                'email' => DemoStudentSeeder::EMAIL,
+                'password' => 'not-the-password',
+            ]);
+        }
+
+        $this->post(route('student.doLogin'), [
+            'email' => DemoStudentSeeder::EMAIL,
+            'password' => DemoStudentSeeder::PASSWORD,
+        ])->assertRedirect(route('student.enrollments'));
+
+        $this->assertAuthenticated('student');
+        $this->get(route('student.logout'));
+
+        // The count started again, so four more failures are still not a lock.
+        for ($attempt = 0; $attempt < 4; $attempt++) {
+            $this->post(route('student.doLogin'), [
+                'email' => DemoStudentSeeder::EMAIL,
+                'password' => 'not-the-password',
+            ]);
+        }
+
+        $this->post(route('student.doLogin'), [
+            'email' => DemoStudentSeeder::EMAIL,
+            'password' => 'not-the-password',
+        ]);
+
+        $this->assertStringContainsString(
+            'These credentials do not match our records.',
+            session('errors')->first('email')
+        );
+    }
+
+    public function test_the_student_lock_does_not_follow_another_email_or_another_ip(): void
+    {
+        $this->seed(DemoStudentSeeder::class);
+
+        for ($attempt = 0; $attempt < 5; $attempt++) {
+            $this->post(route('student.doLogin'), [
+                'email' => DemoStudentSeeder::EMAIL,
+                'password' => 'not-the-password',
+            ]);
+        }
+
+        // Another address from the same IP is not locked.
+        $this->post(route('student.doLogin'), [
+            'email' => 'someone-else@example.com',
+            'password' => 'not-the-password',
+        ])->assertSessionHasErrors('email');
+
+        $this->assertStringContainsString(
+            'These credentials do not match our records.',
+            session('errors')->first('email')
+        );
+
+        // The locked address is not locked from another IP.
+        $this->withServerVariables(['REMOTE_ADDR' => '10.9.8.7'])->post(route('student.doLogin'), [
+            'email' => DemoStudentSeeder::EMAIL,
+            'password' => DemoStudentSeeder::PASSWORD,
+        ])->assertRedirect(route('student.enrollments'));
+
+        $this->assertAuthenticated('student');
+    }
+
+    public function test_an_unverified_student_with_the_right_password_is_not_counted_as_guessing(): void
+    {
+        $this->studentWithPassword(['email_verified_at' => null]);
+
+        for ($attempt = 0; $attempt < 6; $attempt++) {
+            $this->post(route('student.doLogin'), [
+                'email' => 'mona@example.com',
+                'password' => 'secret-password',
+            ])->assertSessionHasErrors([
+                'email' => 'Verify your email address first. We can send you a new link.',
+            ]);
+        }
+
+        $this->assertGuest('student');
+    }
+
     public function test_the_demo_student_can_sign_in(): void
     {
         $this->seed(DemoStudentSeeder::class);
