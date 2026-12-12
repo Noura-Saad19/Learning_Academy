@@ -225,6 +225,39 @@ class StudentAuthenticationTest extends TestCase
         Mail::assertNothingSent();
     }
 
+    public function test_the_breach_check_asks_the_service_and_sends_only_a_hash_prefix(): void
+    {
+        Mail::fake();
+
+        $this->fakeBreachService();
+
+        $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ])->assertRedirect(route('student.verification.notice'));
+
+        $hash = strtoupper(sha1('Another-Secret1'));
+        $prefix = substr($hash, 0, 5);
+
+        // The request has to happen at all. A rule that threw before sending
+        // used to fail open and accept every password while looking installed.
+        Http::assertSent(function ($request) use ($prefix) {
+            return $request->url() === 'https://api.pwnedpasswords.com/range/'.$prefix
+                && $request->hasHeader('Add-Padding');
+        });
+
+        // And only the five character prefix leaves the machine.
+        $sent = json_encode(array_map(function ($pair) {
+            return [$pair[0]->url(), $pair[0]->headers(), $pair[0]->body()];
+        }, Http::recorded()));
+
+        $this->assertStringNotContainsString('Another-Secret1', $sent);
+        $this->assertStringNotContainsString($hash, $sent);
+        $this->assertStringNotContainsString(strtolower($hash), $sent);
+    }
+
     public function test_a_password_is_accepted_when_the_breach_service_answers_with_an_error(): void
     {
         Mail::fake();
