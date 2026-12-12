@@ -60,7 +60,7 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="username">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control @error('username') is-invalid @enderror" id="username" name="username"
+                            <input class="form-control @error('username') is-invalid @enderror" id="username" name="username" placeholder="e.g. learning.admin"
                                    type="text" value="{{ old('username', $admin->username) }}" maxlength="191"
                                    autocomplete="name" aria-required="true"
                                    @error('username') aria-invalid="true" @enderror required>
@@ -72,7 +72,7 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control @error('email') is-invalid @enderror" id="email" name="email"
+                            <input class="form-control @error('email') is-invalid @enderror" id="email" name="email" placeholder="name@example.com"
                                    type="email" value="{{ old('email', $admin->email) }}" maxlength="191"
                                    autocomplete="email" aria-required="true"
                                    @error('email') aria-invalid="true" @enderror required>
@@ -104,7 +104,7 @@
                             <label class="form-label" for="current_password">Current password <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('current_password') is-invalid @enderror" id="current_password"
-                                       name="current_password" type="password" autocomplete="current-password"
+                                       name="current_password" placeholder="Your current password" type="password" autocomplete="current-password"
                                        aria-required="true"
                                        @error('current_password') aria-invalid="true" @enderror required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'current_password'])
@@ -118,7 +118,7 @@
                             <label class="form-label" for="password">New password <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('password') is-invalid @enderror" id="password"
-                                       name="password" type="password" minlength="8" autocomplete="new-password"
+                                       name="password" placeholder="At least 8 characters" type="password" minlength="8" autocomplete="new-password"
                                        aria-required="true" aria-describedby="password-help"
                                        @error('password') aria-invalid="true" @enderror required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password'])
@@ -134,7 +134,7 @@
                         <div class="mb-3">
                             <label class="form-label" for="password_confirmation">Confirm new password <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password_confirmation" name="password_confirmation"
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Type the password again"
                                        type="password" minlength="8" autocomplete="new-password" aria-required="true" required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>

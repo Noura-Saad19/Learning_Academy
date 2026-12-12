@@ -10,11 +10,11 @@
                 @csrf
                 @method('PATCH')
                 <label for="name">Name</label>
-                <input id="name" name="name" value="{{ old('name', $trainer->name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
+                <input id="name" name="name" placeholder="e.g. Sara Ahmed" value="{{ old('name', $trainer->name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
                 <label for="speciality">Speciality</label>
-                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer->speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror>
+                <input id="speciality" name="speciality" placeholder="e.g. Web development" value="{{ old('speciality', $trainer->speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror>
                 <label for="phone">Phone (optional)</label>
-                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror>
+                <input id="phone" name="phone" placeholder="e.g. 01012345678" type="tel" value="{{ old('phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror>
                 <label for="photo">Profile photo</label>
                 @if($trainer->img)
                     <img class="profile-photo" src="{{ asset('uploads/trainers/'.rawurlencode($trainer->img)) }}" alt="Current profile photo" width="76" height="76">
@@ -30,7 +30,7 @@
             <form method="post" action="{{ route('trainer.profile.password') }}" class="form-stack">
                 @csrf
                 <label for="current_password">Current password</label>
-                <input id="current_password" name="current_password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password') aria-invalid="true" @enderror>
+                <input id="current_password" name="current_password" placeholder="Your current password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password') aria-invalid="true" @enderror>
                 @include('trainer.partials.new-password')
                 <button type="submit" class="button button-primary">Change password</button>
             </form>

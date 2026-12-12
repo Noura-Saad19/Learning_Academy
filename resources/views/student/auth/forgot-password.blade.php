@@ -33,7 +33,7 @@
                         @csrf
                         <div class="form-group">
                             <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="email" name="email" type="email"
+                            <input class="form-control" id="email" name="email" placeholder="name@example.com" type="email"
                                    value="{{old('email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>

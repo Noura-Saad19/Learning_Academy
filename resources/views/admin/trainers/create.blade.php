@@ -12,7 +12,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" placeholder="e.g. Sara Ahmed" id="name" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name')}}" maxlength="50" autocomplete="name" aria-required="true" required
                        aria-describedby="name-error">
                 <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
@@ -20,14 +20,14 @@
 
             <div class="mb-3">
                 <label class="form-label" for="phone">Phone <span class="text-muted">(optional)</span></label>
-                <input type="text" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror"
+                <input type="text" name="phone" placeholder="e.g. 01012345678" id="phone" class="form-control @error('phone') is-invalid @enderror"
                        value="{{old('phone')}}" maxlength="20" autocomplete="tel" aria-describedby="phone-error">
                 <div class="invalid-feedback" id="phone-error">@error('phone'){{$message}}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="speciality">Speciality <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="speciality" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
+                <input type="text" name="speciality" placeholder="e.g. Web development" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
                        value="{{old('speciality')}}" maxlength="50" aria-required="true" required
                        aria-describedby="speciality-error">
                 <div class="invalid-feedback" id="speciality-error">@error('speciality'){{$message}}@enderror</div>

@@ -15,9 +15,9 @@
             <form method="post" action="{{ route('trainer.login.store') }}" class="form-stack">
                 @csrf
                 <label for="email">Email address</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
+                <input id="email" name="email" placeholder="name@example.com" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
                 <label for="password">Password</label>
-                <input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" @enderror>
+                <input id="password" name="password" placeholder="Your password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" @enderror>
                 <button type="submit" class="button button-primary">Sign in</button>
             </form>
             <a class="auth-link" href="{{ route('trainer.password.request') }}">First time signing in or forgot your password?</a>

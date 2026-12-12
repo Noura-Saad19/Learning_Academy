@@ -9,7 +9,7 @@
         <form method="post" action="{{ route('trainer.password.email') }}" class="form-stack">
             @csrf
             <label for="email">Trainer email address</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
+            <input id="email" name="email" placeholder="name@example.com" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
             <button type="submit" class="button button-primary">Email me a password link</button>
         </form>
         <a class="auth-link" href="{{ route('trainer.login') }}">Back to sign in</a>

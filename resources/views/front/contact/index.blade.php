@@ -69,7 +69,7 @@
                             <div class="col-sm-6">
                                 <div class="form-group">
                                     <label for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
+                                    <input class="form-control @error('name') is-invalid @enderror" name="name" placeholder="e.g. Sara Ahmed" id="name" type="text"
                                            value="{{old('name')}}" maxlength="191" autocomplete="name"
                                            aria-required="true" required aria-describedby="name-error">
                                     <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{$message}}@enderror</div>
@@ -78,7 +78,7 @@
                             <div class="col-sm-6">
                                 <div class="form-group">
                                     <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
+                                    <input class="form-control @error('email') is-invalid @enderror" name="email" placeholder="name@example.com" id="email" type="email"
                                            value="{{old('email')}}" maxlength="191" autocomplete="email"
                                            aria-required="true" required aria-describedby="email-error">
                                     <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
@@ -87,7 +87,7 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <label for="subject">Subject <span class="text-muted">(optional)</span></label>
-                                    <input class="form-control @error('subject') is-invalid @enderror" name="subject" id="subject" type="text"
+                                    <input class="form-control @error('subject') is-invalid @enderror" name="subject" placeholder="e.g. Question about a course" id="subject" type="text"
                                            value="{{old('subject')}}" maxlength="191"
                                            aria-describedby="subject-error">
                                     <div class="invalid-feedback d-block" id="subject-error" data-error-for="subject">@error('subject'){{$message}}@enderror</div>
@@ -96,7 +96,7 @@
                             <div class="col-12">
                                 <div class="form-group">
                                     <label for="message">Message <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <textarea class="form-control w-100 @error('message') is-invalid @enderror" name="message" id="message"
+                                    <textarea class="form-control w-100 @error('message') is-invalid @enderror" name="message" placeholder="Tell us how we can help, for example which course you are interested in." id="message"
                                               cols="30" rows="9" maxlength="10000"
                                               aria-required="true" required aria-describedby="message-error">{{old('message')}}</textarea>
                                     <div class="invalid-feedback d-block" id="message-error" data-error-for="message">@error('message'){{$message}}@enderror</div>

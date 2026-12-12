@@ -32,14 +32,14 @@
                         <p class="small text-muted">All fields are required.</p>
                         <div class="form-group">
                             <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="email" name="email" type="email"
+                            <input class="form-control" id="email" name="email" placeholder="name@example.com" type="email"
                                    value="{{old('email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">
                             <label for="password">Password <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" type="password"
+                                <input class="form-control" id="password" name="password" placeholder="Your password" type="password"
                                        autocomplete="current-password" aria-required="true" required>
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
                             </div>
