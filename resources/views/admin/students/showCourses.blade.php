@@ -15,7 +15,7 @@
             <th scope="col">#</th>
             <th scope="col">Name</th>
             <th scope="col">Status</th>
-            <th scope="col">Actions</th>
+            <th scope="col" class="text-end">Actions</th>
         </tr>
         </thead>
         <tbody>
@@ -23,20 +23,24 @@
             <tr>
                 <td>{{$loop->iteration}}</td>
                 <td>{{$course->name}}</td>
-                <td>{{$course->pivot->status}}</td>
                 <td>
-                    @if($course->pivot->status !== 'approve')
-                        <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-info">Approve</button>
-                        </form>
-                    @endif
-                    @if($course->pivot->status !== 'reject')
-                        <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}" class="d-inline">
-                            @csrf
-                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
-                        </form>
-                    @endif
+                    <span class="status status-{{ $course->pivot->status }}">{{ ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'][$course->pivot->status] ?? ucfirst($course->pivot->status) }}</span>
+                </td>
+                <td class="actions-cell text-end">
+                    <div class="action-group">
+                        @if($course->pivot->status !== 'approve')
+                            <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-info">Approve</button>
+                            </form>
+                        @endif
+                        @if($course->pivot->status !== 'reject')
+                            <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                            </form>
+                        @endif
+                    </div>
                 </td>
 
 
