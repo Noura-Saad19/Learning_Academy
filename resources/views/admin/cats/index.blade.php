@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">{{ __('admin.cats.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => 'Search categories by name'])
+    @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => __('admin.cats.search_label')])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,9 @@
     @if($cats->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>No categories yet</strong>
+                <strong>{{ __('admin.empty.no_categories') }}</strong>
                 Courses are grouped by category, so a category comes first.
-                <a href="{{route('admin.cats.create')}}">Add the first one</a>.
+                <a href="{{route('admin.cats.create')}}">{{ __('admin.empty.add_first') }}</a>.
             </div>
         </div>
     @else
@@ -49,7 +49,7 @@
 
             </tr>
         @empty
-            <tr><td colspan="3">No categories found.</td></tr>
+            <tr><td colspan="3">{{ __('admin.empty.no_categories_found') }}</td></tr>
         @endforelse
 
 

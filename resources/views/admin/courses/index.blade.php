@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => 'Search courses by name'])
+    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label')])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,9 @@
     @if($courses->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>No courses yet</strong>
+                <strong>{{ __('admin.empty.no_courses') }}</strong>
                 Visitors only see the courses listed here.
-                <a href="{{route('admin.courses.create')}}">Add the first one</a>.
+                <a href="{{route('admin.courses.create')}}">{{ __('admin.empty.add_first') }}</a>.
             </div>
         </div>
     @else
@@ -61,7 +61,7 @@
                     <div class="action-group">
                     @if($course->archived_at)
                         {{-- archived is not deleted: the course is still here, off the site --}}
-                        <span class="badge bg-secondary">Archived</span>
+                        <span class="badge bg-secondary">{{ __('admin.badges.archived') }}</span>
                         <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>
@@ -86,7 +86,7 @@
 
             </tr>
         @empty
-            <tr><td colspan="5">No courses found.</td></tr>
+            <tr><td colspan="5">{{ __('admin.empty.no_courses_found') }}</td></tr>
         @endforelse
         </tbody>
     </table>

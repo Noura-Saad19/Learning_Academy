@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => 'Search trainers by name, phone or speciality'])
+    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label')])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,9 @@
     @if($trainers->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>No trainers yet</strong>
+                <strong>{{ __('admin.empty.no_trainers') }}</strong>
                 Every course names the trainer who teaches it, so a trainer comes first.
-                <a href="{{route('admin.trainers.create')}}">Add the first one</a>.
+                <a href="{{route('admin.trainers.create')}}">{{ __('admin.empty.add_first') }}</a>.
             </div>
         </div>
     @else
@@ -63,7 +63,7 @@
 
             </tr>
         @empty
-            <tr><td colspan="6">No trainers found.</td></tr>
+            <tr><td colspan="6">{{ __('admin.empty.no_trainers_found') }}</td></tr>
         @endforelse
         </tbody>
     </table>
