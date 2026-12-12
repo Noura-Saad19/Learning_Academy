@@ -124,6 +124,7 @@ class CourseController extends Controller
         $this->authorize('update', $data['courses']);
         $data['price_max'] = Course::PRICE_MAX;
         $data['capacity_max'] = Course::CAPACITY_MAX;
+        $data['enrolledCount'] = $data['courses']->approvedStudentCount();
         return view('admin.courses.edit')->with($data);
 
     }
