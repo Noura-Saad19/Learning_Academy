@@ -99,5 +99,10 @@ return [
     'pagination' => [
         'next' => 'التالي',
         'previous' => 'السابق',
+        'first' => 'الأولى',
+        'last' => 'الأخيرة',
+        'of' => 'من',
+        'aria' => 'ترقيم صفحات :label',
+        'page' => 'صفحة :page',
     ],
 ];
