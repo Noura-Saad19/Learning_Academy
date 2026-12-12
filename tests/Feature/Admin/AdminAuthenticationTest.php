@@ -65,7 +65,7 @@ class AdminAuthenticationTest extends TestCase
     {
         $this->signInAsAdmin();
 
-        $response = $this->get(route('admin.logout'));
+        $response = $this->post(route('admin.logout'));
 
         $response->assertRedirect(route('admin.login'));
         $this->assertGuest('admin');

@@ -30,7 +30,10 @@
                 <td>{{$student->speciality}}</td>
                 <td>
                     <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
-                    <a class="btn btn-sm btn-danger" href="{{route('admin.students.delete',$student->id)}}">Delete</a>
+                    <form method="POST" action="{{route('admin.students.delete',$student->id)}}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
                     <a class="btn btn-sm btn-primary" href="{{route('admin.students.showCourses',$student->id)}}">Show Courses</a>
 
 
