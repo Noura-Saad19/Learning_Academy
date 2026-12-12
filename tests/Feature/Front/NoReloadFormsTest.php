@@ -144,23 +144,6 @@ class NoReloadFormsTest extends TestCase
         $this->assertDatabaseCount('newsletters', 0);
     }
 
-    public function test_an_enrolment_asked_for_with_json_answers_with_json(): void
-    {
-        $course = Course::factory()->create();
-
-        $response = $this->postJson(route('front.message.enroll'), [
-            'form_token' => $this->enrolFormToken(),
-            'name' => 'Mona Ibrahim',
-            'email' => 'mona@example.com',
-            'speciality' => 'Backend',
-            'course_id' => $course->id,
-        ]);
-
-        $response->assertOk();
-        $response->assertJson(['ok' => true]);
-        $this->assertDatabaseHas('course_student', ['course_id' => $course->id]);
-    }
-
     public function test_cancelling_a_request_asked_for_with_json_answers_with_json(): void
     {
         $student = $this->student();

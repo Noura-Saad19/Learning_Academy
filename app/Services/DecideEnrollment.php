@@ -23,6 +23,21 @@ class DecideEnrollment
      */
     public const FULL = 'full';
 
+    /**
+     * A student asked for a place, and the request is waiting for an answer.
+     */
+    public const REQUESTED = 'requested';
+
+    /**
+     * The student already holds a row for this course; `status` says which.
+     */
+    public const ALREADY = 'already';
+
+    /**
+     * The course is off the public site, so it takes no new requests.
+     */
+    public const CLOSED = 'closed';
+
     public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
@@ -116,6 +131,48 @@ class DecideEnrollment
             ]);
 
             return true;
+        }, 3);
+    }
+
+    /**
+     * A student asking for a place from their own account.
+     *
+     * It writes the row the admin's queue reads: pending, one per student per
+     * course, and it takes the course row lock so the "already there?" check and
+     * the insert are one step. Capacity is not checked here, because a request
+     * that is still waiting holds no place: the place is taken at the approval,
+     * which is where hasRoomForAnotherStudent() belongs.
+     *
+     * @return array{outcome: string, course: ?Course, status: ?string}
+     */
+    public function request(int $courseId, int $studentId): array
+    {
+        return DB::transaction(function () use ($courseId, $studentId) {
+            $course = Course::whereKey($courseId)->lockForUpdate()->first();
+
+            if ($course === null || $course->isArchived()) {
+                return ['outcome' => self::CLOSED, 'course' => $course, 'status' => null];
+            }
+
+            $existing = DB::table('course_student')
+                ->where('course_id', $course->id)
+                ->where('student_id', $studentId)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing !== null) {
+                return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status];
+            }
+
+            DB::table('course_student')->insert([
+                'course_id' => $course->id,
+                'student_id' => $studentId,
+                'status' => 'pending',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending'];
         }, 3);
     }
 }

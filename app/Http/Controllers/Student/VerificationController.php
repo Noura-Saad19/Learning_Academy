@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
 use App\Http\Requests\Student\ResendVerificationRequest;
 use App\Models\Category;
+use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Student;
 use Illuminate\Http\Request;
@@ -44,6 +45,19 @@ class VerificationController extends Controller
         $request->session()->regenerate();
         auth()->guard('student')->login($student);
         $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->getAuthPassword());
+
+        // Back to the course they were looking at when they registered, so the
+        // request they came to make is one click away. The remembered course is
+        // taken out of the session either way, so it is used once.
+        $intended = $request->session()->pull(StudentAuth::INTENDED_COURSE);
+
+        if ($intended !== null) {
+            $course = Course::active()->find($intended);
+
+            if ($course !== null) {
+                return redirect()->route('front.show', [$course->category_id, $course->id]);
+            }
+        }
 
         return redirect()->intended(route('student.enrollments'));
     }

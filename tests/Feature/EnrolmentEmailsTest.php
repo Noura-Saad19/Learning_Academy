@@ -23,21 +23,20 @@ class EnrolmentEmailsTest extends TestCase
         $this->seedSiteWideContent();
     }
 
-    public function test_enrolling_emails_the_student_and_every_admin(): void
+    public function test_asking_for_a_place_emails_the_student_and_every_admin(): void
     {
         Mail::fake();
 
         $first = Admin::factory()->create(['email' => 'first-admin@learningacademy.test']);
         $second = Admin::factory()->create(['email' => 'second-admin@learningacademy.test']);
         $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
-
-        $this->post(route('front.message.enroll'), [
-            'form_token' => $this->enrolFormToken(),
-            'name' => 'Mona Ibrahim',
+        $student = Student::factory()->create([
             'email' => 'mona@example.com',
-            'speciality' => 'Backend',
-            'course_id' => $course->id,
+            'email_verified_at' => now(),
         ]);
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
 
         Mail::assertSent(EnrollmentSubmitted::class, function ($mail) use ($course) {
             return $mail->hasTo('mona@example.com') && $mail->course->is($course);
@@ -52,16 +51,17 @@ class EnrolmentEmailsTest extends TestCase
         });
     }
 
-    public function test_an_invalid_enrollment_sends_nothing(): void
+    public function test_a_request_that_cannot_be_made_sends_nothing(): void
     {
         Mail::fake();
         Admin::factory()->create();
 
-        $this->post(route('front.message.enroll'), [
-            'form_token' => $this->enrolFormToken(),
-            'email' => 'not-an-email',
-            'course_id' => 999,
-        ]);
+        $course = Course::factory()->create();
+        $course->archive();
+        $student = Student::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
 
         Mail::assertNothingSent();
     }
