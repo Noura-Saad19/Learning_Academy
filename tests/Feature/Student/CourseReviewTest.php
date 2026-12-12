@@ -73,6 +73,8 @@ class CourseReviewTest extends TestCase
         $response->assertSee('Laravel From Scratch');
         $response->assertSee('Write a review');
         $response->assertSee('name="_token"', false);
+        $response->assertSee('type="radio" name="rating"', false);
+        $response->assertSee('value="1" required', false);
     }
 
     public function test_a_student_whose_enrolment_is_still_waiting_cannot_review(): void
