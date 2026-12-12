@@ -46,6 +46,9 @@ class CoursePlacesDisplayTest extends TestCase
 
         $this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->assertOk()->assertSee('2 places left');
         $this->withSession(['locale' => 'ar'])->get(route('admin.courses.index'))->assertOk()->assertSee('مقعدان متبقيان');
+        $unlimited = $this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->assertOk();
+        $unlimited->assertSee('&mdash;', false);
+        $this->assertSame(1, substr_count($unlimited->getContent(), '&mdash;'), 'only the course with no capacity gets a dash');
         $limited->update(['capacity' => 1]);
         $this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->assertSee('Full');
         $this->assertSame(1, substr_count($this->withSession(['locale' => 'en'])->get(route('admin.courses.index'))->getContent(), 'Full'));
@@ -64,9 +67,9 @@ class CoursePlacesDisplayTest extends TestCase
         $this->withSession(['locale' => 'en'])->get(route('front.show', [$course->category_id, $course->id]))->assertSee('Full');
         $course->update(['capacity' => null]);
         $this->withSession(['locale' => 'en'])->get(route('front.show', [$course->category_id, $course->id]))
-            ->assertDontSee('Places left');
+            ->assertOk()->assertSee('Places left')->assertSee('&mdash;', false);
         $this->withSession(['locale' => 'ar'])->get(route('front.show', [$course->category_id, $course->id]))
-            ->assertDontSee('مقاعد متبقية');
+            ->assertOk()->assertSee('المقاعد المتبقية')->assertSee('&mdash;', false);
     }
 
     private function trainer(): Trainer
