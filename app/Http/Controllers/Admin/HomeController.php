@@ -17,9 +17,40 @@ class HomeController extends Controller
         $data['courses_count'] = Course::count();
         $data['trainers_count'] = Trainer::count();
         $data['categories_count'] = Category::count();
+
+        $data['requests_count'] = DB::table('course_student')->count();
         $data['pending_requests_count'] = DB::table('course_student')
             ->where('status', 'pending')
             ->count();
+
+        // The newest enrollment requests, with the names the dashboard shows.
+        $data['latest_requests'] = DB::table('course_student')
+            ->join('students', 'students.id', '=', 'course_student.student_id')
+            ->join('courses', 'courses.id', '=', 'course_student.course_id')
+            ->select(
+                'course_student.id',
+                'course_student.status',
+                'course_student.created_at',
+                'course_student.student_id',
+                'students.name as student_name',
+                'students.email as student_email',
+                'courses.name as course_name'
+            )
+            ->orderByDesc('course_student.created_at')
+            ->orderByDesc('course_student.id')
+            ->limit(6)
+            ->get();
+
+        $data['courses_by_category'] = Category::withCount('courses')
+            ->orderByDesc('courses_count')
+            ->orderBy('name')
+            ->get();
+
+        $data['latest_students'] = Student::orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'name', 'email', 'speciality', 'created_at']);
+
+        $data['admin_name'] = auth('admin')->user()->username ?? 'Admin';
 
         return view('admin.index')->with($data);
     }
