@@ -8,7 +8,8 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">Add New</a>
 
     </div>
-    <table class="table">
+    <div class="table-responsive">
+    <table class="table table-stack">
         <thead>
         <tr>
             <th scope="col">#</th>
@@ -20,14 +21,15 @@
         @foreach($cats as $cat)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td>{{$cat->name}}</td>
-                <td>
+                <td data-label="Name">{{$cat->name}}</td>
+                <td data-label="Actions" class="actions-cell">
+                    <div class="action-group">
                     <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">Edit</a>
                     <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>
-
+                    </div>
                 </td>
 
             </tr>
@@ -36,5 +38,6 @@
 
         </tbody>
     </table>
+    </div>
 
 @endsection
