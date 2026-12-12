@@ -9,6 +9,7 @@ use App\Models\Trainer;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
+use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -35,7 +36,7 @@ class CourseController extends Controller
         $query = ListFilters::equals($query, 'language', $language);
         $query = ListFilters::archived($query, 'archived_at', $status);
 
-        $courses = ListSearch::apply($query, $search, ['name'])->get();
+        $courses = ListSearch::apply($query, $search, ['name'])->paginate(ListPage::SIZE)->withQueryString();
 
         $filters = [
             [
