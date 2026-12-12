@@ -983,3 +983,39 @@ body.admin-body {
         align-items: flex-start;
     }
 }
+
+/* ---------------------------------------------------------------
+   Hover, focus and active states that keep the label readable
+   --------------------------------------------------------------- */
+
+/* The outline button went navy on navy: the theme sets its text colour on
+   .admin-content .btn-outline-primary, which outranks Bootstrap's own :hover
+   rule, so the label disappeared the moment the pointer landed on it. */
+.admin-content .btn-outline-primary:hover,
+.admin-content .btn-outline-primary:focus,
+.admin-content .btn-outline-primary:active,
+.admin-content .btn-outline-primary.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+/* Keyboard ring for the admin controls. The sidebar is navy, so its links take
+   a white ring and everything on the page takes the navy one. */
+.admin-content .btn:focus-visible,
+.btn-logout:focus-visible,
+.btn-accent:focus-visible,
+.stat-link:focus-visible,
+.panel-link:focus-visible,
+.row-link:focus-visible,
+.cell-person .name:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
+
+.admin-nav a:focus-visible,
+.admin-sidebar-foot a:focus-visible,
+.admin-brand:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
