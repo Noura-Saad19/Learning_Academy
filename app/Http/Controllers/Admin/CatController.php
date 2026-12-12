@@ -14,6 +14,8 @@ class CatController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Category::class);
+
         $search = ListSearch::term($request);
 
         // Whether the category has courses on it. A category with none is the
@@ -47,10 +49,14 @@ class CatController extends Controller
     }
 
     public function create(){
+        $this->authorize('create', Category::class);
+
         return view('admin.cats.create');
     }
 
     public function store(Request $request){
+        $this->authorize('create', Category::class);
+
         $data = $request->validate([
             'name' => 'required|string|max:20',
 
@@ -61,6 +67,8 @@ class CatController extends Controller
     public function edit($id){
 
         $data['cat']= Category::findOrFail($id);
+        $this->authorize('update', $data['cat']);
+
         return view('admin.cats.edit')->with($data);
 
     }
@@ -71,7 +79,10 @@ class CatController extends Controller
             'name' => 'required|string|max:20',
 
         ]);
-        Category::findOrFail($request->id)->update($data);
+        $category = Category::findOrFail($request->id);
+        $this->authorize('update', $category);
+
+        $category->update($data);
 
         return redirect(route('admin.cats.index'))->with('status', 'Category updated.');
     }
@@ -79,6 +90,7 @@ class CatController extends Controller
     public function delete($id){
 
         $category = Category::findOrFail($id);
+        $this->authorize('delete', $category);
 
         // The courses in a category point at it with a foreign key, so the
         // database refuses the delete. Counting them first turns that into a

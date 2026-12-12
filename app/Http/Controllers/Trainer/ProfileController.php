@@ -21,7 +21,10 @@ class ProfileController extends Controller
 {
     public function edit(Request $request)
     {
-        return view('trainer.profile', ['trainer' => $request->user('trainer')]);
+        $trainer = $request->user('trainer');
+        $this->authorize('view', $trainer);
+
+        return view('trainer.profile', ['trainer' => $trainer]);
     }
 
     public function update(Request $request)
@@ -39,6 +42,8 @@ class ProfileController extends Controller
         ]);
 
         $trainer = $request->user('trainer');
+        $this->authorize('update', $trainer);
+
         $newPhoto = isset($data['photo']) ? $this->storePhoto($data['photo'], $trainer->id) : null;
         unset($data['photo']);
 
@@ -76,6 +81,8 @@ class ProfileController extends Controller
             'current_password' => 'required|string|max:72',
             'password' => array_merge(TrainerPassword::rules(), ['different:current_password']),
         ]);
+
+        $this->authorize('updatePassword', $request->user('trainer'));
 
         $id = $request->user('trainer')->id;
         $hash = DB::transaction(function () use ($id, $data) {

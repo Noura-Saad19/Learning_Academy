@@ -19,6 +19,8 @@ class ProfileController extends Controller
      */
     public function edit()
     {
+        $this->authorize('view', auth('admin')->user());
+
         return view('admin.profile.index', [
             'admin' => auth('admin')->user(),
             'students_count' => Student::count(),
@@ -35,6 +37,7 @@ class ProfileController extends Controller
     public function update(Request $request)
     {
         $admin = auth('admin')->user();
+        $this->authorize('update', $admin);
 
         $data = $request->validate([
             'username' => 'required|string|max:191',
@@ -60,6 +63,7 @@ class ProfileController extends Controller
     public function updatePassword(Request $request)
     {
         $admin = auth('admin')->user();
+        $this->authorize('updatePassword', $admin);
 
         $request->validate([
             'current_password' => 'required|string',

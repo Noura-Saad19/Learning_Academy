@@ -20,6 +20,8 @@ class CourseController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Course::class);
+
         $search = ListSearch::term($request);
 
         // Category, language and whether the course is on the site. The
@@ -67,6 +69,8 @@ class CourseController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Course::class);
+
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['price_max']=Course::PRICE_MAX;
@@ -76,6 +80,8 @@ class CourseController extends Controller
 
     public function store(Request $request)
     {
+        $this->authorize('create', Course::class);
+
         $data = $this->validated($request);
 
         $photo = null;
@@ -104,6 +110,7 @@ class CourseController extends Controller
         $data['trainers']=Trainer::select('id','name')->get();
         $data['languages']=Course::LANGUAGES;
         $data['courses'] = Course::findOrFail($id);
+        $this->authorize('update', $data['courses']);
         $data['price_max'] = Course::PRICE_MAX;
         return view('admin.courses.edit')->with($data);
 
@@ -114,6 +121,8 @@ class CourseController extends Controller
         $data = $this->validated($request, true);
 
         $course = Course::findOrFail($request->id);
+        $this->authorize('update', $course);
+
         $oldPhoto = $course->img;
         $newPhoto = null;
 
@@ -146,6 +155,7 @@ class CourseController extends Controller
     public function delete($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('delete', $course);
 
         // The enrolment rows are the history of who asked for this course and
         // what they were told, so the foreign key refuses the delete and the
@@ -212,6 +222,8 @@ class CourseController extends Controller
     public function archive($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('archive', $course);
+
         $course->archive();
 
         return back()->with('status', $course->name.' is archived. It is off the public site and no longer takes new requests; its history is still here.');
@@ -220,6 +232,8 @@ class CourseController extends Controller
     public function unarchive($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('unarchive', $course);
+
         $course->unarchive();
 
         return back()->with('status', $course->name.' is back on the public site.');
