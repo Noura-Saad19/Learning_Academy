@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Course;
 use App\Models\Trainer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -37,7 +38,9 @@ class TrainerManagementTest extends TestCase
         $response->assertRedirect(route('admin.trainers.index'));
 
         $trainer = Trainer::where('name', 'Mohamed Ahmed')->firstOrFail();
-        $this->assertMatchesRegularExpression('/^\d+\.png$/', $trainer->img);
+        // a name of its own, so a second upload in the same second cannot
+        // land on this file
+        $this->assertMatchesRegularExpression('/^\d{14}-[a-z0-9]{12}\.png$/', $trainer->img);
         $this->assertFileExists(public_path('uploads/trainers/'.$trainer->img));
     }
 
@@ -125,5 +128,21 @@ class TrainerManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Yahia Srour');
+    }
+
+    public function test_a_trainer_who_still_teaches_courses_is_not_deleted(): void
+    {
+        $this->signInAsAdmin();
+        $trainer = Trainer::factory()->create(['name' => 'Robert Hayes']);
+        Course::factory()->count(3)->create(['trainer_id' => $trainer->id]);
+
+        $response = $this->followingRedirects()
+            ->from(route('admin.trainers.index'))
+            ->post(route('admin.trainers.delete', $trainer->id));
+
+        $response->assertOk();
+        $response->assertSee('Robert Hayes still teaches 3 courses. Move them to another trainer first, then delete the trainer.');
+        $response->assertDontSee('SQLSTATE');
+        $this->assertDatabaseHas('trainers', ['id' => $trainer->id]);
     }
 }
