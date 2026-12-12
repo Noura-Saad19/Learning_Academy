@@ -99,5 +99,10 @@ return [
     'pagination' => [
         'next' => 'Next',
         'previous' => 'Previous',
+        'first' => 'First',
+        'last' => 'Last',
+        'of' => 'of',
+        'aria' => ':label pagination',
+        'page' => 'Page :page',
     ],
 ];
