@@ -33,7 +33,7 @@
                         <div class="form-group">
                             <label for="name">{{ __('student.register.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="name" name="name" type="text" value="{{old('name')}}"
-                                   maxlength="191" autocomplete="name" aria-required="true" required>
+                                   maxlength="191" autocomplete="name" aria-required="true" required placeholder="e.g. Sara Ahmed">
                         </div>
                         <div class="form-group">
                             <label for="email">{{ __('student.register.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <label for="password">{{ __('student.register.password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" type="password"
+                                <input class="form-control" id="password" name="password" placeholder="At least 8 characters" type="password"
                                        minlength="8" autocomplete="new-password" aria-required="true" required
                                        aria-describedby="password-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
@@ -55,7 +55,7 @@
                         <div class="form-group">
                             <label for="password_confirmation">{{ __('student.register.confirm') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password_confirmation" name="password_confirmation" type="password"
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Type the password again" type="password"
                                        minlength="8" autocomplete="new-password" aria-required="true" required
                                        aria-describedby="password-confirmation-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
