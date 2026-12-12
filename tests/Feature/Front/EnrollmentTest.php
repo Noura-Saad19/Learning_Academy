@@ -62,6 +62,43 @@ class EnrollmentTest extends TestCase
         ]);
     }
 
+    public function test_enrolling_without_a_name_or_a_speciality_is_accepted(): void
+    {
+        $course = Course::factory()->create();
+
+        $this->post(route('front.message.enroll'), [
+            'email' => 'newcomer@example.com',
+            'course_id' => $course->id,
+        ])->assertSessionHasNoErrors();
+
+        $student = Student::where('email', 'newcomer@example.com')->firstOrFail();
+        $this->assertSame('newcomer', $student->name);
+        $this->assertNull($student->speciality);
+        $this->assertDatabaseHas('course_student', [
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+    }
+
+    public function test_enrolling_again_without_a_name_keeps_the_name_on_record(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create([
+            'name' => 'Mona',
+            'email' => 'mona@example.com',
+            'speciality' => 'Backend',
+        ]);
+
+        $this->post(route('front.message.enroll'), [
+            'email' => 'mona@example.com',
+            'course_id' => $course->id,
+        ])->assertSessionHasNoErrors();
+
+        $student->refresh();
+        $this->assertSame('Mona', $student->name);
+        $this->assertSame('Backend', $student->speciality);
+    }
+
     public function test_enrolling_needs_a_valid_email_and_a_real_course(): void
     {
         $response = $this->post(route('front.message.enroll'), [
