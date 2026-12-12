@@ -118,7 +118,7 @@ class PasswordResetController extends Controller
         $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->password);
 
         return redirect(route('student.enrollments'))
-            ->with('status', 'Your password is changed. You are signed in with it now.');
+            ->with('status', __('messages.password.reset_done'));
     }
 
     /**

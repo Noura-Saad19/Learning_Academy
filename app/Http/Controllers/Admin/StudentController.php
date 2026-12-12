@@ -102,7 +102,7 @@ class StudentController extends Controller
 
         Student::create($data);
 
-        return redirect(route('admin.students.index'))->with('status', 'Student added.');
+        return redirect(route('admin.students.index'))->with('status', __('admin.flash.students.created'));
     }
 
     public function edit($id)
@@ -131,7 +131,7 @@ class StudentController extends Controller
 
         $student->update($data);
 
-        return back()->with('status', 'Student updated.');
+        return back()->with('status', __('admin.flash.students.updated'));
     }
 
     public function delete($id)
@@ -146,18 +146,15 @@ class StudentController extends Controller
         $requests = DB::table('course_student')->where('student_id', $student->id)->count();
 
         if ($requests > 0) {
-            return back()->with('error', sprintf(
-                '%s has %d course %s on record, so the student cannot be deleted. '
-                .'Archive the student instead: they leave the working lists and keep their history.',
-                $student->name,
-                $requests,
-                Str::plural('request', $requests)
-            ));
+            return back()->with('error', trans_choice('admin.flash.students.delete_blocked', $requests, [
+                'name' => $student->name,
+                'count' => $requests,
+            ]));
         }
 
         $student->delete();
 
-        return back()->with('status', 'Student deleted.');
+        return back()->with('status', __('admin.flash.students.deleted'));
     }
 
     /**
@@ -171,7 +168,7 @@ class StudentController extends Controller
 
         $student->archive();
 
-        return back()->with('status', $student->name.' is archived. They are out of the working lists and keep their history.');
+        return back()->with('status', __('admin.flash.students.archived', ['name' => $student->name]));
     }
 
     public function unarchive($id)
@@ -181,7 +178,7 @@ class StudentController extends Controller
 
         $student->unarchive();
 
-        return back()->with('status', $student->name.' is back in the working lists.');
+        return back()->with('status', __('admin.flash.students.unarchived', ['name' => $student->name]));
     }
 
     /**
@@ -223,11 +220,10 @@ class StudentController extends Controller
             DB::table('course_student')->where('id', $enrollment->id)->delete();
         });
 
-        return back()->with('status', sprintf(
-            '%s was removed from %s. The removal is on record below.',
-            $student->name,
-            $course->name
-        ));
+        return back()->with('status', __('admin.flash.students.course_removed', [
+            'student' => $student->name,
+            'course' => $course->name,
+        ]));
     }
 
     public function showCourses(Request $request, $id)

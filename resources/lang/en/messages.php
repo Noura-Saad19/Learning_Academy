@@ -52,6 +52,7 @@ return [
 
     'password' => [
         'breach' => 'This password has appeared in a known data breach. Please choose a different one.',
+        'reset_done' => 'Your password is changed. You are signed in with it now.',
     ],
 
 ];

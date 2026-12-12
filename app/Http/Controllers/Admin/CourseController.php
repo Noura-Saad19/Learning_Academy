@@ -14,7 +14,6 @@ use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
@@ -105,7 +104,7 @@ class CourseController extends Controller
             throw $exception;
         }
 
-        return redirect(route('admin.courses.index'))->with('status', 'Course created.');
+        return redirect(route('admin.courses.index'))->with('status', __('admin.flash.courses.created'));
     }
 
     public function edit($id)
@@ -157,7 +156,7 @@ class CourseController extends Controller
             PhotoUpload::delete($oldPhoto, 'Courses');
         }
 
-        return redirect(route('admin.courses.index'))->with('status', 'Course updated.');
+        return redirect(route('admin.courses.index'))->with('status', __('admin.flash.courses.updated'));
     }
 
     public function delete($id)
@@ -171,19 +170,16 @@ class CourseController extends Controller
         $students = DB::table('course_student')->where('course_id', $course->id)->count();
 
         if ($students > 0) {
-            return back()->with('error', sprintf(
-                '%s has %d %s enrolled or waiting for an answer, so the course cannot be deleted. '
-                .'Archive it instead: it leaves the public site and keeps its enrolment history.',
-                $course->name,
-                $students,
-                Str::plural('student', $students)
-            ));
+            return back()->with('error', trans_choice('admin.flash.courses.delete_blocked', $students, [
+                'name' => $course->name,
+                'count' => $students,
+            ]));
         }
 
         $course->delete();
         PhotoUpload::delete($course->img, 'Courses');
 
-        return back()->with('status', 'Course deleted.');
+        return back()->with('status', __('admin.flash.courses.deleted'));
     }
 
     /**
@@ -198,7 +194,7 @@ class CourseController extends Controller
 
         $course->archive();
 
-        return back()->with('status', $course->name.' is archived. It is off the public site and no longer takes new requests; its history is still here.');
+        return back()->with('status', __('admin.flash.courses.archived', ['name' => $course->name]));
     }
 
     public function unarchive($id)
@@ -208,6 +204,6 @@ class CourseController extends Controller
 
         $course->unarchive();
 
-        return back()->with('status', $course->name.' is back on the public site.');
+        return back()->with('status', __('admin.flash.courses.unarchived', ['name' => $course->name]));
     }
 }

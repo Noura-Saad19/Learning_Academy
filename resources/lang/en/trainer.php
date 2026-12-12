@@ -100,6 +100,13 @@ return [
         'change_password' => 'Change password',
         'current_password' => 'Current password',
     ],
+    // The line that confirms one change on the trainer's own pages.
+    'flash' => [
+        'profile_saved' => 'Your trainer profile has been saved.',
+        'password_changed' => 'Password changed. Other trainer sessions were signed out.',
+        'link_sent' => 'If that trainer address is registered, a password link will be sent.',
+        'password_saved' => 'Password saved. Sign in with your new password.',
+    ],
     'auth' => [
         'eyebrow' => 'ACCOUNT ACCESS',
         'back' => 'Back to sign in',
