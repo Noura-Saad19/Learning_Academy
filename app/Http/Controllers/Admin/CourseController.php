@@ -7,15 +7,18 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
     public function index()
     {
         // the row links to the public course page, which needs the category it
-        // sits in, so the list has to select it as well
-        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id')
+        // sits in, so the list has to select it as well. Archived courses stay
+        // in this list, marked as such, because archiving is not deleting.
+        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id', 'archived_at')
             ->orderBy('id', 'DESC')->get();
         return view('admin.courses.index')->with($data);
     }
@@ -111,11 +114,49 @@ class CourseController extends Controller
 
     public function delete($id)
     {
-        $record = Course::findOrFail($id);
-        $this->deletePhoto($record->img);
-        $record->delete();
+        $course = Course::findOrFail($id);
 
-        return back();
+        // The enrolment rows are the history of who asked for this course and
+        // what they were told, so the foreign key refuses the delete and the
+        // page says why instead of showing the database error. Archiving is the
+        // way to take a course like this off the site.
+        $students = DB::table('course_student')->where('course_id', $course->id)->count();
+
+        if ($students > 0) {
+            return back()->with('error', sprintf(
+                '%s has %d %s enrolled or waiting for an answer, so the course cannot be deleted. '
+                .'Archive it instead: it leaves the public site and keeps its enrolment history.',
+                $course->name,
+                $students,
+                Str::plural('student', $students)
+            ));
+        }
+
+        $this->deletePhoto($course->img);
+        $course->delete();
+
+        return back()->with('status', 'Course deleted.');
+    }
+
+    /**
+     * Take a course off the public site. Everything about it stays on record,
+     * and unarchive puts it back, so this is the answer for a course that
+     * cannot be deleted because it has enrolments.
+     */
+    public function archive($id)
+    {
+        $course = Course::findOrFail($id);
+        $course->archive();
+
+        return back()->with('status', $course->name.' is archived. It is off the public site and no longer takes new requests; its history is still here.');
+    }
+
+    public function unarchive($id)
+    {
+        $course = Course::findOrFail($id);
+        $course->unarchive();
+
+        return back()->with('status', $course->name.' is back on the public site.');
     }
 
     /**

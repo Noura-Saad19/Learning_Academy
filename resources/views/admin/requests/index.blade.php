@@ -106,10 +106,20 @@
                                         <a class="name" title="{{ $enrollment->student_name }}"
                                            href="{{ route('admin.students.showCourses', $enrollment->student_id) }}">{{ $enrollment->student_name }}</a>
                                         <span class="email" title="{{ $enrollment->student_email }}">{{ $enrollment->student_email }}</span>
+                                        @if ($enrollment->student_archived_at)
+                                            {{-- the student is out of the working lists, but this request is still theirs --}}
+                                            <span class="badge bg-secondary">Archived student</span>
+                                        @endif
                                     </span>
                                 </div>
                             </td>
-                            <td>{{ $enrollment->course_name }}</td>
+                            <td>
+                                {{ $enrollment->course_name }}
+                                @if ($enrollment->course_archived_at)
+                                    {{-- the course is off the site, but the request it took is still here --}}
+                                    <span class="badge bg-secondary">Archived course</span>
+                                @endif
+                            </td>
                             <td class="cell-muted">
                                 @if ($requestedAt)
                                     {{ $requestedAt->format('d M Y') }}

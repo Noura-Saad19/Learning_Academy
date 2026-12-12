@@ -17,13 +17,16 @@ class HomepageController extends Controller
     public function index()
     {
         $data['banner']=SiteContent::select('content')->where('name','banner')->first();
-        $data['courses'] = Course::select('id', 'name', 'small_desc', 'category_id', 'trainer_id', 'img', 'price')
+        // An archived course is off the public site: it is not offered here and
+        // it is not counted as part of the catalogue.
+        $data['courses'] = Course::active()
+            ->select('id', 'name', 'small_desc', 'category_id', 'trainer_id', 'img', 'price')
             ->orderBy('id', 'desc')
             ->take(3)
             ->get();
-        $data['courses_count']=Course::count();
+        $data['courses_count']=Course::active()->count();
         $data['trainers_count']=Trainer::count();
-        $data['students_count']=Student::count();
+        $data['students_count']=Student::active()->count();
 
         $data['testmonials']=Testmonial::select('name','spec','desc','img')->get();
 
