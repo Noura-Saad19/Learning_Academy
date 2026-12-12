@@ -26,10 +26,17 @@
                 <td>
                     <img src="{{asset('uploads/courses/'.$course->img)}}" height="50px">
                 </td>
-                <td>{{$course->name}}</td>
+                <td>
+                    <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                </td>
 
                 <td>{{$course->price}}</td>
                 <td>
+                    {{-- the course page as a visitor sees it: the name above goes to
+                         the same place in this tab, this button opens it in its own
+                         so the list stays where it was --}}
+                    <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
+                       target="_blank" rel="noopener">View</a>
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline">
                         @csrf
