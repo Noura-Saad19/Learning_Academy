@@ -45,9 +45,10 @@
 
             <div class="mb-3">
                 <label class="form-label" for="price">Price <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="price" id="price" class="form-control @error('price') is-invalid @enderror"
-                       value="{{old('price', $courses->price)}}" maxlength="20" aria-required="true" required
-                       aria-describedby="price-error">
+                <input type="number" name="price" id="price" class="form-control @error('price') is-invalid @enderror"
+                       value="{{old('price', $courses->price)}}" min="0" max="{{$price_max}}" step="1" inputmode="numeric"
+                       aria-required="true" required aria-describedby="price-help price-error">
+                <small class="form-text text-muted" id="price-help">Whole dollars, from 0 to {{number_format($price_max)}}.</small>
                 <div class="invalid-feedback" id="price-error">@error('price'){{$message}}@enderror</div>
             </div>
 

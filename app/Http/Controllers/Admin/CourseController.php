@@ -7,8 +7,10 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
 use App\Support\ListSearch;
+use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class CourseController extends Controller
 {
@@ -25,40 +27,32 @@ class CourseController extends Controller
     {
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
+        $data['price_max']=Course::PRICE_MAX;
         return view('admin.courses.create')->with($data);
     }
 
     public function store(Request $request)
     {
-        $data= $request->validate([
-            'name' => 'required|string|max:50',
-            'price' => 'required|string|max:20',
-            'small_desc' => 'required|string|max:191',
-            'desc' => 'required|string',
-            'category_id' => 'required|exists:categories,id',
-            'trainer_id' => 'required|exists:trainers,id',
-            'img' => 'required|image|mimes:jpg,jpeg,png',
-        ], [], [
-            'small_desc' => 'small description',
-            'desc' => 'description',
-            'category_id' => 'category',
-            'trainer_id' => 'trainer',
-            'img' => 'image',
-        ]);
+        $data = $this->validated($request);
 
+        $photo = null;
 
-        if($request->hasfile('img'))
-        {
-            $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time().'.'.$extension;
-            $file->move(public_path('uploads/Courses'), $filename);
-            $data['img'] = $filename;
+        if ($request->hasFile('img')) {
+            $photo = PhotoUpload::store($request->file('img'), 'Courses');
+            $data['img'] = $photo;
         }
 
-        Course::create($data);
+        try {
+            Course::create($data);
+        } catch (\Throwable $exception) {
+            // Nothing was saved, so the photo that came with the request is
+            // the only thing left to clean up.
+            PhotoUpload::delete($photo, 'Courses');
 
-        return redirect(route('admin.courses.index'));
+            throw $exception;
+        }
+
+        return redirect(route('admin.courses.index'))->with('status', 'Course created.');
     }
 
     public function edit($id)
@@ -66,69 +60,102 @@ class CourseController extends Controller
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['courses'] = Course::findOrFail($id);
+        $data['price_max'] = Course::PRICE_MAX;
         return view('admin.courses.edit')->with($data);
 
     }
 
     public function update(Request $request)
     {
+        $data = $this->validated($request, true);
 
+        $course = Course::findOrFail($request->id);
+        $oldPhoto = $course->img;
+        $newPhoto = null;
+
+        if ($request->hasFile('img')) {
+            $newPhoto = PhotoUpload::store($request->file('img'), 'Courses');
+            $data['img'] = $newPhoto;
+        } else {
+            $data['img'] = $oldPhoto;
+        }
+
+        try {
+            $course->update($data);
+        } catch (\Throwable $exception) {
+            // The record still points at the old photo, so the new one is the
+            // only file that can go.
+            PhotoUpload::delete($newPhoto, 'Courses');
+
+            throw $exception;
+        }
+
+        // The old photo goes once the record has stopped pointing at it, so a
+        // failed save never leaves a course with no picture at all.
+        if ($newPhoto !== null) {
+            PhotoUpload::delete($oldPhoto, 'Courses');
+        }
+
+        return redirect(route('admin.courses.index'))->with('status', 'Course updated.');
+    }
+
+    public function delete($id)
+    {
+        $course = Course::findOrFail($id);
+
+        // The enrolment rows are the history of who asked for this course and
+        // what they were told, so the foreign key refuses the delete and the
+        // page says why instead of showing the database error.
+        $students = DB::table('course_student')->where('course_id', $course->id)->count();
+
+        if ($students > 0) {
+            return back()->with('error', sprintf(
+                '%s has %d %s enrolled or waiting for an answer, so the course cannot be deleted. '
+                .'Its enrolment history has to stay.',
+                $course->name,
+                $students,
+                Str::plural('student', $students)
+            ));
+        }
+
+        $course->delete();
+        PhotoUpload::delete($course->img, 'Courses');
+
+        return back()->with('status', 'Course deleted.');
+    }
+
+    /**
+     * The rules and messages both the create and the edit form use, so the two
+     * can never drift apart.
+     *
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request, bool $editing = false): array
+    {
         $data = $request->validate([
             'name' => 'required|string|max:50',
-            'price' => 'required|string|max:20',
+            'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
             'small_desc' => 'required|string|max:191',
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
-            'img' => 'nullable|image|mimes:jpg,jpeg,png',
-
-        ], [], [
+            'img' => ($editing ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
+        ], [
+            'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
+            'price.min' => 'The price cannot be negative.',
+            'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
+        ], [
             'small_desc' => 'small description',
             'desc' => 'description',
             'category_id' => 'category',
             'trainer_id' => 'trainer',
             'img' => 'image',
         ]);
-        $record = Course::findOrFail($request->id);
-        $old_Name = $record->img;
 
-        if ($request->hasFile('img')) {
-            // The photo to remove is the one on the record, not the upload.
-            $this->deletePhoto($old_Name);
+        // Stored as the number the column holds, not as the string that came
+        // off the form.
+        $data['price'] = (int) $data['price'];
 
-            $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
-            $filename = time().'.'.$extension;
-            $file->move(public_path('uploads/Courses'), $filename);
-            $data['img'] = $filename;
-
-        } else {
-            $data['img'] = $old_Name;
-        }
-        Course::findOrFail($request->id)->update($data);
-
-        return redirect(route('admin.courses.index'));
-    }
-
-    public function delete($id)
-    {
-        $record = Course::findOrFail($id);
-        $this->deletePhoto($record->img);
-        $record->delete();
-
-        return back();
-    }
-
-    /**
-     * Remove a photo from the public upload directory. A record can carry the
-     * name of a file that is not there, so a missing file is not an error.
-     */
-    private function deletePhoto(?string $name): void
-    {
-        $path = public_path('uploads/Courses/'.$name);
-
-        if ($name && File::exists($path)) {
-            File::delete($path);
-        }
+        return $data;
     }
 }

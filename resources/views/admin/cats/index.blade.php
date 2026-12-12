@@ -30,7 +30,8 @@
                 <td data-label="Actions" class="actions-cell">
                     <div class="action-group">
                     <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">Edit</a>
-                    <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline">
+                    <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline"
+                          data-confirm="Delete the category &quot;{{ $cat->name }}&quot;? This cannot be undone.">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-danger">Delete</button>
                     </form>

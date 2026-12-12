@@ -14,7 +14,7 @@
         <li>Speciality: {{$student->speciality}}</li>
     @endif
     <li>Course: {{$course->name}}</li>
-    <li>Course fee: ${{$course->price}}</li>
+    <li>Course fee: {{$course->formatted_price}}</li>
 </ul>
 
 <p>Approve or reject it from the student page in the dashboard.</p>
