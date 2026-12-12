@@ -33,7 +33,9 @@ class CourseController extends Controller
         $language = ListFilters::value($request, 'language', array_keys($languages));
         $status = ListFilters::value($request, 'status', ['active', 'archived']);
 
-        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at')->orderByDesc('id');
+        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
+            ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')])
+            ->orderByDesc('id');
         $query = ListFilters::equals($query, 'category_id', $category);
         $query = ListFilters::equals($query, 'language', $language);
         $query = ListFilters::archived($query, 'archived_at', $status);

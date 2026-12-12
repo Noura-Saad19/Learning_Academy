@@ -164,6 +164,7 @@ return [
         'capacity_help' => 'How many students the course takes, up to :max. Leave it empty for no limit.',
         'name' => 'Name',
         'price' => 'Price',
+        'places_left' => 'Places left',
         'actions' => 'Actions',
         'view' => 'View',
         'edit' => 'Edit',

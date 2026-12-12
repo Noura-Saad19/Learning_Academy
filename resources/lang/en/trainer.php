@@ -44,6 +44,7 @@ return [
         'search_courses' => 'Search my courses',
         'review_requests' => 'Review requests',
         'pending' => 'pending',
+        'enrolled' => 'enrolled',
     ],
     'action' => [
         'approve' => 'Approve',

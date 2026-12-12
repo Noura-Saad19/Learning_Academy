@@ -107,6 +107,7 @@ return [
         'crumb_courses' => 'Courses',
         'trainer_name' => 'Trainer’s Name',
         'fee' => 'Course Fee',
+        'places_left' => 'Places left',
         'taught_in' => 'Taught in',
         'your_name' => 'Your name',
         'email' => 'Email address',

@@ -77,7 +77,12 @@
                 @forelse($courses as $course)
                     <article class="course-row">
                         <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->name }}</bdi><span aria-hidden="true">↗</span></a></h3>
-                        <div class="course-tags"><span class="pill">{{ $course->enrolled_count }} enrolled</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ $course->pending_count }} pending</span></div>
+                        <div class="course-tags"><span class="pill">{{ $course->enrolled_count }} {{ __('trainer.dashboard.enrolled') }}</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ $course->pending_count }} {{ __('trainer.dashboard.pending') }}</span>
+                            @if($course->capacity !== null)
+                                @php($placesLeft = max(0, $course->capacity - $course->enrolled_count))
+                                <span class="pill {{ $placesLeft === 0 ? 'pill-pending' : '' }}">{{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}</span>
+                            @endif
+                        </div>
                     </article>
                 @empty
                     @if($search !== '')
