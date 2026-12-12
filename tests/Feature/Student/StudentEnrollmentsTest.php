@@ -56,6 +56,7 @@ class StudentEnrollmentsTest extends TestCase
             'name' => 'Other Student',
             'email' => 'other@example.com',
             'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
         ]);
 
         $ownCourse = Course::factory()->create(['name' => 'My Own Course']);
@@ -76,7 +77,112 @@ class StudentEnrollmentsTest extends TestCase
         $response = $this->actingAs($this->student(), 'student')->get(route('student.enrollments'));
 
         $response->assertOk();
-        $response->assertSee('You have not asked to enroll in any course yet.');
+        $response->assertSee('No requests yet');
+        $response->assertSee('Browse the courses');
+    }
+
+    public function test_the_page_shows_the_date_each_request_was_made(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        $student->courses()->attach($course->id, [
+            'status' => 'pending',
+            'created_at' => now()->subDays(3),
+            'updated_at' => now()->subDays(3),
+        ]);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+        $response->assertSee('Requested');
+        $response->assertSee(now()->subDays(3)->format('d M Y'));
+    }
+
+    public function test_a_student_can_cancel_a_request_that_is_still_pending(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')
+            ->from(route('student.enrollments'))
+            ->post(route('student.enrollments.cancel', $course->id));
+
+        $response->assertRedirect(route('student.enrollments'));
+        $response->assertSessionHas('status', 'Your request for Laravel From Scratch was cancelled.');
+        $this->assertDatabaseMissing('course_student', [
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+    }
+
+    public function test_a_request_that_was_already_answered_cannot_be_cancelled(): void
+    {
+        $student = $this->student();
+        $approved = Course::factory()->create();
+        $rejected = Course::factory()->create();
+        $student->courses()->attach($approved->id, ['status' => 'approve']);
+        $student->courses()->attach($rejected->id, ['status' => 'reject']);
+
+        foreach ([$approved, $rejected] as $course) {
+            $response = $this->actingAs($student, 'student')
+                ->from(route('student.enrollments'))
+                ->post(route('student.enrollments.cancel', $course->id));
+
+            $response->assertRedirect(route('student.enrollments'));
+            $response->assertSessionHasErrors('enrollment');
+            $this->assertDatabaseHas('course_student', [
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+            ]);
+        }
+    }
+
+    public function test_a_student_cannot_cancel_a_request_belonging_to_someone_else(): void
+    {
+        $student = $this->student();
+        $other = Student::create([
+            'name' => 'Other Student',
+            'email' => 'other@example.com',
+            'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
+        ]);
+
+        $course = Course::factory()->create();
+        $other->courses()->attach($course->id, ['status' => 'pending']);
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.cancel', $course->id))
+            ->assertNotFound();
+
+        $this->assertDatabaseHas('course_student', [
+            'student_id' => $other->id,
+            'course_id' => $course->id,
+        ]);
+    }
+
+    public function test_the_cancel_button_is_only_offered_for_pending_requests(): void
+    {
+        $student = $this->student();
+        $pending = Course::factory()->create(['name' => 'Waiting Course']);
+        $approved = Course::factory()->create(['name' => 'Approved Course']);
+
+        $student->courses()->attach($pending->id, ['status' => 'pending']);
+        $student->courses()->attach($approved->id, ['status' => 'approve']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+        $this->assertSame(1, substr_count($response->getContent(), 'Cancel request'));
+    }
+
+    public function test_a_guest_cannot_cancel_a_request(): void
+    {
+        $course = Course::factory()->create();
+
+        $this->post(route('student.enrollments.cancel', $course->id))
+            ->assertRedirect(route('student.login'));
     }
 
     public function test_an_admin_session_does_not_open_the_student_area(): void
@@ -95,6 +201,7 @@ class StudentEnrollmentsTest extends TestCase
             'email' => 'mona@example.com',
             'speciality' => 'Backend',
             'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
         ]);
     }
 }

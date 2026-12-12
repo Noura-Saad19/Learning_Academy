@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\EnrollmentController;
+use App\Http\Controllers\Student\VerificationController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -39,9 +40,23 @@ Route::post('/student/do-login', [StudentAuthController::class, 'doLogin'])->nam
 Route::get('/student/register', [StudentAuthController::class, 'register'])->name('student.register');
 Route::post('/student/register', [StudentAuthController::class, 'store'])->name('student.doRegister');
 
+Route::get('/student/email/verify', [VerificationController::class, 'notice'])
+    ->name('student.verification.notice');
+Route::get('/student/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('student.verification.verify');
+Route::post('/student/email/verification-notification', [VerificationController::class, 'resend'])
+    ->middleware('throttle:6,1')
+    ->name('student.verification.send');
+
 Route::middleware('StudentAuth:student')->group(function () {
     Route::get('/student/logout', [StudentAuthController::class, 'logout'])->name('student.logout');
+});
+
+Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function () {
     Route::get('/student/enrollments', [EnrollmentController::class, 'index'])->name('student.enrollments');
+    Route::post('/student/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
+        ->name('student.enrollments.cancel');
 });
 
 
