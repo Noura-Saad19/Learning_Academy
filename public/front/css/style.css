@@ -7269,6 +7269,79 @@ h1, h2, h3, h4, h5, h6 {
   padding: 5px;
 }
 
+/* ---------------------------------------------------------------
+   Hover, focus and active states that keep the label readable
+   Several theme rules change the background of a control without moving the
+   text colour with it, so the label disappears as soon as the pointer or the
+   keyboard reaches the control. Every rule below sets the text colour and the
+   background together, and they sit at the end of the theme so they win on
+   source order against the theme's own hover rules.
+   --------------------------------------------------------------- */
+
+/* Header dropdown items: Bootstrap paints :active blue while the theme forces
+   the coral text with !important, which left coral text on a blue row. */
+.main_menu .dropdown .dropdown-item:active,
+.main_menu .dropdown .dropdown-item.active,
+.main_menu .dropdown .dropdown-item:focus {
+  background-color: #ee390f;
+  color: #ffffff !important;
+}
+
+/* Course filter selects (nice-select): the coral hover text sat on a near-white
+   option row at 2.8:1. The deeper coral keeps the theme's colour and reaches
+   4.6:1, and the highlighted row gets its own background. */
+.default-select .nice-select .list .option:hover,
+.default-select .nice-select .list .option.focus,
+.form-select .nice-select .list .option:hover,
+.form-select .nice-select .list .option.focus {
+  color: #c9431a;
+  background-color: #f2f3fb;
+}
+
+.default-select .nice-select .list .option.selected,
+.form-select .nice-select .list .option.selected {
+  color: #c9431a;
+  font-weight: 700;
+}
+
+/* The theme's own .submit_btn was white text on a white background. */
+.submit_btn {
+  color: #0c2e60;
+  border-color: #0c2e60;
+}
+
+.submit_btn:hover,
+.submit_btn:focus {
+  background: #0c2e60;
+  border-color: #0c2e60;
+  color: #ffffff;
+}
+
+/* One keyboard ring for the whole public site: navy on the white page, and
+   still clear against the coral buttons. The theme switches outlines off on
+   inputs and on several controls, so this one is forced. */
+a:focus-visible,
+button:focus-visible,
+.btn_1:focus-visible,
+.btn_2:focus-visible,
+.btn_4:focus-visible,
+.button:focus-visible,
+.nice-select:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0c2e60 !important;
+  outline-offset: 2px !important;
+}
+
+/* The footer sits on navy, where a navy ring would vanish. */
+.footer-area a:focus-visible,
+.footer-area button:focus-visible,
+.footer-area input:focus-visible,
+.copyright_part a:focus-visible {
+  outline-color: #ffffff !important;
+}
+
 /* line 231, E:/172 Etrain Education/172_Etrain_Education_html/sass/_footer.scss */
 .footer-area .input-group ::placeholder {
   font-size: 13px;
