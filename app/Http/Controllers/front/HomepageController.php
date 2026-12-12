@@ -17,16 +17,21 @@ class HomepageController extends Controller
     public function index()
     {
         $data['banner']=SiteContent::select('content')->where('name','banner')->first();
-        $data['courses'] = Course::select('id', 'name', 'small_desc', 'category_id', 'trainer_id', 'img', 'price')
+        // An archived course is off the public site: it is not offered here and
+        // it is not counted as part of the catalogue.
+        $data['courses'] = Course::active()
+            ->select('id', 'name', 'small_desc', 'category_id', 'trainer_id', 'img', 'price')
             ->orderBy('id', 'desc')
             ->take(3)
             ->get();
-        $data['courses_count']=Course::count();
+        $data['courses_count']=Course::active()->count();
         $data['trainers_count']=Trainer::count();
         // Only students who confirmed their email address have an account they
         // can sign in to. The row itself can also be an enrolment lead that was
-        // never verified, so the table count would overstate the number.
-        $data['students_count']=Student::whereNotNull('email_verified_at')->count();
+        // never verified, so the table count would overstate the number. An
+        // archived student has left the working lists, so they are not counted
+        // as one of the academy's students either.
+        $data['students_count']=Student::active()->whereNotNull('email_verified_at')->count();
 
         $data['testmonials']=Testmonial::select('name','spec','desc','img')->get();
 
