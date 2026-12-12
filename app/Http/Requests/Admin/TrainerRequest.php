@@ -26,7 +26,11 @@ class TrainerRequest extends FormRequest
             'name' => 'required|string|max:50',
             'phone' => 'nullable|string|max:20',
             'speciality' => 'required|string|max:50',
-            'img' => ($this->routeIs('admin.trainers.update') ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
+            // The content decides what the file is and what it is stored as:
+            // the MIME type is read from the bytes, never from the name the
+            // browser sent, and PhotoUpload names the file from that same
+            // reading.
+            'img' => ($this->routeIs('admin.trainers.update') ? 'nullable' : 'required').'|image|mimetypes:image/jpeg,image/png',
             // The capability checkbox. Its hidden field makes an unticked box
             // arrive as 0, so the value is always one of the two answers.
             'can_remove_students' => 'nullable|boolean',
