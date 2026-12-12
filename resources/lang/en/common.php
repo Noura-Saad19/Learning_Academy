@@ -61,6 +61,22 @@ return [
         'reject' => 'Rejected',
     ],
 
+    // The filter bar on the list screens: the "all" answer that means the
+    // filter is not narrowing anything, and the words around it.
+    'filter' => [
+        'all_statuses' => 'All statuses',
+        'all_specialities' => 'All specialities',
+        'all_categories' => 'All categories',
+        'all_languages' => 'All languages',
+        'all_courses' => 'All courses',
+        'all_ratings' => 'All ratings',
+        'with_courses' => 'With courses',
+        'without_courses' => 'No courses',
+        'rating' => ':rating stars',
+        'no_match' => 'Nothing matches these filters.',
+        'clear' => 'Clear filters',
+    ],
+
     'not_recorded' => 'Not recorded',
 
     // Counted nouns. The plural forms are what trans_choice() reads.

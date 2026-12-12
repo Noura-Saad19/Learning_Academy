@@ -18,14 +18,14 @@
 
         <div class="d-flex gap-2">
             <a class="btn btn-sm btn-info" data-list-link data-list-filter="pending"
-               href="{{ route('admin.students.index', array_filter(['pending' => $pending_only ? null : 1, 'q' => $search], fn ($value) => $value !== null && $value !== '')) }}">
+               href="{{ $pending_url }}">
                 {{ $pending_only ? __('admin.students.show_all') : __('admin.students.with_pending') }}
             </a>
             <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">{{ __('admin.students.add') }}</a>
         </div>
     </div>
 
-    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'scope' => $pending_only ? ['pending' => 1] : []])
+    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'filters' => $filters, 'scope' => $pending_only ? ['pending' => 1] : []])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -38,6 +38,9 @@
                 <strong>{{ __('admin.students.empty_title') }}</strong>
                 @if($search !== '')
                     {{ __('admin.students.empty_search', ['search' => $search]) }}
+                @elseif(\App\Support\ListFilters::any($filters))
+                    {{ __('common.filter.no_match') }}
+                    <a data-list-link href="{{ route('admin.students.index', $pending_only ? ['pending' => 1] : []) }}">{{ __('common.filter.clear') }}</a>.
                 @elseif($pending_only)
                     {{ __('admin.students.empty_pending', ['link' => '']) }}<a data-list-link href="{{route('admin.students.index')}}">{{ __('admin.students.show_every') }}</a>.
                 @else

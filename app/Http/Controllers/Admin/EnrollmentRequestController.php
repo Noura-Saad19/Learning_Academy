@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Support\EnrollmentRequests;
+use App\Support\ListFilters;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -26,6 +27,16 @@ class EnrollmentRequestController extends Controller
         }
 
         $search = trim((string) $request->query('q', ''));
+
+        // The course filter, on top of the status tabs. Only the courses that
+        // have a request are offered, so the filter cannot lead nowhere.
+        $courses = DB::table('course_student')
+            ->join('courses', 'courses.id', '=', 'course_student.course_id')
+            ->distinct()
+            ->orderBy('courses.name')
+            ->pluck('courses.name', 'course_student.course_id')
+            ->all();
+        $course = ListFilters::value($request, 'course', array_keys($courses));
 
         $query = DB::table('course_student')
             ->join('students', 'students.id', '=', 'course_student.student_id')
@@ -69,9 +80,25 @@ class EnrollmentRequestController extends Controller
             });
         }
 
+        $query = ListFilters::equals($query, 'course_student.course_id', $course);
+
         $data['requests'] = $query->paginate(15)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
+
+        $data['filters'] = [
+            [
+                'name' => 'course',
+                'label' => __('admin.requests.th_course'),
+                'all' => __('common.filter.all_courses'),
+                'value' => $course,
+                'options' => $courses,
+            ],
+        ];
+
+        // The tabs and the Clear button carry the search and the filter, so a
+        // tab switch narrows the same list instead of starting over.
+        $data['carried'] = array_filter(['q' => $search, 'course' => $course], fn ($value) => $value !== '');
 
         // The same counts the sidebar badge and the dashboard banner show.
         $data['counts'] = EnrollmentRequests::counts();

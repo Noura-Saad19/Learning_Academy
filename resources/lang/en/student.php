@@ -94,6 +94,8 @@ return [
         'cancel_failed' => 'The request wasn\'t cancelled. Try again.',
         'empty_after_cancel' => 'No requests left. When you ask to enroll in a course it shows up here.',
         'no_longer_offered' => 'No longer offered',
+        'search_placeholder' => 'Search your courses by name',
+        'empty_filtered' => 'None of your requests match these filters.',
     ],
 
 

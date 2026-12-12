@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
+use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
@@ -17,6 +18,13 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
+        // The two column filters. The specialities offered are the ones the
+        // table really holds, so the list can never offer an answer that
+        // returns nothing.
+        $status = ListFilters::value($request, 'status', ['active', 'archived']);
+        $specialities = ListFilters::distinct('students', 'speciality');
+        $speciality = ListFilters::value($request, 'speciality', array_keys($specialities));
+
         $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at')
             ->orderBy('id', 'DESC');
 
@@ -28,11 +36,40 @@ class StudentController extends Controller
             });
         }
 
+        $query = ListFilters::archived($query, 'archived_at', $status);
+        $query = ListFilters::equals($query, 'speciality', $speciality);
+
         $scope = clone $query;
         $data['search'] = ListSearch::term($request);
         $data['students'] = ListSearch::apply($query, $data['search'], ['name', 'email', 'speciality'])->get();
         $data['scopeCount'] = $data['search'] === '' ? $data['students']->count() : $scope->count();
         $data['pending_only'] = $request->boolean('pending');
+
+        $data['filters'] = [
+            [
+                'name' => 'status',
+                'label' => __('common.status_label'),
+                'all' => __('common.filter.all_statuses'),
+                'value' => $status,
+                'options' => ['active' => __('common.active'), 'archived' => __('common.archived')],
+            ],
+            [
+                'name' => 'speciality',
+                'label' => __('admin.students.speciality'),
+                'all' => __('common.filter.all_specialities'),
+                'value' => $speciality,
+                'options' => $specialities,
+            ],
+        ];
+
+        // The pending-only toggle keeps the filters and the search, so turning
+        // it on or off does not quietly throw the rest of the bar away.
+        $data['pending_url'] = route('admin.students.index', array_filter([
+            'pending' => $data['pending_only'] ? null : 1,
+            'q' => $data['search'],
+            'status' => $status,
+            'speciality' => $speciality,
+        ], fn ($value) => $value !== null && $value !== ''));
 
         return view('admin.students.index')->with($data);
     }
@@ -189,10 +226,28 @@ class StudentController extends Controller
         ));
     }
 
-    public function showCourses($id)
+    public function showCourses(Request $request, $id)
     {
-        $data['courses'] = Student::findOrFail($id)->courses;
+        // One student's own courses, filtered by the state of each request.
+        $status = ListFilters::value($request, 'status', ['pending', 'approve', 'reject']);
+        $data['status'] = $status;
+        $data['courses'] = Student::findOrFail($id)->courses
+            ->when($status !== '', fn ($courses) => $courses->where('pivot.status', $status))
+            ->values();
         $data['student_id'] = $id;
+        $data['filters'] = [
+            [
+                'name' => 'status',
+                'label' => __('common.status_label'),
+                'all' => __('common.filter.all_statuses'),
+                'value' => $status,
+                'options' => [
+                    'pending' => __('common.status.pending'),
+                    'approve' => __('common.status.approve'),
+                    'reject' => __('common.status.reject'),
+                ],
+            ],
+        ];
 
         // Who took this student off a course, and when. The row it came from
         // is gone, so this is the only place the history of a removal lives.

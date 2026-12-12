@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Support\ListFilters;
 use App\Support\ReviewQueue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -25,6 +26,18 @@ class ReviewController extends Controller
         }
 
         $search = trim((string) $request->query('q', ''));
+
+        // Rating and course, on top of the status tabs. The courses offered are
+        // the ones that have a review, so the filter never leads to an empty
+        // answer.
+        $rating = ListFilters::value($request, 'rating', ['1', '2', '3', '4', '5']);
+        $courses = DB::table('reviews')
+            ->join('courses', 'courses.id', '=', 'reviews.course_id')
+            ->distinct()
+            ->orderBy('courses.name')
+            ->pluck('courses.name', 'reviews.course_id')
+            ->all();
+        $course = ListFilters::value($request, 'course', array_keys($courses));
 
         $query = DB::table('reviews')
             ->join('students', 'students.id', '=', 'reviews.student_id')
@@ -65,9 +78,39 @@ class ReviewController extends Controller
             });
         }
 
+        $query = ListFilters::equals($query, 'reviews.rating', $rating);
+        $query = ListFilters::equals($query, 'reviews.course_id', $course);
+
         $data['reviews'] = $query->paginate(15)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
+
+        $data['filters'] = [
+            [
+                'name' => 'rating',
+                'label' => __('reviews.column_rating'),
+                'all' => __('common.filter.all_ratings'),
+                'value' => $rating,
+                'options' => [
+                    '5' => __('common.filter.rating', ['rating' => 5]),
+                    '4' => __('common.filter.rating', ['rating' => 4]),
+                    '3' => __('common.filter.rating', ['rating' => 3]),
+                    '2' => __('common.filter.rating', ['rating' => 2]),
+                    '1' => __('common.filter.rating', ['rating' => 1]),
+                ],
+            ],
+            [
+                'name' => 'course',
+                'label' => __('reviews.column_course'),
+                'all' => __('common.filter.all_courses'),
+                'value' => $course,
+                'options' => $courses,
+            ],
+        ];
+
+        // The tabs and the Clear button carry the search and the filters, so
+        // switching tab narrows the same list instead of starting over.
+        $data['carried'] = array_filter(['q' => $search, 'rating' => $rating, 'course' => $course], fn ($value) => $value !== '');
 
         // The same numbers the sidebar badge shows, from one place.
         $data['counts'] = ReviewQueue::counts();

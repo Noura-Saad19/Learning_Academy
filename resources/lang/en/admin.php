@@ -128,6 +128,7 @@ return [
         'submit' => 'Submit',
         'back' => 'Back',
         'search_label' => 'Search categories by name',
+        'filter_courses' => 'Courses',
     ],
 
     'trainers' => [

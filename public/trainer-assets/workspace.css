@@ -120,3 +120,32 @@ h3 { font-size: 1rem; }
 @media (max-width: 390px) {
     .request-row { align-items: flex-start; flex-direction: column; }
 }
+
+/* ---------- filters above a list ---------- */
+
+/* A search field or a select above a list, in the same box as the profile
+   fields so the workspace keeps one shape for anything you type into. */
+.list-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.list-filter-field {
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 11px;
+    min-height: 40px;
+    max-width: 260px;
+}
+
+@media (max-width: 720px) {
+    .list-filter-field {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
+}

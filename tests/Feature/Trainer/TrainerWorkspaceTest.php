@@ -294,6 +294,57 @@ class TrainerWorkspaceTest extends TestCase
         $this->post('/trainer/logout', ['_token' => session()->token()])->assertRedirect('/trainer/login');
     }
 
+    public function test_a_trainer_can_narrow_requests_to_one_of_their_courses(): void
+    {
+        $trainer = $this->trainer();
+        $first = Course::factory()->create(['trainer_id' => $trainer->id, 'name' => 'Laravel Basics']);
+        $second = Course::factory()->create(['trainer_id' => $trainer->id, 'name' => 'Advanced PHP']);
+        $this->enroll($first, 'First Student', 'pending');
+        $this->enroll($second, 'Second Student', 'pending');
+        $this->signIn($trainer);
+
+        $this->get(route('trainer.dashboard', ['course' => $first->id]))
+            ->assertOk()
+            ->assertViewHas('requests', fn ($page) => $page->pluck('course_id')->unique()->all() === [$first->id])
+            // The card and the pill keep counting every waiting request.
+            ->assertViewHas('pendingTotal', 2);
+    }
+
+    public function test_a_trainer_cannot_filter_to_a_course_that_is_not_theirs(): void
+    {
+        $trainer = $this->trainer();
+        $mine = Course::factory()->create(['trainer_id' => $trainer->id, 'name' => 'My Course']);
+        $someoneElses = Course::factory()->create(['name' => 'Another Trainer Course']);
+        $this->enroll($mine, 'My Student', 'pending');
+        $this->enroll($someoneElses, 'Their Student', 'pending');
+        $this->signIn($trainer);
+
+        // A course id from another trainer is not one of the answers the page
+        // offers, so it is ignored and the whole queue stays visible.
+        $this->get(route('trainer.dashboard', ['course' => $someoneElses->id]))
+            ->assertOk()
+            ->assertViewHas('requests', fn ($page) => $page->pluck('course_id')->unique()->all() === [$mine->id]);
+    }
+
+    public function test_a_trainer_can_search_their_courses_and_a_course_roster(): void
+    {
+        $trainer = $this->trainer();
+        $laravel = Course::factory()->create(['trainer_id' => $trainer->id, 'name' => 'Laravel Basics']);
+        Course::factory()->create(['trainer_id' => $trainer->id, 'name' => 'Advanced PHP']);
+        $this->enroll($laravel, 'Amina Salah', 'approve');
+        $this->enroll($laravel, 'Bassem Adel', 'approve');
+        $this->signIn($trainer);
+
+        $this->get(route('trainer.dashboard', ['q' => 'Laravel']))
+            ->assertOk()
+            ->assertViewHas('courses', fn ($page) => $page->pluck('name')->all() === ['Laravel Basics']);
+
+        $this->get(route('trainer.courses.show', ['course' => $laravel->id, 'q' => 'Amina']))
+            ->assertOk()
+            ->assertSee('Amina Salah')
+            ->assertDontSee('Bassem Adel');
+    }
+
     private function trainer(?string $email = null): Trainer
     {
         $trainer = Trainer::factory()->create();

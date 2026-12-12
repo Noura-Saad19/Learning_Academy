@@ -45,12 +45,41 @@
 
             @include('front.inc.errors')
 
+            @if($hasAny)
+                {{-- Narrow the student's own list: the state of each request, and a
+                     search over the course names. --}}
+                <form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="get"
+                      action="{{ route('student.enrollments') }}">
+                    <input class="form-control" style="max-width: 280px" type="search" name="q"
+                           value="{{ $search }}" maxlength="100"
+                           placeholder="{{ __('student.enrollments.search_placeholder') }}"
+                           aria-label="{{ __('student.enrollments.search_placeholder') }}">
+                    {{-- The front stylesheet dresses .form-select for the
+                         nice-select plugin, so the plain select uses the same
+                         class as the field beside it. --}}
+                    @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true, 'style' => 'max-width: 220px'])
+                    <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
+                    @if($search !== '' || \App\Support\ListFilters::any($filters))
+                        <a class="btn btn-sm btn-outline-secondary"
+                           href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
+                    @endif
+                </form>
+            @endif
+
             @if($courses->isEmpty())
-                <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
-                    <h4>{{ __('student.enrollments.empty_title') }}</h4>
-                    <p class="mb-4">{{ __('student.enrollments.empty_body') }}</p>
-                    <a class="btn_1" href="{{route('front.homepage')}}">{{ __('student.enrollments.browse') }}</a>
-                </div>
+                @if($hasAny)
+                    <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                        <h4>{{ __('common.filter.no_match') }}</h4>
+                        <p class="mb-4">{{ __('student.enrollments.empty_filtered') }}</p>
+                        <a class="btn_1" href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
+                    </div>
+                @else
+                    <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                        <h4>{{ __('student.enrollments.empty_title') }}</h4>
+                        <p class="mb-4">{{ __('student.enrollments.empty_body') }}</p>
+                        <a class="btn_1" href="{{route('front.homepage')}}">{{ __('student.enrollments.browse') }}</a>
+                    </div>
+                @endif
             @else
                 <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
 
