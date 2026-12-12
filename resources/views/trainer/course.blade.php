@@ -27,5 +27,5 @@
             @endif
         @endforelse
     </div>
-    @include('trainer.partials.pagination', ['paginator' => $students, 'label' => 'Students'])
+    @include('trainer.partials.pagination', ['paginator' => $students, 'label' => __('trainer.course.students')])
 @endsection

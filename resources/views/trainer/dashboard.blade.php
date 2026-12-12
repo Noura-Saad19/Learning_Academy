@@ -37,6 +37,16 @@
                         </div>
                         <form method="post" action="{{ route('trainer.requests.decide', [$enrollment->course_id, $enrollment->student_id]) }}" class="decision-actions" aria-label="Enrollment for {{ $enrollment->student_name }} in {{ $enrollment->course_name }}">
                             @csrf
+                            {{-- Answering a request returns to this page, not the first one. --}}
+                            @if($requests->currentPage() > 1)
+                                <input type="hidden" name="request_page" value="{{ $requests->currentPage() }}">
+                            @endif
+                            @if($filters[0]['value'] !== '')
+                                <input type="hidden" name="course" value="{{ $filters[0]['value'] }}">
+                            @endif
+                            @if($search !== '')
+                                <input type="hidden" name="q" value="{{ $search }}">
+                            @endif
                             <button class="button button-outline" type="submit" name="decision" value="reject">{{ __('trainer.action.reject') }}</button>
                             <button class="button button-primary" type="submit" name="decision" value="approve">{{ __('trainer.action.approve') }}</button>
                         </form>
@@ -49,7 +59,7 @@
                     @endif
                 @endforelse
             </div>
-            @include('trainer.partials.pagination', ['paginator' => $requests, 'label' => 'Requests'])
+            @include('trainer.partials.pagination', ['paginator' => $requests, 'label' => __('trainer.dashboard.requests')])
         </section>
         <section id="courses" aria-labelledby="courses-heading">
             <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div></div>
@@ -77,7 +87,7 @@
                     @endif
                 @endforelse
             </div>
-            @include('trainer.partials.pagination', ['paginator' => $courses, 'label' => 'Courses'])
+            @include('trainer.partials.pagination', ['paginator' => $courses, 'label' => __('trainer.dashboard.my_courses')])
         </section>
     </div>
 @endsection

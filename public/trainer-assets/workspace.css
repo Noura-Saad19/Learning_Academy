@@ -74,8 +74,15 @@ h3 { font-size: 1rem; }
 .course-row h3 a span { color: var(--blue); }
 .course-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .empty p { margin-top: 5px; }
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: .85rem; }
-.pagination div { display: flex; gap: 6px; }
+.pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; font-size: .85rem; }
+.pagination-count { font-variant-numeric: tabular-nums; }
+.pagination-pages { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0; margin: 0; list-style: none; }
+.pagination-pages li { display: flex; }
+.pagination-pages .page-step, .pagination-pages .page-number { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; min-width: 38px; padding: 8px; border: 1px solid #cbd5e4; border-radius: 9px; background: var(--white); color: var(--ink); font-size: .85rem; font-weight: 700; text-decoration: none; }
+.pagination-pages a.page-step:hover, .pagination-pages a.page-number:hover { background: #edf2fa; }
+.pagination-pages .is-current { background: var(--blue); border-color: var(--blue); color: var(--white); }
+.pagination-pages .is-disabled { color: #8494aa; background: #f1f4f9; border-color: var(--line); }
+.pagination-pages .page-gap { min-width: 16px; padding: 0; border: 0; background: none; color: var(--muted); }
 .back-link { display: inline-block; margin-bottom: 14px; font-weight: 700; }
 .auth-shell { width: min(980px, calc(100% - 48px)); padding-top: clamp(26px, 9vh, 88px); }
 .auth-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; }
@@ -120,6 +127,12 @@ h3 { font-size: 1rem; }
     .auth-intro { padding: 20px; }
     .intro-label { margin-top: 14px; padding-top: 10px; }
     .section-heading { min-height: 58px; }
+    /* The pager keeps the count on its own line, and the numbers keep the
+       first and last page reachable, so the two jump buttons can go. */
+    .pagination { justify-content: flex-start; }
+    .pagination-count { width: 100%; }
+    .pagination-pages .pagination-jump { display: none; }
+    .pagination-pages .page-step, .pagination-pages .page-number { min-width: 40px; padding: 7px 9px; }
 }
 @media (max-width: 390px) {
     .request-row { align-items: flex-start; flex-direction: column; }
