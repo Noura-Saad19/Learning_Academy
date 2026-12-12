@@ -94,8 +94,8 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
-            'password' => 'another-secret',
-            'password_confirmation' => 'another-secret',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
         ]);
 
         $student = Student::where('email', 'nada@example.com')->firstOrFail();
@@ -103,7 +103,7 @@ class StudentAuthenticationTest extends TestCase
         $response->assertRedirect(route('student.verification.notice'));
         $this->assertGuest('student');
         $this->assertSame('Nada Hassan', $student->name);
-        $this->assertTrue(Hash::check('another-secret', $student->password));
+        $this->assertTrue(Hash::check('Another-Secret1', $student->password));
         $this->assertFalse($student->hasVerifiedEmail());
         Mail::assertSent(StudentVerifyEmail::class, function ($mail) {
             return $mail->hasTo('nada@example.com');
@@ -119,8 +119,8 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
-            'password' => 'another-secret',
-            'password_confirmation' => 'another-secret',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
         ]);
 
         $response->assertRedirect(route('student.verification.notice'));
@@ -128,7 +128,7 @@ class StudentAuthenticationTest extends TestCase
         $this->assertGuest('student');
 
         $student->refresh();
-        $this->assertTrue(Hash::check('another-secret', $student->password));
+        $this->assertTrue(Hash::check('Another-Secret1', $student->password));
         $this->assertSame('Mona', $student->name);
         $this->assertFalse($student->hasVerifiedEmail());
     }
@@ -140,8 +140,8 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
-            'password' => 'another-secret',
-            'password_confirmation' => 'another-secret',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
         ]);
 
         $response->assertRedirect(route('student.register'));
@@ -161,6 +161,31 @@ class StudentAuthenticationTest extends TestCase
 
         $response->assertSessionHasErrors(['name', 'email', 'password']);
         $this->assertDatabaseCount('students', 0);
+    }
+
+    public function test_a_new_password_must_hold_up_to_guessing(): void
+    {
+        Mail::fake();
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'anothersecret1',
+            'password_confirmation' => 'anothersecret1',
+        ]);
+
+        $response->assertSessionHasErrors('password');
+        $this->assertDatabaseCount('students', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_the_register_form_names_the_confirm_field_and_marks_its_fields_required(): void
+    {
+        $this->get(route('student.register'))
+            ->assertOk()
+            ->assertSee('Confirm password')
+            ->assertDontSee('Repeat password')
+            ->assertSee('aria-required="true"', false);
     }
 
     public function test_the_demo_student_can_sign_in(): void
