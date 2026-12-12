@@ -8,6 +8,15 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">Add New</a>
 
     </div>
+    @if($courses->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No courses yet</strong>
+                Visitors only see the courses listed here.
+                <a href="{{route('admin.courses.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <table class="table">
         <thead>
         <tr>
@@ -49,4 +58,5 @@
         @endforeach
         </tbody>
     </table>
+    @endif
 @endsection

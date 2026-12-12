@@ -1,4 +1,9 @@
 @extends('front.layout')
+
+@section('title', 'Create a student account')
+
+@section('meta_description', 'Create your Learning Academy student account with the email you enrolled with, then track your course requests.')
+
 @section('content')
 
     @include('front.inc.breadcrumb', [

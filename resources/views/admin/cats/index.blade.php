@@ -8,6 +8,15 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">Add New</a>
 
     </div>
+    @if($cats->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No categories yet</strong>
+                Courses are grouped by category, so a category comes first.
+                <a href="{{route('admin.cats.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <table class="table">
         <thead>
         <tr>
@@ -36,5 +45,6 @@
 
         </tbody>
     </table>
+    @endif
 
 @endsection

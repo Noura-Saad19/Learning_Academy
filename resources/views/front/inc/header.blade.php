@@ -5,7 +5,14 @@
     <!-- Required meta tags -->
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Etrain</title>
+    @php
+        // The academy's name is what a visitor reads in the tab and in a search
+        // result, so it carries the title; the theme's name does not appear.
+        $pageName = trim($__env->yieldContent('title'));
+        $pageDescription = trim($__env->yieldContent('meta_description'));
+    @endphp
+    <title>{{ $pageName !== '' ? $pageName.' · Learning Academy' : 'Learning Academy' }}</title>
+    <meta name="description" content="{{ $pageDescription !== '' ? $pageDescription : 'Learning Academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want.' }}">
     <link rel="icon"  href="{{asset('/uploads/settings/'.$set->favicon)}}">
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{{asset('front/css/bootstrap.min.css')}}">
@@ -37,7 +44,12 @@
         <div class="row align-items-center">
             <div class="col-lg-12">
                 <nav class="navbar navbar-expand-lg navbar-light">
-                    <a class="navbar-brand" href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="logo"> </a>
+                    {{-- the uploaded image is Etrain's mark; the academy's name
+                         sits beside it so the two read as one brand --}}
+                    <a class="navbar-brand" href="{{route('front.homepage')}}">
+                        <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="Etrain">
+                        <span class="brand-academy">Learning Academy</span>
+                    </a>
                     <button class="navbar-toggler" type="button" data-toggle="collapse"
                             data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"
                             aria-expanded="false" aria-label="Toggle navigation">

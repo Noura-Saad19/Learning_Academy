@@ -16,11 +16,12 @@ class SiteContentSeeder extends Seeder
     {
         SiteContent::create([
             'name' => 'banner',
+            // The banner a visitor reads first. It describes what the site
+            // actually does; nothing here claims a result or a statistic.
             'content' => json_encode([
-                'title' => 'EVERY STUDENT YEARNS TO LEARN',
-                'subtitle' => 'Making Your Students World Better',
-                'desc' => 'Replenish seasons may male hath fruit beast were seas saw you arrie said man beast whales his void unto last session for bite. Set have great you will male grass yielding yielding man',
-
+                'title' => 'LEARNING ACADEMY, GIZA',
+                'subtitle' => 'Choose a course. Request a place.',
+                'desc' => 'Browse our courses by category, see who teaches each one and what it covers, and send a request when you find it. The academy reviews every request and emails you the answer.',
             ]),
 
         ]);

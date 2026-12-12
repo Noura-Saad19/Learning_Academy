@@ -6,17 +6,17 @@
         <div class="row justify-content-between">
             <div class="col-sm-6 col-md-4 col-xl-3">
                 <div class="single-footer-widget footer_1">
-                    <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt=""> </a>
-                    <p>But when shot real her. Chamber her one visite removal six
-                        sending himself boys scot exquisite existend an </p>
-                    <p>But when shot real her hamber her </p>
+                    <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="Etrain"> </a>
+                    <p>Learning Academy teaches short professional courses in Giza.
+                        Browse the courses, read what each one covers, and request a place
+                        on the one you want.</p>
+                    <p>{{$set->work_hours}}</p>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4 col-xl-4">
                 <div class="single-footer-widget footer_2 ">
                     <h4>Newsletter</h4>
-                    <p class="pb-4">Stay updated with our latest trends Seed heaven so said place winged over given forth fruit.
-                    </p>
+                    <p class="pb-4">New courses and enrolment dates, straight to your inbox.</p>
                     {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
                     <form action="{{route('front.message.newsletter')}}" method="post"
                           data-ajax-form data-ajax-notice="newsletter-notice" data-ajax-reset
@@ -109,7 +109,7 @@
 <!-- forms that answer without reloading the page -->
 <script src="{{asset('front/js/form-ajax.js')}}"></script>
 
-@yield('scripts');
+@yield('scripts')
 
 </body>
 </html>
