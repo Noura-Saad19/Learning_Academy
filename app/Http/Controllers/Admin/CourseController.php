@@ -17,7 +17,9 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         $search = ListSearch::term($request);
-        $query = Course::select('id', 'name', 'price', 'img', 'category_id')->orderByDesc('id');
+        // Archived courses stay in this list, marked as such, because archiving
+        // is not deleting; the public site filters them out.
+        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'archived_at')->orderByDesc('id');
         $courses = ListSearch::apply($query, $search, ['name'])->get();
 
         return view('admin.courses.index', compact('courses', 'search'));
@@ -111,7 +113,7 @@ class CourseController extends Controller
         if ($students > 0) {
             return back()->with('error', sprintf(
                 '%s has %d %s enrolled or waiting for an answer, so the course cannot be deleted. '
-                .'Its enrolment history has to stay.',
+                .'Archive it instead: it leaves the public site and keeps its enrolment history.',
                 $course->name,
                 $students,
                 Str::plural('student', $students)
@@ -157,5 +159,26 @@ class CourseController extends Controller
         $data['price'] = (int) $data['price'];
 
         return $data;
+    }
+
+    /**
+     * Take a course off the public site. Everything about it stays on record,
+     * and unarchive puts it back, so this is the answer for a course that
+     * cannot be deleted because it has enrolments.
+     */
+    public function archive($id)
+    {
+        $course = Course::findOrFail($id);
+        $course->archive();
+
+        return back()->with('status', $course->name.' is archived. It is off the public site and no longer takes new requests; its history is still here.');
+    }
+
+    public function unarchive($id)
+    {
+        $course = Course::findOrFail($id);
+        $course->unarchive();
+
+        return back()->with('status', $course->name.' is back on the public site.');
     }
 }

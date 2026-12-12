@@ -50,6 +50,7 @@
                     <th scope="col">Name</th>
                     <th scope="col">Email</th>
                     <th scope="col">Speciality</th>
+                    <th scope="col">Status</th>
                     <th scope="col" class="text-end">Actions</th>
                 </tr>
                 </thead>
@@ -60,9 +61,28 @@
                         <td data-label="Name">{{$student->name}}</td>
                         <td data-label="Email">{{$student->email}}</td>
                         <td data-label="Speciality">{{$student->speciality}}</td>
+                        <td data-label="Status">
+                            @if($student->archived_at)
+                                {{-- archived is not deleted: the student is still here, out of the working lists --}}
+                                <span class="badge bg-secondary">Archived</span>
+                            @else
+                                <span class="badge bg-success">Active</span>
+                            @endif
+                        </td>
                         <td data-label="Actions" class="actions-cell text-end">
                             <div class="action-group">
                                 <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
+                                @if($student->archived_at)
+                                    <form method="POST" action="{{route('admin.students.unarchive',$student->id)}}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-success">Unarchive</button>
+                                    </form>
+                                @else
+                                    <form method="POST" action="{{route('admin.students.archive',$student->id)}}">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-warning">Archive</button>
+                                    </form>
+                                @endif
                                 <form method="POST" action="{{route('admin.students.delete',$student->id)}}"
                                       data-confirm="Delete the student &quot;{{ $student->name }}&quot;? This cannot be undone.">
                                     @csrf

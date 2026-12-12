@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Mail\EnrollmentDecision;
 use App\Models\Course;
+use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class StudentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Student::select('id', 'name', 'email', 'speciality')
+        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at')
             ->orderBy('id', 'DESC');
 
         // The dashboard links here with ?pending=1 to show only the students
@@ -106,12 +107,14 @@ class StudentController extends Controller
 
         // A request is the record of what the student asked for and what they
         // were told. The foreign key keeps it, so say how many are in the way
-        // rather than letting the database error reach the page.
+        // rather than letting the database error reach the page. Archiving is
+        // the way to take a student like this out of the working lists.
         $requests = DB::table('course_student')->where('student_id', $student->id)->count();
 
         if ($requests > 0) {
             return back()->with('error', sprintf(
-                '%s has %d course %s on record, so the student cannot be deleted.',
+                '%s has %d course %s on record, so the student cannot be deleted. '
+                .'Archive the student instead: they leave the working lists and keep their history.',
                 $student->name,
                 $requests,
                 Str::plural('request', $requests)
@@ -123,10 +126,81 @@ class StudentController extends Controller
         return back()->with('status', 'Student deleted.');
     }
 
+    /**
+     * Take a student out of the working lists. Their requests, their courses
+     * and the removals on record all stay, and unarchive puts them back.
+     */
+    public function archive($id)
+    {
+        $student = Student::findOrFail($id);
+        $student->archive();
+
+        return back()->with('status', $student->name.' is archived. They are out of the working lists and keep their history.');
+    }
+
+    public function unarchive($id)
+    {
+        $student = Student::findOrFail($id);
+        $student->unarchive();
+
+        return back()->with('status', $student->name.' is back in the working lists.');
+    }
+
+    /**
+     * Take one student off one course: the enrolment row goes, and the removal
+     * is written down with the admin who did it and when, so it is traceable
+     * after the row is gone.
+     */
+    public function removeCourse($id, $c_id)
+    {
+        $student = Student::findOrFail($id);
+        $course = Course::findOrFail($c_id);
+
+        $enrollment = DB::table('course_student')
+            ->where('student_id', $student->id)
+            ->where('course_id', $course->id)
+            ->first();
+
+        if ($enrollment === null) {
+            abort(404);
+        }
+
+        $admin = auth('admin')->user();
+
+        DB::transaction(function () use ($enrollment, $student, $course, $admin) {
+            EnrollmentRemoval::create([
+                'student_id' => $student->id,
+                'student_name' => $student->name,
+                'student_email' => $student->email,
+                'course_id' => $course->id,
+                'course_name' => $course->name,
+                'status_at_removal' => $enrollment->status,
+                'admin_id' => $admin === null ? null : $admin->id,
+                'admin_username' => $admin === null ? null : $admin->username,
+                'removed_at' => now(),
+            ]);
+
+            DB::table('course_student')->where('id', $enrollment->id)->delete();
+        });
+
+        return back()->with('status', sprintf(
+            '%s was removed from %s. The removal is on record below.',
+            $student->name,
+            $course->name
+        ));
+    }
+
     public function showCourses($id)
     {
         $data['courses'] = Student::findOrFail($id)->courses;
         $data['student_id'] = $id;
+
+        // Who took this student off a course, and when. The row it came from
+        // is gone, so this is the only place the history of a removal lives.
+        $data['removals'] = EnrollmentRemoval::where('student_id', $id)
+            ->orderByDesc('removed_at')
+            ->orderByDesc('id')
+            ->get();
 
         return view('admin.students.showCourses')->with($data);
     }
@@ -152,7 +226,8 @@ class StudentController extends Controller
     public function addCourse($id)
     {
         $data['student_id'] = $id;
-        $data['courses'] = Course::select('id', 'name')->get();
+        // An archived course takes no new enrolments, so it is not offered here.
+        $data['courses'] = Course::active()->select('id', 'name')->get();
         return view('admin.students.addCourse')->with($data);
     }
 
@@ -164,7 +239,17 @@ class StudentController extends Controller
             'course_id' => 'course',
         ]);
 
-        $course_id = $data['course_id'];
+        // An archived course is off the public site and takes no new
+        // enrolments, and assigning one here would be a new enrolment.
+        $course = Course::findOrFail($data['course_id']);
+
+        if ($course->isArchived()) {
+            return back()->withErrors([
+                'course_id' => 'That course is archived, so it cannot be assigned. Unarchive it first.',
+            ]);
+        }
+
+        $course_id = $course->id;
 
         // Assigning a course is a decision the admin has already taken, not a
         // request waiting for an answer.

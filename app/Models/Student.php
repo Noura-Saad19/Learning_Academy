@@ -24,9 +24,53 @@ class Student extends Authenticatable implements MustVerifyEmail
         'email_verified_at',
     ];
 
+    protected $casts = [
+        'archived_at' => 'datetime',
+    ];
+
     public function courses()
     {
         return $this->belongsToMany('App\Models\Course')->withPivot('status', 'created_at');
+    }
+
+    public function enrollmentRemovals()
+    {
+        return $this->hasMany('App\Models\EnrollmentRemoval');
+    }
+
+    /**
+     * A student the academy still works with. Archiving is the reversible
+     * alternative to deleting a student who has requests on record.
+     */
+    public function scopeActive($query)
+    {
+        return $query->whereNull('archived_at');
+    }
+
+    public function scopeArchived($query)
+    {
+        return $query->whereNotNull('archived_at');
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function archive(): void
+    {
+        if (! $this->isArchived()) {
+            $this->archived_at = now();
+            $this->save();
+        }
+    }
+
+    public function unarchive(): void
+    {
+        if ($this->isArchived()) {
+            $this->archived_at = null;
+            $this->save();
+        }
     }
 
     /**

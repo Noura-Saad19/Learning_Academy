@@ -50,8 +50,13 @@ class AdminRouteProtectionTest extends TestCase
             'delete trainer' => ['/dashboard/trainers/delete/1'],
             'delete course' => ['/dashboard/courses/delete/1'],
             'delete student' => ['/dashboard/students/delete/1'],
+            'archive course' => ['/dashboard/courses/1/archive'],
+            'unarchive course' => ['/dashboard/courses/1/unarchive'],
+            'archive student' => ['/dashboard/students/1/archive'],
+            'unarchive student' => ['/dashboard/students/1/unarchive'],
             'approve enrollment' => ['/dashboard/students/1/courses/1/approve'],
             'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
+            'remove student from course' => ['/dashboard/students/1/courses/1/remove'],
         ];
     }
 
