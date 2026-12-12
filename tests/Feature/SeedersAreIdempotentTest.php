@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Database\Seeders\CourseStudentSeeder;
+use Database\Seeders\DemoStudentSeeder;
 use Database\Seeders\StudentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -40,6 +41,22 @@ class SeedersAreIdempotentTest extends TestCase
         $this->seed();
 
         $this->assertSame($afterOne, $this->counts());
+    }
+
+    public function test_reseeding_keeps_the_demo_student_password_hash_byte_identical(): void
+    {
+        $this->seed();
+
+        $passwordHash = DB::table('students')
+            ->where('email', DemoStudentSeeder::EMAIL)
+            ->value('password');
+
+        $this->seed();
+
+        $this->assertSame(
+            $passwordHash,
+            DB::table('students')->where('email', DemoStudentSeeder::EMAIL)->value('password')
+        );
     }
 
     public function test_a_seeded_database_holds_one_set_of_demo_rows(): void

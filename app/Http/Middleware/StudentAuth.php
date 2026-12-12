@@ -38,7 +38,7 @@ class StudentAuth
             $request->session()->regenerateToken();
 
             return redirect(route('student.login'))
-                ->withErrors(['email' => 'Your password was changed, so this session was signed out. Log in with the new password.']);
+                ->withErrors(['email' => __('messages.student.password_changed_session')]);
         }
 
         return $next($request);
