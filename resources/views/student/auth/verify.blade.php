@@ -1,4 +1,9 @@
 @extends('front.layout')
+
+@section('title', 'Verify your email')
+
+@section('meta_description', 'Confirm the email address on your Learning Academy student account so you can log in and track your course requests.')
+
 @section('content')
 
     @include('front.inc.breadcrumb', [

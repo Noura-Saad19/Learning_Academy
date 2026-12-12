@@ -1,7 +1,8 @@
-<!doctype html>
-<html lang="en">
-
 @extends('front.layout')
+
+@section('title', 'Courses and trainers')
+
+@section('meta_description', 'Learning Academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want. The academy answers every request by email.')
 
 {{--@section('styles')--}}
 {{--@endsection--}}
@@ -32,18 +33,17 @@
         <div class="row">
             <div class="col-sm-6 col-xl-3 align-self-center">
                 <div class="single_feature_text ">
-                    <h2>Awesome <br> Feature</h2>
-                    <p>Set have great you male grass yielding an yielding first their you're
-                        have called the abundantly fruit were man </p>
+                    <h2>How it <br> works</h2>
+                    <p>Three steps, and a person at the academy answers every request.</p>
                 </div>
             </div>
             <div class="col-sm-6 col-xl-3">
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-layers"></i></span>
-                        <h4>Better Future</h4>
-                        <p>Set have great you male grasses yielding yielding first their to
-                            called deep abundantly Set have great you male</p>
+                        <h4>Browse the courses</h4>
+                        <p>Each course page shows its category, its trainer and its fee, so
+                            you can compare before you ask for a place.</p>
                     </div>
                 </div>
             </div>
@@ -51,9 +51,9 @@
                 <div class="single_feature">
                     <div class="single_feature_part">
                         <span class="single_feature_icon"><i class="ti-new-window"></i></span>
-                        <h4>Qualified Trainers</h4>
-                        <p>Set have great you male grasses yielding yielding first their to called
-                            deep abundantly Set have great you male</p>
+                        <h4>Send a request</h4>
+                        <p>Give us the email the answer should go to, and optionally your name
+                            and speciality. One form, and no account needed.</p>
                     </div>
                 </div>
             </div>
@@ -61,9 +61,9 @@
                 <div class="single_feature">
                     <div class="single_feature_part single_feature_part_2">
                         <span class="single_service_icon style_icon"><i class="ti-light-bulb"></i></span>
-                        <h4>Job Oppurtunity</h4>
-                        <p>Set have great you male grasses yielding yielding first their to called deep
-                            abundantly Set have great you male</p>
+                        <h4>Get the answer by email</h4>
+                        <p>The academy approves or declines each request and emails you either
+                            way. Approved means you are enrolled on that course.</p>
                     </div>
                 </div>
             </div>
@@ -93,7 +93,7 @@
             <div class="col-lg-4 col-sm-6">
                 <div class="single_member_counter">
                     <span class="counter">{{$students_count}}</span>
-                    <h4>Online Students</h4>
+                    <h4>Verified Students</h4>
                 </div>
             </div>
         </div>
@@ -107,8 +107,8 @@
         <div class="row justify-content-center">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>popular courses</p>
-                    <h2>Special Courses</h2>
+                    <p>just added</p>
+                    <h2>Latest Courses</h2>
                 </div>
             </div>
         </div>
@@ -116,7 +116,7 @@
             @foreach($courses as $c)
             <div class="col-sm-6 col-lg-4">
                 <div class="single_special_cource">
-                    <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="">
+                    <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="{{$c->name}}">
                     <div class="special_cource_text">
                         <a href="{{ route('front.category' ,  $c->Category->id)  }}" class="btn_4">{{$c->Category->name}}</a>
                         <h4>${{$c->price}}</h4>
@@ -124,7 +124,7 @@
                         <p>{{$c->small_desc}}</p>
                         <div class="author_info">
                             <div class="author_img">
-                                <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="">
+                                <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="{{$c->Trainer->name}}">
                                 <div class="author_info_text">
                                     <p>Conduct by:</p>
                                     <h5>{{$c->Trainer->name}}</h5>
@@ -145,12 +145,14 @@
 
 
 <!--::review_part start::-->
+{{-- no seeded or real testimonials means no empty carousel under a heading --}}
+@if($testmonials->isNotEmpty())
 <section class="testimonial_part padding_top pb-5">
     <div class="container-fluid">
         <div class="row justify-content-center  ">
             <div class="col-xl-5">
                 <div class="section_tittle text-center">
-                    <p>tesimonials</p>
+                    <p>testimonials</p>
                     <h2>Happy Students</h2>
                 </div>
             </div>
@@ -184,6 +186,7 @@
         </div>
     </div>
 </section>
+@endif
 <!--::blog_part end::-->
 
 

@@ -104,3 +104,48 @@
     bottom: 0;
   }
 }
+
+/* Brand
+ *
+ * The uploaded logo carries Etrain's mark. The academy's name sits beside it,
+ * in the header's own label colours, so the two read as one brand instead of
+ * the mark standing alone. On a phone the mark is scaled down to leave room for
+ * the name next to the menu button.
+ */
+.main_menu .navbar-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.main_menu .navbar-brand .brand-academy {
+  font-family: "Poppins", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+.main_menu.home_menu .navbar-brand .brand-academy {
+  color: #0c2e60;
+}
+
+.main_menu.single_page_menu .navbar-brand .brand-academy {
+  color: #fff;
+}
+
+.main_menu.menu_fixed .navbar-brand .brand-academy {
+  color: #000;
+}
+
+@media only screen and (max-width: 991px) {
+  .main_menu .navbar-brand img {
+    max-height: 34px;
+    width: auto;
+  }
+
+  .main_menu .navbar-brand .brand-academy {
+    font-size: 15px;
+  }
+}
