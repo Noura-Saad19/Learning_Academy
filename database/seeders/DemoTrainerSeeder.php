@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Models\TrainerPermission;
 use App\Support\LocalTrainerDemo;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,11 @@ class DemoTrainerSeeder extends Seeder
             $trainer->email = LocalTrainerDemo::EMAIL;
             $trainer->password = Hash::make(self::PASSWORD);
             $trainer->save();
+
+            // The demo is where the roster's Remove button is meant to be
+            // seen working, so the one trainer this seeder creates holds the
+            // ability. No other seeded trainer is granted anything.
+            $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
 
             $category = Category::firstOrCreate(['name' => 'Programming']);
             $course = $trainer->courses()->create([
