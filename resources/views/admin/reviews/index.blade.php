@@ -45,7 +45,7 @@
         <nav class="queue-tabs" aria-label="Review status">
             @foreach ($tabs as $key => $label)
                 <a class="queue-tab {{ $status === $key ? 'active' : '' }}"
-                   href="{{ route('admin.reviews.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null])) }}">
+                   href="{{ route('admin.reviews.index', array_merge(['status' => $key], $carried)) }}">
                     {{ $label }}
                     <span class="queue-tab-count">{{ $counts[$key] }}</span>
                 </a>
@@ -56,11 +56,14 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('reviews.search_placeholder') }}" aria-label="{{ __('reviews.search_placeholder') }}">
-            @include('admin.inc.search-button')
-            @if ($search !== '')
-                <a class="btn btn-sm btn-outline-secondary"
-                   href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.clear') }}</a>
-            @endif
+            @include('shared.filter-selects', ['filters' => $filters])
+            <span class="filter-actions">
+                @include('admin.inc.search-button')
+                @if ($search !== '' || \App\Support\ListFilters::any($filters))
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.clear') }}</a>
+                @endif
+            </span>
         </form>
     </div>
 
@@ -76,6 +79,9 @@
                 @if ($search !== '')
                     {{ __('reviews.empty_search', ['search' => $search]) }}
                     <a href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('reviews.clear_search') }}</a>.
+                @elseif (\App\Support\ListFilters::any($filters))
+                    {{ __('common.filter.no_match') }}
+                    <a href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.filter.clear') }}</a>.
                 @elseif ($status === \App\Models\Review::PENDING)
                     {{ __('reviews.empty_pending') }}
                     <a href="{{ route('admin.reviews.index', ['status' => 'all']) }}">{{ __('reviews.see_all') }}</a>.

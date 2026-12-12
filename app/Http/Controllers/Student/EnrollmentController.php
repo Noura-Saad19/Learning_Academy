@@ -7,18 +7,26 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Support\ListFilters;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class EnrollmentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $student = auth()->guard('student')->user();
 
+        // The filter bar on the student's own list: the state of each request
+        // and a search over the course names. Both narrow only this student's
+        // enrolments, which the query is already scoped to.
+        $status = ListFilters::value($request, 'status', ['pending', 'approve', 'reject']);
+        $search = ListSearch::term($request);
+
         $data['student'] = $student;
-        $data['courses'] = $student->courses()
+        $courses = $student->courses()
             ->orderBy('course_student.created_at', 'desc')
             ->orderBy('course_student.id', 'desc')
             ->get()
@@ -29,6 +37,34 @@ class EnrollmentController extends Controller
                     ? Carbon::parse($course->pivot->created_at)
                     : null;
             });
+
+        // Whether there is anything to show without the filters, so an empty
+        // list can tell "you have no requests" from "nothing matches this".
+        $data['hasAny'] = $courses->isNotEmpty();
+
+        if ($status !== '') {
+            $courses = $courses->where('pivot.status', $status);
+        }
+
+        if ($search !== '') {
+            $courses = $courses->filter(fn ($course) => mb_stripos((string) $course->name, $search) !== false);
+        }
+
+        $data['courses'] = $courses->values();
+        $data['search'] = $search;
+        $data['filters'] = [
+            [
+                'name' => 'status',
+                'label' => __('common.status_label'),
+                'all' => __('common.filter.all_statuses'),
+                'value' => $status,
+                'options' => [
+                    'pending' => __('common.status.pending'),
+                    'approve' => __('common.status.approve'),
+                    'reject' => __('common.status.reject'),
+                ],
+            ],
+        ];
         // The review this student wrote for each course, so the list can offer
         // to write one or to edit the one they have. Only their own: another
         // student's review is not theirs to read before the academy publishes it.

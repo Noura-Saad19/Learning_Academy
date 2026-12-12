@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
+use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
@@ -19,10 +20,48 @@ class CourseController extends Controller
     public function index(Request $request)
     {
         $search = ListSearch::term($request);
+
+        // Category, language and whether the course is on the site. The
+        // category answers are the ones the table holds, so an empty category
+        // is not offered as a filter that would return nothing.
+        $categories = Category::select('id', 'name')->orderBy('name')->pluck('name', 'id')->all();
+        $category = ListFilters::value($request, 'category', array_keys($categories));
+        $languages = Course::LANGUAGES;
+        $language = ListFilters::value($request, 'language', array_keys($languages));
+        $status = ListFilters::value($request, 'status', ['active', 'archived']);
+
         $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at')->orderByDesc('id');
+        $query = ListFilters::equals($query, 'category_id', $category);
+        $query = ListFilters::equals($query, 'language', $language);
+        $query = ListFilters::archived($query, 'archived_at', $status);
+
         $courses = ListSearch::apply($query, $search, ['name'])->get();
 
-        return view('admin.courses.index', compact('courses', 'search'));
+        $filters = [
+            [
+                'name' => 'category',
+                'label' => __('admin.courses.category'),
+                'all' => __('common.filter.all_categories'),
+                'value' => $category,
+                'options' => $categories,
+            ],
+            [
+                'name' => 'language',
+                'label' => __('common.language'),
+                'all' => __('common.filter.all_languages'),
+                'value' => $language,
+                'options' => $languages,
+            ],
+            [
+                'name' => 'status',
+                'label' => __('common.status_label'),
+                'all' => __('common.filter.all_statuses'),
+                'value' => $status,
+                'options' => ['active' => __('common.active'), 'archived' => __('common.archived')],
+            ],
+        ];
+
+        return view('admin.courses.index', compact('courses', 'search', 'filters'));
     }
 
     public function create()

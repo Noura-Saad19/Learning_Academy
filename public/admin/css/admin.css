@@ -1744,28 +1744,66 @@ body.admin-body {
     height: 16px;
 }
 
-/* Reviews toolbar: the four tabs left almost no room, so the field was cut off
-   and the button wrapped under it. The search takes the free space and keeps
-   the button on its line. */
+/* ---------- column filters on the list screens ---------- */
+
+/* One select per filterable column, beside the search field. Each keeps its
+   own width, so adding them narrows nothing else; the bar only wraps once the
+   selects and the buttons no longer fit on the line. */
+.filter-bar .filter-select {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 140px;
+    max-width: 220px;
+    border-radius: 9px;
+    font-size: 13.5px;
+}
+
+/* Search and Clear travel together when the bar wraps. */
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+/* The reviews toolbar has four tabs beside the bar, so the field keeps a
+   workable minimum and the filters and buttons drop to a second line rather
+   than squeezing it to a few characters. */
 .queue-toolbar .filter-bar {
     flex: 1 1 380px;
-    max-width: 520px;
-    flex-wrap: nowrap;
+    max-width: 720px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
 .queue-toolbar .filter-bar .form-control {
-    flex: 1 1 auto;
+    flex: 1 1 240px;
     width: auto;
-    min-width: 0;
+    min-width: 180px;
 }
 
 .queue-toolbar .filter-bar .btn {
     flex: 0 0 auto;
 }
 
+@media (max-width: 1100px) {
+    .filter-bar {
+        flex-wrap: wrap;
+    }
+
+    .filter-bar .form-control {
+        flex: 1 1 220px;
+    }
+}
+
 @media (max-width: 720px) {
     .queue-toolbar .filter-bar {
         flex: 0 0 auto;
         max-width: none;
+    }
+
+    .filter-bar .filter-select {
+        flex: 1 1 100%;
+        max-width: 100%;
     }
 }

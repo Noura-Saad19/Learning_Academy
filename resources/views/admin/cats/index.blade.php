@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">{{ __('admin.cats.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => __('admin.cats.search_label')])
+    @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => __('admin.cats.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,14 @@
     @if($cats->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>{{ __('admin.empty.no_categories') }}</strong>
-                Courses are grouped by category, so a category comes first.
-                <a href="{{route('admin.cats.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @if($search !== '' || \App\Support\ListFilters::any($filters))
+                    <strong>{{ __('common.filter.no_match') }}</strong>
+                    <a data-list-link href="{{ route('admin.cats.index') }}">{{ __('common.filter.clear') }}</a>.
+                @else
+                    <strong>{{ __('admin.empty.no_categories') }}</strong>
+                    Courses are grouped by category, so a category comes first.
+                    <a href="{{route('admin.cats.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @endif
             </div>
         </div>
     @else
