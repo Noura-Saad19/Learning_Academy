@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="{{asset('front/css/slick.css')}}">
     <!-- style CSS -->
     <link rel="stylesheet" href="{{asset('front/css/style.css')}}">
+    <!-- public header nav states -->
+    <link rel="stylesheet" href="{{asset('front/css/site-header.css')}}">
 
     @yield('styles')
 
@@ -44,13 +46,17 @@
 
                     <div class="collapse navbar-collapse main-menu-item justify-content-end"
                          id="navbarSupportedContent">
+                        @php
+                            $currentRoute = Route::currentRouteName();
+                            $coursesRoutes = ['front.category', 'front.show'];
+                        @endphp
                         <ul class="navbar-nav align-items-center">
-                            <li class="nav-item active">
-                                <a class="nav-link" href="{{route('front.homepage')}}">Home</a>
+                            <li class="nav-item @if($currentRoute == 'front.homepage') active @endif">
+                                <a class="nav-link" href="{{route('front.homepage')}}" @if($currentRoute == 'front.homepage') aria-current="page" @endif>Home</a>
                             </li>
 
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle" href="blog.html" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <li class="nav-item dropdown @if(in_array($currentRoute, $coursesRoutes)) active @endif">
+                                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                                     Courses
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
@@ -59,14 +65,14 @@
                                     @endforeach
                                 </div>
                             </li>
-                            <li class="nav-item">
-                                <a class="nav-link" href="{{route('front.contact')}}">Contact</a>
+                            <li class="nav-item @if($currentRoute == 'front.contact') active @endif">
+                                <a class="nav-link" href="{{route('front.contact')}}" @if($currentRoute == 'front.contact') aria-current="page" @endif>Contact</a>
                             </li>
-                            <li class="nav-item">
+                            <li class="nav-item @if(in_array($currentRoute, ['student.enrollments', 'student.login'])) active @endif">
                                 @if(auth()->guard('student')->check())
-                                    <a class="nav-link" href="{{route('student.enrollments')}}">My Enrollments</a>
+                                    <a class="nav-link" href="{{route('student.enrollments')}}" @if($currentRoute == 'student.enrollments') aria-current="page" @endif>My Enrollments</a>
                                 @else
-                                    <a class="nav-link" href="{{route('student.login')}}">Student Login</a>
+                                    <a class="nav-link" href="{{route('student.login')}}" @if($currentRoute == 'student.login') aria-current="page" @endif>Student Login</a>
                                 @endif
                             </li>
 
