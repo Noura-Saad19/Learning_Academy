@@ -8,6 +8,15 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">Add New</a>
 
     </div>
+    @if($trainers->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No trainers yet</strong>
+                Every course names the trainer who teaches it, so a trainer comes first.
+                <a href="{{route('admin.trainers.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <table class="table">
         <thead>
         <tr>
@@ -47,4 +56,5 @@
         @endforeach
         </tbody>
     </table>
+    @endif
 @endsection
