@@ -83,7 +83,7 @@ class StudentManagementTest extends TestCase
         $this->signInAsAdmin();
         $student = Student::factory()->create();
 
-        $response = $this->from(route('admin.students.index'))->get(route('admin.students.delete', $student->id));
+        $response = $this->from(route('admin.students.index'))->post(route('admin.students.delete', $student->id));
 
         $response->assertRedirect(route('admin.students.index'));
         $this->assertDatabaseMissing('students', ['id' => $student->id]);
