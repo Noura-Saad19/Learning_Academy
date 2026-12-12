@@ -108,10 +108,6 @@ return [
         'approve' => 'موافقة',
         'reject' => 'رفض',
         'reject_confirm' => 'هل تريد رفض هذا الطلب؟ سيُرسل القرار إلى الطالب بالبريد.',
-        'pager_showing' => 'عرض :from إلى :to من أصل :total',
-        'pager_previous' => 'السابق',
-        'pager_next' => 'التالي',
-        'pager_page' => 'الصفحة :page من :last',
     ],
 
     'cats' => [

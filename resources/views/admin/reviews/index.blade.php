@@ -162,25 +162,8 @@
                 </table>
             </div>
 
-            <div class="pager">
-                <span class="pager-info">{{ __('common.extra.showing', ['from' => $reviews->firstItem(), 'to' => $reviews->lastItem(), 'total' => $reviews->total()]) }}</span>
 
-                <span class="pager-links">
-                    @if ($reviews->onFirstPage())
-                        <span class="pager-btn disabled">{{ __('common.previous') }}</span>
-                    @else
-                        <a class="pager-btn" href="{{ $reviews->previousPageUrl() }}">{{ __('common.previous') }}</a>
-                    @endif
-
-                    <span class="pager-page">{{ __('common.extra.page_of', ['page' => $reviews->currentPage(), 'pages' => $reviews->lastPage()]) }}</span>
-
-                    @if ($reviews->hasMorePages())
-                        <a class="pager-btn" href="{{ $reviews->nextPageUrl() }}">{{ __('common.next') }}</a>
-                    @else
-                        <span class="pager-btn disabled">{{ __('common.next') }}</span>
-                    @endif
-                </span>
-            </div>
+            @include('admin.inc.pager', ['rows' => $reviews])
         @endif
     </section>
 

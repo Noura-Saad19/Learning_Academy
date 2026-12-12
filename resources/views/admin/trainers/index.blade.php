@@ -42,7 +42,7 @@
         <tbody>
         @forelse($trainers as $trainer)
             <tr>
-                <th scope="row">{{$loop->iteration}}</th>
+                <th scope="row">{{ $trainers->firstItem() + $loop->index }}</th>
                 <td data-label="{{ __('admin.trainers.image') }}">
                     <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
@@ -74,6 +74,9 @@
     </table>
     @endif
     </div>
+
+    @include('admin.inc.pager', ['rows' => $trainers])
+
     </div>
     </div>
 @endsection

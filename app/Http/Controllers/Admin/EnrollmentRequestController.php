@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Support\EnrollmentRequests;
 use App\Support\ListFilters;
+use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -82,7 +83,7 @@ class EnrollmentRequestController extends Controller
 
         $query = ListFilters::equals($query, 'course_student.course_id', $course);
 
-        $data['requests'] = $query->paginate(15)->withQueryString();
+        $data['requests'] = $query->paginate(ListPage::SIZE)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
 
