@@ -22,11 +22,11 @@ php -d memory_limit=512M vendor/bin/phpunit tests/Feature/Trainer/TrainerWorkspa
 
 | Directory | Coverage |
 | --- | --- |
-| [`tests/Feature/Front`](../tests/Feature/Front) | Public pages, course search, contact and newsletter, enrolment, form responses and request limits |
-| [`tests/Feature/Student`](../tests/Feature/Student) | Authentication, verification, password reset and student enrolments |
+| [`tests/Feature/Front`](../tests/Feature/Front) | Public pages, course search, contact and newsletter, enrolment, form responses, request limits and public course ratings |
+| [`tests/Feature/Student`](../tests/Feature/Student) | Authentication, verification, password reset, student enrolments and course review eligibility |
 | [`tests/Feature/Trainer`](../tests/Feature/Trainer) | Trainer login, setup and reset, course scope, decisions and profile |
-| [`tests/Feature/Admin`](../tests/Feature/Admin) | Dashboard and guard, profiles, lists and CRUD, enrolment queue, state-changing methods and upload paths |
-| [`tests/Feature`](../tests/Feature) | Cross-area decision mail, seeder idempotency and duplicate cleanup |
+| [`tests/Feature/Admin`](../tests/Feature/Admin) | Dashboard and guard, profiles, lists and CRUD, enrolment queue, state-changing methods, upload paths, review moderation, archiving and removal history |
+| [`tests/Feature`](../tests/Feature) | Cross-area decision mail, course language, branding, seeder idempotency and duplicate cleanup |
 
 [`tests/TestCase.php`](../tests/TestCase.php) supplies helpers for admin sign-in, common site seed data, enrolment form tokens and fake responses from the breach-password service. Its teardown removes newly written files under `public/uploads` and the legacy root `uploads` directory. The base class does not restore files deleted by application actions exercised in tests.
 
