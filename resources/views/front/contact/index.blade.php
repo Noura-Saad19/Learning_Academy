@@ -12,22 +12,13 @@
 
 @section('content')
 
-    <!-- breadcrumb start-->
-    <section class="breadcrumb breadcrumb_bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="breadcrumb_iner text-center">
-                        <div class="breadcrumb_iner_item">
-                            <h2>Contact us</h2>
-                            <p>Home<span>/</span>Contact us </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb start-->
+    @include('front.inc.breadcrumb', [
+        'heading' => 'Contact us',
+        'crumbs' => [
+            ['label' => 'Home', 'url' => route('front.homepage')],
+            ['label' => 'Contact us'],
+        ],
+    ])
 
     <!-- ================ contact section start ================= -->
     <section class="contact-section section_padding">

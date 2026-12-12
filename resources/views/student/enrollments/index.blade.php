@@ -6,20 +6,14 @@
         $statusClasses = ['pending' => 'badge-warning', 'approve' => 'badge-success', 'reject' => 'badge-danger'];
     @endphp
 
-    <section class="breadcrumb breadcrumb_bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="breadcrumb_iner text-center">
-                        <div class="breadcrumb_iner_item">
-                            <h2>My Enrollments</h2>
-                            <p>Homepage<span>/</span>Student<span>/</span>My Enrollments</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    @include('front.inc.breadcrumb', [
+        'heading' => 'My Enrollments',
+        'crumbs' => [
+            ['label' => 'Homepage', 'url' => route('front.homepage')],
+            ['label' => 'Student'],
+            ['label' => 'My Enrollments'],
+        ],
+    ])
 
     <section class="section_padding">
         <div class="container">

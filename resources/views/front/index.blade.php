@@ -102,7 +102,7 @@
 <!-- member_counter counter end -->
 
 <!--::review_part start::-->
-<section class="special_cource padding_top">
+<section class="special_cource padding_top" id="courses">
     <div class="container">
         <div class="row justify-content-center">
             <div class="col-xl-5">

@@ -10,22 +10,14 @@
 @section('content')
 
 
-    <!-- breadcrumb start-->
-    <section class="breadcrumb breadcrumb_bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="breadcrumb_iner text-center">
-                        <div class="breadcrumb_iner_item">
-                            <h2>Our Courses</h2>
-                            <p>Homepage<span>/</span>Courses<span>/</span>{{$Categories->name}}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb start-->
+    @include('front.inc.breadcrumb', [
+        'heading' => 'Our Courses',
+        'crumbs' => [
+            ['label' => 'Homepage', 'url' => route('front.homepage')],
+            ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
+            ['label' => $Categories->name],
+        ],
+    ])
 
     <!--::review_part start::-->
     <section class="special_cource padding_top pb-5">
