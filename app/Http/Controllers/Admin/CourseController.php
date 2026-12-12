@@ -10,14 +10,16 @@ use App\Support\ListSearch;
 use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
     public function index(Request $request)
     {
         $search = ListSearch::term($request);
-        $query = Course::select('id', 'name', 'price', 'img', 'category_id')->orderByDesc('id');
+        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language')->orderByDesc('id');
         $courses = ListSearch::apply($query, $search, ['name'])->get();
 
         return view('admin.courses.index', compact('courses', 'search'));
@@ -28,6 +30,7 @@ class CourseController extends Controller
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['price_max']=Course::PRICE_MAX;
+        $data['languages']=Course::LANGUAGES;
         return view('admin.courses.create')->with($data);
     }
 
@@ -59,6 +62,7 @@ class CourseController extends Controller
     {
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
+        $data['languages']=Course::LANGUAGES;
         $data['courses'] = Course::findOrFail($id);
         $data['price_max'] = Course::PRICE_MAX;
         return view('admin.courses.edit')->with($data);
@@ -139,6 +143,7 @@ class CourseController extends Controller
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
+            'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
             'img' => ($editing ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
         ], [
             'price.integer' => 'The price has to be a whole number of dollars, with no cents.',

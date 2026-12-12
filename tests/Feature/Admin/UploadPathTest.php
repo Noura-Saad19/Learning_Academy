@@ -87,6 +87,7 @@ class UploadPathTest extends TestCase
             'desc' => 'A longer description of the course.',
             'category_id' => $category->id,
             'trainer_id' => $trainer->id,
+            'language' => 'en',
             'img' => $this->photo(),
         ])->assertSessionHasNoErrors();
 

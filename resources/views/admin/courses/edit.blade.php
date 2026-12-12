@@ -32,6 +32,19 @@
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="language">Language <span class="text-danger" aria-hidden="true">*</span></label>
+                <select name="language" id="language" class="form-select @error('language') is-invalid @enderror"
+                        aria-required="true" required aria-describedby="language-help language-error">
+                    <option value="" @if(old('language') === null) selected @endif disabled>Choose a language</option>
+                    @foreach($languages as $code => $label)
+                        <option value="{{$code}}" @if(old('language', $courses->language) === $code) selected @endif>{{$label}}</option>
+                    @endforeach
+                </select>
+                <small class="form-text text-muted" id="language-help">The language the course is taught in. An Arabic course is a separate course with its own title and description.</small>
+                <div class="invalid-feedback" id="language-error">@error('language'){{$message}}@enderror</div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="trainer_id">Trainer <span class="text-danger" aria-hidden="true">*</span></label>
                 <select name="trainer_id" id="trainer_id" class="form-select @error('trainer_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="trainer_id-error">
