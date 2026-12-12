@@ -26,7 +26,7 @@ class CoursesController extends Controller
                 'id' => (int) $filters['category_id'],
                 'q' => $filters['q'] ?? null,
                 'trainer_id' => $filters['trainer_id'] ?? null,
-            ]));
+            ], fn ($value) => $value !== null && $value !== ''));
         }
 
         $search = isset($filters['q']) ? trim(preg_replace('/\s+/', ' ', $filters['q'])) : '';
@@ -46,7 +46,6 @@ class CoursesController extends Controller
                 $query->where('trainer_id', $trainerId);
             })
             ->get();
-//        paginate(3);
         $data['Trainers'] = Trainer::select('id', 'name')->orderBy('name')->get();
         $data['q'] = $search;
         $data['trainer_id'] = $trainerId;
