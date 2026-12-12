@@ -4,9 +4,13 @@
 @section('content')
 
     <div class="d-flex justify-content-between mb-3">
-        <h6> Students</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">Add New</a>
-
+        <h6> Students @if($pending_only) with pending requests @endif</h6>
+        <div>
+            @if($pending_only)
+                <a class="btn btn-sm btn-info" href="{{route('admin.students.index')}}">Show all students</a>
+            @endif
+            <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">Add New</a>
+        </div>
     </div>
     <table class="table">
         <thead>
