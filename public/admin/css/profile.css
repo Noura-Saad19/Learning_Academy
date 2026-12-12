@@ -1,0 +1,270 @@
+/* The admin's own profile page.
+   Loaded on that page only. The colours and the type come from admin.css,
+   so this file adds layout and the few pieces admin.css does not have. */
+
+.profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.profile-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+/* ---------- who you are ---------- */
+
+.profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 26px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, var(--navy) 0%, #16407f 100%);
+    color: #fff;
+    box-shadow: 0 12px 28px rgba(12, 46, 96, .18);
+}
+
+.profile-avatar {
+    width: 78px;
+    height: 78px;
+    flex: 0 0 78px;
+    border-radius: 24px;
+    background-image: linear-gradient(135deg, #ee390f, var(--amber));
+    color: #fff;
+    font-family: "Poppins", sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.profile-identity {
+    min-width: 0;
+}
+
+.profile-identity h2 {
+    margin: 0;
+    font-family: "Poppins", sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.profile-email {
+    margin: 4px 0 12px;
+    font-size: 13.5px;
+    color: #c8d6ee;
+    overflow-wrap: anywhere;
+}
+
+.profile-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+}
+
+.profile-role {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.profile-chip {
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    color: #fff;
+    font-size: 11.5px;
+}
+
+/* ---------- the forms ---------- */
+
+.profile-panel .panel-body {
+    padding: 18px 20px 20px;
+}
+
+.profile-panel form {
+    max-width: 520px;
+}
+
+.profile-panel .alert {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.profile-panel .form-label {
+    margin-bottom: 6px;
+}
+
+.profile-panel .invalid-feedback {
+    font-size: 12px;
+}
+
+.form-hint {
+    margin: 6px 0 0;
+    font-size: 11.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+/* the show/hide button sits inside the field's input group */
+
+.profile-panel .input-group .form-control {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.profile-panel .input-group .form-control.is-invalid {
+    border-right: 0;
+}
+
+.password-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    flex: 0 0 46px;
+    border: 1px solid #dfe5ef;
+    border-left: 0;
+    border-radius: 0 10px 10px 0;
+    background: #fff;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: var(--navy);
+    background: #f7f9fd;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 2px;
+    color: var(--navy);
+}
+
+/* ---------- the side column ---------- */
+
+.profile-side {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.manage-body {
+    padding: 6px 20px 12px;
+}
+
+.manage-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid #f0f3f9;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.manage-row:last-child {
+    border-bottom: 0;
+}
+
+.manage-label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+}
+
+.manage-icon {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.manage-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.manage-count {
+    font-family: "Poppins", sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+}
+
+.manage-row:hover .manage-label,
+.manage-row:hover .manage-count {
+    color: var(--coral);
+}
+
+.manage-row:focus-visible {
+    outline: 2px solid var(--coral);
+    outline-offset: 2px;
+}
+
+.account-body {
+    padding: 16px 20px 18px;
+}
+
+.account-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 10px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.account-row strong {
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+}
+
+.account-note {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid #f0f3f9;
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: var(--muted);
+}
+
+/* ---------- smaller screens ---------- */
+
+@media (max-width: 1100px) {
+    .profile-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .profile-hero {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+    }
+}
