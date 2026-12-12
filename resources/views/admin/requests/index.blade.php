@@ -111,7 +111,7 @@
                                         <span class="email" title="{{ $enrollment->student_email }}">{{ $enrollment->student_email }}</span>
                                         @if ($enrollment->student_archived_at)
                                             {{-- the student is out of the working lists, but this request is still theirs --}}
-                                            <span class="badge bg-secondary">{{ __('admin.badges.archived_student') }}</span>
+                                            <span class="academy-status">{{ __('admin.badges.archived_student') }}</span>
                                         @endif
                                     </span>
                                 </div>
@@ -120,10 +120,10 @@
                                 {{ $enrollment->course_name }}
                                 @if ($enrollment->course_archived_at)
                                     {{-- the course is off the site, but the request it took is still here --}}
-                                    <span class="badge bg-secondary">{{ __('admin.courses.archived_badge') }}</span>
+                                    <span class="academy-status">{{ __('admin.courses.archived_badge') }}</span>
                                 @endif
                             </td>
-                            <td class="cell-muted" data-label="Requested">
+                            <td class="cell-muted" data-label="{{ __('admin.requests.th_requested') }}">
                                 @if ($requestedAt)
                                     {{ $requestedAt->translatedFormat('d M Y') }}
                                     @if ($enrollment->status === 'pending')
@@ -138,21 +138,21 @@
                                 @endif
                             </td>
                             <td data-label="{{ __('admin.requests.th_status') }}">
-                                <span class="status status-{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
+                                <span class="academy-status academy-status--{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
                             </td>
-                            <td class="text-end actions-cell" data-label="Answer">
+                            <td class="text-end actions-cell" data-label="{{ __('admin.requests.th_answer') }}">
                                 @if ($enrollment->status === 'pending')
                                     <div class="action-group">
                                         <form method="POST"
                                               action="{{ route('admin.students.approveCourses', [$enrollment->student_id, $enrollment->course_id]) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-info">{{ __('admin.requests.approve') }}</button>
+                                            <button type="submit" class="academy-table-action">{{ __('admin.requests.approve') }}</button>
                                         </form>
                                         <form method="POST"
                                               action="{{ route('admin.students.rejectCourses', [$enrollment->student_id, $enrollment->course_id]) }}"
                                               onsubmit="return confirm('{{ __('admin.requests.reject_confirm') }}');">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.requests.reject') }}</button>
+                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
                                 @else

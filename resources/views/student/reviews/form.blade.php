@@ -26,17 +26,6 @@
             margin-right: 6px;
         }
 
-        .review_status {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 999px;
-            font-size: 13px;
-            line-height: 1.4;
-        }
-
-        .review_status-pending { background: #fff4e0; color: #a86800; }
-        .review_status-published { background: #e7f7ee; color: #1a7f4b; }
-        .review_status-rejected { background: #fdecea; color: #b3261e; }
     </style>
 @endsection
 
@@ -64,7 +53,7 @@
 
                     @if ($review)
                         <p class="mb-4">
-                            <span class="review_status review_status-{{ $review->status }}">
+                            <span class="academy-status academy-status--{{ $review->status }}">
                                 @switch($review->status)
                                     @case(\App\Models\Review::PENDING)
                                         {{ __('reviews.status_pending') }}
