@@ -218,6 +218,7 @@ return [
         'price_help' => 'Whole dollars, from 0 to :max.',
         'capacity' => 'Capacity',
         'capacity_help' => 'How many students the course takes, up to :max. Leave it empty for no limit.',
+        'capacity_warning' => 'Warning: :count students are currently enrolled. Lowering capacity will not remove anyone, but no new student can be approved until the enrolled count falls below the new capacity.',
         'name' => 'Name',
         'price' => 'Price',
         'actions' => 'Actions',
