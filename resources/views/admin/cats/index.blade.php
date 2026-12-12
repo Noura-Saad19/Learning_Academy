@@ -2,12 +2,17 @@
 
 
 @section('content')
+    <div id="cats-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
         <h6 > Categories</h6>
         <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">Add New</a>
 
     </div>
+    @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => 'Search categories by name'])
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <div data-list-part="results" tabindex="-1">
     <div class="table-responsive">
     <table class="table table-stack">
         <thead>
@@ -18,7 +23,7 @@
         </tr>
         </thead>
         <tbody>
-        @foreach($cats as $cat)
+        @forelse($cats as $cat)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
                 <td data-label="Name">{{$cat->name}}</td>
@@ -33,11 +38,19 @@
                 </td>
 
             </tr>
-        @endforeach
+        @empty
+            <tr><td colspan="3">No categories found.</td></tr>
+        @endforelse
 
 
         </tbody>
     </table>
     </div>
 
+    </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush
