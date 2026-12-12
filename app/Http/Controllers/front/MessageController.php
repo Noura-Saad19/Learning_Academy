@@ -3,13 +3,17 @@
 namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
+use App\Mail\EnrollmentSubmitted;
+use App\Mail\NewEnrollmentRequest;
+use App\Models\Admin;
+use App\Models\Course;
 use App\Models\Message;
 use App\Models\Newsletter;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-
 class MessageController extends Controller
 {
 
@@ -87,6 +91,17 @@ class MessageController extends Controller
             'created_at' => now(),
             'updated_at' => now()
         ]);
+
+        $student = Student::find($student_id);
+        $course = Course::find($data['course_id']);
+
+        Mail::to($student->email)->send(new EnrollmentSubmitted($student, $course));
+
+        // Each admin gets their own copy, so nobody sees the other addresses.
+        foreach (Admin::pluck('email') as $admin_email) {
+            Mail::to($admin_email)->send(new NewEnrollmentRequest($student, $course));
+        }
+
         return back();
     }
 }
