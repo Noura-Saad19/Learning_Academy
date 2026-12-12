@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             StudentSeeder::class,
             CourseStudentSeeder::class,
             DemoStudentSeeder::class,
+            DemoTrainerSeeder::class,
             TestmonialSeeder::class,
             SiteContentSeeder::class,
         ]);

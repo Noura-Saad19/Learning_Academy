@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\LocalTrainerDemo;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,7 +15,7 @@ class TrainerAuth
         $trainer = $guard->user();
         $fingerprint = $request->session()->get('trainer.password_fingerprint');
 
-        if (! $trainer || ! $trainer->email || ! $trainer->password || ! is_string($fingerprint)
+        if (! $trainer || ! $trainer->email || ! LocalTrainerDemo::canSignIn($trainer->email) || ! $trainer->password || ! is_string($fingerprint)
             || ! hash_equals(self::fingerprint($trainer->password), $fingerprint)) {
             if ($trainer) {
                 $guard->logoutCurrentDevice();
