@@ -115,11 +115,26 @@ class MessageController extends Controller
         $name = $data['name'] ?? null;
         $speciality = $data['speciality'] ?? null;
 
+        // An archived course is off the public site and takes no new requests,
+        // so a page left open in a browser cannot put one in.
+        $course = Course::find($data['course_id']);
+
+        if ($course === null || $course->isArchived()) {
+            return $this->refuse($request, 'That course is no longer open for enrolment. Please pick another one.');
+        }
+
         // The address links the request to a row and never rewrites one. This
         // form is open to anyone, so it used to change the name and the
         // speciality of whoever already owned the address: knowing an email was
         // enough to edit that student's record.
         $student = Student::where('email', $data['email'])->first();
+
+        // An archived student is one the academy has closed. Enrolling the same
+        // email again would put them back in the queue, so the visitor is asked
+        // to contact the academy instead.
+        if ($student !== null && $student->isArchived()) {
+            return $this->refuse($request, 'That email belongs to a student account the academy has closed. Please contact the academy if you would like to enrol again.');
+        }
 
         if ($student === null) {
             // students.name is NOT NULL, so a new student needs something in it
@@ -144,20 +159,7 @@ class MessageController extends Controller
             ->value('status');
 
         if ($status !== null) {
-            $message = $this->alreadyAsked($status, Course::find($data['course_id']));
-
-            // The enrol form answers without a reload, so the refusal has to
-            // come back as the field errors the script already knows how to
-            // show, not as a redirect it cannot read.
-            if ($request->wantsJson()) {
-                return response()->json([
-                    'ok' => false,
-                    'message' => $message,
-                    'errors' => ['enrollment' => [$message]],
-                ], 422);
-            }
-
-            return back()->withErrors(['enrollment' => $message]);
+            return $this->refuse($request, $this->alreadyAsked($status, $course));
         }
 
         DB::table('course_student')->insert([
@@ -168,7 +170,6 @@ class MessageController extends Controller
         ]);
 
         $student = Student::find($student_id);
-        $course = Course::find($data['course_id']);
 
         // The row is saved, so the request stands. Mail goes out afterwards and
         // a mail server that is down must not turn a saved request into an
@@ -233,6 +234,26 @@ class MessageController extends Controller
             ? 'That was too quick. Please send the form again.'
             : 'This form is out of date. Please reload the page and send it again.';
 
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => $message,
+                'errors' => ['enrollment' => [$message]],
+            ], 422);
+        }
+
+        return back()->withErrors(['enrollment' => $message]);
+    }
+
+    /**
+     * Turn a visitor away with a message the enrol form knows how to show,
+     * whether it posted with the script or without it.
+     */
+    private function refuse(Request $request, string $message)
+    {
+        // The enrol form answers without a reload, so the refusal has to come
+        // back as the field errors the script already knows how to show, not as
+        // a redirect it cannot read.
         if ($request->wantsJson()) {
             return response()->json([
                 'ok' => false,

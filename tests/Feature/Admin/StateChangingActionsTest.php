@@ -49,9 +49,14 @@ class StateChangingActionsTest extends TestCase
             route('admin.cats.delete', $category->id),
             route('admin.trainers.delete', $trainer->id),
             route('admin.courses.delete', $course->id),
+            route('admin.courses.archive', $course->id),
+            route('admin.courses.unarchive', $course->id),
             route('admin.students.delete', $student->id),
+            route('admin.students.archive', $student->id),
+            route('admin.students.unarchive', $student->id),
             route('admin.students.approveCourses', [$student->id, $course->id]),
             route('admin.students.rejectCourses', [$student->id, $course->id]),
+            route('admin.students.removeCourse', [$student->id, $course->id]),
             route('admin.logout'),
         ];
 
@@ -64,6 +69,8 @@ class StateChangingActionsTest extends TestCase
         $this->assertDatabaseHas('courses', ['id' => $course->id]);
         $this->assertDatabaseHas('students', ['id' => $student->id]);
         $this->assertSame('pending', $this->enrollmentStatus($student, $course));
+        $this->assertNull($course->fresh()->archived_at);
+        $this->assertNull($student->fresh()->archived_at);
         $this->assertAuthenticated('admin');
     }
 

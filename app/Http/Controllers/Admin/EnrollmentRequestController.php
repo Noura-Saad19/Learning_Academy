@@ -38,7 +38,12 @@ class EnrollmentRequestController extends Controller
                 'course_student.course_id',
                 'students.name as student_name',
                 'students.email as student_email',
-                'courses.name as course_name'
+                // A request for an archived course, or from an archived
+                // student, is still a real request waiting for an answer, so
+                // it stays in the queue and the queue says why it looks odd.
+                'students.archived_at as student_archived_at',
+                'courses.name as course_name',
+                'courses.archived_at as course_archived_at'
             );
 
         if ($status !== 'all') {

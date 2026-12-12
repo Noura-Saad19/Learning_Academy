@@ -39,6 +39,7 @@ class Course extends Model
      */
     protected $casts = [
         'price' => 'integer',
+        'archived_at' => 'datetime',
     ];
 
     /**
@@ -69,4 +70,43 @@ class Course extends Model
      return   $this->belongsToMany('App\Models\Student');
     }
 
+    /**
+     * A course that is still on the public site and still takes enrolments.
+     * Archiving is the reversible alternative to deleting a course that
+     * already has enrolments, so every public listing starts here.
+     */
+    public function scopeActive($query)
+    {
+        return $query->whereNull('archived_at');
+    }
+
+    /**
+     * A course that was taken off the public site but is still on record in
+     * the admin and in the reports.
+     */
+    public function scopeArchived($query)
+    {
+        return $query->whereNotNull('archived_at');
+    }
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function archive(): void
+    {
+        if (! $this->isArchived()) {
+            $this->archived_at = now();
+            $this->save();
+        }
+    }
+
+    public function unarchive(): void
+    {
+        if ($this->isArchived()) {
+            $this->archived_at = null;
+            $this->save();
+        }
+    }
 }

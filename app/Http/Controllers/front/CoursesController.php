@@ -38,7 +38,9 @@ class CoursesController extends Controller
         $language = $filters['language'] ?? null;
 
         $data['Categories'] = Category::findOrFail($id);
-        $data['Courses'] = Course::where('category_id', $id)
+        // Archived courses are off the public site, so the listing and its
+        // search only ever look at the live ones.
+        $data['Courses'] = Course::active()->where('category_id', $id)
             ->when($search !== '', function ($query) use ($search) {
                 // The search text is plain text: % and _ are escaped with ! so
                 // they cannot turn into wildcards. The ESCAPE clause is spelled
@@ -70,7 +72,9 @@ class CoursesController extends Controller
 
     public function show($id,$c_id)
     {
-        $course = Course::findOrFail($c_id);
+        // An archived course has left the public site, so a link to it is not
+        // found here either, and there is no enrolment form to post from.
+        $course = Course::active()->findOrFail($c_id);
 
         // The address names the category as well as the course, and nothing
         // made the two agree: the same course answered under every category,
