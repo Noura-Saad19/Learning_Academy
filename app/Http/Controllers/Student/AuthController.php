@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Setting;
@@ -12,6 +13,14 @@ use Illuminate\Validation\Rules\Password;
 
 class AuthController extends Controller
 {
+    use ThrottlesLogins;
+
+    /**
+     * Namespace for this form's attempts, so a lock on the student login says
+     * nothing about the admin login.
+     */
+    private const THROTTLE_PREFIX = 'student-login';
+
     public function login()
     {
         return view('student.auth.login')->with($this->siteData());
@@ -24,16 +33,33 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
+        $email = $data['email'];
+        $ip = $request->ip();
+
+        // Five failed attempts from one IP for one address locks the pair for
+        // fifteen minutes. Checked before the password, so guessing gains
+        // nothing once the lock is on.
+        if ($this->tooManyLoginAttempts(self::THROTTLE_PREFIX, $email, $ip)) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => $this->loginLockoutMessage(self::THROTTLE_PREFIX, $email, $ip)]);
+        }
+
         $credentials = [
-            'email' => $data['email'],
+            'email' => $email,
             'password' => $data['password'],
         ];
 
         if (! auth()->guard('student')->attempt($credentials)) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'These credentials do not match our records.']);
+                ->withErrors(['email' => $this->recordFailedLogin(self::THROTTLE_PREFIX, $email, $ip)]);
         }
+
+        // The password was right, so the attempts go. This also covers a
+        // student whose address is still unproven: they know their password and
+        // must not be counted as somebody guessing.
+        $this->clearFailedLogins(self::THROTTLE_PREFIX, $email, $ip);
 
         $student = auth()->guard('student')->user();
 
