@@ -23,9 +23,9 @@
             <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#requests">
                 @if($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
                 @include('shared.filter-selects', ['filters' => $filters, 'class' => 'list-filter-field'])
-                <button class="button button-quiet" type="submit">{{ __('common.search') }}</button>
+                <button class="button button-quiet filter-control" type="submit">{{ __('common.search') }}</button>
                 @if(\App\Support\ListFilters::any($filters))
-                    <a class="button button-quiet" href="{{ route('trainer.dashboard', array_filter(['q' => $search])) }}#requests">{{ __('common.filter.clear') }}</a>
+                    <a class="button button-quiet filter-control" href="{{ route('trainer.dashboard', array_filter(['q' => $search])) }}#requests">{{ __('common.filter.clear') }}</a>
                 @endif
             </form>
             <div class="card roster">
@@ -66,11 +66,11 @@
             {{-- Find one course by name in a long list. --}}
             <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#courses">
                 @if($filters[0]['value'] !== '')<input type="hidden" name="course" value="{{ $filters[0]['value'] }}">@endif
-                <input class="list-filter-field" type="search" name="q" value="{{ $search }}" maxlength="100"
+                <input class="list-filter-field filter-control" type="search" name="q" value="{{ $search }}" maxlength="100"
                        placeholder="{{ __('trainer.dashboard.search_courses') }}" aria-label="{{ __('trainer.dashboard.search_courses') }}">
-                <button class="button button-quiet" type="submit">{{ __('common.search') }}</button>
+                <button class="button button-quiet filter-control" type="submit">{{ __('common.search') }}</button>
                 @if($search !== '')
-                    <a class="button button-quiet" href="{{ route('trainer.dashboard', array_filter(['course' => $filters[0]['value']])) }}#courses">{{ __('common.clear') }}</a>
+                    <a class="button button-quiet filter-control" href="{{ route('trainer.dashboard', array_filter(['course' => $filters[0]['value']])) }}#courses">{{ __('common.clear') }}</a>
                 @endif
             </form>
             <div class="card roster">

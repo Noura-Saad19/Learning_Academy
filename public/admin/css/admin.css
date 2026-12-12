@@ -1168,28 +1168,13 @@ body.admin-body {
     color: #fff;
 }
 
-.filter-bar {
-    display: flex;
-    flex-wrap: nowrap;
-    max-width: 100%;
-    align-items: center;
-    gap: 8px;
-}
-
-/* The field takes the room and the buttons keep their size, so the row stays on
-   one line in either direction; wrapping only when there is really no room. */
-.filter-bar .form-control {
-    flex: 1 1 220px;
-    width: auto;
-    min-width: 0;
-    max-width: 100%;
-    border-radius: 9px;
-    font-size: 13.5px;
-}
-
-@media (max-width: 720px) {
+/* The bar itself, and the height and radius of everything in it, are set in
+   css/filter-bar.css, which every layout loads after this stylesheet. What
+   stays here is the dashboard's habit of holding a bar on one line while there
+   is room: the field shrinks to fit, and below 1100px the bar wraps. */
+@media (min-width: 1101px) {
     .filter-bar {
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
     }
 }
 
@@ -1488,37 +1473,11 @@ body.admin-body {
     }
 }
 
-/* The queue's search box used to be a fixed 320px, which pushed the Search
-   button past the right edge of the page on a phone. It now takes what is
-   left of the line and the buttons keep their own width, so the field and its
-   two buttons sit on one line in either direction; on a phone the field takes
-   the whole line and the buttons follow. */
-.filter-bar {
-    flex-wrap: nowrap;
-}
-
-.filter-bar .form-control {
-    width: auto;
-    flex: 1 1 0;
-    min-width: 0;
-}
-
-.filter-bar .btn {
-    flex: 0 0 auto;
-}
-
+/* On a phone the queue toolbar stacks above the bar instead of squeezing it. */
 @media (max-width: 720px) {
     .queue-toolbar {
         flex-direction: column;
         align-items: stretch;
-    }
-
-    .filter-bar {
-        flex-wrap: wrap;
-    }
-
-    .filter-bar .form-control {
-        flex: 1 1 100%;
     }
 }
 
@@ -1751,40 +1710,6 @@ body.admin-body {
     }
 }
 
-/* Search button on the list filter bars: the word, sized to it so the field
-   keeps the free space and the row stays on one line in either direction. */
-.filter-bar .btn-search {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: auto;
-    padding: 0 14px;
-    white-space: nowrap;
-    align-self: stretch;
-}
-
-/* ---------- column filters on the list screens ---------- */
-
-/* One select per filterable column, beside the search field. Each keeps its
-   own width, so adding them narrows nothing else; the bar only wraps once the
-   selects and the buttons no longer fit on the line. */
-.filter-bar .filter-select {
-    flex: 0 1 auto;
-    width: auto;
-    min-width: 140px;
-    max-width: 220px;
-    border-radius: 9px;
-    font-size: 13.5px;
-}
-
-/* Search and Clear travel together when the bar wraps. */
-.filter-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 0 0 auto;
-}
-
 /* The reviews toolbar has four tabs beside the bar, so the field keeps a
    workable minimum and the filters and buttons drop to a second line rather
    than squeezing it to a few characters. */
@@ -1794,9 +1719,8 @@ body.admin-body {
     flex-wrap: wrap;
 }
 
-.queue-toolbar .filter-bar .form-control {
+.queue-toolbar .filter-bar .filter-search {
     flex: 1 1 180px;
-    width: auto;
     min-width: 150px;
 }
 
@@ -1807,28 +1731,16 @@ body.admin-body {
     max-width: 190px;
 }
 
-.queue-toolbar .filter-bar .btn {
-    flex: 0 0 auto;
-}
-
-@media (max-width: 1100px) {
-    .filter-bar {
-        flex-wrap: wrap;
-    }
-
-    .filter-bar .form-control {
-        flex: 1 1 220px;
-    }
-}
-
 @media (max-width: 720px) {
     .queue-toolbar .filter-bar {
         flex: 0 0 auto;
         max-width: none;
     }
 
-    .filter-bar .filter-select {
+    /* The toolbar's own minimum for the field is too wide to share a phone
+       line with a filter, so on a phone the field takes the line on its own. */
+    .queue-toolbar .filter-bar .filter-search {
         flex: 1 1 100%;
-        max-width: 100%;
+        min-width: 0;
     }
 }

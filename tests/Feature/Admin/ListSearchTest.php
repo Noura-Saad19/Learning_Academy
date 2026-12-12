@@ -77,11 +77,11 @@ class ListSearchTest extends TestCase
 
         $this->get(route('admin.courses.index'))
             ->assertOk()
-            ->assertSee('<button class="btn btn-sm btn-primary btn-search" type="submit">Search</button>', false);
+            ->assertSee('<button class="btn btn-primary filter-control" type="submit">Search</button>', false);
 
         $this->withSession(['locale' => 'ar'])
             ->get(route('admin.courses.index'))
             ->assertOk()
-            ->assertSee('btn-search" type="submit">بحث</button>', false);
+            ->assertSee('filter-control" type="submit">بحث</button>', false);
     }
 }

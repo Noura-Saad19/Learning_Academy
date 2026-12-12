@@ -5048,16 +5048,12 @@ ul {
   margin-top: 0px;
 }
 
-/* Catalog search button: a magnifier the height of the filter fields. */
+/* Catalog search button: a magnifier the width of its column. Its height and
+   corner come from .filter-control in css/filter-bar.css, the same as the
+   fields beside it. */
 .search-icon-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
-    height: 38px;
-    padding: 0;
     margin-top: 0;
-    border-radius: 4px;
     font-size: 16px;
 }
 

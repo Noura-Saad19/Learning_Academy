@@ -8,7 +8,7 @@
     reaches here or the query.
 --}}
 @foreach($filters ?? [] as $filter)
-    <select class="{{ $class ?? 'form-select filter-select' }}" name="{{ $filter['name'] }}"
+    <select class="{{ ($class ?? 'form-select filter-select') }} filter-control" name="{{ $filter['name'] }}"
             aria-label="{{ $filter['label'] }}"{{ ($native ?? false) ? ' data-native-select' : '' }}{{ isset($style) ? ' style="'.$style.'"' : '' }}>
         <option value="">{{ $filter['all'] }}</option>
         @foreach($filter['options'] as $optionValue => $optionLabel)

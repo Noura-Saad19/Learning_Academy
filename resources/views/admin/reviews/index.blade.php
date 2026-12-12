@@ -54,13 +54,13 @@
 
         <form class="filter-bar" method="GET" action="{{ route('admin.reviews.index') }}">
             <input type="hidden" name="status" value="{{ $status }}">
-            <input class="form-control" type="search" name="q" value="{{ $search }}"
+            <input class="form-control filter-control filter-search" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('reviews.search_placeholder') }}" aria-label="{{ __('reviews.search_placeholder') }}">
             @include('shared.filter-selects', ['filters' => $filters])
             <span class="filter-actions">
                 @include('admin.inc.search-button')
                 @if ($search !== '' || \App\Support\ListFilters::any($filters))
-                    <a class="btn btn-sm btn-outline-secondary"
+                    <a class="btn btn-outline-secondary filter-control"
                        href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.clear') }}</a>
                 @endif
             </span>
