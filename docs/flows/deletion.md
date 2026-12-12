@@ -1,14 +1,28 @@
-# Deletion and withdrawal
+# Archiving, deletion and enrolment removal
 
-The current admin actions for categories, trainers, courses and students are **hard deletes**, not archival actions. No archive/restore routes or enrolment removal log exist in this version.
+## Archiving
 
-| Action | What it does |
+Admins can archive or unarchive courses and students. `archived_at = null` means active; archiving sets a timestamp, and unarchiving clears it. Neither action removes the record, its enrolments, reviews or removal history.
+
+- Archived courses are excluded from the public homepage and category pages; their public detail route returns 404. Neither the public enrolment form nor admin direct assignment accepts an archived course.
+- A public enrolment request for an existing archived student is refused. Archiving isn't a student login or session control: the student authentication and verification middleware do not check `archived_at`.
+- Admin course and student lists still show archived rows with a badge. The dashboard counts active and archived rows separately, and the request queue retains and marks affected requests. Archiving does not change an existing request's status.
+
+## Hard deletion
+
+| Record | When deletion is blocked |
 | --- | --- |
-| Admin deletes category or trainer | Calls `delete()` on the record. A course still referencing it prevents deletion when foreign keys are enforced. |
-| Admin deletes course or student | Calls `delete()` on the record. An existing `course_student` row referencing it prevents deletion when foreign keys are enforced. |
-| Verified student cancels a pending request | Deletes that student's pivot row for that course. Other students' rows are outside this scope; decided rows cannot be withdrawn here. |
-| Admin rejects a request | Changes the pivot to `reject` rather than removing it. There is no dedicated admin route that detaches an existing enrolment. |
+| Category or trainer | Any course references the record. Move the courses first. |
+| Course or student | Any `course_student` row references the record, even if its status is `reject`. Use archive to keep that history. |
 
-The current admin course and trainer handlers attempt to remove the record's photo before deleting the row, so a failed database delete can leave a record without its photo. There is no deletion or withdrawal email from these handlers. Rejecting an enrolment is a separate decision and does send the [decision email](enrolment.md#email) when it changes the state.
+The admin handlers check dependencies before deleting and return an explanation if blocked. After a successful course or trainer delete, the handler removes its image file if present. A successful hard delete of a student or course cascades to its reviews; a removal history row survives with the affected foreign key set null.
 
-Source: [admin controllers](../../app/Http/Controllers/Admin), [student enrolment controller](../../app/Http/Controllers/Student/EnrollmentController.php) and [migration-defined foreign keys](../data-model.md#relationships-and-integrity).
+## Enrolment removal
+
+- **Admin:** `admin.students.removeCourse` removes the selected student/course row in any status. It saves the previous status, timestamp, student name/email, course name and admin username in `enrollment_removals` in the same transaction as deleting the pivot. The admin's student courses page shows that student's history newest first. A missing enrolment returns 404.
+- **Student:** `student.enrollments.cancel` deletes only that student's own `pending` row. It doesn't write an admin removal entry. A decided row cannot be withdrawn through this route.
+- **Rejection:** changes the pivot to `reject`; it does not delete the enrolment.
+
+Archive, unarchive, record deletion and enrolment removal do not send mail from these handlers. Rejection through the decision service sends [decision mail](enrolment.md#email) when the state changes. Removal deletes the pivot, not a review: reviews reference courses and students directly, not the enrolment row.
+
+Source: [admin controllers](../../app/Http/Controllers/Admin), [student enrolment controller](../../app/Http/Controllers/Student/EnrollmentController.php) and [database constraints](../data-model.md#relationships-and-integrity).

@@ -32,6 +32,8 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/student/logout` | `student.logout` | `StudentAuth:student` | None |
 | `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` + `StudentVerified` | None |
 | `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` + `StudentVerified` | None |
+| `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` + `StudentVerified` | None |
+| `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` + `StudentVerified` | None |
 
 ## Trainer
 
@@ -81,7 +83,12 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/dashboard/courses/store` | `admin.courses.store` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/delete/{id}` | `admin.courses.delete` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/update` | `admin.courses.update` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/courses/{id}/archive` | `admin.courses.archive` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/courses/{id}/unarchive` | `admin.courses.unarchive` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/reviews/{id}/reject` | `admin.reviews.reject` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students` | `admin.students.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students/create` | `admin.students.create` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students/edit/{id}` | `admin.students.edit` | `AdminAuth:admin` | None |
@@ -89,8 +96,11 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/dashboard/students/delete/{id}` | `admin.students.delete` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/students/update` | `admin.students.update` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students/showCourses/{id}` | `admin.students.showCourses` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/archive` | `admin.students.archive` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/unarchive` | `admin.students.unarchive` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/students/{id}/courses/{c_id}/approve` | `admin.students.approveCourses` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/students/{id}/courses/{c_id}/reject` | `admin.students.rejectCourses` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/students/{id}/courses/{c_id}/remove` | `admin.students.removeCourse` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students/{id}/addCourse` | `admin.students.addCourse` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/students/{id}/addCourse` | `admin.students.storeCourse` | `AdminAuth:admin` | None |
 
