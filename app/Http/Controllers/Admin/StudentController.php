@@ -3,12 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\Student;
+use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
@@ -92,14 +91,14 @@ class StudentController extends Controller
         return view('admin.students.showCourses')->with($data);
     }
 
-    public function approveCourses($id, $c_id)
+    public function approveCourses($id, $c_id, DecideEnrollment $decisions)
     {
-        return $this->decide($id, $c_id, 'approve');
+        return $this->decide($decisions, $id, $c_id, 'approve');
     }
 
-    public function rejectCourses($id, $c_id)
+    public function rejectCourses($id, $c_id, DecideEnrollment $decisions)
     {
-        return $this->decide($id, $c_id, 'reject');
+        return $this->decide($decisions, $id, $c_id, 'reject');
     }
 
     public function addCourse($id)
@@ -143,32 +142,18 @@ class StudentController extends Controller
         return redirect(route('admin.students.showCourses', $id));
     }
 
-    /**
-     * Record the decision on a request and tell the student about it. A
-     * request that already has this status is left alone, so clicking approve
-     * twice does not send the student a second email.
-     */
-    private function decide($student_id, $course_id, $status)
+    private function decide(DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
-        $current = DB::table('course_student')->where('student_id', $student_id)
-            ->where('course_id', $course_id)->value('status');
-
-        if ($current === null || $current === $status) {
+        if (! ctype_digit((string) $studentId) || ! ctype_digit((string) $courseId)) {
             return back();
         }
 
-        DB::table('course_student')->where('student_id', $student_id)
-            ->where('course_id', $course_id)->update([
-                'status' => $status
-            ]);
-
-        $student = Student::find($student_id);
-        $course = Course::find($course_id);
-
-        if ($student !== null && $course !== null) {
-            Mail::to($student->email)->send(new EnrollmentDecision($student, $course, $status));
+        $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
+        $response = back();
+        if ($result === DecideEnrollment::DELIVERY_FAILED) {
+            $response->withErrors(['decision' => 'The decision was saved, but the confirmation email could not be sent.']);
         }
 
-        return back();
+        return $response;
     }
 }

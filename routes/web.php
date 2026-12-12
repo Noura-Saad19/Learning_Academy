@@ -114,3 +114,5 @@ Route::middleware('AdminAuth:admin')->group(function () {
 
 });
 
+
+require __DIR__.'/trainer.php';
