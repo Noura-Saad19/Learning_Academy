@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Student;
-use App\Services\DecideEnrollment;
 use App\Support\ListSearch;
+use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
@@ -49,16 +50,24 @@ class StudentController extends Controller
             'speciality' => 'nullable|string|max:20',
         ]);
 
+        // The name field is optional and students.name is NOT NULL, so a blank
+        // one falls back to the part of the email before the @: the same rule
+        // the public enrolment form uses, and something recognisable in the
+        // list. Without it the insert fails on the column.
+        if (blank($data['name'] ?? null)) {
+            $data['name'] = Str::before($data['email'], '@');
+        }
 
         Student::create($data);
 
-        return redirect(route('admin.students.index'));
+        return redirect(route('admin.students.index'))->with('status', 'Student added.');
     }
 
     public function edit($id)
     {
 
         $data['students'] = Student::findOrFail($id);
+
         return view('admin.students.edit')->with($data);
 
     }
@@ -75,16 +84,42 @@ class StudentController extends Controller
             'speciality' => 'nullable|string|max:20',
 
         ]);
-        Student::findOrFail($request->id)->update($data);
 
-        return back();
+        $student = Student::findOrFail($request->id);
+
+        // An emptied name field keeps the name the student already has: the
+        // column cannot hold nothing, and blanking it should not lose what was
+        // there.
+        if (blank($data['name'] ?? null)) {
+            $data['name'] = $student->name;
+        }
+
+        $student->update($data);
+
+        return back()->with('status', 'Student updated.');
     }
 
     public function delete($id)
     {
-        Student::findOrFail($id)->delete();
+        $student = Student::findOrFail($id);
 
-        return back();
+        // A request is the record of what the student asked for and what they
+        // were told. The foreign key keeps it, so say how many are in the way
+        // rather than letting the database error reach the page.
+        $requests = DB::table('course_student')->where('student_id', $student->id)->count();
+
+        if ($requests > 0) {
+            return back()->with('error', sprintf(
+                '%s has %d course %s on record, so the student cannot be deleted.',
+                $student->name,
+                $requests,
+                Str::plural('request', $requests)
+            ));
+        }
+
+        $student->delete();
+
+        return back()->with('status', 'Student deleted.');
     }
 
     public function showCourses($id)
@@ -112,7 +147,7 @@ class StudentController extends Controller
         return view('admin.students.addCourse')->with($data);
     }
 
-    public function storeCourse($id, Request $request)
+    public function storeCourse($id, Request $request, DecideEnrollment $decisions)
     {
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id'
@@ -120,32 +155,48 @@ class StudentController extends Controller
             'course_id' => 'course',
         ]);
 
+        $course_id = $data['course_id'];
+
         // Assigning a course is a decision the admin has already taken, not a
-        // request waiting for an answer, so the row goes in approved and never
-        // reaches the pending queue. Re-assigning the same course keeps the
-        // date the student first had it.
+        // request waiting for an answer.
         $existing = DB::table('course_student')
             ->where('student_id', $id)
-            ->where('course_id', $data['course_id']);
+            ->where('course_id', $course_id);
 
         if ($existing->exists()) {
-            $existing->update([
-                'status' => 'approve',
-                'updated_at' => now(),
-            ]);
+            // A row is already there, so this is a decision on it: it goes
+            // through the same path the queue uses, which emails the student
+            // and leaves a date on the change. Writing the row here instead
+            // used to approve a pending or rejected request in silence.
+            $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
+
+            if ($result === DecideEnrollment::UNCHANGED) {
+                $status = 'The student already has this course, so nothing changed.';
+            } elseif ($result === DecideEnrollment::DELIVERY_FAILED) {
+                $status = 'Course approved, but the confirmation email could not be sent.';
+            } else {
+                $status = 'Course approved and the student has been emailed.';
+            }
         } else {
             DB::table('course_student')->insert([
                 'student_id' => $id,
-                'course_id' => $data['course_id'],
+                'course_id' => $course_id,
                 'status' => 'approve',
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            $status = 'Course assigned. The student now has it.';
         }
 
-        return redirect(route('admin.students.showCourses', $id));
+        return redirect(route('admin.students.showCourses', $id))->with('status', $status);
     }
 
+    /**
+     * Record the decision on a request and tell the student about it. The
+     * decision itself is DecideEnrollment's, which the trainer workspace uses
+     * too, so both routes answer a request the same way.
+     */
     private function decide(DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
         if (! ctype_digit((string) $studentId) || ! ctype_digit((string) $courseId)) {
@@ -153,11 +204,19 @@ class StudentController extends Controller
         }
 
         $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
-        $response = back();
+
         if ($result === DecideEnrollment::DELIVERY_FAILED) {
-            $response->withErrors(['decision' => 'The decision was saved, but the confirmation email could not be sent.']);
+            return back()->with('error', 'The decision was saved, but the confirmation email could not be sent.');
         }
 
-        return $response;
+        if ($result === DecideEnrollment::UNCHANGED) {
+            return back()->with('status', $status === 'approve'
+                ? 'That request was already approved, so nothing changed.'
+                : 'That request was already rejected, so nothing changed.');
+        }
+
+        return back()->with('status', $status === 'approve'
+            ? 'Request approved and the student has been emailed.'
+            : 'Request rejected and the student has been emailed.');
     }
 }

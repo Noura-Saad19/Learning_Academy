@@ -17,7 +17,8 @@
                 <label class="form-label" for="name">Name <span class="text-muted">(optional)</span></label>
                 <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name', $students->name)}}" maxlength="50" autocomplete="name"
-                       aria-describedby="name-error">
+                       aria-describedby="name-help name-error">
+                <small class="form-text text-muted" id="name-help">Left empty, the student keeps the name they already have.</small>
                 <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
             </div>
 
