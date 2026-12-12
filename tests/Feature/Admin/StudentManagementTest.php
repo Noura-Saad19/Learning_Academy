@@ -5,6 +5,7 @@ namespace Tests\Feature\Admin;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class StudentManagementTest extends TestCase
@@ -113,11 +114,60 @@ class StudentManagementTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.students.showCourses', $student->id));
+
+        // an admin assigning a course has already made the decision, so the
+        // row goes in approved rather than waiting for an answer
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
-            'status' => 'pending',
+            'status' => 'approve',
         ]);
+    }
+
+    public function test_assigning_a_course_does_not_leave_a_request_waiting(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create();
+        $course = Course::factory()->create();
+
+        $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id]);
+
+        $this->assertNotNull(DB::table('course_student')
+            ->where('student_id', $student->id)
+            ->value('created_at'));
+
+        $this->get(route('admin.home'))->assertViewHas('pending_requests_count', 0);
+    }
+
+    public function test_assigning_the_same_course_twice_keeps_one_row(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create();
+        $course = Course::factory()->create();
+
+        foreach ([1, 2] as $attempt) {
+            $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id])
+                ->assertRedirect(route('admin.students.showCourses', $student->id));
+        }
+
+        $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
+    }
+
+    public function test_assigning_a_course_answers_a_rejected_request(): void
+    {
+        $this->signInAsAdmin();
+        $student = Student::factory()->create();
+        $course = Course::factory()->create();
+        $student->courses()->attach($course->id, ['status' => 'reject']);
+
+        $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id]);
+
+        $this->assertDatabaseHas('course_student', [
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'approve',
+        ]);
+        $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
     }
 
     public function test_enrolling_a_student_needs_a_real_course(): void

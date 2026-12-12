@@ -2,10 +2,12 @@
 
 namespace Tests\Feature\Front;
 
+use App\Mail\EnrollmentSubmitted;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class EnrollmentTest extends TestCase
@@ -145,5 +147,79 @@ class EnrollmentTest extends TestCase
             ->where('student_id', $studentId)
             ->where('course_id', $courseId)
             ->value('status');
+    }
+
+    public function test_asking_for_the_same_course_twice_keeps_one_row(): void
+    {
+        Mail::fake();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        $request = [
+            'name' => 'Mona',
+            'email' => 'mona@example.com',
+            'course_id' => $course->id,
+        ];
+
+        $this->post(route('front.message.enroll'), $request);
+
+        $response = $this->post(route('front.message.enroll'), $request);
+
+        $response->assertSessionHasErrors(['enrollment' => 'You already asked for Laravel From Scratch. We will email you as soon as there is an answer.']);
+
+        $student = Student::where('email', 'mona@example.com')->firstOrFail();
+
+        $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
+        $this->assertSame('pending', $this->enrollmentStatus($student->id, $course->id));
+
+        // the second ask is refused before it reaches the mail, so the student
+        // and the admins hear about it once
+        Mail::assertSent(EnrollmentSubmitted::class, 1);
+    }
+
+    public function test_asking_again_for_a_course_already_approved_changes_nothing(): void
+    {
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = Student::factory()->create(['email' => 'mona@example.com']);
+        $student->courses()->attach($course->id, ['status' => 'approve']);
+
+        $response = $this->post(route('front.message.enroll'), [
+            'email' => 'mona@example.com',
+            'course_id' => $course->id,
+        ]);
+
+        $response->assertSessionHasErrors(['enrollment' => 'You are already enrolled in Laravel From Scratch.']);
+        $this->assertSame('approve', $this->enrollmentStatus($student->id, $course->id));
+        $this->assertDatabaseCount('course_student', 1);
+    }
+
+    public function test_a_repeat_request_answers_the_script_with_the_reason(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create(['email' => 'mona@example.com']);
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $this->postJson(route('front.message.enroll'), [
+            'email' => 'mona@example.com',
+            'course_id' => $course->id,
+        ])
+            ->assertStatus(422)
+            ->assertJsonPath('ok', false)
+            ->assertJsonStructure(['message', 'errors' => ['enrollment']]);
+    }
+
+    public function test_the_database_refuses_a_second_row_for_the_same_student_and_course(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create();
+        $student->courses()->attach($course->id);
+
+        $this->expectException(\Illuminate\Database\QueryException::class);
+
+        DB::table('course_student')->insert([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => 'pending',
+        ]);
     }
 }
