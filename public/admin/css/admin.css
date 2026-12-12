@@ -1770,16 +1770,22 @@ body.admin-body {
    workable minimum and the filters and buttons drop to a second line rather
    than squeezing it to a few characters. */
 .queue-toolbar .filter-bar {
-    flex: 1 1 380px;
-    max-width: 720px;
+    flex: 1 1 100%;
+    max-width: none;
     flex-wrap: wrap;
-    justify-content: flex-end;
 }
 
 .queue-toolbar .filter-bar .form-control {
-    flex: 1 1 240px;
+    flex: 1 1 180px;
     width: auto;
-    min-width: 180px;
+    min-width: 150px;
+}
+
+/* Inside the toolbar the selects are narrower so the whole bar, filters and
+   buttons included, still fits on one line beside the four tabs. */
+.queue-toolbar .filter-bar .filter-select {
+    min-width: 130px;
+    max-width: 190px;
 }
 
 .queue-toolbar .filter-bar .btn {

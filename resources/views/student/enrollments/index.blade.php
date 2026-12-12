@@ -48,8 +48,14 @@
             @if($hasAny)
                 {{-- Narrow the student's own list: the state of each request, and a
                      search over the course names. --}}
-                <form class="d-flex flex-wrap align-items-center gap-2 mb-3" method="get"
+                <form class="enrollment-filters d-flex flex-wrap align-items-center gap-2 mb-3" method="get"
                       action="{{ route('student.enrollments') }}">
+                    {{-- The select is a native one here: the front script turns
+                         every other select into a plugin box this page does not
+                         load. --}}
+                    <style>
+                        .enrollment-filters .enrollment-filter { flex: 0 1 220px; min-width: 160px; }
+                    </style>
                     <input class="form-control" style="max-width: 280px" type="search" name="q"
                            value="{{ $search }}" maxlength="100"
                            placeholder="{{ __('student.enrollments.search_placeholder') }}"
@@ -57,7 +63,9 @@
                     {{-- The front stylesheet dresses .form-select for the
                          nice-select plugin, so the plain select uses the same
                          class as the field beside it. --}}
-                    @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true, 'style' => 'max-width: 220px'])
+                    <span class="enrollment-filter">
+                        @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true])
+                    </span>
                     <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
                     @if($search !== '' || \App\Support\ListFilters::any($filters))
                         <a class="btn btn-sm btn-outline-secondary"
@@ -88,11 +96,11 @@
                         <thead>
                         <tr>
                             <th scope="col">#</th>
-                            <th scope="col">Course</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Trainer</th>
-                            <th scope="col">Requested</th>
-                            <th scope="col">Status</th>
+                            <th scope="col">{{ __('student.enrollments.course') }}</th>
+                            <th scope="col">{{ __('student.enrollments.category') }}</th>
+                            <th scope="col">{{ __('student.enrollments.trainer') }}</th>
+                            <th scope="col">{{ __('student.enrollments.requested') }}</th>
+                            <th scope="col">{{ __('student.enrollments.status') }}</th>
                             <th scope="col">{{ __('reviews.column_heading') }}</th>
                             <th scope="col"></th>
                         </tr>
