@@ -205,6 +205,9 @@ return [
         'back' => 'Back',
         'search_label' => 'Search trainers by name, phone or speciality',
         'photo_heading' => 'Photo',
+        // The capability the admin grants a trainer, on the create and edit forms.
+        'can_remove_students' => 'May remove students from their courses',
+        'can_remove_students_help' => 'Off unless you tick it. A trainer with this can take a confirmed student off a course they teach, which frees the place.',
     ],
 
     'courses' => [
