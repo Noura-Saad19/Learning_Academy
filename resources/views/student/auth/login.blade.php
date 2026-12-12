@@ -30,13 +30,20 @@
 
                     <form method="post" action="{{route('student.doLogin')}}">
                         @csrf
+                        <p class="small text-muted">All fields are required.</p>
                         <div class="form-group">
-                            <label for="email">Email address</label>
-                            <input class="form-control" id="email" name="email" type="email" value="{{old('email')}}" required>
+                            <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input class="form-control" id="email" name="email" type="email"
+                                   value="{{old('email')}}" maxlength="191"
+                                   autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">
-                            <label for="password">Password</label>
-                            <input class="form-control" id="password" name="password" type="password" required>
+                            <label for="password">Password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <div class="input-group">
+                                <input class="form-control" id="password" name="password" type="password"
+                                       autocomplete="current-password" aria-required="true" required>
+                                @include('student.auth.partials.password-toggle', ['target' => 'password'])
+                            </div>
                         </div>
                         <button type="submit" class="btn_1 mt-3">Log in</button>
                     </form>
@@ -48,5 +55,7 @@
             </div>
         </div>
     </section>
+
+    @include('student.auth.partials.password-toggle-script')
 
 @endsection
