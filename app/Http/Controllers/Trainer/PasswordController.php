@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Controller;
 use App\Models\Trainer;
 use App\Notifications\TrainerResetPassword;
+use App\Support\LocalTrainerDemo;
 use App\Support\TrainerPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class PasswordController extends Controller
         try {
             $delivery = DB::transaction(function () use ($email, $broker) {
                 $trainer = Trainer::where('email', $email)->lockForUpdate()->first();
-                if ($trainer && ! $broker->getRepository()->recentlyCreatedToken($trainer)) {
+                if ($trainer && ! LocalTrainerDemo::isDemoEmail($email) && ! $broker->getRepository()->recentlyCreatedToken($trainer)) {
                     return [$trainer, $broker->createToken($trainer)];
                 }
             }, 3);
@@ -77,7 +78,7 @@ class PasswordController extends Controller
 
         $changed = DB::transaction(function () use ($reset, $data, $broker) {
             $trainer = Trainer::where('email', $reset['email'])->lockForUpdate()->first();
-            if (! $trainer || ! $broker->tokenExists($trainer, $reset['token'])) {
+            if (! $trainer || LocalTrainerDemo::isDemoEmail($reset['email']) || ! $broker->tokenExists($trainer, $reset['token'])) {
                 return false;
             }
 
