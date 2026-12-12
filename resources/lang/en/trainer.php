@@ -11,6 +11,7 @@ return [
         'sign_out' => 'Sign out',
     ],
     'login' => [
+        'audience' => 'For Learning Academy trainers',
         'eyebrow' => 'TRAINER WORKSPACE',
         'title' => 'Trainer sign in',
         'subtitle' => 'Use the email linked to your trainer account.',

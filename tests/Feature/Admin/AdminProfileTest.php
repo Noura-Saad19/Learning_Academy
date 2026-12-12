@@ -262,10 +262,19 @@ class AdminProfileTest extends TestCase
         // no summary box: every error here belongs to a field
         $this->assertStringNotContainsString('<ul class="mb-0">', $html);
 
-        // the field shows every message it has, not only the first
+        // the field shows every message it has, not only the first. Seeded
+        // directly because the password rules bail on the first failure, so a
+        // real submission only ever carries one message for this field.
+        $bag = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
+            'password' => ['First thing wrong with the password.', 'Second thing wrong with the password.'],
+        ]));
+
+        $html = $this->withSession(['errors' => $bag])->get(route('admin.profile.edit'))->getContent();
+
         preg_match_all('/<div class="invalid-feedback d-block">([^<]+)<\/div>/', $html, $found);
         $this->assertCount(1, $found[1]);
-        $this->assertGreaterThan(1, preg_match_all('/\.(\s|$)/', html_entity_decode($found[1][0])));
+        $this->assertStringContainsString('First thing wrong with the password.', $found[1][0]);
+        $this->assertStringContainsString('Second thing wrong with the password.', $found[1][0]);
     }
 
     public function test_an_error_without_a_field_still_shows_in_the_summary_box(): void

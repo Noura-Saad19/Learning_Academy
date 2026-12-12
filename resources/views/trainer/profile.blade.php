@@ -10,11 +10,11 @@
                 @csrf
                 @method('PATCH')
                 <label for="name">{{ __('trainer.profile.name') }}</label>
-                <input id="name" name="name" value="{{ old('name', $trainer- placeholder="{{ __('placeholders.person_name') }}">name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
+                <input id="name" name="name" value="{{ old('name', $trainer->name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror placeholder="{{ __('placeholders.person_name') }}">
                 <label for="speciality">{{ __('trainer.profile.speciality') }}</label>
-                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer- placeholder="{{ __('placeholders.category_name_lower') }}">speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror>
+                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer->speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror placeholder="{{ __('placeholders.category_name_lower') }}">
                 <label for="phone">{{ __('trainer.profile.phone') }}</label>
-                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer- placeholder="{{ __('placeholders.phone') }}">phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror>
+                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror placeholder="{{ __('placeholders.phone') }}">
                 <label for="photo">{{ __('trainer.profile.photo') }}</label>
                 @if($trainer->img)
                     <img class="profile-photo" src="{{ asset('uploads/trainers/'.rawurlencode($trainer->img)) }}" alt="Current profile photo" width="76" height="76">

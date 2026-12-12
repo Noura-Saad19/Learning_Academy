@@ -84,7 +84,7 @@
                 <div class="login-field">
                     <label for="password">{{ __('admin.login.password') }} <span class="req" aria-hidden="true">*</span></label>
                     <div class="password-wrap">
-                        <input type="password" name="password" placeholder="{{ __('placeholders.password') }}" id="password" placeholder="{{ __('placeholders.password') }}"
+                        <input type="password" name="password" placeholder="{{ __('placeholders.password') }}" id="password"
                                class="form-control @error('password') is-invalid @enderror"
                                autocomplete="current-password" required
                                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
