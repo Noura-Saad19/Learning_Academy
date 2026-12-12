@@ -57,11 +57,17 @@
 
                 <td data-label="Language">{{$course->languageLabel()}}</td>
                 <td data-label="Price">{{$course->formatted_price}}</td>
-                <td data-label="Actions" class="actions-cell">
-                    <div class="action-group">
+                <td data-label="Status">
                     @if($course->archived_at)
                         {{-- archived is not deleted: the course is still here, off the site --}}
                         <span class="badge bg-secondary">Archived</span>
+                    @else
+                        <span class="badge bg-success">Active</span>
+                    @endif
+                </td>
+                <td data-label="Actions" class="actions-cell">
+                    <div class="action-group">
+                    @if($course->archived_at)
                         <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success">Unarchive</button>

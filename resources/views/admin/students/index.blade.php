@@ -61,14 +61,16 @@
                         <td data-label="Name">{{$student->name}}</td>
                         <td data-label="Email">{{$student->email}}</td>
                         <td data-label="Speciality">{{$student->speciality}}</td>
+                        <td data-label="Status">
+                            @if($student->archived_at)
+                                {{-- archived is not deleted: the student is still here, out of the working lists --}}
+                                <span class="badge bg-secondary">Archived</span>
+                            @else
+                                <span class="badge bg-success">Active</span>
+                            @endif
+                        </td>
                         <td data-label="Actions" class="actions-cell text-end">
                             <div class="action-group">
-                                @if($student->archived_at)
-                                    {{-- archived is not deleted: the student is still here, out of the working lists --}}
-                                    <span class="badge bg-secondary">Archived</span>
-                                @else
-                                    <span class="badge bg-success">Active</span>
-                                @endif
                                 <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
                                 @if($student->archived_at)
                                     <form method="POST" action="{{route('admin.students.unarchive',$student->id)}}" class="d-inline">
