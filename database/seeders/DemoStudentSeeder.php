@@ -25,9 +25,12 @@ class DemoStudentSeeder extends Seeder
     public function run()
     {
         $student = Student::firstOrNew(['email' => self::EMAIL]);
+        $isNewStudent = ! $student->exists;
         $student->name = 'Demo Student';
         $student->speciality = 'Backend';
-        $student->password = Hash::make(self::PASSWORD);
+        if ($isNewStudent) {
+            $student->password = Hash::make(self::PASSWORD);
+        }
         // The demo account is usable straight away, so its address counts as
         // confirmed.
         $student->email_verified_at = now();
