@@ -83,7 +83,10 @@ class DashboardController extends Controller
         // answers "not found" rather than confirming that it exists.
         abort_unless(Gate::allows('view', $ownCourse), 404);
         $students = ListSearch::apply($this->enrollments($trainer, 'approve')->where('courses.id', $ownCourse->id)
-            ->select(['students.id', 'students.name', 'course_student.created_at']), ListSearch::term($request), ['students.name'])
+            // The approval date is when the decision was made, which is the
+            // last write on the row; the request date is created_at.
+            ->select(['students.id', 'students.name', 'students.email', 'course_student.created_at', 'course_student.updated_at']),
+            ListSearch::term($request), ['students.name'])
             ->orderBy('students.name')->orderBy('students.id')->paginate(20)->withQueryString();
 
         if ($students->currentPage() > $students->lastPage()) {
@@ -101,6 +104,9 @@ class DashboardController extends Controller
             'course' => $ownCourse,
             'students' => $students,
             'search' => ListSearch::term($request),
+            // The work this course still has waiting, so the page can point at
+            // the queue instead of leaving the trainer to go and count.
+            'waiting' => $this->enrollments($trainer, 'pending')->where('courses.id', $ownCourse->id)->count(),
         ]);
     }
 
