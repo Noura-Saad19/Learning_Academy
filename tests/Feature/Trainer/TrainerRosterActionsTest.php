@@ -69,9 +69,8 @@ class TrainerRosterActionsTest extends TestCase
         $this->assertSame('amina@example.test', $removal->student_email);
         $this->assertSame('Laravel Basics', $removal->course_name);
         $this->assertSame('approve', $removal->status_at_removal);
-        // The record keeps who ended it, and the empty admin id says the
-        // trainer's roster is where it happened.
-        $this->assertSame($trainer->name, $removal->admin_username);
+        // The record keeps who ended it, and no admin did.
+        $this->assertSame($trainer->name, $removal->removed_by_name);
         $this->assertNull($removal->admin_id);
     }
 

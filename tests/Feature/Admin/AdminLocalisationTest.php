@@ -52,7 +52,7 @@ class AdminLocalisationTest extends TestCase
             'course_name' => $course->name,
             'status_at_removal' => 'pending',
             'admin_id' => null,
-            'admin_username' => null,
+            'removed_by_name' => null,
             'removed_at' => now(),
         ]);
 

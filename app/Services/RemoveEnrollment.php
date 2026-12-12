@@ -21,6 +21,10 @@ use Illuminate\Support\Facades\DB;
  * Both areas that remove an enrolment go through here, the admin's course list
  * on a student and the trainer's own roster, so the place is freed and the
  * history is kept the same way whichever area asked.
+ *
+ * The record says who did it in removed_by_type and removed_by_id, which name
+ * the admin or the trainer themselves. removed_by_name is the name to print,
+ * copied in so the student's page shows it without loading the account.
  */
 class RemoveEnrollment
 {
@@ -30,7 +34,11 @@ class RemoveEnrollment
      */
     public function handle(Course $course, Student $student, ?Admin $admin = null, ?Trainer $trainer = null): ?string
     {
-        return DB::transaction(function () use ($course, $student, $admin, $trainer) {
+        // The admin is asked first: a call that names both came from the
+        // admin's list, and that list signs the removal with the admin.
+        $remover = $admin ?? $trainer;
+
+        return DB::transaction(function () use ($course, $student, $admin, $trainer, $remover) {
             // The row is locked while it is read, so two removals of the same
             // enrolment cannot both write a record for it.
             $enrollment = DB::table('course_student')
@@ -51,13 +59,19 @@ class RemoveEnrollment
                 'course_name' => $course->name,
                 'status_at_removal' => $enrollment->status,
                 'admin_id' => $admin === null ? null : $admin->id,
-                // One record for both areas. An admin is named by the username
-                // they sign in with; a trainer has none, so their name is what
-                // the record keeps, and the empty admin id says which area it
-                // came from.
-                'admin_username' => $admin === null
+                // The name to print, copied in as it is now: the student's
+                // page shows it without loading the account, and it stays
+                // readable if the account goes. An admin is named by the
+                // username they sign in with; a trainer has none, so their
+                // name is what the record keeps.
+                'removed_by_name' => $admin === null
                     ? ($trainer === null ? null : $trainer->name)
                     : $admin->username,
+                // Who ended it, as the person rather than as an admin: the
+                // pair points at the admin or at the trainer, so a trainer
+                // removal no longer reads as one nobody made.
+                'removed_by_type' => $remover === null ? null : get_class($remover),
+                'removed_by_id' => $remover === null ? null : $remover->getKey(),
                 'removed_at' => now(),
             ]);
 
