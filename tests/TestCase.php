@@ -65,12 +65,16 @@ abstract class TestCase extends BaseTestCase
      */
     protected function uploadedFiles(): array
     {
-        $directory = base_path('uploads');
+        $files = [];
 
-        if (! File::isDirectory($directory)) {
-            return [];
+        // Uploads land under public/, but a stale copy can still sit beside the
+        // project root from the days when the path was relative.
+        foreach ([public_path('uploads'), base_path('uploads')] as $directory) {
+            if (File::isDirectory($directory)) {
+                $files = array_merge($files, array_values(File::allFiles($directory, true)));
+            }
         }
 
-        return array_values(File::allFiles($directory, true));
+        return $files;
     }
 }
