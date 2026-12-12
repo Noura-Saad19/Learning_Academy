@@ -115,6 +115,7 @@ return [
         'crumb_courses' => 'الدورات',
         'trainer_name' => 'اسم المدرب',
         'fee' => 'رسوم الدورة',
+        'places_left' => 'المقاعد المتبقية',
         'taught_in' => 'لغة التدريس',
         'your_name' => 'اسمك',
         'email' => 'البريد الإلكتروني',

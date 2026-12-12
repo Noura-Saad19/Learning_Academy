@@ -28,6 +28,7 @@ class CourseRequest extends FormRequest
         return [
             'name' => 'required|string|max:50',
             'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
+            'capacity' => ['nullable', 'integer', 'min:1', 'max:'.Course::CAPACITY_MAX],
             'small_desc' => 'required|string|max:191',
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
@@ -46,6 +47,9 @@ class CourseRequest extends FormRequest
             'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
             'price.min' => 'The price cannot be negative.',
             'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
+            'capacity.integer' => 'The capacity has to be a whole number of students, with no decimals.',
+            'capacity.min' => 'A course that has a capacity takes at least one student. Leave it empty for no limit.',
+            'capacity.max' => 'The capacity cannot be more than '.number_format(Course::CAPACITY_MAX).'.',
         ];
     }
 

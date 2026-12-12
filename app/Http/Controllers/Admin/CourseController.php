@@ -32,7 +32,9 @@ class CourseController extends Controller
         $language = ListFilters::value($request, 'language', array_keys($languages));
         $status = ListFilters::value($request, 'status', ['active', 'archived']);
 
-        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at')->orderByDesc('id');
+        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
+            ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')])
+            ->orderByDesc('id');
         $query = ListFilters::equals($query, 'category_id', $category);
         $query = ListFilters::equals($query, 'language', $language);
         $query = ListFilters::archived($query, 'archived_at', $status);
@@ -73,6 +75,7 @@ class CourseController extends Controller
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['price_max']=Course::PRICE_MAX;
+        $data['capacity_max']=Course::CAPACITY_MAX;
         $data['languages']=Course::LANGUAGES;
         return view('admin.courses.create')->with($data);
     }
@@ -84,8 +87,14 @@ class CourseController extends Controller
         $data = $request->validated();
 
         // Stored as the number the column holds, not as the string that came
-        // off the form.
+        // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
+
+        // A form that does not carry the field at all leaves the limit alone;
+        // an empty box is a course with no limit.
+        if (array_key_exists('capacity', $data)) {
+            $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
+        }
 
         $photo = null;
 
@@ -115,6 +124,8 @@ class CourseController extends Controller
         $data['courses'] = Course::findOrFail($id);
         $this->authorize('update', $data['courses']);
         $data['price_max'] = Course::PRICE_MAX;
+        $data['capacity_max'] = Course::CAPACITY_MAX;
+        $data['enrolledCount'] = $data['courses']->approvedStudentCount();
         return view('admin.courses.edit')->with($data);
 
     }
@@ -124,8 +135,14 @@ class CourseController extends Controller
         $data = $request->validated();
 
         // Stored as the number the column holds, not as the string that came
-        // off the form.
+        // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
+
+        // A form that does not carry the field at all leaves the limit alone;
+        // an empty box is a course with no limit.
+        if (array_key_exists('capacity', $data)) {
+            $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
+        }
 
         $course = Course::findOrFail($request->id);
         $this->authorize('update', $course);
