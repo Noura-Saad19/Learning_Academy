@@ -1728,3 +1728,44 @@ body.admin-body {
         padding: 16px;
     }
 }
+
+/* Search button on the list filter bars: a magnifier instead of the word. */
+.filter-bar .btn-search {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    padding: 0;
+    align-self: stretch;
+}
+
+.filter-bar .btn-search svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Reviews toolbar: the four tabs left almost no room, so the field was cut off
+   and the button wrapped under it. The search takes the free space and keeps
+   the button on its line. */
+.queue-toolbar .filter-bar {
+    flex: 1 1 380px;
+    max-width: 520px;
+    flex-wrap: nowrap;
+}
+
+.queue-toolbar .filter-bar .form-control {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+}
+
+.queue-toolbar .filter-bar .btn {
+    flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+    .queue-toolbar .filter-bar {
+        flex: 0 0 auto;
+        max-width: none;
+    }
+}
