@@ -39,7 +39,7 @@
             </div>
             <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5"
                   data-list-form id="course-search-form" data-list-category="{{$Categories->id}}">
-                <div class="col-lg-4 mb-2">
+                <div class="col-lg-3 mb-2">
                     <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
                            placeholder="{{ __('front.courses.search_placeholder') }}" aria-label="{{ __('front.courses.search_placeholder') }}">
                 </div>
@@ -50,7 +50,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="col-lg-3 mb-2">
+                <div class="col-lg-2 mb-2">
                     <select name="trainer_id" class="form-control" aria-label="Trainer" data-native-select>
                         <option value="">{{ __('front.courses.all_trainers') }}</option>
                         @foreach($Trainers as $trainer)
@@ -68,8 +68,10 @@
                         </select>
                     </div>
                 </div>
-                <div class="col-lg-2 mb-2">
-                    <button type="submit" class="btn_1 w-100" id="course-search-button">{{ __('front.courses.search') }}</button>
+                <div class="col-12 col-lg-auto mb-2">
+                    <button type="submit" class="btn_1 search-icon-btn" id="course-search-button"
+                            aria-label="{{ __('search.button') }}" title="{{ __('search.button') }}">
+                        <i class="ti-search" aria-hidden="true"></i></button>
                 </div>
                 <div class="col-12" id="course-clear-filters">
                     <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>

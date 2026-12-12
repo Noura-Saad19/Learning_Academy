@@ -56,6 +56,21 @@ return [
         'reject' => 'مرفوض',
     ],
 
+    // شريط الفلاتر في صفحات القوائم.
+    'filter' => [
+        'all_statuses' => 'كل الحالات',
+        'all_specialities' => 'كل التخصصات',
+        'all_categories' => 'كل التصنيفات',
+        'all_languages' => 'كل اللغات',
+        'all_courses' => 'كل الدورات',
+        'all_ratings' => 'كل التقييمات',
+        'with_courses' => 'عليها دورات',
+        'without_courses' => 'بدون دورات',
+        'rating' => ':rating نجوم',
+        'no_match' => 'لا يوجد شيء مطابق لهذه الفلاتر.',
+        'clear' => 'مسح الفلاتر',
+    ],
+
     'not_recorded' => 'غير مسجَّل',
 
     /*

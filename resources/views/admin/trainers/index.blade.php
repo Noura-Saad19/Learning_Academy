@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label')])
+    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,14 @@
     @if($trainers->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>{{ __('admin.empty.no_trainers') }}</strong>
-                Every course names the trainer who teaches it, so a trainer comes first.
-                <a href="{{route('admin.trainers.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @if($search !== '' || \App\Support\ListFilters::any($filters))
+                    <strong>{{ __('common.filter.no_match') }}</strong>
+                    <a data-list-link href="{{ route('admin.trainers.index') }}">{{ __('common.filter.clear') }}</a>.
+                @else
+                    <strong>{{ __('admin.empty.no_trainers') }}</strong>
+                    Every course names the trainer who teaches it, so a trainer comes first.
+                    <a href="{{route('admin.trainers.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @endif
             </div>
         </div>
     @else
@@ -38,7 +43,7 @@
         @forelse($trainers as $trainer)
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
-                <td data-label="Image">
+                <td data-label="{{ __('admin.trainers.image') }}">
                     <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
                 <td data-label="{{ __('admin.trainers.name') }}">{{$trainer->name}}</td>

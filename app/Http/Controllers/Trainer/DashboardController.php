@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Controller;
 use App\Models\Trainer;
 use App\Services\DecideEnrollment;
+use App\Support\ListFilters;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,15 +17,22 @@ class DashboardController extends Controller
     {
         $this->validatePages($request, ['course_page', 'request_page']);
         $trainer = $this->trainer($request);
-        $courses = $trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])
+
+        // A search over the course names, and a course filter on the requests,
+        // so a trainer with a long list can narrow it to one course.
+        $search = ListSearch::term($request);
+        $courseOptions = $trainer->courses()->orderBy('name')->pluck('name', 'id')->all();
+        $course = ListFilters::value($request, 'course', array_keys($courseOptions));
+
+        $courses = ListSearch::apply($trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])
             ->withCount([
                 'students as enrolled_count' => fn ($query) => $query->where('course_student.status', 'approve'),
                 'students as pending_count' => fn ($query) => $query->where('course_student.status', 'pending'),
             ])
-            ->orderBy('name')->orderBy('id')
+            ->orderBy('name')->orderBy('id'), $search, ['name'])
             ->paginate(8, ['*'], 'course_page')->withQueryString()->fragment('courses');
 
-        $requests = $this->enrollments($trainer, 'pending')
+        $requests = ListFilters::equals($this->enrollments($trainer, 'pending'), 'course_student.course_id', $course)
             ->select([
                 'course_student.id', 'course_student.student_id', 'course_student.course_id', 'course_student.created_at',
                 'students.name as student_name', 'courses.name as course_name',
@@ -36,6 +45,19 @@ class DashboardController extends Controller
             'courses' => $courses,
             'requests' => $requests,
             'enrolledCount' => $this->enrollments($trainer, 'approve')->count(),
+            // The waiting total counts every request, not the filtered page,
+            // so the number on the card and the pill stay the real workload.
+            'pendingTotal' => $this->enrollments($trainer, 'pending')->count(),
+            'search' => $search,
+            'filters' => [
+                [
+                    'name' => 'course',
+                    'label' => __('trainer.dashboard.filter_course'),
+                    'all' => __('common.filter.all_courses'),
+                    'value' => $course,
+                    'options' => $courseOptions,
+                ],
+            ],
         ]);
     }
 
@@ -45,11 +67,16 @@ class DashboardController extends Controller
         // Keep the roster query scoped even if ownership changes between reads.
         $trainer = $this->trainer($request);
         $ownCourse = $trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id'])->findOrFail($course);
-        $students = $this->enrollments($trainer, 'approve')->where('courses.id', $ownCourse->id)
-            ->select(['students.id', 'students.name', 'course_student.created_at'])
-            ->orderBy('students.name')->orderBy('students.id')->paginate(20);
+        $students = ListSearch::apply($this->enrollments($trainer, 'approve')->where('courses.id', $ownCourse->id)
+            ->select(['students.id', 'students.name', 'course_student.created_at']), ListSearch::term($request), ['students.name'])
+            ->orderBy('students.name')->orderBy('students.id')->paginate(20)->withQueryString();
 
-        return view('trainer.course', ['trainer' => $trainer, 'course' => $ownCourse, 'students' => $students]);
+        return view('trainer.course', [
+            'trainer' => $trainer,
+            'course' => $ownCourse,
+            'students' => $students,
+            'search' => ListSearch::term($request),
+        ]);
     }
 
     public function decide(Request $request, int $course, int $student, DecideEnrollment $decisions)

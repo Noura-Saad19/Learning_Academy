@@ -194,6 +194,62 @@ class StudentEnrollmentsTest extends TestCase
             ->assertRedirect(route('student.login'));
     }
 
+    public function test_a_student_can_narrow_their_own_requests_by_status_and_course_name(): void
+    {
+        $student = $this->student();
+        $pending = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $approved = Course::factory()->create(['name' => 'Advanced PHP']);
+        $student->courses()->attach($pending->id, ['status' => 'pending']);
+        $student->courses()->attach($approved->id, ['status' => 'approve']);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['status' => 'approve']))
+            ->assertOk()
+            ->assertSee('Advanced PHP')
+            ->assertDontSee('Laravel From Scratch');
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['q' => 'Laravel']))
+            ->assertOk()
+            ->assertSee('Laravel From Scratch')
+            ->assertDontSee('Advanced PHP');
+    }
+
+    public function test_a_filter_never_reaches_another_students_requests(): void
+    {
+        $student = $this->student();
+        $other = Student::create([
+            'name' => 'Other Student',
+            'email' => 'filtered-other@example.com',
+            'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
+        ]);
+
+        $mine = Course::factory()->create(['name' => 'My Approved Course']);
+        $theirs = Course::factory()->create(['name' => 'Their Approved Course']);
+        $student->courses()->attach($mine->id, ['status' => 'approve']);
+        $other->courses()->attach($theirs->id, ['status' => 'approve']);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['status' => 'approve']))
+            ->assertOk()
+            ->assertSee('My Approved Course')
+            ->assertDontSee('Their Approved Course');
+    }
+
+    public function test_an_empty_filtered_list_says_so_instead_of_claiming_there_are_no_requests(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Only Course']);
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['status' => 'approve']))
+            ->assertOk()
+            ->assertSee('Nothing matches these filters.')
+            ->assertDontSee('No requests yet');
+    }
+
     private function student(): Student
     {
         return Student::create([

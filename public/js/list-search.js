@@ -14,14 +14,12 @@
     if (!form || !notice || !results) return;
 
     const search = form.elements.namedItem('q');
-    let timer;
     let requestId = 0;
     let controller;
     let pending;
     let shown = location.href;
 
     function stop() {
-        clearTimeout(timer);
         requestId++;
         if (controller) controller.abort();
         pending = null;
@@ -60,7 +58,6 @@
     }
 
     async function load(url, {fromHistory = false, keepSearch = false, focus = false} = {}) {
-        clearTimeout(timer);
         if (!fromHistory && pending === url.href) return;
         if (!fromHistory && shown === url.href && !notice.textContent && !pending && !focus) return;
         stop();
@@ -120,13 +117,8 @@
         event.preventDefault();
         load(formUrl());
     });
-    function scheduleSearch(event) {
-        if (event.target !== search || event.isComposing) return;
-        stop();
-        timer = setTimeout(() => load(formUrl(), {keepSearch: true}), 300);
-    }
-    form.addEventListener('input', scheduleSearch);
-    form.addEventListener('compositionend', scheduleSearch);
+    // Typing does not search. The list updates when the form is submitted
+    // (Enter in the search box, or the Search button) and when a select changes.
     form.addEventListener('change', function (event) {
         if (event.target.matches('select')) load(formUrl());
     });

@@ -2,12 +2,13 @@
 @section('title', 'Trainer sign in')
 @section('main-class', 'auth-shell')
 @section('content')
+    @php($inlineFields = ['email', 'password'])
     <div class="auth-layout">
         <section class="auth-intro">
             <p class="eyebrow">{{ __('trainer.login.eyebrow') }}</p>
             <h1>{{ __('trainer.login.hero_title') }}<br>{{ __('trainer.login.hero_lead') }}</h1>
             <p>{{ __('trainer.login.hero_body') }}</p>
-            <div class="intro-label"><span aria-hidden="true"></span> For Learning Academy trainers</div>
+            <div class="intro-label"><span aria-hidden="true"></span> {{ __('trainer.login.audience') }}</div>
         </section>
         <section class="card auth-card" aria-labelledby="login-heading">
             <h2 id="login-heading">{{ __('trainer.login.title') }}</h2>
@@ -15,9 +16,15 @@
             <form method="post" action="{{ route('trainer.login.store') }}" class="form-stack">
                 @csrf
                 <label for="email">{{ __('trainer.login.email') }}</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
+                <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror placeholder="{{ __('placeholders.email') }}" aria-required="true">
+                @error('email')
+                    <p class="field-error" id="email-error">{{ implode(' ', $errors->get('email')) }}</p>
+                @enderror
                 <label for="password">{{ __('trainer.login.password') }}</label>
-                <input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" @enderror>
+                <input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror placeholder="{{ __('placeholders.password') }}" aria-required="true">
+                @error('password')
+                    <p class="field-error" id="password-error">{{ implode(' ', $errors->get('password')) }}</p>
+                @enderror
                 <button type="submit" class="button button-primary">{{ __('trainer.login.submit') }}</button>
             </form>
             <a class="auth-link" href="{{ route('trainer.password.request') }}">{{ __('trainer.login.forgot_prompt') }}</a>

@@ -1,10 +1,24 @@
+@php
+    // The bar carries a free-text search and, on the lists that have them, one
+    // select per filterable column. Clear is offered whenever either is in use,
+    // and it drops both: one button that returns the whole list.
+    $filters = $filters ?? [];
+    $filtered = $search !== '' || \App\Support\ListFilters::any($filters);
+@endphp
 <form class="filter-bar mb-3" data-list-form method="get" action="{{ route($route) }}">
     @foreach($scope ?? [] as $key => $value)
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
     @endforeach
     <input class="form-control" type="search" name="q" value="{{ $search }}" maxlength="100"
            placeholder="{{ $label }}" aria-label="{{ $label }}">
-    <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
-    <a class="btn btn-sm btn-outline-secondary" data-list-link data-list-clear @if($search === '') hidden @endif
-       href="{{ route($route, $scope ?? []) }}">{{ __('common.clear') }}</a>
+    @include('shared.filter-selects', ['filters' => $filters])
+    {{-- The magnifier and Clear travel together when the bar wraps, so the
+         search button is never left on a line of its own. --}}
+    <span class="filter-actions">
+        @include('admin.inc.search-button')
+        {{-- Clear sits in the bar only while the bar is doing something, and it
+             drops the search and every filter at once. --}}
+        <a class="btn btn-sm btn-outline-secondary" data-list-link data-list-clear{{ $filtered ? '' : ' hidden' }}
+           href="{{ route($route, $scope ?? []) }}">{{ __('common.clear') }}</a>
+    </span>
 </form>

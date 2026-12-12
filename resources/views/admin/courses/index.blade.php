@@ -9,7 +9,7 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label')])
+    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,14 @@
     @if($courses->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>{{ __('admin.empty.no_courses') }}</strong>
-                Visitors only see the courses listed here.
-                <a href="{{route('admin.courses.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @if($search !== '' || \App\Support\ListFilters::any($filters))
+                    <strong>{{ __('common.filter.no_match') }}</strong>
+                    <a data-list-link href="{{ route('admin.courses.index') }}">{{ __('common.filter.clear') }}</a>.
+                @else
+                    <strong>{{ __('admin.empty.no_courses') }}</strong>
+                    Visitors only see the courses listed here.
+                    <a href="{{route('admin.courses.create')}}">{{ __('admin.empty.add_first') }}</a>.
+                @endif
             </div>
         </div>
     @else
@@ -57,11 +62,17 @@
 
                 <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>
                 <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
+                <td data-label="{{ __('common.status_label') }}">
+                    @if($course->archived_at)
+                        {{-- archived is not deleted: the course is still here, off the site --}}
+                        <span class="badge bg-secondary">{{ __('common.archived') }}</span>
+                    @else
+                        <span class="badge bg-success">{{ __('common.active') }}</span>
+                    @endif
+                </td>
                 <td data-label="{{ __('common.actions') }}" class="actions-cell">
                     <div class="action-group">
                     @if($course->archived_at)
-                        {{-- archived is not deleted: the course is still here, off the site --}}
-                        <span class="badge bg-secondary">{{ __('admin.badges.archived') }}</span>
                         <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
                             @csrf
                             <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>

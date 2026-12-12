@@ -127,6 +127,7 @@ return [
         'submit' => 'إرسال',
         'back' => 'رجوع',
         'search_label' => 'ابحث باسم التصنيف',
+        'filter_courses' => 'الدورات',
     ],
 
     'trainers' => [

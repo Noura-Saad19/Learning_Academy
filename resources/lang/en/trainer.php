@@ -11,6 +11,7 @@ return [
         'sign_out' => 'Sign out',
     ],
     'login' => [
+        'audience' => 'For Learning Academy trainers',
         'eyebrow' => 'TRAINER WORKSPACE',
         'title' => 'Trainer sign in',
         'subtitle' => 'Use the email linked to your trainer account.',
@@ -39,19 +40,21 @@ return [
         'requests_empty' => 'New requests for your courses will appear here.',
         'my_courses' => 'My courses',
         'courses_empty' => 'Courses will appear here when the academy assigns them to you.',
+        'filter_course' => 'Course',
+        'search_courses' => 'Search my courses',
+        'review_requests' => 'Review requests',
+        'pending' => 'pending',
     ],
     'action' => [
         'approve' => 'Approve',
         'reject' => 'Reject',
-    ],
-    'dashboard' => [
-        'review_requests' => 'Review requests',
     ],
     'course' => [
         'eyebrow' => 'COURSE ROSTER',
         'students' => 'Students',
         'empty' => 'Students appear here once their enrollment is approved.',
         'back' => '← Back to courses',
+        'search_students' => 'Search students',
     ],
     'profile' => [
         'eyebrow' => 'ACCOUNT SETTINGS',

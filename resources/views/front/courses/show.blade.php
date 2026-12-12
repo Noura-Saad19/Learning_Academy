@@ -99,28 +99,28 @@
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
+                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" type="text"
                                                value="{{old('name')}}" maxlength="191" autocomplete="name"
-                                               aria-describedby="name-error">
-                                        <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{$message}}@enderror</div>
+                                               aria-required="true" required aria-describedby="name-error">
+                                        <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="email">{{ __('front.course.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
+                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="{{ __('placeholders.email') }}" type="email"
                                                value="{{old('email')}}" maxlength="191" autocomplete="email"
                                                aria-required="true" required aria-describedby="email-error">
-                                        <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
+                                        <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="speciality">{{ __('front.course.speciality') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" type="text"
+                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" placeholder="{{ __('placeholders.speciality_student') }}" type="text"
                                                value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
-                                        <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{$message}}@enderror</div>
+                                        <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
                                     </div>
                                 </div>
                             </div>
@@ -135,7 +135,7 @@
                         @if(session('status'))
                             <p class="alert alert-success mt-3" role="status">{{session('status')}}</p>
                         @endif
-                        @include('front.inc.errors')
+                        @include('front.inc.errors', ['inline' => ['name','email','speciality']])
                     </div>
                 </div>
             </div>
