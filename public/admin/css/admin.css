@@ -297,6 +297,40 @@ body.admin-body {
     border: 1px solid var(--line);
     border-radius: 16px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    /* the whole card is one link now, so the text inside keeps its own colour
+       and none of it is underlined */
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+/* the card answers the pointer over its whole surface, not only on the footer
+   line it used to end with */
+.stat-card:hover,
+.stat-card:focus-visible {
+    border-color: #c8d5ea;
+    box-shadow: 0 10px 24px rgba(16, 24, 40, .10);
+    transform: translateY(-2px);
+}
+
+.stat-card:hover .stat-link,
+.stat-card:focus-visible .stat-link {
+    color: var(--coral-deep);
+}
+
+.stat-card:hover .stat-link svg,
+.stat-card:focus-visible .stat-link svg {
+    transform: translateX(3px);
+}
+
+/* a keyboard visitor gets a ring they can see; a mouse click does not */
+.stat-card:focus {
+    outline: 3px solid var(--coral);
+    outline-offset: 2px;
+}
+
+.stat-card:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .stat-top {
@@ -357,6 +391,7 @@ body.admin-body {
 .stat-link svg {
     width: 14px;
     height: 14px;
+    transition: transform .15s ease;
 }
 
 /* ---------- pending requests banner ---------- */
