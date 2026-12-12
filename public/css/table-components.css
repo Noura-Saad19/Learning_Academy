@@ -4,8 +4,8 @@
     --status-ink: #40516a;
     display: inline-flex;
     align-items: center;
+    flex: 0 0 auto;
     gap: .4em;
-    max-inline-size: 100%;
     padding: .3rem .65rem;
     border: 1px solid transparent;
     border-radius: 999px;
@@ -15,7 +15,12 @@
     font-weight: 700;
     line-height: 1.3;
     text-align: start;
-    overflow-wrap: anywhere;
+    /* a status label is one word in the reader's head ("Approved", "قيد الانتظار"):
+       it stays on one line and the table gives the column room for it, instead of
+       breaking it across two lines mid-word inside a squeezed cell. */
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
 }
 
 .academy-status::before {
@@ -82,6 +87,14 @@
 }
 .enrollment-table .enrollment-action { margin: 0; }
 .enrollment-filters { gap: .5rem; }
+
+/* Between the stacked phone layout and a full desktop, the eight-column student
+   table is tight: the status column now keeps its label on one line, so give the
+   cells a little less side padding instead of letting the table scroll sideways. */
+@media (min-width: 641px) and (max-width: 900px) {
+    .enrollment-table th,
+    .enrollment-table td { padding-inline: .5rem; }
+}
 
 @media (max-width: 640px) {
     .academy-table-action { min-block-size: 2.75rem; }

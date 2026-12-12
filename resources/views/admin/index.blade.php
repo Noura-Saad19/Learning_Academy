@@ -125,7 +125,9 @@
                             <col>
                             <col style="width: 196px">
                             <col style="width: 62px">
-                            <col style="width: 86px">
+                            {{-- wide enough for the longest status label ("Approved", "قيد الانتظار")
+                                 plus the pill's own padding, so the label never breaks mid-word --}}
+                            <col style="width: 124px">
                         </colgroup>
                         <thead>
                         <tr>
