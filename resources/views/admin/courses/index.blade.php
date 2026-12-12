@@ -24,7 +24,7 @@
             <tr>
                 <th scope="row">{{$loop->iteration}}</th>
                 <td>
-                    <img src="{{asset('uploads/courses/'.$course->img)}}" height="50px">
+                    <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px">
                 </td>
                 <td>
                     {{-- the course page as a visitor sees it, in its own tab so the
