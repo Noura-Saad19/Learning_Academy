@@ -1,0 +1,95 @@
+@extends('front.layout')
+@section('content')
+
+    @php
+        $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
+        $statusClasses = ['pending' => 'badge-warning', 'approve' => 'badge-success', 'reject' => 'badge-danger'];
+    @endphp
+
+    <section class="breadcrumb breadcrumb_bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb_iner text-center">
+                        <div class="breadcrumb_iner_item">
+                            <h2>My Enrollments</h2>
+                            <p>Homepage<span>/</span>Student<span>/</span>My Enrollments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section_padding">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h3>{{$student->name}}</h3>
+                    <p class="mb-0">{{$student->email}}</p>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary" href="{{route('student.logout')}}">Log out</a>
+            </div>
+
+            @if(session('status'))
+                <div class="alert alert-success">{{session('status')}}</div>
+            @endif
+
+            @include('front.inc.errors')
+
+            @if($courses->isEmpty())
+                <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                    <h4>No requests yet</h4>
+                    <p class="mb-4">When you ask to enroll in a course it shows up here, with the date you asked and
+                        whether it is still pending, approved or rejected.</p>
+                    <a class="btn_1" href="{{route('front.homepage')}}">Browse the courses</a>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">Course</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Trainer</th>
+                            <th scope="col">Requested</th>
+                            <th scope="col">Status</th>
+                            <th scope="col"></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($courses as $course)
+                            <tr>
+                                <td>{{$loop->iteration}}</td>
+                                <td>
+                                    <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                                </td>
+                                <td>{{$course->Category->name}}</td>
+                                <td>{{$course->Trainer->name}}</td>
+                                <td>{{$course->requested_at ? $course->requested_at->format('d M Y') : 'Not recorded'}}</td>
+                                <td>
+                                    <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
+                                        {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if($course->pivot->status === 'pending')
+                                        <form method="post"
+                                              action="{{route('student.enrollments.cancel', $course->id)}}"
+                                              onsubmit="return confirm('Cancel this request?');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel request</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        </div>
+    </section>
+
+@endsection
