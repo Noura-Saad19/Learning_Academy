@@ -243,8 +243,11 @@ class EnrollmentRequestQueueTest extends TestCase
             $this->assertSame('nav', $label->parentNode->nodeName, 'a section label is nested inside a link');
         }
 
-        // and the Requests link is closed before the Account label starts
+        // and the Requests link is closed before the Account label starts. The
+        // count is the links the sidebar carries today: Courses, Students,
+        // Trainers, Categories, Requests, Reviews, then the site and Account
+        // links, with Reviews sitting between Requests and the Account label.
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(7, $links->length);
+        $this->assertSame(8, $links->length);
     }
 }

@@ -85,6 +85,11 @@ class Student extends Authenticatable implements MustVerifyEmail
         return sha1($this->getEmailForPasswordReset().'|'.$this->password);
     }
 
+    public function reviews()
+    {
+        return $this->hasMany('App\Models\Review');
+    }
+
     /**
      * The default notification builds a link for the "web" guard. Students
      * have their own guard, so the link has to point at the student route.

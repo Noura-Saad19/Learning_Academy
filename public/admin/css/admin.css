@@ -650,6 +650,27 @@ body.admin-body {
 .status-pending { background: #fff4e0; color: #a86800; }
 .status-approve { background: #e7f7ee; color: #1a7f4b; }
 .status-reject { background: #fdecea; color: #b3261e; }
+.status-published { background: #e7f7ee; color: #1a7f4b; }
+.status-rejected { background: #fdecea; color: #b3261e; }
+
+/* a review in the moderation queue */
+.review-rating {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+.review-rating-stars {
+    color: #f5a623;
+    letter-spacing: 1px;
+}
+
+.review-body {
+    margin: 0;
+    max-width: 34rem;
+    color: #4a4a5a;
+}
 
 /* category bars */
 
