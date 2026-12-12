@@ -20,6 +20,7 @@
             <th scope="col">#</th>
             <th scope="col">Image</th>
             <th scope="col">Name</th>
+            <th scope="col">Language</th>
             <th scope="col">Price</th>
             <th scope="col">Status</th>
             <th scope="col">Actions</th>
@@ -44,6 +45,7 @@
                     @endif
                 </td>
 
+                <td data-label="Language">{{$course->languageLabel()}}</td>
                 <td data-label="Price">{{$course->formatted_price}}</td>
                 <td data-label="Status">
                     @if($course->archived_at)
@@ -80,7 +82,7 @@
 
             </tr>
         @empty
-            <tr><td colspan="6">No courses found.</td></tr>
+            <tr><td colspan="7">No courses found.</td></tr>
         @endforelse
         </tbody>
     </table>

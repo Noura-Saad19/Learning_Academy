@@ -58,6 +58,7 @@ class CourseManagementTest extends TestCase
             'desc' => 'A longer description of the course.',
             'category_id' => $category->id,
             'trainer_id' => $trainer->id,
+            'language' => 'en',
             'img' => UploadedFile::fake()->image('course.png'),
         ]);
 
@@ -79,7 +80,7 @@ class CourseManagementTest extends TestCase
 
         $response = $this->post(route('admin.courses.store'), []);
 
-        $response->assertSessionHasErrors(['name', 'price', 'small_desc', 'desc', 'category_id', 'trainer_id', 'img']);
+        $response->assertSessionHasErrors(['name', 'price', 'small_desc', 'desc', 'category_id', 'trainer_id', 'language', 'img']);
         $this->assertDatabaseCount('courses', 0);
     }
 
@@ -94,6 +95,7 @@ class CourseManagementTest extends TestCase
             'desc' => 'A longer description of the course.',
             'category_id' => 999,
             'trainer_id' => 999,
+            'language' => 'en',
             'img' => UploadedFile::fake()->image('course.png'),
         ]);
 
@@ -115,6 +117,7 @@ class CourseManagementTest extends TestCase
             'desc' => 'Updated description.',
             'category_id' => $other->id,
             'trainer_id' => $course->trainer_id,
+            'language' => 'en',
         ]);
 
         $response->assertRedirect(route('admin.courses.index'));
@@ -191,6 +194,7 @@ class CourseManagementTest extends TestCase
         foreach (['First course', 'Second course'] as $name) {
             $this->post(route('admin.courses.store'), [
                 'name' => $name,
+                'language' => 'en',
                 'price' => '1000',
                 'small_desc' => 'Start with PHP',
                 'desc' => 'A longer description of the course.',
@@ -226,6 +230,7 @@ class CourseManagementTest extends TestCase
             $this->withoutExceptionHandling()->post(route('admin.courses.update'), [
                 'id' => $course->id,
                 'name' => 'PHP Basics',
+                'language' => 'en',
                 'price' => '1500',
                 'small_desc' => 'Start with PHP',
                 'desc' => 'A longer description of the course.',
