@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
+use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
@@ -90,6 +91,13 @@ Route::middleware('StudentAuth:student')->group(function () {
 });
 
 Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function () {
+    // The student's own account: the name and the address the academy writes
+    // to, and the password. Changing the address sends a new confirmation
+    // link, so the access the old one earned is not carried over.
+    Route::get('/student/profile', [StudentProfileController::class, 'edit'])->name('student.profile.edit');
+    Route::post('/student/profile', [StudentProfileController::class, 'update'])->name('student.profile.update');
+    Route::post('/student/profile/password', [StudentProfileController::class, 'updatePassword'])->name('student.profile.password');
+
     Route::get('/student/enrollments', [EnrollmentController::class, 'index'])->name('student.enrollments');
     Route::post('/student/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
         ->name('student.enrollments.cancel');
