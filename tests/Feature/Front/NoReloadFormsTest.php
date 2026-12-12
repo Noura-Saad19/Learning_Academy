@@ -220,6 +220,66 @@ class NoReloadFormsTest extends TestCase
         $response->assertSee('id="enrollments-empty"', false);
     }
 
+    public function test_the_contact_form_labels_every_field_and_marks_the_required_ones(): void
+    {
+        $response = $this->get(route('front.contact'))->assertOk();
+        $content = $response->getContent();
+
+        // a label above every field, in the order name, email, subject, message
+        $positions = [];
+
+        foreach (['name', 'email', 'subject', 'message'] as $field) {
+            $positions[$field] = strpos($content, '<label for="'.$field.'">');
+            $this->assertNotFalse($positions[$field], 'no label for the '.$field.' field');
+        }
+
+        $this->assertTrue($positions['name'] < $positions['email'], 'name should come before email');
+        $this->assertTrue($positions['email'] < $positions['subject'], 'email should come before subject');
+        $this->assertTrue($positions['subject'] < $positions['message'], 'subject should come before message');
+
+        // the three the server requires carry a star, and the one it does not
+        // says so rather than looking required
+        $response->assertSee('<label for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>', false);
+        $response->assertSee('<label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>', false);
+        $response->assertSee('<label for="message">Message <span class="text-danger" aria-hidden="true">*</span></label>', false);
+        $response->assertSee('Subject <span class="text-muted">(optional)</span>', false);
+        $response->assertSee('Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.', false);
+
+        // a placeholder is no longer standing in for a label
+        $response->assertDontSee('placeholder = \'Enter your name\'', false);
+    }
+
+    public function test_each_contact_field_has_somewhere_for_its_own_error(): void
+    {
+        $response = $this->get(route('front.contact'))->assertOk();
+
+        foreach (['name', 'email', 'subject', 'message'] as $field) {
+            $response->assertSee('id="'.$field.'-error"', false);
+            $response->assertSee('data-error-for="'.$field.'"', false);
+            $response->assertSee('aria-describedby="'.$field.'-error"', false);
+        }
+
+        $response->assertSee('data-msg-invalid="Please check the fields marked in red."', false);
+    }
+
+    public function test_a_refused_contact_message_keeps_what_was_typed_and_points_at_the_field(): void
+    {
+        $page = $this->followingRedirects()->from(route('front.contact'))->post(route('front.message.contact'), [
+            'name' => 'Mona Ibrahim',
+            'email' => 'not-an-email',
+            'message' => 'Hello',
+        ]);
+
+        $page->assertOk();
+
+        // what was typed is still there, and the field that is wrong is marked
+        $page->assertSee('value="Mona Ibrahim"', false);
+        $page->assertSee('is-invalid', false);
+
+        // the message sits in that field's own box, not in a list on top
+        $this->assertMatchesRegularExpression('/id="email-error" data-error-for="email">[^<]+</', $page->getContent());
+    }
+
     private function courseIn(Category $category, string $name): Course
     {
         return Course::factory()->create([

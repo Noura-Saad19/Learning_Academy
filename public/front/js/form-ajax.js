@@ -62,6 +62,44 @@
         return form.getAttribute('data-msg-failed') || '';
     }
 
+    // an error with a place of its own under its field goes there, so the field
+    // that is wrong says what is wrong with it; anything left over is said once,
+    // where the form's notice is
+    function clearErrors(form) {
+        Array.prototype.forEach.call(form.querySelectorAll('[data-error-for]'), function (box) {
+            box.textContent = '';
+        });
+
+        Array.prototype.forEach.call(form.querySelectorAll('.is-invalid'), function (field) {
+            field.classList.remove('is-invalid');
+            field.removeAttribute('aria-invalid');
+        });
+    }
+
+    function placeErrors(form, data) {
+        var errors = (data && data.errors) || {};
+        var left = [];
+
+        Object.keys(errors).forEach(function (key) {
+            var message = (errors[key] || []).join(' ');
+            var box = form.querySelector('[data-error-for="' + key + '"]');
+            var field = form.querySelector('[name="' + key + '"]');
+
+            if (box) {
+                box.textContent = message;
+            } else {
+                left.push(message);
+            }
+
+            if (field) {
+                field.classList.add('is-invalid');
+                field.setAttribute('aria-invalid', 'true');
+            }
+        });
+
+        return left;
+    }
+
     function busy(form, on) {
         var button = form.querySelector('button[type="submit"]');
 
@@ -110,6 +148,7 @@
             }
 
             event.preventDefault();
+            clearErrors(form);
             busy(form, true);
 
             window.fetch(form.action, {
@@ -130,7 +169,15 @@
                 busy(form, false);
 
                 if (!result.ok) {
-                    say(form, reason(result.data, form), false);
+                    var left = placeErrors(form, result.data);
+
+                    if (left.length) {
+                        say(form, left.join(' '), false);
+                    } else if (result.data && result.data.errors) {
+                        say(form, form.getAttribute('data-msg-invalid') || reason(result.data, form), false);
+                    } else {
+                        say(form, reason(result.data, form), false);
+                    }
 
                     return;
                 }
