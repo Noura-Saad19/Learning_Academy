@@ -10,11 +10,11 @@
                 @csrf
                 @method('PATCH')
                 <label for="name">{{ __('trainer.profile.name') }}</label>
-                <input id="name" name="name" value="{{ old('name', $trainer- placeholder="e.g. Sara Ahmed">name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
+                <input id="name" name="name" value="{{ old('name', $trainer- placeholder="{{ __('placeholders.person_name') }}">name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror>
                 <label for="speciality">{{ __('trainer.profile.speciality') }}</label>
-                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer- placeholder="e.g. Web development">speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror>
+                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer- placeholder="{{ __('placeholders.category_name_lower') }}">speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror>
                 <label for="phone">{{ __('trainer.profile.phone') }}</label>
-                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer- placeholder="e.g. 01012345678">phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror>
+                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer- placeholder="{{ __('placeholders.phone') }}">phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror>
                 <label for="photo">{{ __('trainer.profile.photo') }}</label>
                 @if($trainer->img)
                     <img class="profile-photo" src="{{ asset('uploads/trainers/'.rawurlencode($trainer->img)) }}" alt="Current profile photo" width="76" height="76">
@@ -30,7 +30,7 @@
             <form method="post" action="{{ route('trainer.profile.password') }}" class="form-stack">
                 @csrf
                 <label for="current_password">{{ __('trainer.profile.current_password') }}</label>
-                <input id="current_password" name="current_password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password') aria-invalid="true" @enderror placeholder="Your current password">
+                <input id="current_password" name="current_password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password') aria-invalid="true" @enderror placeholder="{{ __('placeholders.current_password') }}">
                 @include('trainer.partials.new-password')
                 <button type="submit" class="button button-primary">{{ __('trainer.profile.change_password') }}</button>
             </form>

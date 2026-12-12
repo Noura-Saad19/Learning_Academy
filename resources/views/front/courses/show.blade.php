@@ -100,7 +100,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="name">{{ __('front.course.your_name') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
+                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" type="text"
                                                value="{{old('name')}}" maxlength="191" autocomplete="name"
                                                aria-describedby="name-error">
                                         <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
@@ -109,7 +109,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="email">{{ __('front.course.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
+                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="{{ __('placeholders.email') }}" type="email"
                                                value="{{old('email')}}" maxlength="191" autocomplete="email"
                                                aria-required="true" required aria-describedby="email-error">
                                         <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
@@ -118,7 +118,7 @@
                                 <div class="col-12">
                                     <div class="form-group">
                                         <label for="speciality">{{ __('front.course.speciality') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" type="text"
+                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" placeholder="{{ __('placeholders.speciality_student') }}" type="text"
                                                value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
                                         <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
                                     </div>

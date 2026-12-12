@@ -61,7 +61,7 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="username">{{ __('admin.profile.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control @error('username') is-invalid @enderror" id="username" name="username"
+                            <input class="form-control @error('username') is-invalid @enderror" id="username" placeholder="{{ __('placeholders.username') }}" name="username"
                                    type="text" value="{{ old('username', $admin->username) }}" maxlength="191"
                                    autocomplete="name" aria-required="true"
                                    @error('username') aria-invalid="true" @enderror required>
@@ -73,7 +73,7 @@
 
                         <div class="mb-3">
                             <label class="form-label" for="email">{{ __('admin.profile.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control @error('email') is-invalid @enderror" id="email" name="email"
+                            <input class="form-control @error('email') is-invalid @enderror" id="email" placeholder="{{ __('placeholders.email') }}" name="email"
                                    type="email" value="{{ old('email', $admin->email) }}" maxlength="191"
                                    autocomplete="email" aria-required="true"
                                    @error('email') aria-invalid="true" @enderror required>
@@ -105,7 +105,7 @@
                             <label class="form-label" for="current_password">{{ __('admin.profile.current_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('current_password') is-invalid @enderror" id="current_password"
-                                       name="current_password" placeholder="Your current password" type="password" autocomplete="current-password"
+                                       name="current_password" placeholder="{{ __('placeholders.current_password') }}" type="password" autocomplete="current-password"
                                        aria-required="true"
                                        @error('current_password') aria-invalid="true" @enderror required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'current_password'])
@@ -119,7 +119,7 @@
                             <label class="form-label" for="password">{{ __('admin.profile.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('password') is-invalid @enderror" id="password"
-                                       name="password" placeholder="At least 8 characters" type="password" minlength="8" autocomplete="new-password"
+                                       name="password" placeholder="{{ __('placeholders.pw_min8') }}" type="password" minlength="8" autocomplete="new-password"
                                        aria-required="true" aria-describedby="password-help"
                                        @error('password') aria-invalid="true" @enderror required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password'])
@@ -135,7 +135,7 @@
                         <div class="mb-3">
                             <label class="form-label" for="password_confirmation">{{ __('admin.profile.confirm_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Type the password again"
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('placeholders.pw_again') }}"
                                        type="password" minlength="8" autocomplete="new-password" aria-required="true" required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>

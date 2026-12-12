@@ -31,7 +31,7 @@
                         <div class="form-group">
                             <label for="password">{{ __('student.reset.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" placeholder="Choose a new password" type="password"
+                                <input class="form-control" id="password" name="password" placeholder="{{ __('placeholders.new_password') }}" type="password"
                                        autocomplete="new-password" aria-required="true" required
                                        aria-describedby="password-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
@@ -43,7 +43,7 @@
                         <div class="form-group">
                             <label for="password_confirmation">{{ __('student.reset.type_again') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="Type the password again" type="password"
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('placeholders.pw_again') }}" type="password"
                                        autocomplete="new-password" aria-required="true" required>
                                 @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>

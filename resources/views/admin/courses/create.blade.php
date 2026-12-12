@@ -13,7 +13,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.courses.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.course_name') }}" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name')}}" maxlength="50" aria-required="true" required
                        aria-describedby="name-error">
                 <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
@@ -65,7 +65,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="small_desc">{{ __('admin.courses.small_desc') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="small_desc" id="small_desc" class="form-control @error('small_desc') is-invalid @enderror"
+                <input type="text" name="small_desc" id="small_desc" placeholder="{{ __('placeholders.course_small_desc') }}" class="form-control @error('small_desc') is-invalid @enderror"
                        value="{{old('small_desc')}}" maxlength="191" aria-required="true" required
                        aria-describedby="small_desc-help small_desc-error">
                 <small class="form-text text-muted" id="small_desc-help">{{ __('admin.courses.small_desc_help') }}</small>
@@ -74,7 +74,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="desc">{{ __('admin.courses.desc') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <textarea name="desc" id="desc" class="form-control @error('desc') is-invalid @enderror"
+                <textarea name="desc" id="desc" placeholder="{{ __('placeholders.course_desc') }}" class="form-control @error('desc') is-invalid @enderror"
                           cols="30" rows="10" aria-required="true" required aria-describedby="desc-error">{{old('desc')}}</textarea>
                 <div class="invalid-feedback" id="desc-error">@error('desc'){{ implode(' ', $errors->get('desc')) }}@enderror</div>
             </div>

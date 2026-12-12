@@ -31,7 +31,7 @@
                         @csrf
                         <div class="form-group">
                             <label for="email">{{ __('student.login.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="email" name="email" type="email"
+                            <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
                                    value="{{old('email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>

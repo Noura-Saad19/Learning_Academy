@@ -16,7 +16,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.students.name') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name', $students->name)}}" maxlength="50" autocomplete="name"
                        aria-describedby="name-help name-error">
                 <small class="form-text text-muted" id="name-help">{{ __('admin.students.name_keep') }}</small>
@@ -25,7 +25,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="email">{{ __('admin.students.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror"
+                <input type="email" name="email" id="email" placeholder="{{ __('placeholders.email') }}" class="form-control @error('email') is-invalid @enderror"
                        value="{{old('email', $students->email)}}" maxlength="50" autocomplete="email"
                        aria-required="true" required aria-describedby="email-error">
                 <div class="invalid-feedback" id="email-error">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
@@ -33,7 +33,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="speciality">{{ __('admin.students.speciality') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="text" name="speciality" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
+                <input type="text" name="speciality" id="speciality" placeholder="{{ __('placeholders.speciality_student') }}" class="form-control @error('speciality') is-invalid @enderror"
                        value="{{old('speciality', $students->speciality)}}" maxlength="20" aria-describedby="speciality-error">
                 <div class="invalid-feedback" id="speciality-error">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
             </div>
