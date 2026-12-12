@@ -141,7 +141,6 @@ return [
         'edit' => 'Edit',
         'delete' => 'Delete',
         'delete_confirm' => 'Delete the trainer ":name"? This cannot be undone.',
-        'missing_phone' => 'not exist',
         'current_image' => 'Current image',
         'replace_image' => 'Replace image',
         'keep_image' => 'Leave this empty to keep the photo above. A JPG or PNG.',
@@ -245,7 +244,6 @@ return [
         'role' => 'Role',
         'joined_label' => 'Joined',
         'account_id' => 'Account ID',
-        'unknown' => 'Unknown',
         'keep_password' => 'This is the only dashboard account. Keep its password to yourself.',
     ],
 

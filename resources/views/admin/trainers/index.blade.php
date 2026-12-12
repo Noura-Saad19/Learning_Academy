@@ -47,13 +47,7 @@
                     <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
                 <td data-label="{{ __('admin.trainers.name') }}">{{$trainer->name}}</td>
-                <td data-label="{{ __('admin.trainers.phone') }}">
-                    @if($trainer->phone !== null)
-                        {{$trainer->phone}}
-                    @else
-                        {{ __('admin.trainers.missing_phone') }}
-                    @endif
-                </td>
+                <td data-label="{{ __('admin.trainers.phone') }}">{{ \App\Support\EmptyValue::of($trainer->phone) }}</td>
                 <td data-label="{{ __('admin.trainers.speciality') }}">{{$trainer->speciality}}</td>
                 <td data-label="{{ __('admin.trainers.actions') }}" class="actions-cell">
                     <div class="action-group">

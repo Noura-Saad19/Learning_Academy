@@ -203,7 +203,7 @@
 
                 <div class="panel-body account-body">
                     <p class="account-row"><span>{{ __('admin.profile.role') }}</span><strong>{{ __('admin.profile.administrator') }}</strong></p>
-                    <p class="account-row"><span>{{ __('admin.profile.joined_label') }}</span><strong>{{ $joined ?: __('admin.profile.unknown') }}</strong></p>
+                    <p class="account-row"><span>{{ __('admin.profile.joined_label') }}</span><strong>{{ \App\Support\EmptyValue::of($joined) }}</strong></p>
                     <p class="account-row"><span>{{ __('admin.profile.account_id') }}</span><strong>#{{ $admin->getKey() }}</strong></p>
                     <p class="account-note">{{ __('admin.profile.keep_password') }}</p>
                 </div>

@@ -134,7 +134,7 @@ class AdminLocalisationTest extends TestCase
         $response->assertSee('قيد الانتظار');
         $response->assertSee('أزالها');
         $response->assertSee('أُزيلت في');
-        $response->assertSee('غير مسجَّل');
+        $response->assertSee('—');
         $response->assertSee('إزالة');
         $response->assertDontSee('common.');
         $response->assertDontSee('Not recorded');

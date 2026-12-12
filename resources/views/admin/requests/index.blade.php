@@ -134,7 +134,7 @@
                                         </span>
                                     @endif
                                 @else
-                                    {{ __('common.not_recorded') }}
+                                    {{ \App\Support\EmptyValue::DASH }}
                                 @endif
                             </td>
                             <td data-label="{{ __('admin.requests.th_status') }}">
