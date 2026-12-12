@@ -73,6 +73,11 @@ class Student extends Authenticatable implements MustVerifyEmail
         }
     }
 
+    public function reviews()
+    {
+        return $this->hasMany('App\Models\Review');
+    }
+
     /**
      * The hash a password reset link carries.
      *
