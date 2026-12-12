@@ -15,12 +15,12 @@
             <p class="muted">{{ __('trainer.login.subtitle') }}</p>
             <form method="post" action="{{ route('trainer.login.store') }}" class="form-stack">
                 @csrf
-                <label for="email">{{ __('trainer.login.email') }}</label>
+                <label for="email">{{ __('trainer.login.email') }} <span class="req" aria-hidden="true">*</span></label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" aria-describedby="email-error" @enderror placeholder="{{ __('placeholders.email') }}" aria-required="true">
                 @error('email')
                     <p class="field-error" id="email-error">{{ implode(' ', $errors->get('email')) }}</p>
                 @enderror
-                <label for="password">{{ __('trainer.login.password') }}</label>
+                <label for="password">{{ __('trainer.login.password') }} <span class="req" aria-hidden="true">*</span></label>
                 <input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" aria-describedby="password-error" @enderror placeholder="{{ __('placeholders.password') }}" aria-required="true">
                 @error('password')
                     <p class="field-error" id="password-error">{{ implode(' ', $errors->get('password')) }}</p>
