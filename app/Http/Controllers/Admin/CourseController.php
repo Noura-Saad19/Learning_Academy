@@ -43,7 +43,7 @@ class CourseController extends Controller
             $file = $request->file('img');
             $extension = $file->getClientOriginalExtension();
             $filename = time().'.'.$extension;
-            $file->move('uploads/Courses/', $filename);
+            $file->move(public_path('uploads/Courses'), $filename);
             $data['img'] = $filename;
         }
 
@@ -74,17 +74,17 @@ class CourseController extends Controller
             'img' => 'nullable|image|mimes:jpg,jpeg,png',
 
         ]);
-        $old_Name = Course::findOrFail($request->id)->img;
+        $record = Course::findOrFail($request->id);
+        $old_Name = $record->img;
+
         if ($request->hasFile('img')) {
-            $destination = 'uploads/Courses/'.$data['img'];
-            if(File::exists($destination))
-            {
-                File::delete($destination);
-            }
+            // The photo to remove is the one on the record, not the upload.
+            $this->deletePhoto($old_Name);
+
             $file = $request->file('img');
             $extension = $file->getClientOriginalExtension();
             $filename = time().'.'.$extension;
-            $file->move('uploads/Courses/', $filename);
+            $file->move(public_path('uploads/Courses'), $filename);
             $data['img'] = $filename;
 
         } else {
@@ -97,14 +97,23 @@ class CourseController extends Controller
 
     public function delete($id)
     {
-        $old_Name = Course::findOrFail($id)->img;
-        $destination = 'uploads/Courses/'.$old_Name;
-        if(File::exists($destination))
-        {
-            File::delete($destination);
-        }
-        Course::findOrFail($id)->delete();
+        $record = Course::findOrFail($id);
+        $this->deletePhoto($record->img);
+        $record->delete();
 
         return back();
+    }
+
+    /**
+     * Remove a photo from the public upload directory. A record can carry the
+     * name of a file that is not there, so a missing file is not an error.
+     */
+    private function deletePhoto(?string $name): void
+    {
+        $path = public_path('uploads/Courses/'.$name);
+
+        if ($name && File::exists($path)) {
+            File::delete($path);
+        }
     }
 }

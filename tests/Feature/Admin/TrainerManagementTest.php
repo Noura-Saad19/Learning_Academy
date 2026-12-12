@@ -38,7 +38,7 @@ class TrainerManagementTest extends TestCase
 
         $trainer = Trainer::where('name', 'Mohamed Ahmed')->firstOrFail();
         $this->assertMatchesRegularExpression('/^\d+\.png$/', $trainer->img);
-        $this->assertFileExists(base_path('uploads/trainers/'.$trainer->img));
+        $this->assertFileExists(public_path('uploads/trainers/'.$trainer->img));
     }
 
     public function test_a_trainer_needs_a_name_and_a_speciality(): void

@@ -35,7 +35,7 @@ class TrainerController extends Controller
             $file = $request->file('img');
             $extension = $file->getClientOriginalExtension();
             $filename = time().'.'.$extension;
-            $file->move('uploads/trainers/', $filename);
+            $file->move(public_path('uploads/trainers'), $filename);
             $data['img'] = $filename;
         }
 
@@ -62,17 +62,17 @@ class TrainerController extends Controller
 
         ]);
 
-        $old_Name = Trainer::findOrFail($request->id)->img;
+        $record = Trainer::findOrFail($request->id);
+        $old_Name = $record->img;
+
         if ($request->hasFile('img')) {
-            $destination = 'uploads/trainers/'.$data['img'];
-            if(File::exists($destination))
-            {
-                File::delete($destination);
-            }
+            // The photo to remove is the one on the record, not the upload.
+            $this->deletePhoto($old_Name);
+
             $file = $request->file('img');
             $extension = $file->getClientOriginalExtension();
             $filename = time().'.'.$extension;
-            $file->move('uploads/trainers/', $filename);
+            $file->move(public_path('uploads/trainers'), $filename);
             $data['img'] = $filename;
 
         } else {
@@ -87,13 +87,22 @@ class TrainerController extends Controller
 
     public function delete($id)
     {
-        $old_Name = Trainer::findOrFail($id)->img;
-        $destination = 'uploads/trainers/'.$old_Name;
-        if(File::exists($destination))
-        {
-            File::delete($destination);
-        }
-        Trainer::findOrFail($id)->delete();
+        $record = Trainer::findOrFail($id);
+        $this->deletePhoto($record->img);
+        $record->delete();
         return back();
+    }
+
+    /**
+     * Remove a photo from the public upload directory. A record can carry the
+     * name of a file that is not there, so a missing file is not an error.
+     */
+    private function deletePhoto(?string $name): void
+    {
+        $path = public_path('uploads/trainers/'.$name);
+
+        if ($name && File::exists($path)) {
+            File::delete($path);
+        }
     }
 }
