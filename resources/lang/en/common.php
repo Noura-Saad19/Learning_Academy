@@ -26,6 +26,8 @@ return [
     'no_photo' => 'No photo chosen yet.',
     'photo' => 'Photo',
     'status_label' => 'Status',
+    'course_full' => 'Full',
+    'places_left' => ':count place left|:count places left',
 
     'show_password' => 'Show password',
     'hide_password' => 'Hide password',

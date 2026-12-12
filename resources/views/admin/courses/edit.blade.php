@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('content')
-@php view()->share('inlineErrors', ['name','category_id','language','trainer_id','price','small_desc','desc','img']); @endphp
+@php view()->share('inlineErrors', ['name','category_id','language','trainer_id','price','capacity','small_desc','desc','img']); @endphp
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.courses.edit_title', ['name' => $courses->name]) }}</h6>
     </div>
@@ -64,6 +64,16 @@
                        aria-required="true" required aria-describedby="price-help price-error">
                 <small class="form-text text-muted" id="price-help">{{ __('admin.courses.price_help', ['max' => number_format($price_max)]) }}</small>
                 <div class="invalid-feedback" id="price-error">@error('price'){{ implode(' ', $errors->get('price')) }}@enderror</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="capacity">{{ __('admin.courses.capacity') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                <input type="number" name="capacity" id="capacity" class="form-control @error('capacity') is-invalid @enderror"
+                       value="{{old('capacity', $courses->capacity)}}" min="1" max="{{$capacity_max}}" step="1" inputmode="numeric"
+                       aria-describedby="capacity-help capacity-error capacity-warning">
+                <small class="form-text text-muted" id="capacity-help">{{ __('admin.courses.capacity_help', ['max' => number_format($capacity_max)]) }}</small>
+                <div class="invalid-feedback" id="capacity-error">@error('capacity'){{ implode(' ', $errors->get('capacity')) }}@enderror</div>
+                @include('admin.courses.capacity-warning', ['enrolledCount' => $enrolledCount])
             </div>
 
             <div class="mb-3">

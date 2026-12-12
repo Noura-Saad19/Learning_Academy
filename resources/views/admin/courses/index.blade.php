@@ -36,6 +36,7 @@
             <th scope="col">{{ __('admin.courses.name') }}</th>
             <th scope="col">{{ __('common.language') }}</th>
             <th scope="col">{{ __('admin.courses.price') }}</th>
+            <th scope="col">{{ __('admin.courses.places_left') }}</th>
             <th scope="col">{{ __('common.status_label') }}</th>
 
             <th scope="col">{{ __('admin.courses.actions') }}</th>
@@ -62,6 +63,15 @@
 
                 <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>
                 <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
+                <td data-label="{{ __('admin.courses.places_left') }}">
+                    @if($course->capacity !== null)
+                        @php($placesLeft = max(0, $course->capacity - $course->approved_count))
+                        {{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}
+                    @else
+                        {{-- no capacity set: the course takes everyone, so there is no number to show --}}
+                        <span class="text-muted">&mdash;</span>
+                    @endif
+                </td>
                 <td data-label="{{ __('common.status_label') }}">
                     @if($course->archived_at)
                         {{-- archived is not deleted: the course is still here, off the site --}}

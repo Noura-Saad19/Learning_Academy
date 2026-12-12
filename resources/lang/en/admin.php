@@ -152,6 +152,8 @@ return [
             'delete_blocked' => ':name still has :count course. Move it to another category first, then delete the category.'
                 .'|:name still has :count courses. Move them to another category first, then delete the category.',
         ],
+    ],
+
     // The line that confirms one decision, shown after the page comes back.
     'decisions' => [
         'approved' => 'Request approved and the student has been emailed.',
@@ -214,8 +216,12 @@ return [
         'choose_language' => 'Choose a language',
         'language_help' => 'The language the course is taught in. An Arabic course is a separate course with its own title and description.',
         'price_help' => 'Whole dollars, from 0 to :max.',
+        'capacity' => 'Capacity',
+        'capacity_help' => 'How many students the course takes, up to :max. Leave it empty for no limit.',
+        'capacity_warning' => 'Warning: :count students are currently enrolled. Lowering capacity will not remove anyone, but no new student can be approved until the enrolled count falls below the new capacity.',
         'name' => 'Name',
         'price' => 'Price',
+        'places_left' => 'Places left',
         'actions' => 'Actions',
         'view' => 'View',
         'edit' => 'Edit',

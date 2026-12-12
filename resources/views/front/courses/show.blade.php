@@ -68,6 +68,18 @@
                                     <span>{{$course->formatted_price}}</span>
                                 </a>
                             </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#">
+                                    <p>{{ __('front.course.places_left') }}</p>
+                                    @if($course->capacity === null)
+                                        {{-- no capacity set: the course takes everyone, so there is no number to show --}}
+                                        <span class="text-muted">&mdash;</span>
+                                    @else
+                                        @php($placesLeft = max(0, $course->capacity - $course->approved_count))
+                                        <span>{{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}</span>
+                                    @endif
+                                </a>
+                            </li>
 
                         </ul>
                     </div>
