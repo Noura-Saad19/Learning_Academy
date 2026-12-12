@@ -93,8 +93,8 @@
                              makes it on somebody's behalf. --}}
                         @guest('student')
                             <p>{{ __('front.course.request_needs_account') }}</p>
-                            <a href="{{ route('student.register', ['course' => $course->id]) }}" class="btn_1">{{ __('front.course.register_to_enroll') }}</a>
-                            <p class="mt-3 mb-0 small">
+                            <a href="{{ route('student.register', ['course' => $course->id]) }}" class="button button-contactForm btn_1">{{ __('front.course.register_to_enroll') }}</a>
+                            <p class="mt-4 pt-1 mb-0 small">
                                 <a href="{{ route('student.login') }}">{{ __('front.course.login_to_enroll') }}</a>
                             </p>
                         @endguest

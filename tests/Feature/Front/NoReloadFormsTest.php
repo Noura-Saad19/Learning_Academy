@@ -91,13 +91,11 @@ class NoReloadFormsTest extends TestCase
 
     public function test_every_form_that_posts_hands_itself_to_the_script(): void
     {
-        $category = Category::factory()->create();
-        $course = Course::factory()->create(['category_id' => $category->id]);
-
+        // the course page is not in this list any more: a place is asked for
+        // from a student account, so the page carries a button, not a form
         $pages = [
             route('front.homepage') => 'newsletter-notice',
             route('front.contact') => 'contact-notice',
-            route('front.show', [$course->category_id, $course->id]) => 'enroll-notice',
         ];
 
         foreach ($pages as $page => $notice) {
