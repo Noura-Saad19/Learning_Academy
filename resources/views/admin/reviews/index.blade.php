@@ -137,19 +137,19 @@
                             </td>
                             <td class="cell-muted">{{ $writtenAt ? $writtenAt->format('d M Y') : 'Not recorded' }}</td>
                             <td>
-                                <span class="status status-{{ $review->status }}">{{ $statusLabels[$review->status] ?? ucfirst($review->status) }}</span>
+                                <span class="academy-status academy-status--{{ $review->status }}">{{ $statusLabels[$review->status] ?? ucfirst($review->status) }}</span>
                             </td>
                             <td class="text-end actions-cell">
                                 @if ($review->status === \App\Models\Review::PENDING)
                                     <div class="action-group">
                                         <form method="POST" action="{{ route('admin.reviews.approve', $review->id) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-info">{{ __('reviews.publish') }}</button>
+                                            <button type="submit" class="academy-table-action">{{ __('reviews.publish') }}</button>
                                         </form>
                                         <form method="POST" action="{{ route('admin.reviews.reject', $review->id) }}"
                                               onsubmit="return confirm('{{ __('reviews.confirm_reject') }}');">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-danger">{{ __('reviews.reject') }}</button>
+                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('reviews.reject') }}</button>
                                         </form>
                                     </div>
                                 @else
