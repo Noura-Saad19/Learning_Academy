@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -27,7 +28,7 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'name' => 'nullable|string|max:50',
-            'email' => 'required|string|max:50|unique:students',
+            'email' => 'required|string|email|max:50|unique:students',
             'speciality' => 'nullable|string|max:20',
         ]);
 
@@ -50,7 +51,10 @@ class StudentController extends Controller
 
         $data = $request->validate([
             'name' => 'nullable|string|max:50',
-            'email' => 'required|string|max:50|unique:students',
+            'email' => [
+                'required', 'string', 'email', 'max:50',
+                Rule::unique('students')->ignore($request->id),
+            ],
             'speciality' => 'nullable|string|max:20',
 
         ]);
