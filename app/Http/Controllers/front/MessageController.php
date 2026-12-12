@@ -8,6 +8,7 @@ use App\Models\Newsletter;
 use App\Models\Student;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class MessageController extends Controller
 {
@@ -50,24 +51,32 @@ class MessageController extends Controller
         ]);
 
 
+        // validate() only returns the keys that were present, and both of these
+        // are nullable, so a post that leaves them out has no such keys at all.
+        $name = $data['name'] ?? null;
+        $speciality = $data['speciality'] ?? null;
+
         $old_student = Student::select('id')->where('email', $data['email'])->first();
         if ($old_student == null) {
+            // students.name is NOT NULL, so a new student needs something in it
+            // even when the post left it out. The part of the email before the
+            // @ keeps the enrolment and stays recognisable in the dashboard.
             $student = Student::create([
-                'name' => $data['name'],
+                'name' => $name ?? Str::before($data['email'], '@'),
                 'email' => $data['email'],
-                'speciality' => $data['speciality'],
+                'speciality' => $speciality,
             ]);
             $student_id = $student->id;
 
         } else {
             $student_id = $old_student->id;
 
-            if ($data['name'] !== null) {
-                $old_student->update(['name' => $data['name']]);
+            if ($name !== null) {
+                $old_student->update(['name' => $name]);
             }
 
-            if ($data['speciality'] !== null) {
-                $old_student->update(['speciality' => $data['speciality']]);
+            if ($speciality !== null) {
+                $old_student->update(['speciality' => $speciality]);
             }
         }
 
