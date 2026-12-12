@@ -99,10 +99,10 @@
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" type="text"
                                                value="{{old('name')}}" maxlength="191" autocomplete="name"
-                                               aria-describedby="name-error">
+                                               aria-required="true" required aria-describedby="name-error">
                                         <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
                                     </div>
                                 </div>
