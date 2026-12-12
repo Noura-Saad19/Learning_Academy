@@ -15,7 +15,7 @@ Admins can archive or unarchive courses and students. `archived_at = null` means
 | Category or trainer | Any course references the record. Move the courses first. |
 | Course or student | Any `course_student` row references the record, even if its status is `reject`. Use archive to keep that history. |
 
-The admin handlers check dependencies before deleting and return an explanation if blocked. After a successful course or trainer delete, the handler removes its image file if present. A successful hard delete of a student or course cascades to its reviews; a removal history row survives with the affected foreign key set null.
+The admin handlers check dependencies before deleting and return an explanation if blocked. After a successful course or trainer delete, the handler removes its image file if present. A successful hard delete of a student or course cascades to its reviews, and deleting a trainer cascades to their `trainer_permissions` rows; a removal history row survives with the affected foreign key set null.
 
 ## Enrolment removal
 
