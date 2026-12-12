@@ -7407,3 +7407,22 @@ textarea:focus-visible {
 #courses {
   scroll-margin-top: 90px;
 }
+
+/* Catalog search button: a magnifier the height of the filter fields. */
+.search-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 38px;
+    padding: 0;
+    margin-top: 0;
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+@media (min-width: 992px) {
+    .search-icon-btn {
+        width: 42px;
+    }
+}
