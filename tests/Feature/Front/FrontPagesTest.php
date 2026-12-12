@@ -26,7 +26,7 @@ class FrontPagesTest extends TestCase
         $response = $this->get(route('front.homepage'));
 
         $response->assertOk();
-        $response->assertSee('EVERY STUDENT YEARNS TO LEARN');
+        $response->assertSee('LEARNING ACADEMY, GIZA');
         $response->assertSee('Laravel From Scratch');
         $response->assertSee($course->trainer->name);
     }

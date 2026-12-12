@@ -14,6 +14,15 @@
 
     <div data-list-part="results" tabindex="-1">
     <div class="table-responsive">
+    @if($trainers->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No trainers yet</strong>
+                Every course names the trainer who teaches it, so a trainer comes first.
+                <a href="{{route('admin.trainers.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <table class="table table-stack">
         <thead>
         <tr>
@@ -58,6 +67,7 @@
         @endforelse
         </tbody>
     </table>
+    @endif
     </div>
     </div>
     </div>
