@@ -1,0 +1,50 @@
+@extends('front.layout')
+@section('content')
+
+    <section class="breadcrumb breadcrumb_bg">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcrumb_iner text-center">
+                        <div class="breadcrumb_iner_item">
+                            <h2>Student Login</h2>
+                            <p>Homepage<span>/</span>Student<span>/</span>Login</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section_padding">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-lg-6">
+                    <div class="section_tittle text-center">
+                        <p>student area</p>
+                        <h2>Log in to your account</h2>
+                    </div>
+                    <p class="text-center mb-4">Track your course requests and their status.</p>
+
+                    @include('front.inc.errors')
+
+                    <form method="post" action="{{route('student.doLogin')}}">
+                        @csrf
+                        <div class="form-group">
+                            <label for="email">Email address</label>
+                            <input class="form-control" id="email" name="email" type="email" value="{{old('email')}}" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input class="form-control" id="password" name="password" type="password" required>
+                        </div>
+                        <button type="submit" class="btn_1 mt-3">Log in</button>
+                    </form>
+
+                    <p class="mt-4">No account yet? <a href="{{route('student.register')}}">Create one</a> with the email you used to enroll.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+@endsection
