@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\Course;
-use Faker\Provider\Lorem;
+use App\Models\Trainer;
 use Illuminate\Database\Seeder;
 
 class CourseSeeder extends Seeder
@@ -15,19 +16,33 @@ class CourseSeeder extends Seeder
      */
     public function run()
     {
-        $categories = [1 => 'Programming', 2 => 'Medical', 3 => 'English'];
+        $trainerIds = Trainer::pluck('id');
 
-        for ($i = 1; $i <= 3; $i++) {
+        if ($trainerIds->isEmpty()) {
+            // a course needs a trainer, and TrainerSeeder runs before this one
+            return;
+        }
+
+        // firstOrCreate on the category and the name, so seeding twice cannot
+        // add a second set of courses. The price and the trainer are only set
+        // when the row is created, so a re-seed leaves an edited course alone.
+        foreach (['Programming', 'Medical', 'English'] as $name) {
+            $category = Category::firstOrCreate(['name' => $name]);
+
             for ($j = 1; $j <= 6; $j++) {
-                Course::create([
-                    'category_id' => $i,
-                    'trainer_id' => rand(1, 5),
-                    'name' => $categories[$i].' Course '.$j,
-                    'small_desc' => "Lorem Ipsum is simply dummy text of the printing and typesetting industry.",
-                    'desc' => "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
-                    'price' => rand(1000, 5000),
-                    'img' => "$i$j.png",
-                ]);
+                Course::firstOrCreate(
+                    [
+                        'category_id' => $category->id,
+                        'name' => $name.' Course '.$j,
+                    ],
+                    [
+                        'trainer_id' => $trainerIds->random(),
+                        'small_desc' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
+                        'desc' => "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
+                        'price' => rand(1000, 5000),
+                        'img' => $category->id.$j.'.png',
+                    ]
+                );
             }
         }
     }
