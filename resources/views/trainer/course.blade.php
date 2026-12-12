@@ -10,15 +10,23 @@
          the page can send the trainer straight to it. --}}
     <div class="section-heading">
         <div><h2 id="students-heading">{{ __('trainer.course.students') }}</h2></div>
-        <div class="waiting-note">
-            @if($waiting)
-                <span class="pill pill-pending">{{ __('trainer.course.waiting', ['count' => $waiting]) }}</span>
-                <a class="button button-quiet" href="{{ route('trainer.dashboard', ['course' => $course->id]) }}#requests">{{ __('trainer.course.review_waiting') }} <span aria-hidden="true">↓</span></a>
-            @else
-                <span class="muted">{{ __('trainer.course.waiting_none') }}</span>
-            @endif
+        <div class="roster-tools">
+            <div class="waiting-note">
+                @if($waiting)
+                    <span class="pill pill-pending">{{ __('trainer.course.waiting', ['count' => $waiting]) }}</span>
+                    <a class="button button-quiet" href="{{ route('trainer.dashboard', ['course' => $course->id]) }}#requests">{{ __('trainer.course.review_waiting') }} <span aria-hidden="true">↓</span></a>
+                @else
+                    <span class="muted">{{ __('trainer.course.waiting_none') }}</span>
+                @endif
+            </div>
+            {{-- The list as a spreadsheet, for a trainer who works outside the
+                 page: the same confirmed places, with the approval date. --}}
+            <a class="button button-quiet" href="{{ route('trainer.courses.export', $course) }}">{{ __('trainer.course.export') }}</a>
         </div>
     </div>
+    {{-- What this list is, in one line: the places that are confirmed, and
+         where the requests still waiting are answered. --}}
+    <p class="roster-note">{{ __('trainer.course.intro') }}</p>
     {{-- Find one student by name in a long roster. --}}
     <form class="list-filter list-filter--roster" method="get" action="{{ route('trainer.courses.show', $course) }}">
         <input class="list-filter-field filter-control" type="search" name="q" value="{{ $search }}" maxlength="100"
@@ -44,6 +52,21 @@
                         <time datetime="{{ $approved->toIso8601String() }}">{{ __('trainer.course.approved_on', ['date' => $approved->locale(app()->getLocale())->translatedFormat('j M Y')]) }}</time>
                     </p>
                 </div>
+                {{-- Taking a student off the course gives their place back. The
+                     browser asks first, because the enrolment goes and the
+                     removal is recorded. --}}
+                <form class="row-actions" method="post"
+                      action="{{ route('trainer.courses.remove', [$course, $student->id]) }}"
+                      onsubmit="return confirm('{{ __('trainer.course.remove_confirm') }}');">
+                    @csrf
+                    @if($search !== '')
+                        <input type="hidden" name="q" value="{{ $search }}">
+                    @endif
+                    @if($students->currentPage() > 1)
+                        <input type="hidden" name="page" value="{{ $students->currentPage() }}">
+                    @endif
+                    <button class="button button-quiet button-danger" type="submit">{{ __('trainer.course.remove') }}</button>
+                </form>
             </article>
         @empty
             @if($search !== '')
@@ -54,4 +77,20 @@
         @endforelse
     </div>
     @include('trainer.partials.pagination', ['paginator' => $students, 'label' => __('trainer.course.students')])
+    @if($rosterCount)
+        {{-- One message to the whole class. The count is said before anything
+             is sent, so the trainer knows how many inboxes it reaches. --}}
+        <section class="card compose" aria-labelledby="compose-heading">
+            <h2 id="compose-heading">{{ __('trainer.course.email_heading') }}</h2>
+            <p class="muted">{{ __('trainer.course.email_intro', ['count' => $rosterCount]) }}</p>
+            <form class="form-stack compose-form" method="post" action="{{ route('trainer.courses.email', $course) }}">
+                @csrf
+                <label for="subject">{{ __('trainer.course.email_subject') }}</label>
+                <input id="subject" name="subject" value="{{ old('subject') }}" maxlength="150" required @error('subject') aria-invalid="true" @enderror>
+                <label for="message">{{ __('trainer.course.email_message') }}</label>
+                <textarea id="message" name="message" rows="6" maxlength="2000" required @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>
+                <button class="button button-primary" type="submit">{{ __('trainer.course.email_send') }}</button>
+            </form>
+        </section>
+    @endif
 @endsection

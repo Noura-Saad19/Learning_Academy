@@ -181,3 +181,38 @@ h3 { font-size: 1rem; }
 @media (max-width: 600px) {
     .waiting-note { justify-content: flex-start; }
 }
+
+/* ---------- the roster's own actions ---------- */
+
+/* The waiting count and the download button, beside the roster heading. They
+   wrap together on a phone instead of one of them standing on a line alone. */
+.roster-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+@media (max-width: 600px) {
+    .roster-tools { justify-content: flex-start; }
+}
+
+/* The one line under the heading that says what the list is. */
+.roster-note { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+
+/* Removing a student is the row's only action, so it keeps its own column. */
+.row-actions { display: flex; flex-shrink: 0; }
+/* It is not the page's main action: outlined, in the colour of a warning. */
+.button-danger { border-color: #e0b3b6; background: var(--white); color: #8f2228; }
+.button-danger:hover { background: #fdeff0; }
+
+/* One message to the whole class, under the roster it goes to. */
+.compose { padding: clamp(18px, 3vw, 28px); margin-top: 22px; }
+.compose .muted { margin-top: 6px; font-size: .9rem; }
+.compose-form textarea {
+    width: 100%;
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 9px 11px;
+    min-height: 120px;
+    font: inherit;
+    resize: vertical;
+}
+.compose-form textarea[aria-invalid] { border-color: #a12d31; }
+.compose-form textarea:focus-visible { border-color: #2f6fd0; }
