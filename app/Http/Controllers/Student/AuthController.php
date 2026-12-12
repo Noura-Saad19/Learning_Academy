@@ -34,6 +34,17 @@ class AuthController extends Controller
                 ->withErrors(['email' => 'These credentials do not match our records.']);
         }
 
+        $student = auth()->guard('student')->user();
+
+        // Right password, unproven address: no session for them yet.
+        if (! $student->hasVerifiedEmail()) {
+            auth()->guard('student')->logout();
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Verify your email address first. We can send you a new link.']);
+        }
+
         return redirect()->intended(route('student.enrollments'));
     }
 
@@ -52,7 +63,12 @@ class AuthController extends Controller
 
         $student = Student::where('email', $data['email'])->first();
 
-        if ($student !== null && $student->password !== null) {
+        // A verified account belongs to whoever proved that address, so it
+        // cannot be registered again. A row that was never verified (created
+        // by an enrollment request, or by a registration that was abandoned)
+        // can be picked up: the password is replaced and a new link goes out,
+        // and nothing on the row is readable until the address is proven.
+        if ($student !== null && $student->hasVerifiedEmail()) {
             return back()
                 ->withInput($request->only('email', 'name'))
                 ->withErrors(['email' => 'An account with this email already exists. Please log in instead.']);
@@ -62,14 +78,16 @@ class AuthController extends Controller
             $student = Student::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'password' => Hash::make($data['password']),
             ]);
+        } else {
+            $student->update(['password' => Hash::make($data['password'])]);
         }
 
-        $student->update(['password' => Hash::make($data['password'])]);
+        $student->sendEmailVerificationNotification();
 
-        auth()->guard('student')->login($student);
-
-        return redirect(route('student.enrollments'));
+        return redirect(route('student.verification.notice'))
+            ->with('status', 'We sent a verification link to '.$student->email.'.');
     }
 
     public function logout()

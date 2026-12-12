@@ -28,13 +28,20 @@ class DemoStudentSeeder extends Seeder
         $student->name = 'Demo Student';
         $student->speciality = 'Backend';
         $student->password = Hash::make(self::PASSWORD);
+        // The demo account is usable straight away, so its address counts as
+        // confirmed.
+        $student->email_verified_at = now();
         $student->save();
 
         $statuses = ['pending', 'approve', 'reject'];
 
         foreach (Course::orderBy('id')->take(count($statuses))->get() as $index => $course) {
             if (! $student->courses()->where('course_id', $course->id)->exists()) {
-                $student->courses()->attach($course->id, ['status' => $statuses[$index]]);
+                $student->courses()->attach($course->id, [
+                    'status' => $statuses[$index],
+                    'created_at' => now()->subDays($index + 2),
+                    'updated_at' => now()->subDays($index + 2),
+                ]);
             }
         }
     }

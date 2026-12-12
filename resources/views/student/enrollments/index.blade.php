@@ -31,8 +31,19 @@
                 <a class="btn btn-sm btn-outline-secondary" href="{{route('student.logout')}}">Log out</a>
             </div>
 
+            @if(session('status'))
+                <div class="alert alert-success">{{session('status')}}</div>
+            @endif
+
+            @include('front.inc.errors')
+
             @if($courses->isEmpty())
-                <p>You have not asked to enroll in any course yet. <a href="{{route('front.homepage')}}">Have a look at our courses</a>.</p>
+                <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                    <h4>No requests yet</h4>
+                    <p class="mb-4">When you ask to enroll in a course it shows up here, with the date you asked and
+                        whether it is still pending, approved or rejected.</p>
+                    <a class="btn_1" href="{{route('front.homepage')}}">Browse the courses</a>
+                </div>
             @else
                 <div class="table-responsive">
                     <table class="table">
@@ -42,7 +53,9 @@
                             <th scope="col">Course</th>
                             <th scope="col">Category</th>
                             <th scope="col">Trainer</th>
+                            <th scope="col">Requested</th>
                             <th scope="col">Status</th>
+                            <th scope="col"></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -54,10 +67,21 @@
                                 </td>
                                 <td>{{$course->Category->name}}</td>
                                 <td>{{$course->Trainer->name}}</td>
+                                <td>{{$course->requested_at ? $course->requested_at->format('d M Y') : 'Not recorded'}}</td>
                                 <td>
                                     <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
+                                </td>
+                                <td>
+                                    @if($course->pivot->status === 'pending')
+                                        <form method="post"
+                                              action="{{route('student.enrollments.cancel', $course->id)}}"
+                                              onsubmit="return confirm('Cancel this request?');">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel request</button>
+                                        </form>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
