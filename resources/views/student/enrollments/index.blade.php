@@ -8,16 +8,10 @@
 
     @php
         $statusLabels = __('common.status');
-        $statusClasses = ['pending' => 'badge-warning', 'approve' => 'badge-success', 'reject' => 'badge-danger'];
         $reviewLabels = [
             \App\Models\Review::PENDING => __('reviews.status_pending_short'),
             \App\Models\Review::PUBLISHED => __('reviews.status_published_short'),
             \App\Models\Review::REJECTED => __('reviews.status_rejected_short'),
-        ];
-        $reviewClasses = [
-            \App\Models\Review::PENDING => 'badge-warning',
-            \App\Models\Review::PUBLISHED => 'badge-success',
-            \App\Models\Review::REJECTED => 'badge-danger',
         ];
     @endphp
 
@@ -92,7 +86,7 @@
                 <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
 
                 <div class="table-responsive">
-                    <table class="table table-stack">
+                    <table class="table table-stack enrollment-table">
                         <thead>
                         <tr>
                             <th scope="col">#</th>
@@ -102,7 +96,7 @@
                             <th scope="col">{{ __('student.enrollments.requested') }}</th>
                             <th scope="col">{{ __('student.enrollments.status') }}</th>
                             <th scope="col">{{ __('reviews.column_heading') }}</th>
-                            <th scope="col"></th>
+                            <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
                         </tr>
                         </thead>
                         <tbody>
@@ -114,7 +108,7 @@
                                         {{-- the course is off the public site, so there is no page to link to.
                                              The enrolment itself is history and stays. --}}
                                         {{$course->name}}
-                                        <span class="badge badge-secondary">{{ __('student.enrollments.no_longer_offered') }}</span>
+                                        <span class="academy-status">{{ __('student.enrollments.no_longer_offered') }}</span>
                                     @else
                                         <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
                                     @endif
@@ -123,7 +117,7 @@
                                 <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
                                 <td data-label="{{ __('student.enrollments.requested') }}">{{$course->requested_at ? $course->requested_at->translatedFormat('d M Y') : __('common.not_recorded')}}</td>
                                 <td data-label="{{ __('student.enrollments.status') }}">
-                                    <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
+                                    <span class="academy-status academy-status--{{ $course->pivot->status }}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
                                 </td>
@@ -131,35 +125,37 @@
                                     @php($ownReview = $reviews[$course->id] ?? null)
                                     @if($course->pivot->status !== 'approve')
                                         <span class="text-muted">&mdash;</span>
-                                    @elseif($ownReview)
-                                        <span class="badge {{ $reviewClasses[$ownReview->status] ?? 'badge-secondary' }}">
-                                            {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
-                                        </span>
-                                        <a class="d-block small mt-1" href="{{ route('student.reviews.edit', $course->id) }}">
-                                            {{ __('reviews.edit_review') }}
-                                        </a>
                                     @else
-                                        <a class="btn btn-sm btn-outline-primary" href="{{ route('student.reviews.edit', $course->id) }}">
-                                            {{ __('reviews.write_review') }}
-                                        </a>
+                                        <div class="enrollment-review">
+                                            @if($ownReview)
+                                                <span class="academy-status academy-status--{{ $ownReview->status }}">
+                                                    {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
+                                                </span>
+                                            @endif
+                                            <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
+                                                {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
+                                            </a>
+                                        </div>
                                     @endif
                                 </td>
-                                <td data-label="" class="actions-cell">
-                                    @if($course->pivot->status === 'pending')
+                                @if($course->pivot->status === 'pending')
+                                    <td data-label="" class="actions-cell">
                                         {{-- posted without leaving the page
                                              (public/front/js/form-ajax.js); the confirm stays
                                              for a browser without JavaScript --}}
-                                        <form method="post"
+                                        <form method="post" class="enrollment-action"
                                               action="{{route('student.enrollments.cancel', $course->id)}}"
                                               onsubmit="return confirm('{{ __('student.enrollments.cancel_confirm') }}');"
                                               data-ajax-form data-ajax-notice="enrollment-notice"
                                               data-ajax-remove="tr"
                                               data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('student.enrollments.cancel') }}</button>
+                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('student.enrollments.cancel') }}</button>
                                         </form>
-                                    @endif
-                                </td>
+                                    </td>
+                                @else
+                                    <td data-label="" class="actions-cell"></td>
+                                @endif
                             </tr>
                         @endforeach
                         </tbody>
