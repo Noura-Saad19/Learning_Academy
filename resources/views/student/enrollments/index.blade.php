@@ -37,10 +37,6 @@
                     <h3>{{$student->name}}</h3>
                     <p class="mb-0">{{$student->email}}</p>
                 </div>
-                <form method="post" action="{{route('student.logout')}}" class="mb-0">
-                    @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('student.enrollments.log_out') }}</button>
-                </form>
             </div>
 
             @if(session('status'))
