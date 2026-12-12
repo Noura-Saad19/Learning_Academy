@@ -83,7 +83,7 @@
                                     @for ($rating = 1; $rating <= 5; $rating++)
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="rating"
-                                                   id="rating-{{ $rating }}" value="{{ $rating }}"
+                                                   id="rating-{{ $rating }}" value="{{ $rating }}" required
                                                    @if ((string) old('rating', $review->rating ?? '') === (string) $rating) checked @endif>
                                             <label class="form-check-label" for="rating-{{ $rating }}">
                                                 {{ __('reviews.rating_choice', ['rating' => $rating]) }}
