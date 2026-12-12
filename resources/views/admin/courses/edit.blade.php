@@ -70,9 +70,10 @@
                 <label class="form-label" for="capacity">{{ __('admin.courses.capacity') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                 <input type="number" name="capacity" id="capacity" class="form-control @error('capacity') is-invalid @enderror"
                        value="{{old('capacity', $courses->capacity)}}" min="1" max="{{$capacity_max}}" step="1" inputmode="numeric"
-                       aria-describedby="capacity-help capacity-error">
+                       aria-describedby="capacity-help capacity-error capacity-warning">
                 <small class="form-text text-muted" id="capacity-help">{{ __('admin.courses.capacity_help', ['max' => number_format($capacity_max)]) }}</small>
                 <div class="invalid-feedback" id="capacity-error">@error('capacity'){{ implode(' ', $errors->get('capacity')) }}@enderror</div>
+                @include('admin.courses.capacity-warning', ['enrolledCount' => $enrolledCount])
             </div>
 
             <div class="mb-3">

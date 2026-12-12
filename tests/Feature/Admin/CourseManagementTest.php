@@ -152,6 +152,42 @@ class CourseManagementTest extends TestCase
         $response->assertSee('Laravel From Scratch');
     }
 
+    public function test_the_edit_form_warns_when_capacity_is_below_enrolments_without_changing_the_enrolment(): void
+    {
+        $this->signInAsAdmin();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch', 'capacity' => 2]);
+        $students = Student::factory()->count(3)->create();
+        foreach ($students as $student) {
+            $student->courses()->attach($course->id, ['status' => 'approve']);
+        }
+
+        $response = $this->get(route('admin.courses.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('Warning: 3 students are currently enrolled.');
+        $response->assertSee('Lowering capacity will not remove anyone');
+        $response->assertSee('no new student can be approved until the enrolled count falls below the new capacity');
+        $this->assertSame(3, $course->approvedStudentCount());
+    }
+
+    public function test_the_edit_form_shows_the_capacity_warning_in_arabic(): void
+    {
+        $this->signInAsAdmin();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch', 'capacity' => 2]);
+        $students = Student::factory()->count(3)->create();
+        foreach ($students as $student) {
+            $student->courses()->attach($course->id, ['status' => 'approve']);
+        }
+
+        $response = $this->withSession(['locale' => 'ar'])->get(route('admin.courses.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('تحذير: يوجد حاليًا 3 طلاب مسجّلون.');
+        $response->assertSee('خفض السعة لن يزيل أي طالب');
+        $response->assertSee('لن يمكن الموافقة على تسجيل طالب جديد حتى ينخفض عدد المسجلين عن السعة الجديدة');
+        $this->assertSame(3, $course->approvedStudentCount());
+    }
+
     public function test_a_price_that_is_not_a_whole_number_of_dollars_is_refused(): void
     {
         $this->signInAsAdmin();
