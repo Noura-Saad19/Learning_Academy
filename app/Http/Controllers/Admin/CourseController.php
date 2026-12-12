@@ -35,6 +35,12 @@ class CourseController extends Controller
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
             'img' => 'required|image|mimes:jpg,jpeg,png',
+        ], [], [
+            'small_desc' => 'small description',
+            'desc' => 'description',
+            'category_id' => 'category',
+            'trainer_id' => 'trainer',
+            'img' => 'image',
         ]);
 
 
@@ -73,6 +79,12 @@ class CourseController extends Controller
             'trainer_id' => 'required|exists:trainers,id',
             'img' => 'nullable|image|mimes:jpg,jpeg,png',
 
+        ], [], [
+            'small_desc' => 'small description',
+            'desc' => 'description',
+            'category_id' => 'category',
+            'trainer_id' => 'trainer',
+            'img' => 'image',
         ]);
         $record = Course::findOrFail($request->id);
         $old_Name = $record->img;

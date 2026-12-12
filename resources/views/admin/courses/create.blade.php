@@ -4,53 +4,74 @@
         <h6>Courses / Add New</h6>
         <a class="btn btn-primary" href="{{route('admin.courses.index')}}">Back</a>
     </div>
-    @include('admin.inc.errors')
+
     <form method="post" action="{{route('admin.courses.store')}}" enctype="multipart/form-data">
         @csrf
+        <p class="form-note">All fields are required.</p>
 
-
-        <div class="form-group">
-            <div class="mb-3">
-                <label class="form-label">Name</label>
-                <input type="text" name="name" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Categories</label>
-                <select class="form-control" name="category_id">
-                    @foreach($cats as $cat)
-                        <option value="{{$cat->id}}">{{$cat->name}}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Trainers</label>
-                <select class="form-control" name="trainer_id">
-                    @foreach($trainers as $trainer)
-                        <option value="{{$trainer->id}}">{{$trainer->name}}</option>
-                    @endforeach
-                </select>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Price</label>
-                <input type="text" name="price" class="form-control">
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">Small Description</label>
-                <input type="text" name="small_desc" class="form-control">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Description</label>
-                <textarea name="desc" class="form-control" cols="30" rows="10"></textarea>
-            </div>
-            <div class="mb-3">
-                <label class="form-label">Image</label>
-                <input type="file" name="img" class="form-control-file">
-            </div>
-
-            <button type="submit" class="btn btn-primary">Submit</button>
+        <div class="mb-3">
+            <label class="form-label" for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                   value="{{old('name')}}" maxlength="50" aria-required="true" required
+                   aria-describedby="name-error">
+            <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
         </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="category_id">Category <span class="text-danger" aria-hidden="true">*</span></label>
+            <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
+                    aria-required="true" required aria-describedby="category_id-error">
+                @foreach($cats as $cat)
+                    <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
+                @endforeach
+            </select>
+            <div class="invalid-feedback" id="category_id-error">@error('category_id'){{$message}}@enderror</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="trainer_id">Trainer <span class="text-danger" aria-hidden="true">*</span></label>
+            <select name="trainer_id" id="trainer_id" class="form-select @error('trainer_id') is-invalid @enderror"
+                    aria-required="true" required aria-describedby="trainer_id-error">
+                @foreach($trainers as $trainer)
+                    <option value="{{$trainer->id}}" @if((string) old('trainer_id') === (string) $trainer->id) selected @endif>{{$trainer->name}}</option>
+                @endforeach
+            </select>
+            <div class="invalid-feedback" id="trainer_id-error">@error('trainer_id'){{$message}}@enderror</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="price">Price <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" name="price" id="price" class="form-control @error('price') is-invalid @enderror"
+                   value="{{old('price')}}" maxlength="20" aria-required="true" required
+                   aria-describedby="price-error">
+            <div class="invalid-feedback" id="price-error">@error('price'){{$message}}@enderror</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="small_desc">Small description <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="text" name="small_desc" id="small_desc" class="form-control @error('small_desc') is-invalid @enderror"
+                   value="{{old('small_desc')}}" maxlength="191" aria-required="true" required
+                   aria-describedby="small_desc-help small_desc-error">
+            <small class="form-text text-muted" id="small_desc-help">One line, shown on the course cards.</small>
+            <div class="invalid-feedback" id="small_desc-error">@error('small_desc'){{$message}}@enderror</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="desc">Description <span class="text-danger" aria-hidden="true">*</span></label>
+            <textarea name="desc" id="desc" class="form-control @error('desc') is-invalid @enderror"
+                      cols="30" rows="10" aria-required="true" required aria-describedby="desc-error">{{old('desc')}}</textarea>
+            <div class="invalid-feedback" id="desc-error">@error('desc'){{$message}}@enderror</div>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label" for="img">Image <span class="text-danger" aria-hidden="true">*</span></label>
+            <input type="file" name="img" id="img" class="form-control @error('img') is-invalid @enderror"
+                   accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-required="true" required
+                   aria-describedby="img-help img-error">
+            <small class="form-text text-muted" id="img-help">A JPG or PNG photo.</small>
+            <div class="invalid-feedback" id="img-error">@error('img'){{$message}}@enderror</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit</button>
     </form>
-
-
 @endsection
