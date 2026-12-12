@@ -50,6 +50,7 @@ return [
         'saved' => 'Your details have been saved.',
         'password_changed' => 'Your password has been changed.',
         'current_password_wrong' => 'That is not your current password.',
+        'session_signed_out' => 'Your password was changed, so this session was signed out. Log in with the new password.',
     ],
 
     'password' => [
