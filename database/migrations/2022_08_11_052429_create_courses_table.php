@@ -20,6 +20,7 @@ class CreateCoursesTable extends Migration
             $table->unsignedBigInteger('trainer_id');
             $table->foreign('trainer_id')->references('id')->on('trainers');
 
+            $table->string('name');
             $table->string('small_desc');
             $table->text('desc');
             $table->integer('price');
