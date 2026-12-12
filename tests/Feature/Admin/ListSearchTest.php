@@ -71,13 +71,17 @@ class ListSearchTest extends TestCase
         $this->assertStringNotContainsString('setTimeout', $script);
     }
 
-    public function test_search_buttons_are_icon_buttons_with_an_accessible_name(): void
+    public function test_the_search_button_shows_the_word_in_the_page_language(): void
     {
         $this->signInAsAdmin();
 
         $this->get(route('admin.courses.index'))
             ->assertOk()
-            ->assertSee('aria-label="Search"', false)
-            ->assertSee('title="Search"', false);
+            ->assertSee('<button class="btn btn-sm btn-primary btn-search" type="submit">Search</button>', false);
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('admin.courses.index'))
+            ->assertOk()
+            ->assertSee('btn-search" type="submit">بحث</button>', false);
     }
 }
