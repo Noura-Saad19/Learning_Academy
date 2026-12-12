@@ -1,6 +1,10 @@
 
 @extends('front.layout')
 
+@section('title', 'Contact us')
+
+@section('meta_description', 'Contact Learning Academy in Giza: our address, phone number and working hours, with a form to send us a message.')
+
 @section('styles')
 
     <style>

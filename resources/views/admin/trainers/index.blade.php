@@ -13,6 +13,15 @@
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
+    @if($trainers->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No trainers yet</strong>
+                Every course names the trainer who teaches it, so a trainer comes first.
+                <a href="{{route('admin.trainers.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <div class="table-responsive">
     <table class="table table-stack">
         <thead>
@@ -61,6 +70,7 @@
     </div>
     </div>
     </div>
+    @endif
 @endsection
 
 @push('scripts')

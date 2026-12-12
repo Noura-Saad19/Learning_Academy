@@ -1,6 +1,10 @@
 
 @extends('front.layout')
 
+@section('title', $course->name)
+
+@section('meta_description', $course->name.' with '.$course->Trainer->name.' at Learning Academy. '.\Illuminate\Support\Str::limit((string) $course->small_desc, 140))
+
 @section('styles')
     <style>
         /* the theme's own .form-contact .form-control border is as specific as

@@ -1,4 +1,9 @@
 @extends('front.layout')
+
+@section('title', 'My enrollments')
+
+@section('meta_description', 'The courses you have asked Learning Academy for, with the status of each request.')
+
 @section('content')
 
     @php

@@ -9,6 +9,15 @@
 
         </div>
           </div>
+    @if($courses->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No courses yet</strong>
+                This student has not asked for a course.
+                <a href="{{route('admin.students.addCourse',$student_id)}}">Assign one</a>.
+            </div>
+        </div>
+    @else
     <div class="table-responsive">
     <table class="table table-stack">
         <thead>
@@ -62,6 +71,7 @@
         </tbody>
     </table>
     </div>
+    @endif
 
     @if($removals->isNotEmpty())
         <h6 class="mt-4">Removed from courses</h6>

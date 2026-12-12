@@ -13,6 +13,15 @@
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
+    @if($courses->isEmpty())
+        <div class="panel">
+            <div class="empty-state">
+                <strong>No courses yet</strong>
+                Visitors only see the courses listed here.
+                <a href="{{route('admin.courses.create')}}">Add the first one</a>.
+            </div>
+        </div>
+    @else
     <div class="table-responsive">
     <table class="table table-stack">
         <thead>
@@ -89,6 +98,7 @@
     </div>
     </div>
     </div>
+    @endif
 @endsection
 
 @push('scripts')

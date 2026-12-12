@@ -1,6 +1,10 @@
 
 @extends('front.layout')
 
+@section('title', $Categories->name.' courses')
+
+@section('meta_description', 'Courses in '.$Categories->name.' at Learning Academy: what each one covers, who teaches it and its fee, with a form to request a place.')
+
 @section('styles')
     {{-- custom.js turns every select into a nice-select box, and this is the
          stylesheet that plugin needs to draw it as one closed box. --}}

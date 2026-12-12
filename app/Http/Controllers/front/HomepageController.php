@@ -26,7 +26,10 @@ class HomepageController extends Controller
             ->get();
         $data['courses_count']=Course::active()->count();
         $data['trainers_count']=Trainer::count();
-        $data['students_count']=Student::active()->count();
+        // Archived students are out of the working lists and leads that never
+        // confirmed their address have no account to sign in to, so neither is
+        // counted here.
+        $data['students_count']=Student::active()->whereNotNull('email_verified_at')->count();
 
         $data['testmonials']=Testmonial::select('name','spec','desc','img')->get();
 
