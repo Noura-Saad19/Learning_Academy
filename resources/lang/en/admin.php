@@ -111,6 +111,49 @@ return [
         'reject_confirm' => 'Reject this request? The student is emailed the decision.',
     ],
 
+    // The line that confirms one change, shown after the page comes back.
+    'flash' => [
+        'courses' => [
+            'created' => 'Course created.',
+            'updated' => 'Course updated.',
+            'deleted' => 'Course deleted.',
+            'archived' => ':name is archived. It is off the public site and no longer takes new requests; its history is still here.',
+            'unarchived' => ':name is back on the public site.',
+            // One line per count the plural rules pick, so the number and the
+            // noun agree: ":count student" and ":count students" never print.
+            'delete_blocked' => ':name has :count student enrolled or waiting for an answer, so the course cannot be deleted. '
+                .'Archive it instead: it leaves the public site and keeps its enrolment history.'
+                .'|:name has :count students enrolled or waiting for an answer, so the course cannot be deleted. '
+                .'Archive it instead: it leaves the public site and keeps its enrolment history.',
+        ],
+        'students' => [
+            'created' => 'Student added.',
+            'updated' => 'Student updated.',
+            'deleted' => 'Student deleted.',
+            'archived' => ':name is archived. They are out of the working lists and keep their history.',
+            'unarchived' => ':name is back in the working lists.',
+            'course_removed' => ':student was removed from :course. The removal is on record below.',
+            'delete_blocked' => ':name has :count course request on record, so the student cannot be deleted. '
+                .'Archive the student instead: they leave the working lists and keep their history.'
+                .'|:name has :count course requests on record, so the student cannot be deleted. '
+                .'Archive the student instead: they leave the working lists and keep their history.',
+        ],
+        'trainers' => [
+            'created' => 'Trainer created.',
+            'updated' => 'Trainer updated.',
+            'deleted' => 'Trainer deleted.',
+            'delete_blocked' => ':name still teaches :count course. Move it to another trainer first, then delete the trainer.'
+                .'|:name still teaches :count courses. Move them to another trainer first, then delete the trainer.',
+        ],
+        'cats' => [
+            'created' => 'Category created.',
+            'updated' => 'Category updated.',
+            'deleted' => 'Category deleted.',
+            'delete_blocked' => ':name still has :count course. Move it to another category first, then delete the category.'
+                .'|:name still has :count courses. Move them to another category first, then delete the category.',
+        ],
+    ],
+
     // The four lists, and the forms behind them.
     'cats' => [
         'title' => 'Categories',
