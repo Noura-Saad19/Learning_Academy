@@ -5,6 +5,7 @@
 @endpush
 
 @section('content')
+@php view()->share('inlineErrors', ['username','email','current_password','password']); @endphp
 
     @php
         $displayName = $admin->username ?: 'Admin';
@@ -65,7 +66,7 @@
                                    autocomplete="name" aria-required="true"
                                    @error('username') aria-invalid="true" @enderror required>
                             @error('username')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('username')) }}</div>
                             @enderror
                             <p class="form-hint">The name the sidebar and the top bar show.</p>
                         </div>
@@ -77,7 +78,7 @@
                                    autocomplete="email" aria-required="true"
                                    @error('email') aria-invalid="true" @enderror required>
                             @error('email')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('email')) }}</div>
                             @enderror
                             <p class="form-hint">The address you sign in with.</p>
                         </div>
@@ -110,7 +111,7 @@
                                 @include('admin.profile.partials.password-toggle', ['target' => 'current_password'])
                             </div>
                             @error('current_password')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('current_password')) }}</div>
                             @enderror
                         </div>
 
@@ -124,7 +125,7 @@
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password'])
                             </div>
                             @error('password')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('password')) }}</div>
                             @enderror
                             <p class="form-hint" id="password-help">
                                 At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.
