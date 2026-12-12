@@ -9,7 +9,6 @@ use App\Mail\StudentResetPassword;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
-use App\Rules\NotABreachedPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
@@ -82,7 +81,7 @@ class PasswordResetController extends Controller
     {
         $student = $this->studentForLink($id, $hash);
 
-        // Same rules as registration, so a reset cannot be used to get a
+        // The same policy as registration, so a reset cannot be used to get a
         // weaker password than the form would have accepted.
         //
         // This stays a check in the controller rather than a form request: the
@@ -90,11 +89,11 @@ class PasswordResetController extends Controller
         // the account answers 403 instead of showing password errors.
         $data = $request->validate([
             'password' => [
+                'bail',
                 'required',
                 'string',
                 'confirmed',
-                Password::min(8)->mixedCase()->numbers()->symbols(),
-                new NotABreachedPassword(),
+                Password::defaults(),
             ],
         ]);
 

@@ -119,7 +119,7 @@
                             <label class="form-label" for="password">{{ __('admin.profile.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control @error('password') is-invalid @enderror" id="password"
-                                       name="password" placeholder="{{ __('placeholders.pw_min8') }}" type="password" minlength="8" autocomplete="new-password"
+                                       name="password" placeholder="{{ __('placeholders.pw_min12') }}" type="password" minlength="12" autocomplete="new-password"
                                        aria-required="true" aria-describedby="password-help"
                                        @error('password') aria-invalid="true" @enderror required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password'])
@@ -136,7 +136,7 @@
                             <label class="form-label" for="password_confirmation">{{ __('admin.profile.confirm_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('placeholders.pw_again') }}"
-                                       type="password" minlength="8" autocomplete="new-password" aria-required="true" required>
+                                       type="password" minlength="12" autocomplete="new-password" aria-required="true" required>
                                 @include('admin.profile.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>
                         </div>

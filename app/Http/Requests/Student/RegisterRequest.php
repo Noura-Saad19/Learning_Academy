@@ -2,17 +2,18 @@
 
 namespace App\Http\Requests\Student;
 
-use App\Rules\NotABreachedPassword;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 /**
  * The student registration form.
  *
- * A new password has to hold up to guessing: at least eight characters with an
- * upper and a lower case letter, a number and a symbol, and it must not be one
- * that has already turned up in a data breach. Signing in is deliberately left
- * alone, so accounts that were made before these rules can still log in with
- * the password they already have.
+ * A new password is checked against the one policy the application declares in
+ * AppServiceProvider::boot(), through Password::defaults(): the length, the
+ * character classes, the breach check and the byte cap. No form writes those
+ * rules out by hand, so this one cannot drift from the reset form or from the
+ * profile forms. Signing in is deliberately left alone, so accounts made
+ * before the policy can still log in with the password they already have.
  */
 class RegisterRequest extends FormRequest
 {
@@ -34,18 +35,7 @@ class RegisterRequest extends FormRequest
                 'required',
                 'string',
                 'confirmed',
-                'min:8',
-                // The four shape rules, spelled out instead of left to the
-                // framework's Password rule: that rule writes its own messages
-                // in English, whatever language the page is in. The sentence a
-                // visitor sees comes from validation.custom.password.regex.
-                'regex:/\p{Ll}/u',
-                'regex:/\p{Lu}/u',
-                'regex:/\p{N}/u',
-                'regex:/[\p{Z}\p{S}\p{P}]/u',
-                // Last, so a password that fails a local rule never costs a
-                // round trip to the breach service.
-                new NotABreachedPassword(),
+                Password::defaults(),
             ],
         ];
     }

@@ -38,7 +38,7 @@ return [
         'name' => 'Name',
         'email' => 'Email address',
         'password' => 'Password',
-        'password_help' => 'At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+        'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'confirm' => 'Confirm password',
         'confirm_help' => 'Type the same password again.',
         'submit' => 'Create account',
@@ -51,7 +51,7 @@ return [
      * read by the script on the page as well as shown as help text.
      */
     'password_rules' => [
-        'length' => 'at least 8 characters',
+        'length' => 'at least 12 characters',
         'uppercase' => 'an uppercase letter',
         'lowercase' => 'a lowercase letter',
         'number' => 'a number',
@@ -125,7 +125,7 @@ return [
         'current_password' => 'Current password',
         'new_password' => 'New password',
         'confirm_password' => 'Confirm new password',
-        'password_help' => 'At least 8 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
+        'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'update_password' => 'Change password',
     ],
 
@@ -146,7 +146,7 @@ return [
         'all_fields' => 'All fields are required.',
         'new_password' => 'New password',
         'type_again' => 'Type it again',
-        'password_help' => 'At least eight characters, with an upper and a lower case letter, a number and a symbol.',
+        'password_help' => 'At least twelve characters, with an upper and a lower case letter, a number and a symbol.',
         'save' => 'Save the new password',
         'back_to_login' => 'Back to login',
     ],

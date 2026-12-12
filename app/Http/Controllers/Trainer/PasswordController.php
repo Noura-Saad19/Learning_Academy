@@ -8,12 +8,12 @@ use App\Http\Requests\Trainer\ResetLinkRequest;
 use App\Models\Trainer;
 use App\Notifications\TrainerResetPassword;
 use App\Support\LocalTrainerDemo;
-use App\Support\TrainerPassword;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rules\Password as PasswordRule;
 use Throwable;
 
 class PasswordController extends Controller
@@ -78,7 +78,14 @@ class PasswordController extends Controller
         // The reset session is read first and the field after it, so a form
         // that arrives without a session is sent to ask for a new link rather
         // than shown a password error. That order keeps the check here.
-        $data = $request->validate(['password' => TrainerPassword::rules()]);
+        $data = $request->validate(['password' => [
+            'bail',
+            'required',
+            'string',
+            'confirmed',
+            // The rule class, not the broker facade this controller also uses.
+            PasswordRule::defaults(),
+        ]]);
         $broker = Password::broker('trainers');
 
         $changed = DB::transaction(function () use ($reset, $data, $broker) {
