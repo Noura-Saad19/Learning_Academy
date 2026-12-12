@@ -102,6 +102,31 @@ class MessageController extends Controller
         }
 
 
+        // One row per student per course. Asking twice used to insert a second
+        // pending row, which counted twice on the dashboard and listed the same
+        // course twice on the student's own page.
+        $status = DB::table('course_student')
+            ->where('student_id', $student_id)
+            ->where('course_id', $data['course_id'])
+            ->value('status');
+
+        if ($status !== null) {
+            $message = $this->alreadyAsked($status, Course::find($data['course_id']));
+
+            // The enrol form answers without a reload, so the refusal has to
+            // come back as the field errors the script already knows how to
+            // show, not as a redirect it cannot read.
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => $message,
+                    'errors' => ['enrollment' => [$message]],
+                ], 422);
+            }
+
+            return back()->withErrors(['enrollment' => $message]);
+        }
+
         DB::table('course_student')->insert([
             'course_id' => $data['course_id'],
             'student_id' => $student_id,
@@ -127,5 +152,23 @@ class MessageController extends Controller
         }
 
         return back();
+    }
+
+    /**
+     * What to tell a visitor who already has a row for this course.
+     */
+    private function alreadyAsked($status, $course)
+    {
+        $name = $course === null ? 'this course' : $course->name;
+
+        if ($status === 'approve') {
+            return 'You are already enrolled in '.$name.'.';
+        }
+
+        if ($status === 'reject') {
+            return 'Your earlier request for '.$name.' was not approved. Please contact the academy if you would like to ask again.';
+        }
+
+        return 'You already asked for '.$name.'. We will email you as soon as there is an answer.';
     }
 }
