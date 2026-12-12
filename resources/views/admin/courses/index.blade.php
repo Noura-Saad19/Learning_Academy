@@ -31,6 +31,7 @@
             <th scope="col">Name</th>
             <th scope="col">Language</th>
             <th scope="col">Price</th>
+            <th scope="col">Status</th>
 
             <th scope="col">Actions</th>
         </tr>
@@ -44,18 +45,36 @@
                 </td>
                 <td data-label="Name">
                     {{-- the course page as a visitor sees it, in its own tab so the
-                         list stays where it was --}}
-                    <a href="{{route('front.show', [$course->category_id, $course->id])}}"
-                       target="_blank" rel="noopener">{{$course->name}}</a>
+                         list stays where it was. An archived course has no public
+                         page, so its name is plain text here. --}}
+                    @if($course->archived_at)
+                        {{$course->name}}
+                    @else
+                        <a href="{{route('front.show', [$course->category_id, $course->id])}}"
+                           target="_blank" rel="noopener">{{$course->name}}</a>
+                    @endif
                 </td>
 
                 <td data-label="Language">{{$course->languageLabel()}}</td>
                 <td data-label="Price">{{$course->formatted_price}}</td>
                 <td data-label="Actions" class="actions-cell">
                     <div class="action-group">
+                    @if($course->archived_at)
+                        {{-- archived is not deleted: the course is still here, off the site --}}
+                        <span class="badge bg-secondary">Archived</span>
+                        <form method="POST" action="{{route('admin.courses.unarchive',$course->id)}}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="btn btn-sm btn-success">Unarchive</button>
+                        </form>
+                    @else
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">View</a>
+                    <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-warning">Archive</button>
+                    </form>
+                    @endif
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">Edit</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline"
                           data-confirm="Delete the course &quot;{{ $course->name }}&quot;? This cannot be undone.">
