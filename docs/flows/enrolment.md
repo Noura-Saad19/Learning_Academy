@@ -9,14 +9,15 @@ The current state is `course_student.status`. A unique index allows one row per 
 | Verified student withdraws their pending request | The pivot row is deleted. There is no `cancelled` state. |
 | Assigned trainer answers a pending request | `pending` becomes `approve` or `reject`. The trainer cannot reverse an answer. |
 | Admin approves or rejects an existing row | The status changes to `approve` or `reject`; the admin can reverse a prior decision. Repeating the current status leaves it unchanged. |
-| Admin adds a course directly | With no prior row, inserts an `approve` row without mail. With an existing row, uses the shared decision service: a changed status sends the approval email, while a row already approved stays unchanged. |
+| An approval would go past the course capacity | Nothing is recorded and no email goes out. The request stays `pending` and the answer says the course is full. A course with no capacity set has no limit. |
+| Admin adds a course directly | With no prior row, inserts an `approve` row without mail. With an existing row, uses the shared decision service: a changed status sends the approval email, while a row already approved stays unchanged. Both paths respect the capacity. |
 | Admin removes an enrolment | Deletes the pivot row and logs its previous state. See [removal history](deletion.md#enrolment-removal). |
 
 ## Where the request goes
 
 - [`front/MessageController::enroll`](../../app/Http/Controllers/front/MessageController.php) checks the form token and honeypot before validating the submission. A new student without a name uses the email's local part. The course must exist and be active; public requests for an archived student address are refused. No student login is required to submit the form. The admin Add Course form also excludes archived courses, and its handler rejects a direct submission for one.
 - [`Admin/EnrollmentRequestController`](../../app/Http/Controllers/Admin/EnrollmentRequestController.php) defaults to the `pending` queue, oldest request first. It can show `approve`, `reject` or `all`; non-pending views sort by request creation date descending, not decision date. The admin queue keeps archived-course and archived-student requests on record and marks them. The trainer queue shows pending requests for that trainer's courses only.
-- [`DecideEnrollment`](../../app/Services/DecideEnrollment.php) locks the course and pivot row in a transaction, checks the state, saves the decision, and only then sends mail. Unchanged decisions produce no second email.
+- [`DecideEnrollment`](../../app/Services/DecideEnrollment.php) locks the course and pivot row in a transaction, checks the state and the course capacity, saves the decision, and only then sends mail. Unchanged decisions produce no second email. The capacity is counted inside that transaction, after the course row is locked, so two approvals for the last place cannot both be recorded: the second waits for the lock, sees the seat taken and is refused. Only an `approve` row takes a place; a request that is waiting or was rejected takes none.
 
 ## Email
 

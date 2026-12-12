@@ -316,7 +316,9 @@ class StudentController extends Controller
             // used to approve a pending or rejected request in silence.
             $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
 
-            if ($result === DecideEnrollment::UNCHANGED) {
+            if ($result === DecideEnrollment::FULL) {
+                $status = __('messages.enrollments.course_full', ['course' => $course->name]);
+            } elseif ($result === DecideEnrollment::UNCHANGED) {
                 $status = 'The student already has this course, so nothing changed.';
             } elseif ($result === DecideEnrollment::DELIVERY_FAILED) {
                 $status = 'Course approved, but the confirmation email could not be sent.';
@@ -324,15 +326,13 @@ class StudentController extends Controller
                 $status = 'Course approved and the student has been emailed.';
             }
         } else {
-            DB::table('course_student')->insert([
-                'student_id' => $id,
-                'course_id' => $course_id,
-                'status' => 'approve',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ]);
+            // Adding the course by hand fills the same place an approval fills,
+            // so it takes the same lock and the same check.
+            $assigned = $decisions->assign((int) $course_id, (int) $id);
 
-            $status = 'Course assigned. The student now has it.';
+            $status = $assigned
+                ? 'Course assigned. The student now has it.'
+                : __('messages.enrollments.course_full', ['course' => $course->name]);
         }
 
         return redirect(route('admin.students.showCourses', $id))->with('status', $status);
@@ -352,6 +352,16 @@ class StudentController extends Controller
         }
 
         $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
+
+        // A course that is already full keeps the request waiting instead of
+        // putting a student on a roster that has no room for them.
+        if ($result === DecideEnrollment::FULL) {
+            $course = Course::find((int) $courseId);
+
+            return back()->with('status', __('messages.enrollments.course_full', [
+                'course' => $course === null ? __('messages.front.this_course') : $course->name,
+            ]));
+        }
 
         if ($result === DecideEnrollment::DELIVERY_FAILED) {
             return back()->with('error', 'The decision was saved, but the confirmation email could not be sent.');

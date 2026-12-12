@@ -17,6 +17,12 @@ class DecideEnrollment
     public const SENT = 'sent';
     public const DELIVERY_FAILED = 'delivery_failed';
 
+    /**
+     * The course has no place left, so the decision was not recorded and
+     * nothing was mailed. The request keeps its place in the queue.
+     */
+    public const FULL = 'full';
+
     public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
@@ -48,11 +54,24 @@ class DecideEnrollment
                 return null;
             }
 
+            // A place is taken when a student enters the roster, so only an
+            // approval can go past the capacity, and the course row locked
+            // above is what keeps two approvals for the last place apart: the
+            // count below and the update after it are one step nobody else can
+            // slip into.
+            if ($status === 'approve' && ! $course->hasRoomForAnotherStudent()) {
+                return self::FULL;
+            }
+
             $student = Student::findOrFail($enrollment->student_id);
             $enrollments->update(['status' => $status, 'updated_at' => now()]);
 
             return [$student, $course];
         }, 3);
+
+        if ($details === self::FULL) {
+            return self::FULL;
+        }
 
         if (! $details) {
             return self::UNCHANGED;
@@ -71,5 +90,32 @@ class DecideEnrollment
         }
 
         return self::SENT;
+    }
+
+    /**
+     * Put a student on a course's roster when there is no request to answer:
+     * the admin's "add a course" form. It fills the same place an approval
+     * fills, so it takes the same lock and makes the same check, or an admin
+     * could quietly take the place a trainer was told was gone.
+     */
+    public function assign(int $courseId, int $studentId): bool
+    {
+        return DB::transaction(function () use ($courseId, $studentId) {
+            $course = Course::whereKey($courseId)->lockForUpdate()->firstOrFail();
+
+            if (! $course->hasRoomForAnotherStudent()) {
+                return false;
+            }
+
+            DB::table('course_student')->insert([
+                'course_id' => $course->id,
+                'student_id' => $studentId,
+                'status' => 'approve',
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
+
+            return true;
+        }, 3);
     }
 }
