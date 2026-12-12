@@ -161,14 +161,15 @@ class TrainerWorkspaceTest extends TestCase
             ->assertSessionHasErrors(['id', 'email', 'password']);
         $this->patch('/trainer/profile', $details + ['photo' => UploadedFile::fake()->create('fake.jpg', 20, 'text/plain')])
             ->assertSessionHasErrors('photo');
-        $this->assertSame('1.png', $trainer->fresh()->img);
-        Storage::disk('uploads')->put('trainers/1.png', 'legacy shared asset');
+        $photoBefore = $trainer->img;
+        $this->assertSame($photoBefore, $trainer->fresh()->img);
+        Storage::disk('uploads')->put('trainers/'.$photoBefore, 'legacy shared asset');
         $this->patch('/trainer/profile', $details + ['photo' => UploadedFile::fake()->image('portrait.png', 40, 30)])
             ->assertRedirect('/trainer/profile');
         $photo = $trainer->fresh()->img;
         $this->assertMatchesRegularExpression('/^trainer-'.$trainer->id.'-[a-f0-9-]{36}\.jpg$/', $photo);
         $this->assertSame(IMAGETYPE_JPEG, getimagesizefromstring(Storage::disk('uploads')->get('trainers/'.$photo))[2]);
-        Storage::disk('uploads')->assertExists('trainers/1.png');
+        Storage::disk('uploads')->assertExists('trainers/'.$photoBefore);
         $this->assertSame('Updated trainer', $trainer->fresh()->name);
         $this->assertSame($foreign->name, $foreign->fresh()->name);
         $this->assertTrue(Hash::check(self::ORIGINAL, $trainer->fresh()->password));

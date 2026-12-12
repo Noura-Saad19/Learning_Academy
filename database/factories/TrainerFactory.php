@@ -25,7 +25,9 @@ class TrainerFactory extends Factory
             'name' => $this->faker->name,
             'phone' => $this->faker->numerify('01#########'),
             'speciality' => $this->faker->words(2, true),
-            'img' => '1.png',
+            // a name no tracked file carries: a test that deletes a trainer must
+            // never remove one of the photos the project ships
+            'img' => 'test-trainer.png',
         ];
     }
 }
