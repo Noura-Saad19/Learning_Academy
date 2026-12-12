@@ -2,12 +2,16 @@
 
 namespace App\Http\Requests\Trainer;
 
-use App\Support\TrainerPassword;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
 /**
- * A new password for the signed-in trainer, with the strength the reset form
- * asks for, and only for someone who can prove they are already signed in.
+ * A new password for the signed-in trainer, checked against the one policy in
+ * AppServiceProvider::boot(), and only for someone who can prove they are
+ * already signed in.
+ *
+ * The 72-byte cap this form has always had is part of that policy now, so it
+ * guards every password on the site, not just this one.
  */
 class ChangePasswordRequest extends FormRequest
 {
@@ -23,7 +27,14 @@ class ChangePasswordRequest extends FormRequest
     {
         return [
             'current_password' => 'required|string|max:72',
-            'password' => array_merge(TrainerPassword::rules(), ['different:current_password']),
+            'password' => [
+                'bail',
+                'required',
+                'string',
+                'confirmed',
+                Password::defaults(),
+                'different:current_password',
+            ],
         ];
     }
 }

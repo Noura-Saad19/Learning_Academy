@@ -2,7 +2,6 @@
 
 return [
     'pw_min12' => 'At least 12 characters',
-    'pw_min8' => 'At least 8 characters',
     'new_password' => 'Choose a new password',
     'course_small_desc' => 'One line about the course, e.g. Build a complete web app in six weeks',
     'contact_message' => 'Tell us how we can help, for example which course you are interested in.',

@@ -121,7 +121,7 @@ class DemoTrainerSeederTest extends TestCase
         $token = Password::broker('trainers')->createToken($demo);
         $this->get('/trainer/reset-password/'.$token.'?email='.$demo->email)->assertRedirect('/trainer/reset-password');
         $this->post('/trainer/reset-password', [
-            'password' => 'unexpected-password-update', 'password_confirmation' => 'unexpected-password-update', '_token' => session()->token(),
+            'password' => 'Unexpected-Password-Update1', 'password_confirmation' => 'Unexpected-Password-Update1', '_token' => session()->token(),
         ])->assertSessionHasErrors('email');
         $this->assertSame($demo->password, $demo->fresh()->password);
     }
