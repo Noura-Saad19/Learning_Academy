@@ -45,6 +45,7 @@ class PublicFormGuardTest extends TestCase
         $course = Course::factory()->create();
 
         $response = $this->post(route('front.message.enroll'), [
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ]);
@@ -59,6 +60,7 @@ class PublicFormGuardTest extends TestCase
         $course = Course::factory()->create();
 
         $this->post(route('front.message.enroll'), [
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
             'form_token' => $this->enrolFormToken(0),
@@ -72,6 +74,7 @@ class PublicFormGuardTest extends TestCase
         $course = Course::factory()->create();
 
         $this->post(route('front.message.enroll'), [
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
             'form_token' => $this->enrolFormToken(60 * 60 * 25),
@@ -86,6 +89,7 @@ class PublicFormGuardTest extends TestCase
         $course = Course::factory()->create();
 
         $response = $this->postJson(route('front.message.enroll'), [
+            'name' => 'Mona Ibrahim',
             'email' => 'bot@example.com',
             'course_id' => $course->id,
             'website' => 'https://spam.example',
@@ -122,6 +126,7 @@ class PublicFormGuardTest extends TestCase
         $course = Course::factory()->create();
 
         $response = $this->postJson(route('front.message.enroll'), [
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
             'form_token' => $this->enrolFormToken(),
@@ -148,6 +153,7 @@ class PublicFormGuardTest extends TestCase
 
         $response = $this->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('front.message.enroll'), [
+                'name' => 'Mona Ibrahim',
                 'email' => 'mona@example.com',
                 'course_id' => $course->id,
                 'form_token' => $this->enrolFormToken(),
@@ -165,6 +171,7 @@ class PublicFormGuardTest extends TestCase
 
         for ($visitor = 0; $visitor < 10; $visitor++) {
             $this->postJson(route('front.message.enroll'), [
+                'name' => 'Visitor',
                 'email' => 'visitor'.$visitor.'@example.com',
                 'course_id' => $course->id,
                 'form_token' => $this->enrolFormToken(),
@@ -172,6 +179,7 @@ class PublicFormGuardTest extends TestCase
         }
 
         $response = $this->postJson(route('front.message.enroll'), [
+            'name' => 'Visitor',
             'email' => 'visitor-eleven@example.com',
             'course_id' => $course->id,
             'form_token' => $this->enrolFormToken(),
