@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Trainer\ForgotPasswordRequest;
+use App\Http\Requests\Trainer\ResetLinkRequest;
 use App\Models\Trainer;
 use App\Notifications\TrainerResetPassword;
 use App\Support\LocalTrainerDemo;
@@ -21,9 +23,9 @@ class PasswordController extends Controller
         return view('trainer.forgot-password');
     }
 
-    public function sendLink(Request $request)
+    public function sendLink(ForgotPasswordRequest $request)
     {
-        $email = Str::lower($request->validate(['email' => 'required|string|email|max:191'])['email']);
+        $email = Str::lower($request->validated()['email']);
         $broker = Password::broker('trainers');
 
         // Serialize token creation with use and password changes. Send only
@@ -48,9 +50,9 @@ class PasswordController extends Controller
             ->with('status', 'If that trainer address is registered, a password link will be sent.');
     }
 
-    public function showReset(Request $request, string $token)
+    public function showReset(ResetLinkRequest $request, string $token)
     {
-        $data = $request->validate(['email' => 'required|string|email|max:191']);
+        $data = $request->validated();
         $request->session()->put('trainer.password_reset', ['email' => Str::lower($data['email']), 'token' => $token]);
 
         // The page itself has a clean URL and never embeds the token or address.
@@ -73,6 +75,9 @@ class PasswordController extends Controller
             return redirect()->route('trainer.password.request');
         }
 
+        // The reset session is read first and the field after it, so a form
+        // that arrives without a session is sent to ask for a new link rather
+        // than shown a password error. That order keeps the check here.
         $data = $request->validate(['password' => TrainerPassword::rules()]);
         $broker = Password::broker('trainers');
 

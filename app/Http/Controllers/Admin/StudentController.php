@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AssignCourseRequest;
+use App\Http\Requests\Admin\StudentRequest;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
@@ -13,7 +15,6 @@ use App\Services\DecideEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class StudentController extends Controller
 {
@@ -85,15 +86,11 @@ class StudentController extends Controller
         return view('admin.students.create');
     }
 
-    public function store(Request $request)
+    public function store(StudentRequest $request)
     {
         $this->authorize('create', Student::class);
 
-        $data = $request->validate([
-            'name' => 'nullable|string|max:50',
-            'email' => 'required|string|email|max:50|unique:students',
-            'speciality' => 'nullable|string|max:20',
-        ]);
+        $data = $request->validated();
 
         // The name field is optional and students.name is NOT NULL, so a blank
         // one falls back to the part of the email before the @: the same rule
@@ -118,18 +115,9 @@ class StudentController extends Controller
 
     }
 
-    public function update(Request $request)
+    public function update(StudentRequest $request)
     {
-
-        $data = $request->validate([
-            'name' => 'nullable|string|max:50',
-            'email' => [
-                'required', 'string', 'email', 'max:50',
-                Rule::unique('students')->ignore($request->id),
-            ],
-            'speciality' => 'nullable|string|max:20',
-
-        ]);
+        $data = $request->validated();
 
         $student = Student::findOrFail($request->id);
         $this->authorize('update', $student);
@@ -297,13 +285,11 @@ class StudentController extends Controller
         return view('admin.students.addCourse')->with($data);
     }
 
-    public function storeCourse($id, Request $request, DecideEnrollment $decisions)
+    public function storeCourse($id, AssignCourseRequest $request, DecideEnrollment $decisions)
     {
         $this->authorize('assignCourses', Student::class);
 
-        $data = $request->validate([
-            'course_id' => 'required|exists:courses,id'
-        ]);
+        $data = $request->validated();
 
         $course_id = $data['course_id'];
 

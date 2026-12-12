@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CourseRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
@@ -14,7 +15,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
@@ -78,11 +78,15 @@ class CourseController extends Controller
         return view('admin.courses.create')->with($data);
     }
 
-    public function store(Request $request)
+    public function store(CourseRequest $request)
     {
         $this->authorize('create', Course::class);
 
-        $data = $this->validated($request);
+        $data = $request->validated();
+
+        // Stored as the number the column holds, not as the string that came
+        // off the form.
+        $data['price'] = (int) $data['price'];
 
         $photo = null;
 
@@ -116,9 +120,13 @@ class CourseController extends Controller
 
     }
 
-    public function update(Request $request)
+    public function update(CourseRequest $request)
     {
-        $data = $this->validated($request, true);
+        $data = $request->validated();
+
+        // Stored as the number the column holds, not as the string that came
+        // off the form.
+        $data['price'] = (int) $data['price'];
 
         $course = Course::findOrFail($request->id);
         $this->authorize('update', $course);
@@ -176,42 +184,6 @@ class CourseController extends Controller
         PhotoUpload::delete($course->img, 'Courses');
 
         return back()->with('status', 'Course deleted.');
-    }
-
-    /**
-     * The rules and messages both the create and the edit form use, so the two
-     * can never drift apart.
-     *
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, bool $editing = false): array
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
-            'small_desc' => 'required|string|max:191',
-            'desc' => 'required|string',
-            'category_id' => 'required|exists:categories,id',
-            'trainer_id' => 'required|exists:trainers,id',
-            'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
-            'img' => ($editing ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
-        ], [
-            'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
-            'price.min' => 'The price cannot be negative.',
-            'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
-        ], [
-            'small_desc' => 'small description',
-            'desc' => 'description',
-            'category_id' => 'category',
-            'trainer_id' => 'trainer',
-            'img' => 'image',
-        ]);
-
-        // Stored as the number the column holds, not as the string that came
-        // off the form.
-        $data['price'] = (int) $data['price'];
-
-        return $data;
     }
 
     /**

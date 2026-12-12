@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Front\ContactRequest;
+use App\Http\Requests\Front\NewsletterRequest;
 use App\Mail\EnrollmentSubmitted;
 use App\Support\FormFillTime;
 use App\Mail\NewEnrollmentRequest;
@@ -24,12 +26,9 @@ class MessageController extends Controller
      */
     private const HONEYPOT_FIELD = 'website';
 
-    public function newsletter(Request $request)
+    public function newsletter(NewsletterRequest $request)
     {
-
-        $data = $request->validate([
-            'email' => 'required|email|max:191'
-        ]);
+        $data = $request->validated();
 
         // One row per address. The same address typed with a capital letter is
         // the same subscriber, so it is stored in lower case, and the unique
@@ -58,15 +57,9 @@ class MessageController extends Controller
         return back()->with('status', $message);
     }
 
-    public function contact(Request $request)
+    public function contact(ContactRequest $request)
     {
-
-        $data = $request->validate([
-            'name' => 'required|string|max:191',
-            'email' => 'required|email|max:191',
-            'subject' => 'nullable|string|max:191',
-            'message' => 'required|string|max:10000',
-        ]);
+        $data = $request->validated();
 
         Message::create($data);
 
@@ -100,6 +93,10 @@ class MessageController extends Controller
             return $this->enrolled($request, true);
         }
 
+        // The field checks stay in the controller on purpose: the sealed
+        // timestamp and the honeypot above are answered before the fields are
+        // looked at, so a script gets the form's own refusal rather than a list
+        // of validation errors.
         $data = $request->validate([
             'name' => 'required|string|max:191',
             'email' => 'required|email|max:191',

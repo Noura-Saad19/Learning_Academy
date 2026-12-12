@@ -4,8 +4,9 @@ namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\TrainerAuth;
+use App\Http\Requests\Trainer\ChangePasswordRequest;
+use App\Http\Requests\Trainer\UpdateProfileRequest;
 use App\Models\Trainer;
-use App\Support\TrainerPassword;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -27,19 +28,9 @@ class ProfileController extends Controller
         return view('trainer.profile', ['trainer' => $trainer]);
     }
 
-    public function update(Request $request)
+    public function update(UpdateProfileRequest $request)
     {
-        $data = $request->validate([
-            'id' => 'prohibited',
-            'trainer_id' => 'prohibited',
-            'email' => 'prohibited',
-            'password' => 'prohibited',
-            'remember_token' => 'prohibited',
-            'name' => 'required|string|max:50',
-            'phone' => ['nullable', 'string', 'max:20', 'regex:/\A[0-9+(). \-]+\z/'],
-            'speciality' => 'required|string|max:50',
-            'photo' => 'nullable|file|image|mimes:jpeg,png|max:2048|dimensions:max_width=2048,max_height=2048',
-        ]);
+        $data = $request->validated();
 
         $trainer = $request->user('trainer');
         $this->authorize('update', $trainer);
@@ -75,12 +66,9 @@ class ProfileController extends Controller
         return redirect()->route('trainer.profile.edit')->with('status', 'Your trainer profile has been saved.');
     }
 
-    public function changePassword(Request $request)
+    public function changePassword(ChangePasswordRequest $request)
     {
-        $data = $request->validate([
-            'current_password' => 'required|string|max:72',
-            'password' => array_merge(TrainerPassword::rules(), ['different:current_password']),
-        ]);
+        $data = $request->validated();
 
         $this->authorize('updatePassword', $request->user('trainer'));
 
