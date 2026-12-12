@@ -56,7 +56,10 @@
 
                         @include('front.inc.errors')
 
-                        <form class="form-contact pt-5 contact_form" action="{{route('front.message.enroll')}}" method="post" id="contactForm" novalidate="novalidate">
+                        {{-- posted without leaving the page (public/front/js/form-ajax.js) --}}
+                        <form class="form-contact pt-5 contact_form" action="{{route('front.message.enroll')}}" method="post" id="contactForm" novalidate="novalidate"
+                              data-ajax-form data-ajax-notice="enroll-notice" data-ajax-reset
+                              data-msg-failed="The request didn&#39;t go through. Try again.">
                             @csrf
                             <div class="row">
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
@@ -80,6 +83,7 @@
                                 <button type="submit" class="button button-contactForm btn_1">Enroll</button>
                             </div>
                         </form>
+                        <p id="enroll-notice" class="mb-0" role="status" aria-live="polite"></p>
                     </div>
                 </div>
             </div>
