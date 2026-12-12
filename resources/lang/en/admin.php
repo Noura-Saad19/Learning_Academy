@@ -152,6 +152,8 @@ return [
             'delete_blocked' => ':name still has :count course. Move it to another category first, then delete the category.'
                 .'|:name still has :count courses. Move them to another category first, then delete the category.',
         ],
+    ],
+
     // The line that confirms one decision, shown after the page comes back.
     'decisions' => [
         'approved' => 'Request approved and the student has been emailed.',
