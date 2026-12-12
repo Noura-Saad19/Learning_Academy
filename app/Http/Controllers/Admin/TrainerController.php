@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\TrainerRequest;
 use App\Models\Trainer;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
@@ -49,16 +50,11 @@ class TrainerController extends Controller
         return view('admin.trainers.create');
     }
 
-    public function store(Request $request)
+    public function store(TrainerRequest $request)
     {
         $this->authorize('create', Trainer::class);
 
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'phone' => 'nullable|string|max:20',
-            'speciality' => 'required|string|max:50',
-            'img' => 'required|image|mimes:jpg,jpeg,png',
-        ]);
+        $data = $request->validated();
 
         $photo = null;
 
@@ -86,15 +82,9 @@ class TrainerController extends Controller
         return view('admin.trainers.edit')->with($data);
     }
 
-    public function update(Request $request)
+    public function update(TrainerRequest $request)
     {
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'phone' => 'nullable|string|max:20',
-            'speciality' => 'required|string|max:50',
-            'img' => 'nullable|image|mimes:jpg,jpeg,png',
-
-        ]);
+        $data = $request->validated();
 
         $record = Trainer::findOrFail($request->id);
         $this->authorize('update', $record);

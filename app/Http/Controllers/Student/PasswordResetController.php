@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
+use App\Http\Requests\Student\ForgotPasswordRequest;
 use App\Mail\StudentResetPassword;
 use App\Models\Category;
 use App\Models\Setting;
@@ -39,11 +40,9 @@ class PasswordResetController extends Controller
         return view('student.auth.forgot-password')->with($this->siteData());
     }
 
-    public function sendLink(Request $request)
+    public function sendLink(ForgotPasswordRequest $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email|max:191',
-        ]);
+        $data = $request->validated();
 
         $student = Student::where('email', $data['email'])->first();
 
@@ -85,6 +84,10 @@ class PasswordResetController extends Controller
 
         // Same rules as registration, so a reset cannot be used to get a
         // weaker password than the form would have accepted.
+        //
+        // This stays a check in the controller rather than a form request: the
+        // link is read before the field is, so a link that does not belong to
+        // the account answers 403 instead of showing password errors.
         $data = $request->validate([
             'password' => [
                 'required',

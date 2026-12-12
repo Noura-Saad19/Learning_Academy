@@ -50,6 +50,9 @@ class ReviewController extends Controller
 
         $this->ensureApprovedEnrolment($student->id, $course->id);
 
+        // The enrolment check runs before the fields are looked at, and a
+        // student who may not review this course is told so rather than shown
+        // a list of validation errors, so the check stays here.
         $data = $request->validate([
             'rating' => 'required|integer|between:1,5',
             'body' => 'required|string|max:2000',

@@ -3,25 +3,19 @@
 namespace App\Http\Controllers\front;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Front\CourseFilterRequest;
 use App\Models\Category;
 use App\Support\FormFillTime;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Trainer;
-use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class CoursesController extends Controller
 {
-    public function category($id, Request $request)
+    public function category($id, CourseFilterRequest $request)
     {
-        $filters = $request->validate([
-            'q' => 'nullable|string|max:100',
-            'category_id' => 'nullable|integer|exists:categories,id',
-            'trainer_id' => 'nullable|integer|exists:trainers,id',
-            'language' => ['nullable', Rule::in(array_keys(Course::LANGUAGES))],
-        ]);
+        $filters = $request->validated();
 
         // Picking another category in the filter is the same listing under a
         // different URL, so send the browser there and keep the other filters.

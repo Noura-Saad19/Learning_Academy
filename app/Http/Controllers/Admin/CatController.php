@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CategoryRequest;
 use App\Models\Category;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
@@ -54,14 +55,10 @@ class CatController extends Controller
         return view('admin.cats.create');
     }
 
-    public function store(Request $request){
+    public function store(CategoryRequest $request){
         $this->authorize('create', Category::class);
 
-        $data = $request->validate([
-            'name' => 'required|string|max:20',
-
-        ]);
-        Category::create($data);
+        Category::create($request->validated());
         return redirect(route('admin.cats.index'))->with('status', 'Category created.');
     }
     public function edit($id){
@@ -73,16 +70,12 @@ class CatController extends Controller
 
     }
 
-    public function update(Request $request){
+    public function update(CategoryRequest $request){
 
-        $data = $request->validate([
-            'name' => 'required|string|max:20',
-
-        ]);
         $category = Category::findOrFail($request->id);
         $this->authorize('update', $category);
 
-        $category->update($data);
+        $category->update($request->validated());
 
         return redirect(route('admin.cats.index'))->with('status', 'Category updated.');
     }
