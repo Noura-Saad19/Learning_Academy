@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\Trainer;
+use App\Support\LocalTrainerDemo;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Password;
@@ -26,6 +27,12 @@ class LinkTrainerEmail extends Command
 
         if ($validation->fails()) {
             $this->error($validation->errors()->first());
+
+            return 1;
+        }
+
+        if (LocalTrainerDemo::isDemoEmail($email)) {
+            $this->error('This email is reserved for the local demo trainer.');
 
             return 1;
         }

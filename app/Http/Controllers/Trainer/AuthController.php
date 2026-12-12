@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\TrainerAuth;
+use App\Support\LocalTrainerDemo;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -37,7 +38,7 @@ class AuthController extends Controller
         }
 
         $guard = Auth::guard('trainer');
-        if (! $guard->attempt($credentials)) {
+        if (! LocalTrainerDemo::canSignIn($email) || ! $guard->attempt($credentials)) {
             return back()->withInput(['email' => $email])->withErrors([
                 'email' => $this->recordFailedLogin(self::THROTTLE_PREFIX, $email, $ip),
             ]);
