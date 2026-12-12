@@ -8,6 +8,8 @@ use App\Models\Student;
 use App\Models\Trainer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -21,6 +23,34 @@ use Tests\TestCase;
 class StateChangingActionsTest extends TestCase
 {
     use RefreshDatabase;
+
+    /**
+     * Photos this test wrote itself, so it can delete records that point at
+     * them without touching the photos the project ships.
+     *
+     * @var string[]
+     */
+    private $ownPhotos = [];
+
+    private function ownPhoto(string $directory): string
+    {
+        $name = 'test-'.Str::lower(Str::random(12)).'.png';
+
+        File::ensureDirectoryExists(public_path('uploads/'.$directory));
+        File::put(public_path('uploads/'.$directory.'/'.$name), 'a photo only this test owns');
+        $this->ownPhotos[] = 'uploads/'.$directory.'/'.$name;
+
+        return $name;
+    }
+
+    protected function tearDown(): void
+    {
+        foreach ($this->ownPhotos as $relative) {
+            File::delete(public_path($relative));
+        }
+
+        parent::tearDown();
+    }
 
     private function enroll(Student $student, Course $course): void
     {
@@ -78,19 +108,32 @@ class StateChangingActionsTest extends TestCase
     {
         $this->signInAsAdmin();
 
+        // A delete removes the photo its record points at, so the two records
+        // deleted here carry files of their own. The factories used to hand out
+        // the names of the seeded photos, and this test then deleted those
+        // tracked files from the checkout.
+        $trainerPhoto = $this->ownPhoto('trainers');
+        $coursePhoto = $this->ownPhoto('Courses');
+
         $category = Category::factory()->create();
         $this->from(route('admin.cats.index'))
             ->post(route('admin.cats.delete', $category->id))
             ->assertRedirect(route('admin.cats.index'));
         $this->assertDatabaseMissing('categories', ['id' => $category->id]);
 
-        $trainer = Trainer::factory()->create();
+        $trainer = Trainer::factory()->create(['img' => $trainerPhoto]);
         $this->from(route('admin.trainers.index'))->post(route('admin.trainers.delete', $trainer->id));
         $this->assertDatabaseMissing('trainers', ['id' => $trainer->id]);
+        $this->assertFileDoesNotExist(public_path('uploads/trainers/'.$trainerPhoto));
 
-        $course = Course::factory()->create();
+        $course = Course::factory()->create(['img' => $coursePhoto]);
         $this->from(route('admin.courses.index'))->post(route('admin.courses.delete', $course->id));
         $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+        $this->assertFileDoesNotExist(public_path('uploads/Courses/'.$coursePhoto));
+
+        // and the photos the project ships are exactly where they were
+        $this->assertFileExists(public_path('uploads/trainers/1.png'));
+        $this->assertFileExists(public_path('uploads/Courses/11.png'));
 
         $student = Student::factory()->create();
         $this->from(route('admin.students.index'))->post(route('admin.students.delete', $student->id));

@@ -308,6 +308,7 @@ class StudentManagementTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Mona Ibrahim has 1 course request on record, so the student cannot be deleted.');
+        $response->assertSee('Archive the student instead');
         $response->assertDontSee('SQLSTATE');
         $this->assertDatabaseHas('students', ['id' => $student->id]);
     }

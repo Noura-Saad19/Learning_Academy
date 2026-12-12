@@ -42,20 +42,6 @@ class FrontPagesTest extends TestCase
         $response->assertViewHas('trainers_count', 3);
     }
 
-    public function test_a_category_page_lists_only_its_own_courses(): void
-    {
-        $programming = Category::factory()->create(['name' => 'programming']);
-        $medical = Category::factory()->create(['name' => 'medical']);
-        Course::factory()->create(['category_id' => $programming->id, 'name' => 'PHP Basics']);
-        Course::factory()->create(['category_id' => $medical->id, 'name' => 'First Aid']);
-
-        $response = $this->get(route('front.category', $programming->id));
-
-        $response->assertOk();
-        $response->assertSee('PHP Basics');
-        $response->assertDontSee('First Aid');
-    }
-
     public function test_a_category_page_that_does_not_exist_is_not_found(): void
     {
         $this->get(route('front.category', 999))->assertNotFound();

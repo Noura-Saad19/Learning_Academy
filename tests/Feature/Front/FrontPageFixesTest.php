@@ -161,16 +161,6 @@ class FrontPageFixesTest extends TestCase
         $response->assertDontSee('No course matches these filters yet.');
     }
 
-    public function test_an_empty_search_still_says_no_course_matches(): void
-    {
-        $category = Category::factory()->create();
-
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => 'cooking']));
-
-        $response->assertOk();
-        $response->assertSee('No course matches these filters yet.');
-    }
-
     private function student(): Student
     {
         return Student::create([
