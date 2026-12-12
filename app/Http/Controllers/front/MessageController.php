@@ -67,6 +67,8 @@ class MessageController extends Controller
             'email' => 'required|email|max:191',
             'speciality' => 'nullable|string|max:191',
             'course_id' => 'required|exists:courses,id',
+        ], [], [
+            'course_id' => 'course',
         ]);
 
 
