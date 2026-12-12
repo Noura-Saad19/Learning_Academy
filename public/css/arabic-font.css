@@ -107,6 +107,15 @@ html[dir="rtl"] body {
   line-height: 1.9;
 }
 
+/* Bootstrap sets `body { text-align: left }`, and an Arabic page inherits it:
+   a label or a plain paragraph then starts at the left edge of a right-to-left
+   page while the fields it names sit on the right. Text follows the direction
+   of the page instead. Anything the templates centre with .text-center keeps
+   its own text-align, so headings and subtitles do not move. */
+html[dir="rtl"] body {
+  text-align: right;
+}
+
 html[dir="rtl"] h1,
 html[dir="rtl"] h2,
 html[dir="rtl"] h3,
