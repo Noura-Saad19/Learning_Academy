@@ -38,7 +38,7 @@
         <nav data-list-part="tabs" class="queue-tabs" aria-label="{{ __('admin.requests.status_filter') }}">
             @foreach ($tabs as $key => $label)
                 <a data-list-link data-list-filter="status" @if($status === $key) aria-current="page" @endif class="queue-tab {{ $status === $key ? 'active' : '' }}"
-                   href="{{ route('admin.requests.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null], fn ($value) => $value !== null)) }}">
+                   href="{{ route('admin.requests.index', array_merge(['status' => $key], $carried)) }}">
                     {{ $label }}
                     <span class="queue-tab-count">{{ $counts[$key] }}</span>
                 </a>
@@ -49,9 +49,13 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
-            <button class="btn btn-sm btn-primary" type="submit">{{ __('admin.requests.search') }}</button>
-            <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary" @if($search === '') hidden @endif
-                   href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
+            @include('shared.filter-selects', ['filters' => $filters])
+            <span class="filter-actions">
+                @include('admin.inc.search-button')
+                <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary"
+                   @if($search === '' && ! \App\Support\ListFilters::any($filters)) hidden @endif
+                       href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
+            </span>
         </form>
     </div>
 
@@ -68,6 +72,9 @@
                 <strong>{{ __('admin.requests.empty_title') }}</strong>
                 @if ($search !== '')
                     {{ __('admin.requests.empty_search', ['search' => $search, 'clear' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear_search') }}</a>.
+                @elseif (\App\Support\ListFilters::any($filters))
+                    {{ __('common.filter.no_match') }}
+                    <a data-list-link href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('common.filter.clear') }}</a>.
                 @elseif ($status === 'pending')
                     {{ __('admin.requests.empty_pending', ['all' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => 'all']) }}">{{ __('admin.requests.see_all') }}</a>.
                 @else

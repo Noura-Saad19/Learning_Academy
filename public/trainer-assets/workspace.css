@@ -89,6 +89,7 @@ h3 { font-size: 1rem; }
 .form-stack label { margin: 10px 0 4px; font-size: .9rem; font-weight: 700; }
 .form-stack input { width: 100%; border: 1px solid #aebcd0; border-radius: 8px; background: var(--white); color: var(--ink); padding: 9px 11px; min-height: 44px; }
 .form-stack input[aria-invalid] { border-color: #a12d31; }
+.form-stack .field-error { color: #7c2630; font-size: .84rem; font-weight: 650; margin: 5px 0 0; }
 .form-stack .button { width: fit-content; margin-top: 16px; }
 .auth-card .button { width: 100%; }
 .auth-link { display: inline-block; margin-top: 14px; font-size: .85rem; font-weight: 650; }
@@ -118,4 +119,33 @@ h3 { font-size: 1rem; }
 }
 @media (max-width: 390px) {
     .request-row { align-items: flex-start; flex-direction: column; }
+}
+
+/* ---------- filters above a list ---------- */
+
+/* A search field or a select above a list, in the same box as the profile
+   fields so the workspace keeps one shape for anything you type into. */
+.list-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 12px;
+}
+
+.list-filter-field {
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 11px;
+    min-height: 40px;
+    max-width: 260px;
+}
+
+@media (max-width: 720px) {
+    .list-filter-field {
+        flex: 1 1 100%;
+        max-width: 100%;
+    }
 }

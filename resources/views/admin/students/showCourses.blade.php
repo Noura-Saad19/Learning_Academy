@@ -9,13 +9,29 @@
 
         </div>
           </div>
+
+    {{-- One student's own courses, narrowed by the state of each request. --}}
+    <form class="filter-bar mb-3" method="get" action="{{ route('admin.students.showCourses', $student_id) }}">
+        @include('shared.filter-selects', ['filters' => $filters])
+        <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
+        @if(\App\Support\ListFilters::any($filters))
+            <a class="btn btn-sm btn-outline-secondary"
+               href="{{ route('admin.students.showCourses', $student_id) }}">{{ __('common.filter.clear') }}</a>
+        @endif
+    </form>
+
     <div class="table-responsive">
     @if($courses->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>{{ __('admin.empty.no_courses') }}</strong>
-                This student has not asked for a course.
-                <a href="{{route('admin.students.addCourse',$student_id)}}">{{ __('admin.empty.assign_one') }}</a>.
+                @if(\App\Support\ListFilters::any($filters))
+                    <strong>{{ __('common.filter.no_match') }}</strong>
+                    <a href="{{ route('admin.students.showCourses', $student_id) }}">{{ __('common.filter.clear') }}</a>.
+                @else
+                    <strong>{{ __('admin.empty.no_courses') }}</strong>
+                    This student has not asked for a course.
+                    <a href="{{route('admin.students.addCourse',$student_id)}}">{{ __('admin.empty.assign_one') }}</a>.
+                @endif
             </div>
         </div>
     @else

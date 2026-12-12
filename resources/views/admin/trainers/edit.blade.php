@@ -1,5 +1,6 @@
 @extends('admin.layout')
 @section('content')
+@php view()->share('inlineErrors', ['name','phone','speciality','img']); @endphp
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.trainers.edit_title', ['name' => $trainers->name]) }}</h6>
     </div>
@@ -13,26 +14,26 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.trainers.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror"
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" class="form-control @error('name') is-invalid @enderror"
                        value="{{old('name', $trainers->name)}}" maxlength="50" autocomplete="name"
                        aria-required="true" required aria-describedby="name-error">
-                <div class="invalid-feedback" id="name-error">@error('name'){{$message}}@enderror</div>
+                <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="phone">{{ __('admin.trainers.phone') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="text" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror"
+                <input type="text" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone') is-invalid @enderror"
                        value="{{old('phone', $trainers->phone)}}" maxlength="20" autocomplete="tel"
                        aria-describedby="phone-error">
-                <div class="invalid-feedback" id="phone-error">@error('phone'){{$message}}@enderror</div>
+                <div class="invalid-feedback" id="phone-error">@error('phone'){{ implode(' ', $errors->get('phone')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="speciality">{{ __('admin.trainers.speciality') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="speciality" id="speciality" class="form-control @error('speciality') is-invalid @enderror"
+                <input type="text" name="speciality" id="speciality" placeholder="{{ __('placeholders.category_name_lower') }}" class="form-control @error('speciality') is-invalid @enderror"
                        value="{{old('speciality', $trainers->speciality)}}" maxlength="50" aria-required="true" required
                        aria-describedby="speciality-error">
-                <div class="invalid-feedback" id="speciality-error">@error('speciality'){{$message}}@enderror</div>
+                <div class="invalid-feedback" id="speciality-error">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
             </div>
         </div>
 
@@ -52,7 +53,7 @@
                            accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help img-error"
                            data-image-preview-input>
                     <small class="form-text text-muted" id="img-help">{{ __('admin.trainers.keep_image') }}</small>
-                    <div class="invalid-feedback" id="img-error">@error('img'){{$message}}@enderror</div>
+                    <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
                 </div>
             </div>
 

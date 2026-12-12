@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Trainer;
+use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
@@ -14,10 +15,27 @@ class TrainerController extends Controller
     public function index(Request $request)
     {
         $search = ListSearch::term($request);
+
+        // The specialities the table really holds, so the filter offers answers
+        // that exist.
+        $specialities = ListFilters::distinct('trainers', 'speciality');
+        $speciality = ListFilters::value($request, 'speciality', array_keys($specialities));
+
         $query = Trainer::select('id', 'name', 'phone', 'speciality', 'img')->orderByDesc('id');
+        $query = ListFilters::equals($query, 'speciality', $speciality);
         $trainers = ListSearch::apply($query, $search, ['name', 'phone', 'speciality'])->get();
 
-        return view('admin.trainers.index', compact('trainers', 'search'));
+        $filters = [
+            [
+                'name' => 'speciality',
+                'label' => __('admin.trainers.speciality'),
+                'all' => __('common.filter.all_specialities'),
+                'value' => $speciality,
+                'options' => $specialities,
+            ],
+        ];
+
+        return view('admin.trainers.index', compact('trainers', 'search', 'filters'));
     }
 
     public function create()

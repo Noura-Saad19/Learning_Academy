@@ -247,4 +247,45 @@ class AdminProfileTest extends TestCase
         $this->get(route('admin.profile.edit'))
             ->assertDontSee('alllowercase');
     }
+
+    public function test_a_field_error_is_said_once_under_the_field_and_not_in_a_box_on_top(): void
+    {
+        $this->signInAsAdmin();
+
+        $html = $this->followingRedirects()->from(route('admin.profile.edit'))
+            ->post(route('admin.profile.password'), [
+                'current_password' => 'password',
+                'password' => 'alllowercase',
+                'password_confirmation' => 'alllowercase',
+            ])->getContent();
+
+        // no summary box: every error here belongs to a field
+        $this->assertStringNotContainsString('<ul class="mb-0">', $html);
+
+        // the field shows every message it has, not only the first. Seeded
+        // directly because the password rules bail on the first failure, so a
+        // real submission only ever carries one message for this field.
+        $bag = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
+            'password' => ['First thing wrong with the password.', 'Second thing wrong with the password.'],
+        ]));
+
+        $html = $this->withSession(['errors' => $bag])->get(route('admin.profile.edit'))->getContent();
+
+        preg_match_all('/<div class="invalid-feedback d-block">([^<]+)<\/div>/', $html, $found);
+        $this->assertCount(1, $found[1]);
+        $this->assertStringContainsString('First thing wrong with the password.', $found[1][0]);
+        $this->assertStringContainsString('Second thing wrong with the password.', $found[1][0]);
+    }
+
+    public function test_an_error_without_a_field_still_shows_in_the_summary_box(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->withSession(['errors' => new \Illuminate\Support\ViewErrorBag])
+            ->get(route('admin.profile.edit'))->assertOk();
+
+        $bag = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['general' => ['Something went wrong.']]));
+        $this->withSession(['errors' => $bag])->get(route('admin.profile.edit'))
+            ->assertSee('Something went wrong.');
+    }
 }

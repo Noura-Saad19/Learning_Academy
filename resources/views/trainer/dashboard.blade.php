@@ -7,18 +7,27 @@
             <h1>{{ __('trainer.dashboard.welcome') }}<bdi>{{ $trainer->name }}</bdi></h1>
             <p>{{ __('trainer.dashboard.intro') }}</p>
         </div>
-        @if($requests->total())
-            <a class="button button-light" href="#requests">Review requests <span aria-hidden="true">↓</span></a>
+        @if($pendingTotal)
+            <a class="button button-light" href="#requests">{{ __('trainer.dashboard.review_requests') }} <span aria-hidden="true">↓</span></a>
         @endif
     </section>
     <ul class="stats" aria-label="Trainer totals">
         <li class="card stat"><span>{{ __('trainer.dashboard.courses') }}</span><strong>{{ $courses->total() }}</strong><small>{{ __('trainer.dashboard.courses_hint') }}</small></li>
         <li class="card stat"><span>{{ __('trainer.dashboard.enrollments') }}</span><strong>{{ $enrolledCount }}</strong><small>{{ __('trainer.dashboard.enrollments_hint') }}</small></li>
-        <li class="card stat stat-pending"><span>{{ __('trainer.dashboard.waiting') }}</span><strong>{{ $requests->total() }}</strong><small>{{ __('trainer.dashboard.waiting_hint') }}</small></li>
+        <li class="card stat stat-pending"><span>{{ __('trainer.dashboard.waiting') }}</span><strong>{{ $pendingTotal }}</strong><small>{{ __('trainer.dashboard.waiting_hint') }}</small></li>
     </ul>
     <div class="dashboard-grid">
         <section id="requests" aria-labelledby="requests-heading">
-            <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.attention_eyebrow') }}</p><h2 id="requests-heading">{{ __('trainer.dashboard.requests') }}</h2></div><span class="pill pill-pending">{{ $requests->total() }} pending</span></div>
+            <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.attention_eyebrow') }}</p><h2 id="requests-heading">{{ __('trainer.dashboard.requests') }}</h2></div><span class="pill pill-pending">{{ $pendingTotal }} {{ __('trainer.dashboard.pending') }}</span></div>
+            {{-- Narrow the queue to one of the trainer's courses. --}}
+            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#requests">
+                @if($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
+                @include('shared.filter-selects', ['filters' => $filters, 'class' => 'list-filter-field'])
+                <button class="button button-quiet" type="submit">{{ __('common.search') }}</button>
+                @if(\App\Support\ListFilters::any($filters))
+                    <a class="button button-quiet" href="{{ route('trainer.dashboard', array_filter(['q' => $search])) }}#requests">{{ __('common.filter.clear') }}</a>
+                @endif
+            </form>
             <div class="card roster">
                 @forelse($requests as $enrollment)
                     <article class="request-row">
@@ -33,13 +42,27 @@
                         </form>
                     </article>
                 @empty
-                    <div class="empty"><h3>{{ $requests->total() ? 'No requests on this page' : 'You’re caught up' }}</h3><p>{{ __('trainer.dashboard.requests_empty') }}</p></div>
+                    @if(\App\Support\ListFilters::any($filters))
+                        <div class="empty"><h3>{{ __('common.filter.no_match') }}</h3><p><a href="{{ route('trainer.dashboard', array_filter(['q' => $search])) }}#requests">{{ __('common.filter.clear') }}</a></p></div>
+                    @else
+                        <div class="empty"><h3>{{ $requests->total() ? 'No requests on this page' : 'You’re caught up' }}</h3><p>{{ __('trainer.dashboard.requests_empty') }}</p></div>
+                    @endif
                 @endforelse
             </div>
             @include('trainer.partials.pagination', ['paginator' => $requests, 'label' => 'Requests'])
         </section>
         <section id="courses" aria-labelledby="courses-heading">
             <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div></div>
+            {{-- Find one course by name in a long list. --}}
+            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#courses">
+                @if($filters[0]['value'] !== '')<input type="hidden" name="course" value="{{ $filters[0]['value'] }}">@endif
+                <input class="list-filter-field" type="search" name="q" value="{{ $search }}" maxlength="100"
+                       placeholder="{{ __('trainer.dashboard.search_courses') }}" aria-label="{{ __('trainer.dashboard.search_courses') }}">
+                <button class="button button-quiet" type="submit">{{ __('common.search') }}</button>
+                @if($search !== '')
+                    <a class="button button-quiet" href="{{ route('trainer.dashboard', array_filter(['course' => $filters[0]['value']])) }}#courses">{{ __('common.clear') }}</a>
+                @endif
+            </form>
             <div class="card roster">
                 @forelse($courses as $course)
                     <article class="course-row">
@@ -47,7 +70,11 @@
                         <div class="course-tags"><span class="pill">{{ $course->enrolled_count }} enrolled</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ $course->pending_count }} pending</span></div>
                     </article>
                 @empty
-                    <div class="empty"><h3>{{ $courses->total() ? 'No courses on this page' : 'No courses assigned yet' }}</h3><p>{{ __('trainer.dashboard.courses_empty') }}</p></div>
+                    @if($search !== '')
+                        <div class="empty"><h3>{{ __('common.filter.no_match') }}</h3><p><a href="{{ route('trainer.dashboard', array_filter(['course' => $filters[0]['value']])) }}#courses">{{ __('common.clear') }}</a></p></div>
+                    @else
+                        <div class="empty"><h3>{{ $courses->total() ? 'No courses on this page' : 'No courses assigned yet' }}</h3><p>{{ __('trainer.dashboard.courses_empty') }}</p></div>
+                    @endif
                 @endforelse
             </div>
             @include('trainer.partials.pagination', ['paginator' => $courses, 'label' => 'Courses'])

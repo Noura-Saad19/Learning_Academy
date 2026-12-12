@@ -101,16 +101,15 @@ class MessageController extends Controller
         }
 
         $data = $request->validate([
-            'name' => 'nullable|string|max:191',
+            'name' => 'required|string|max:191',
             'email' => 'required|email|max:191',
             'speciality' => 'nullable|string|max:191',
             'course_id' => 'required|exists:courses,id',
         ]);
 
 
-        // validate() only returns the keys that were present, and both of these
-        // are nullable, so a post that leaves them out has no such keys at all.
-        $name = $data['name'] ?? null;
+        // validate() only returns the keys that were present, and the speciality
+        // is nullable, so a post that leaves it out has no such key at all.
         $speciality = $data['speciality'] ?? null;
 
         // An archived course is off the public site and takes no new requests,
@@ -135,11 +134,8 @@ class MessageController extends Controller
         }
 
         if ($student === null) {
-            // students.name is NOT NULL, so a new student needs something in it
-            // even when the post left it out. The part of the email before the
-            // @ keeps the enrolment and stays recognisable in the dashboard.
             $student = Student::create([
-                'name' => $name ?? Str::before($data['email'], '@'),
+                'name' => $data['name'],
                 'email' => $data['email'],
                 'speciality' => $speciality,
             ]);

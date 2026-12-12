@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -13,10 +14,35 @@ class CatController extends Controller
     public function index(Request $request)
     {
         $search = ListSearch::term($request);
-        $query = Category::select('id', 'name')->orderByDesc('id');
+
+        // Whether the category has courses on it. A category with none is the
+        // one that can be deleted, so this is how an admin finds it.
+        $courses = ListFilters::value($request, 'courses', ['with', 'without']);
+
+        $query = Category::select('id', 'name')->withCount('courses')->orderByDesc('id');
+
+        if ($courses === 'with') {
+            $query->has('courses');
+        } elseif ($courses === 'without') {
+            $query->doesntHave('courses');
+        }
+
         $cats = ListSearch::apply($query, $search, ['name'])->get();
 
-        return view('admin.cats.index', compact('cats', 'search'));
+        $filters = [
+            [
+                'name' => 'courses',
+                'label' => __('admin.cats.filter_courses'),
+                'all' => __('common.filter.all_categories'),
+                'value' => $courses,
+                'options' => [
+                    'with' => __('common.filter.with_courses'),
+                    'without' => __('common.filter.without_courses'),
+                ],
+            ],
+        ];
+
+        return view('admin.cats.index', compact('cats', 'search', 'filters'));
     }
 
     public function create(){
