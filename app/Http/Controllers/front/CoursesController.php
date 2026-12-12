@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Trainer;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class CoursesController extends Controller
 {
@@ -18,6 +19,7 @@ class CoursesController extends Controller
             'q' => 'nullable|string|max:100',
             'category_id' => 'nullable|integer|exists:categories,id',
             'trainer_id' => 'nullable|integer|exists:trainers,id',
+            'language' => ['nullable', Rule::in(array_keys(Course::LANGUAGES))],
         ]);
 
         // Picking another category in the filter is the same listing under a
@@ -27,11 +29,13 @@ class CoursesController extends Controller
                 'id' => (int) $filters['category_id'],
                 'q' => $filters['q'] ?? null,
                 'trainer_id' => $filters['trainer_id'] ?? null,
+                'language' => $filters['language'] ?? null,
             ], fn ($value) => $value !== null && $value !== ''));
         }
 
         $search = isset($filters['q']) ? trim(preg_replace('/\s+/', ' ', $filters['q'])) : '';
         $trainerId = $filters['trainer_id'] ?? null;
+        $language = $filters['language'] ?? null;
 
         $data['Categories'] = Category::findOrFail($id);
         $data['Courses'] = Course::where('category_id', $id)
@@ -46,10 +50,15 @@ class CoursesController extends Controller
             ->when($trainerId, function ($query) use ($trainerId) {
                 $query->where('trainer_id', $trainerId);
             })
+            ->when($language, function ($query) use ($language) {
+                $query->where('language', $language);
+            })
             ->get();
         $data['Trainers'] = Trainer::select('id', 'name')->orderBy('name')->get();
         $data['q'] = $search;
         $data['trainer_id'] = $trainerId;
+        $data['language'] = $language;
+        $data['languages'] = Course::LANGUAGES;
         $data['Category'] = Category::select('id', 'name')
             ->get();
         $data['setting'] = Setting::select('logo', 'favicon')

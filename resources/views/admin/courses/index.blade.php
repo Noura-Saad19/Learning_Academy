@@ -29,6 +29,7 @@
             <th scope="col">#</th>
             <th scope="col">Image</th>
             <th scope="col">Name</th>
+            <th scope="col">Language</th>
             <th scope="col">Price</th>
 
             <th scope="col">Actions</th>
@@ -48,6 +49,7 @@
                        target="_blank" rel="noopener">{{$course->name}}</a>
                 </td>
 
+                <td data-label="Language">{{$course->languageLabel()}}</td>
                 <td data-label="Price">{{$course->formatted_price}}</td>
                 <td data-label="Actions" class="actions-cell">
                     <div class="action-group">
