@@ -32,7 +32,7 @@
                                         <i class="ti-angle-right" aria-hidden="true"></i></button>
                                 </div>
                             </div>
-                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@error('email'){{$message}}@enderror</div>
+                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
                         </div>
                     </form>
                     <p id="newsletter-notice" class="small mb-0" role="status" aria-live="polite"></p>
