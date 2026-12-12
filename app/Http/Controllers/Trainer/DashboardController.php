@@ -3,17 +3,24 @@
 namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Trainer\AnnounceCourseRequest;
 use App\Http\Requests\Trainer\CoursePageRequest;
 use App\Http\Requests\Trainer\DashboardRequest;
 use App\Http\Requests\Trainer\DecideRequest;
+use App\Http\Requests\Trainer\RemoveStudentRequest;
 use App\Models\Course;
+use App\Models\Student;
 use App\Models\Trainer;
+use App\Services\AnnounceToRoster;
 use App\Services\DecideEnrollment;
+use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 class DashboardController extends Controller
 {
@@ -107,7 +114,142 @@ class DashboardController extends Controller
             // The work this course still has waiting, so the page can point at
             // the queue instead of leaving the trainer to go and count.
             'waiting' => $this->enrollments($trainer, 'pending')->where('courses.id', $ownCourse->id)->count(),
+            // Everyone whose place is confirmed, whatever the search above
+            // narrows the list to: the email form writes to all of them, and
+            // the page says how many that is before anything is sent.
+            'rosterCount' => $ownCourse->approvedStudentCount(),
         ]);
+    }
+
+    /**
+     * Take one student off this course. Their place is freed, which is the
+     * reason a trainer needs it: a course that is full has no room for the next
+     * student until a place comes back.
+     */
+    public function remove(RemoveStudentRequest $request, int $course, int $student, RemoveEnrollment $removals)
+    {
+        $ownCourse = Course::findOrFail($course);
+        abort_unless(Gate::allows('removeStudent', $ownCourse), 404);
+
+        $studentModel = Student::findOrFail($student);
+
+        // Only a confirmed place is on this roster. A request that is still
+        // waiting, or one that was rejected, is answered from the queue, not
+        // deleted from here.
+        $onRoster = DB::table('course_student')
+            ->where('course_id', $ownCourse->id)
+            ->where('student_id', $studentModel->id)
+            ->where('status', 'approve')
+            ->exists();
+
+        $removed = $onRoster
+            ? $removals->handle($ownCourse, $studentModel, null, $this->trainer($request))
+            : null;
+
+        // A roster opened in another tab can name a student who has already
+        // been taken off the course: say so instead of claiming a removal.
+        if ($removed === null) {
+            return redirect()->to($this->rosterUrl($ownCourse, $request))
+                ->with('status', __('trainer.course.remove_missing'));
+        }
+
+        return redirect()->to($this->rosterUrl($ownCourse, $request))
+            ->with('status', __('trainer.course.removed', [
+                'student' => $studentModel->name,
+                'course' => $ownCourse->name,
+            ]));
+    }
+
+    /**
+     * Write one message to everyone whose place on this course is confirmed.
+     * The waiting and rejected requests are not written to: they hold no place,
+     * and their answer is still the queue's to give.
+     */
+    public function announce(AnnounceCourseRequest $request, int $course, AnnounceToRoster $announcements)
+    {
+        $ownCourse = Course::findOrFail($course);
+        abort_unless(Gate::allows('announce', $ownCourse), 404);
+
+        $data = $request->validated();
+        $result = $announcements->handle($ownCourse, $data['subject'], $data['message']);
+
+        if ($result['sent'] === 0 && $result['failed'] === 0) {
+            $status = __('trainer.course.email_none');
+        } elseif ($result['failed'] === 0) {
+            $status = __('trainer.course.email_sent', ['count' => $result['sent']]);
+        } else {
+            $status = __('trainer.course.email_partial', ['count' => $result['sent'], 'failed' => $result['failed']]);
+        }
+
+        return redirect()->to(route('trainer.courses.show', $ownCourse->id))->with('status', $status);
+    }
+
+    /**
+     * The roster as a spreadsheet: everyone whose place is confirmed, with the
+     * date they were approved. The file opens as UTF-8, so the Arabic names
+     * arrive as they were written rather than as mojibake.
+     */
+    public function exportRoster(int $course)
+    {
+        $ownCourse = Course::findOrFail($course);
+        abort_unless(Gate::allows('view', $ownCourse), 404);
+
+        $rows = DB::table('course_student')
+            ->join('students', 'students.id', '=', 'course_student.student_id')
+            ->where('course_student.course_id', $ownCourse->id)
+            ->where('course_student.status', 'approve')
+            ->select(['students.name', 'students.email', 'course_student.updated_at'])
+            ->orderBy('students.name')->orderBy('students.id')
+            ->get();
+
+        // A course named in Arabic has no Latin slug, so the id names the file
+        // instead of leaving the name out of it.
+        $name = Str::slug($ownCourse->name) ?: 'course-'.$ownCourse->id;
+        $filename = 'roster-'.$name.'-'.now()->format('Y-m-d').'.csv';
+
+        return response()->streamDownload(function () use ($rows) {
+            $out = fopen('php://output', 'w');
+
+            // The byte order mark is what tells a spreadsheet the file is
+            // UTF-8. Without it Excel reads the Arabic names as mojibake.
+            fwrite($out, "\xEF\xBB\xBF");
+
+            fputcsv($out, [
+                __('trainer.course.csv.name'),
+                __('trainer.course.csv.email'),
+                __('trainer.course.csv.approved_on'),
+            ], ',', '"', '');
+
+            foreach ($rows as $row) {
+                fputcsv($out, [
+                    $row->name,
+                    $row->email,
+                    Carbon::parse($row->updated_at)->format('Y-m-d'),
+                ], ',', '"', '');
+            }
+
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    /**
+     * The roster, on the page and the search the trainer was working through.
+     */
+    private function rosterUrl(Course $course, Request $request): string
+    {
+        $query = [];
+
+        $search = trim((string) $request->input('q', ''));
+        if ($search !== '') {
+            $query['q'] = $search;
+        }
+
+        $page = (int) $request->input('page', 1);
+        if ($page > 1) {
+            $query['page'] = $page;
+        }
+
+        return route('trainer.courses.show', ['course' => $course->id] + $query);
     }
 
     public function decide(DecideRequest $request, int $course, int $student, DecideEnrollment $decisions)

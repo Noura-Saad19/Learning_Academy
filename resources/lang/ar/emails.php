@@ -11,6 +11,7 @@ return [
         'submitted' => 'تم استلام طلب الالتحاق',
         'new_request' => 'طلب التحاق جديد',
         'verify' => 'تأكيد بريدك الإلكتروني',
+        'course_message' => 'رسالة من مدرّبك',
     ],
 
     'subjects' => [
@@ -22,6 +23,12 @@ return [
     ],
 
     'greeting' => 'مرحبًا :name،',
+
+    // الإطار حول كلمات المدرّب نفسه، تُرسل إلى كشف الدورة.
+    'course_message' => [
+        'course' => 'بخصوص دورتك: :course',
+    ],
+
     'thanks' => 'مع الشكر،',
 
     'decision' => [

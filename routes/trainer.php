@@ -22,6 +22,14 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
         Route::get('/courses/{course}', [DashboardController::class, 'course'])->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
         Route::post('/courses/{course}/requests/{student}', [DashboardController::class, 'decide'])
             ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('requests.decide');
+        // The roster's own actions: take a student off the course, write to
+        // everyone still on it, and download the list.
+        Route::post('/courses/{course}/students/{student}/remove', [DashboardController::class, 'remove'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('courses.remove');
+        Route::post('/courses/{course}/email', [DashboardController::class, 'announce'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.email');
+        Route::get('/courses/{course}/roster.csv', [DashboardController::class, 'exportRoster'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.export');
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [ProfileController::class, 'changePassword'])

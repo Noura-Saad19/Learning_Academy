@@ -12,6 +12,7 @@ use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\ListPage;
 use App\Services\DecideEnrollment;
+use App\Services\RemoveEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -184,41 +185,21 @@ class StudentController extends Controller
     /**
      * Take one student off one course: the enrolment row goes, and the removal
      * is written down with the admin who did it and when, so it is traceable
-     * after the row is gone.
+     * after the row is gone. The removal itself belongs to RemoveEnrollment,
+     * which the trainer's roster uses too.
      */
-    public function removeCourse($id, $c_id)
+    public function removeCourse($id, $c_id, RemoveEnrollment $removals)
     {
         $student = Student::findOrFail($id);
         $this->authorize('removeCourse', $student);
 
         $course = Course::findOrFail($c_id);
 
-        $enrollment = DB::table('course_student')
-            ->where('student_id', $student->id)
-            ->where('course_id', $course->id)
-            ->first();
+        $status = $removals->handle($course, $student, auth('admin')->user());
 
-        if ($enrollment === null) {
+        if ($status === null) {
             abort(404);
         }
-
-        $admin = auth('admin')->user();
-
-        DB::transaction(function () use ($enrollment, $student, $course, $admin) {
-            EnrollmentRemoval::create([
-                'student_id' => $student->id,
-                'student_name' => $student->name,
-                'student_email' => $student->email,
-                'course_id' => $course->id,
-                'course_name' => $course->name,
-                'status_at_removal' => $enrollment->status,
-                'admin_id' => $admin === null ? null : $admin->id,
-                'admin_username' => $admin === null ? null : $admin->username,
-                'removed_at' => now(),
-            ]);
-
-            DB::table('course_student')->where('id', $enrollment->id)->delete();
-        });
 
         return back()->with('status', __('admin.flash.students.course_removed', [
             'student' => $student->name,
