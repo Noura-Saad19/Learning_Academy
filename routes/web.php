@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\front\ContactController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\EnrollmentRequestController;
 use App\Http\Controllers\front\CoursesController;
 use App\Http\Controllers\front\HomepageController;
 use App\Http\Controllers\front\MessageController;
@@ -88,6 +89,8 @@ Route::middleware('AdminAuth:admin')->group(function () {
     Route::post('/dashboard/courses/store', [CourseController::class, 'store'])->name('admin.courses.store');
     Route::post('/dashboard/courses/delete/{id}', [CourseController::class, 'delete'])->name('admin.courses.delete');
     Route::post('/dashboard/courses/update', [CourseController::class, 'update'])->name('admin.courses.update');
+
+    Route::get('/dashboard/requests', [EnrollmentRequestController::class, 'index'])->name('admin.requests.index');
 
     Route::get('/dashboard/students', [StudentController::class, 'index'])->name('admin.students.index');
     Route::get('/dashboard/students/create', [StudentController::class, 'create'])->name('admin.students.create');
