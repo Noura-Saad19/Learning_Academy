@@ -226,8 +226,6 @@ class StudentController extends Controller
     {
         $data = $request->validate([
             'course_id' => 'required|exists:courses,id'
-        ], [], [
-            'course_id' => 'course',
         ]);
 
         $course_id = $data['course_id'];

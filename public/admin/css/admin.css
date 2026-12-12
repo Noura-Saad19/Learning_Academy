@@ -1161,17 +1161,27 @@ body.admin-body {
 
 .filter-bar {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     max-width: 100%;
     align-items: center;
     gap: 8px;
 }
 
+/* The field takes the room and the buttons keep their size, so the row stays on
+   one line in either direction; wrapping only when there is really no room. */
 .filter-bar .form-control {
-    width: 320px;
+    flex: 1 1 220px;
+    width: auto;
+    min-width: 0;
     max-width: 100%;
     border-radius: 9px;
     font-size: 13.5px;
+}
+
+@media (max-width: 720px) {
+    .filter-bar {
+        flex-wrap: wrap;
+    }
 }
 
 .panel-count {
@@ -1458,21 +1468,31 @@ body.admin-body {
 
 /* The queue's search box used to be a fixed 320px, which pushed the Search
    button past the right edge of the page on a phone. It now takes what is
-   left of the line and the buttons drop to their own line when needed. */
+   left of the line and the buttons keep their own width, so the field and its
+   two buttons sit on one line in either direction; on a phone the field takes
+   the whole line and the buttons follow. */
 .filter-bar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
 }
 
 .filter-bar .form-control {
     width: auto;
-    flex: 1 1 220px;
+    flex: 1 1 0;
     min-width: 0;
+}
+
+.filter-bar .btn {
+    flex: 0 0 auto;
 }
 
 @media (max-width: 720px) {
     .queue-toolbar {
         flex-direction: column;
         align-items: stretch;
+    }
+
+    .filter-bar {
+        flex-wrap: wrap;
     }
 
     .filter-bar .form-control {

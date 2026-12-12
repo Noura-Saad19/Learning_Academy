@@ -56,10 +56,10 @@
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('reviews.search_placeholder') }}" aria-label="{{ __('reviews.search_placeholder') }}">
-            <button class="btn btn-sm btn-primary" type="submit">Search</button>
+            <button class="btn btn-sm btn-primary" type="submit">{{ __('common.search') }}</button>
             @if ($search !== '')
                 <a class="btn btn-sm btn-outline-secondary"
-                   href="{{ route('admin.reviews.index', ['status' => $status]) }}">Clear</a>
+                   href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('common.clear') }}</a>
             @endif
         </form>
     </div>
@@ -67,19 +67,18 @@
     <section class="panel">
         <div class="panel-head">
             <h2>{{ $tabs[$status] }}</h2>
-            <span class="panel-count">{{ $reviews->total() }}
-                {{ \Illuminate\Support\Str::plural('review', $reviews->total()) }}</span>
+            <span class="panel-count">{{ trans_choice('reviews.count_choice', $reviews->total(), ['count' => $reviews->total()]) }}</span>
         </div>
 
         @if ($reviews->isEmpty())
             <div class="empty-state">
-                <strong>Nothing here</strong>
+                <strong>{{ __('reviews.empty_title') }}</strong>
                 @if ($search !== '')
-                    Nothing matches "{{ $search }}".
-                    <a href="{{ route('admin.reviews.index', ['status' => $status]) }}">Clear the search</a>.
+                    {{ __('reviews.empty_search', ['search' => $search]) }}
+                    <a href="{{ route('admin.reviews.index', ['status' => $status]) }}">{{ __('reviews.clear_search') }}</a>.
                 @elseif ($status === \App\Models\Review::PENDING)
                     {{ __('reviews.empty_pending') }}
-                    <a href="{{ route('admin.reviews.index', ['status' => 'all']) }}">See all reviews</a>.
+                    <a href="{{ route('admin.reviews.index', ['status' => 'all']) }}">{{ __('reviews.see_all') }}</a>.
                 @elseif ($status === 'all')
                     {{ __('reviews.empty_all') }}
                 @else
@@ -158,22 +157,21 @@
             </div>
 
             <div class="pager">
-                <span class="pager-info">Showing {{ $reviews->firstItem() }} to {{ $reviews->lastItem() }}
-                    of {{ $reviews->total() }}</span>
+                <span class="pager-info">{{ __('common.showing', ['from' => $reviews->firstItem(), 'to' => $reviews->lastItem(), 'total' => $reviews->total()]) }}</span>
 
                 <span class="pager-links">
                     @if ($reviews->onFirstPage())
-                        <span class="pager-btn disabled">Previous</span>
+                        <span class="pager-btn disabled">{{ __('common.previous') }}</span>
                     @else
-                        <a class="pager-btn" href="{{ $reviews->previousPageUrl() }}">Previous</a>
+                        <a class="pager-btn" href="{{ $reviews->previousPageUrl() }}">{{ __('common.previous') }}</a>
                     @endif
 
-                    <span class="pager-page">Page {{ $reviews->currentPage() }} of {{ $reviews->lastPage() }}</span>
+                    <span class="pager-page">{{ __('common.page_of', ['page' => $reviews->currentPage(), 'pages' => $reviews->lastPage()]) }}</span>
 
                     @if ($reviews->hasMorePages())
-                        <a class="pager-btn" href="{{ $reviews->nextPageUrl() }}">Next</a>
+                        <a class="pager-btn" href="{{ $reviews->nextPageUrl() }}">{{ __('common.next') }}</a>
                     @else
-                        <span class="pager-btn disabled">Next</span>
+                        <span class="pager-btn disabled">{{ __('common.next') }}</span>
                     @endif
                 </span>
             </div>

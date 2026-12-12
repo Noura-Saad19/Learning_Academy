@@ -14,30 +14,28 @@
             return mb_strtoupper($letters);
         };
 
-        $statusLabels = ['pending' => 'Pending', 'approve' => 'Approved', 'reject' => 'Rejected'];
+        $statusLabels = __('common.status');
 
         $tabs = [
-            'pending' => 'Waiting for an answer',
-            'approve' => 'Approved',
-            'reject' => 'Rejected',
-            'all' => 'All requests',
+            'pending' => __('admin.requests.tab_pending'),
+            'approve' => __('admin.requests.tab_approve'),
+            'reject' => __('admin.requests.tab_reject'),
+            'all' => __('admin.requests.tab_all'),
         ];
     @endphp
 
     <div id="requests-listing" data-ajax-list>
     <div class="page-head" data-list-part="heading">
         <div>
-            <h1>Enrolment requests</h1>
+            <h1>{{ __('admin.requests.title') }}</h1>
             <p class="page-sub">
-                {{ $counts['pending'] }} {{ \Illuminate\Support\Str::plural('request', $counts['pending']) }} waiting for an
-                answer out of {{ $counts['all'] }} received. Approving one marks the student as enrolled and emails them;
-                rejecting also emails them.
+                {{ __('admin.requests.subtitle', ['pending' => $counts['pending'], 'total' => $counts['all']]) }}
             </p>
         </div>
     </div>
 
     <div class="queue-toolbar">
-        <nav data-list-part="tabs" class="queue-tabs" aria-label="Request status">
+        <nav data-list-part="tabs" class="queue-tabs" aria-label="{{ __('admin.requests.status_filter') }}">
             @foreach ($tabs as $key => $label)
                 <a data-list-link data-list-filter="status" @if($status === $key) aria-current="page" @endif class="queue-tab {{ $status === $key ? 'active' : '' }}"
                    href="{{ route('admin.requests.index', array_filter(['status' => $key, 'q' => $search !== '' ? $search : null], fn ($value) => $value !== null)) }}">
@@ -50,10 +48,10 @@
         <form data-list-form class="filter-bar" method="GET" action="{{ route('admin.requests.index') }}">
             <input type="hidden" name="status" value="{{ $status }}">
             <input class="form-control" type="search" name="q" value="{{ $search }}"
-                   placeholder="Search by student name, email or course" aria-label="Search requests">
-            <button class="btn btn-sm btn-primary" type="submit">Search</button>
+                   placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
+            <button class="btn btn-sm btn-primary" type="submit">{{ __('admin.requests.search') }}</button>
             <a data-list-clear data-list-link class="btn btn-sm btn-outline-secondary" @if($search === '') hidden @endif
-                   href="{{ route('admin.requests.index', ['status' => $status]) }}">Clear</a>
+                   href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
         </form>
     </div>
 
@@ -62,21 +60,18 @@
     <section class="panel" data-list-part="results" tabindex="-1">
         <div class="panel-head">
             <h2>{{ $tabs[$status] }}</h2>
-            <span class="panel-count">{{ $requests->total() }}
-                {{ \Illuminate\Support\Str::plural('request', $requests->total()) }}</span>
+            <span class="panel-count">{{ trans_choice('common.requests', $requests->total(), ['count' => $requests->total()]) }}</span>
         </div>
 
         @if ($requests->isEmpty())
             <div class="empty-state">
-                <strong>No requests</strong>
+                <strong>{{ __('admin.requests.empty_title') }}</strong>
                 @if ($search !== '')
-                    Nothing matches "{{ $search }}".
-                    <a data-list-link href="{{ route('admin.requests.index', ['status' => $status]) }}">Clear the search</a>.
+                    {{ __('admin.requests.empty_search', ['search' => $search, 'clear' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear_search') }}</a>.
                 @elseif ($status === 'pending')
-                    Every request has an answer.
-                    <a data-list-link href="{{ route('admin.requests.index', ['status' => 'all']) }}">See all requests</a>.
+                    {{ __('admin.requests.empty_pending', ['all' => '']) }}<a data-list-link href="{{ route('admin.requests.index', ['status' => 'all']) }}">{{ __('admin.requests.see_all') }}</a>.
                 @else
-                    Nothing with this status yet.
+                    {{ __('admin.requests.empty_status') }}
                 @endif
             </div>
         @else
@@ -84,11 +79,11 @@
                 <table class="table align-middle queue-table table-stack">
                     <thead>
                     <tr>
-                        <th scope="col">Student</th>
-                        <th scope="col">Course</th>
-                        <th scope="col">Requested</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="text-end">Answer</th>
+                        <th scope="col">{{ __('admin.requests.th_student') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_course') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_requested') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_status') }}</th>
+                        <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
                     </tr>
                     </thead>
                     <tbody>
@@ -100,7 +95,7 @@
                             $waitingDays = $requestedAt ? (int) $requestedAt->diffInDays(now()) : 0;
                         @endphp
                         <tr>
-                            <td data-label="Student">
+                            <td data-label="{{ __('admin.requests.th_student') }}">
                                 <div class="cell-person">
                                     <span class="avatar">{{ $initials($enrollment->student_name) }}</span>
                                     <span class="cell-person-text">
@@ -109,33 +104,33 @@
                                         <span class="email" title="{{ $enrollment->student_email }}">{{ $enrollment->student_email }}</span>
                                         @if ($enrollment->student_archived_at)
                                             {{-- the student is out of the working lists, but this request is still theirs --}}
-                                            <span class="badge bg-secondary">Archived student</span>
+                                            <span class="badge bg-secondary">{{ __('admin.badges.archived_student') }}</span>
                                         @endif
                                     </span>
                                 </div>
                             </td>
-                            <td data-label="Course">
+                            <td data-label="{{ __('admin.requests.th_course') }}">
                                 {{ $enrollment->course_name }}
                                 @if ($enrollment->course_archived_at)
                                     {{-- the course is off the site, but the request it took is still here --}}
-                                    <span class="badge bg-secondary">Archived course</span>
+                                    <span class="badge bg-secondary">{{ __('admin.courses.archived_badge') }}</span>
                                 @endif
                             </td>
                             <td class="cell-muted" data-label="Requested">
                                 @if ($requestedAt)
-                                    {{ $requestedAt->format('d M Y') }}
+                                    {{ $requestedAt->translatedFormat('d M Y') }}
                                     @if ($enrollment->status === 'pending')
                                         <span class="waiting">
                                             {{ $waitingDays < 1
-                                                ? 'asked today'
-                                                : 'waiting '.$waitingDays.' '.\Illuminate\Support\Str::plural('day', $waitingDays) }}
+                                                ? __('admin.requests.asked_today')
+                                                : __('admin.requests.waiting_days', ['days' => trans_choice('common.days', $waitingDays, ['count' => $waitingDays])]) }}
                                         </span>
                                     @endif
                                 @else
-                                    Not recorded
+                                    {{ __('common.not_recorded') }}
                                 @endif
                             </td>
-                            <td data-label="Status">
+                            <td data-label="{{ __('admin.requests.th_status') }}">
                                 <span class="status status-{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
                             </td>
                             <td class="text-end actions-cell" data-label="Answer">
@@ -144,17 +139,17 @@
                                         <form method="POST"
                                               action="{{ route('admin.students.approveCourses', [$enrollment->student_id, $enrollment->course_id]) }}">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-info">Approve</button>
+                                            <button type="submit" class="btn btn-sm btn-info">{{ __('admin.requests.approve') }}</button>
                                         </form>
                                         <form method="POST"
                                               action="{{ route('admin.students.rejectCourses', [$enrollment->student_id, $enrollment->course_id]) }}"
-                                              onsubmit="return confirm('Reject this request? The student is emailed the decision.');">
+                                              onsubmit="return confirm('{{ __('admin.requests.reject_confirm') }}');">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                            <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
                                 @else
-                                    <span class="cell-muted">Answered</span>
+                                    <span class="cell-muted">{{ __('admin.requests.answered') }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -164,22 +159,21 @@
             </div>
 
             <div class="pager">
-                <span class="pager-info">Showing {{ $requests->firstItem() }} to {{ $requests->lastItem() }}
-                    of {{ $requests->total() }}</span>
+                <span class="pager-info">{{ __('admin.requests.pager_showing', ['from' => $requests->firstItem(), 'to' => $requests->lastItem(), 'total' => $requests->total()]) }}</span>
 
                 <span class="pager-links">
                     @if ($requests->onFirstPage())
-                        <span class="pager-btn disabled">Previous</span>
+                        <span class="pager-btn disabled">{{ __('admin.requests.pager_previous') }}</span>
                     @else
-                        <a data-list-link class="pager-btn" href="{{ $requests->previousPageUrl() }}">Previous</a>
+                        <a data-list-link class="pager-btn" href="{{ $requests->previousPageUrl() }}">{{ __('admin.requests.pager_previous') }}</a>
                     @endif
 
-                    <span class="pager-page">Page {{ $requests->currentPage() }} of {{ $requests->lastPage() }}</span>
+                    <span class="pager-page">{{ __('admin.requests.pager_page', ['page' => $requests->currentPage(), 'last' => $requests->lastPage()]) }}</span>
 
                     @if ($requests->hasMorePages())
-                        <a data-list-link class="pager-btn" href="{{ $requests->nextPageUrl() }}">Next</a>
+                        <a data-list-link class="pager-btn" href="{{ $requests->nextPageUrl() }}">{{ __('admin.requests.pager_next') }}</a>
                     @else
-                        <span class="pager-btn disabled">Next</span>
+                        <span class="pager-btn disabled">{{ __('admin.requests.pager_next') }}</span>
                     @endif
                 </span>
             </div>

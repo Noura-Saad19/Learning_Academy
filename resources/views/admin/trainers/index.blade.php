@@ -5,11 +5,11 @@
     <div id="trainers-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
-        <h6> Trainers</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">Add New</a>
+        <h6>{{ __('admin.trainers.title') }}</h6>
+        <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => 'Search trainers by name, phone or speciality'])
+    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label')])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -17,9 +17,9 @@
     @if($trainers->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>No trainers yet</strong>
+                <strong>{{ __('admin.empty.no_trainers') }}</strong>
                 Every course names the trainer who teaches it, so a trainer comes first.
-                <a href="{{route('admin.trainers.create')}}">Add the first one</a>.
+                <a href="{{route('admin.trainers.create')}}">{{ __('admin.empty.add_first') }}</a>.
             </div>
         </div>
     @else
@@ -27,11 +27,11 @@
         <thead>
         <tr>
             <th scope="col">#</th>
-            <th scope="col">Image</th>
-            <th scope="col">Name</th>
-            <th scope="col">Phone</th>
-            <th scope="col">Speciality</th>
-            <th scope="col">Actions</th>
+            <th scope="col">{{ __('admin.trainers.image') }}</th>
+            <th scope="col">{{ __('admin.trainers.name') }}</th>
+            <th scope="col">{{ __('admin.trainers.phone') }}</th>
+            <th scope="col">{{ __('admin.trainers.speciality') }}</th>
+            <th scope="col">{{ __('admin.trainers.actions') }}</th>
         </tr>
         </thead>
         <tbody>
@@ -41,29 +41,29 @@
                 <td data-label="Image">
                     <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
                 </td>
-                <td data-label="Name">{{$trainer->name}}</td>
-                <td data-label="Phone">
+                <td data-label="{{ __('admin.trainers.name') }}">{{$trainer->name}}</td>
+                <td data-label="{{ __('admin.trainers.phone') }}">
                     @if($trainer->phone !== null)
                         {{$trainer->phone}}
                     @else
-                        not exist
+                        {{ __('admin.trainers.missing_phone') }}
                     @endif
                 </td>
-                <td data-label="Speciality">{{$trainer->speciality}}</td>
-                <td data-label="Actions" class="actions-cell">
+                <td data-label="{{ __('admin.trainers.speciality') }}">{{$trainer->speciality}}</td>
+                <td data-label="{{ __('admin.trainers.actions') }}" class="actions-cell">
                     <div class="action-group">
-                    <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">Edit</a>
+                    <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">{{ __('admin.trainers.edit') }}</a>
                     <form method="POST" action="{{route('admin.trainers.delete',$trainer->id)}}" class="d-inline"
-                          data-confirm="Delete the trainer &quot;{{ $trainer->name }}&quot;? This cannot be undone.">
+                          data-confirm="{{ __('admin.trainers.delete_confirm', ['name' => $trainer->name]) }}">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        <button type="submit" class="btn btn-sm btn-danger">{{ __('admin.trainers.delete') }}</button>
                     </form>
                     </div>
                 </td>
 
             </tr>
         @empty
-            <tr><td colspan="6">No trainers found.</td></tr>
+            <tr><td colspan="6">{{ __('admin.empty.no_trainers_found') }}</td></tr>
         @endforelse
         </tbody>
     </table>

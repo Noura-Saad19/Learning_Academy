@@ -4,23 +4,23 @@
 @section('content')
     <div class="auth-layout">
         <section class="auth-intro">
-            <p class="eyebrow">TRAINER WORKSPACE</p>
-            <h1>Your courses.<br>Your classroom.</h1>
-            <p>See who’s enrolled, answer learning requests, and manage your trainer profile in one place.</p>
+            <p class="eyebrow">{{ __('trainer.login.eyebrow') }}</p>
+            <h1>{{ __('trainer.login.hero_title') }}<br>{{ __('trainer.login.hero_lead') }}</h1>
+            <p>{{ __('trainer.login.hero_body') }}</p>
             <div class="intro-label"><span aria-hidden="true"></span> For Learning Academy trainers</div>
         </section>
         <section class="card auth-card" aria-labelledby="login-heading">
-            <h2 id="login-heading">Trainer sign in</h2>
-            <p class="muted">Use the email linked to your trainer account.</p>
+            <h2 id="login-heading">{{ __('trainer.login.title') }}</h2>
+            <p class="muted">{{ __('trainer.login.subtitle') }}</p>
             <form method="post" action="{{ route('trainer.login.store') }}" class="form-stack">
                 @csrf
-                <label for="email">Email address</label>
+                <label for="email">{{ __('trainer.login.email') }}</label>
                 <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
-                <label for="password">Password</label>
+                <label for="password">{{ __('trainer.login.password') }}</label>
                 <input id="password" name="password" type="password" maxlength="72" autocomplete="current-password" required @error('password') aria-invalid="true" @enderror>
-                <button type="submit" class="button button-primary">Sign in</button>
+                <button type="submit" class="button button-primary">{{ __('trainer.login.submit') }}</button>
             </form>
-            <a class="auth-link" href="{{ route('trainer.password.request') }}">First time signing in or forgot your password?</a>
+            <a class="auth-link" href="{{ route('trainer.password.request') }}">{{ __('trainer.login.forgot_prompt') }}</a>
         </section>
     </div>
 @endsection

@@ -2,6 +2,8 @@
 <script>
     (function () {
         var buttons = document.querySelectorAll('.password-toggle');
+        var showLabel = @json(__('common.show_password'));
+        var hideLabel = @json(__('common.hide_password'));
 
         Array.prototype.forEach.call(buttons, function (button) {
             var field = document.getElementById(button.getAttribute('data-target'));
@@ -19,8 +21,8 @@
                 eyeOpen.style.display = showing ? 'none' : '';
                 eyeClosed.style.display = showing ? '' : 'none';
                 button.setAttribute('aria-pressed', showing ? 'true' : 'false');
-                button.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
-                button.setAttribute('title', showing ? 'Hide password' : 'Show password');
+                button.setAttribute('aria-label', showing ? hideLabel : showLabel);
+                button.setAttribute('title', showing ? hideLabel : showLabel);
 
                 // Keep the caret where the visitor left it.
                 field.focus();

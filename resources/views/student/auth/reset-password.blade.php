@@ -2,12 +2,12 @@
 @section('content')
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'Set a New Password',
+        'heading' => __('student.reset.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Student'],
-            ['label' => 'Login', 'url' => route('student.login')],
-            ['label' => 'New password'],
+            ['label' => __('student.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('student.crumb_student')],
+            ['label' => __('student.crumb_login'), 'url' => route('student.login')],
+            ['label' => __('student.reset.crumb')],
         ],
     ])
 
@@ -16,12 +16,10 @@
             <div class="row justify-content-center">
                 <div class="col-lg-6">
                     <div class="section_tittle text-center">
-                        <p>student area</p>
-                        <h2>Choose a new password</h2>
+                        <p>{{ __('student.eyebrow') }}</p>
+                        <h2>{{ __('student.reset.title') }}</h2>
                     </div>
-                    <p class="text-center mb-4">
-                        Setting it for <strong>{{$student->email}}</strong>. The link works once.
-                    </p>
+                    <p class="text-center mb-4">{{ __('student.reset.body', ['email' => $student->email]) }}</p>
 
                     @include('front.inc.errors')
 
@@ -29,9 +27,9 @@
                          signature and the expiry are checked again --}}
                     <form method="post" action="{{$action}}">
                         @csrf
-                        <p class="small text-muted">All fields are required.</p>
+                        <p class="small text-muted">{{ __('student.reset.all_fields') }}</p>
                         <div class="form-group">
-                            <label for="password">New password <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label for="password">{{ __('student.reset.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password" name="password" type="password"
                                        autocomplete="new-password" aria-required="true" required
@@ -39,21 +37,21 @@
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
                             </div>
                             <small id="password-help" class="form-text text-muted">
-                                At least eight characters, with an upper and a lower case letter, a number and a symbol.
+                                {{ __('student.reset.password_help') }}
                             </small>
                         </div>
                         <div class="form-group">
-                            <label for="password_confirmation">Type it again <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label for="password_confirmation">{{ __('student.reset.type_again') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password_confirmation" name="password_confirmation" type="password"
                                        autocomplete="new-password" aria-required="true" required>
                                 @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>
                         </div>
-                        <button type="submit" class="btn_1 mt-3">Save the new password</button>
+                        <button type="submit" class="btn_1 mt-3">{{ __('student.reset.save') }}</button>
                     </form>
 
-                    <p class="mt-4"><a href="{{route('student.login')}}">Back to login</a></p>
+                    <p class="mt-4"><a href="{{route('student.login')}}">{{ __('student.reset.back_to_login') }}</a></p>
                 </div>
             </div>
         </div>

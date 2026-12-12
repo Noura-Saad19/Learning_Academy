@@ -18,10 +18,10 @@
 
 @section('content')
     @include('front.inc.breadcrumb', [
-        'heading' => 'Course Details',
+        'heading' => __('front.course.heading'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
+            ['label' => __('front.course.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('front.course.crumb_courses'), 'url' => route('front.homepage').'#courses'],
             ['label' => $course->Category->name, 'url' => route('front.category', $course->Category->id)],
             ['label' => $course->name],
         ],
@@ -46,13 +46,13 @@
                         <ul>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
-                                    <p>Trainer’s Name</p>
+                                    <p>{{ __('front.course.trainer_name') }}</p>
                                     <span class="color">{{$course->Trainer->name}}</span>
                                 </a>
                             </li>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
-                                    <p>Taught in</p>
+                                    <p>{{ __('front.course.taught_in') }}</p>
                                     <span class="color">{{$course->languageLabel()}}</span>
                                 </a>
                             </li>
@@ -64,7 +64,7 @@
                             </li>
                             <li>
                                 <a class="justify-content-between d-flex" href="#">
-                                    <p>Course Fee </p>
+                                    <p>{{ __('front.course.fee') }}</p>
                                     <span>{{$course->formatted_price}}</span>
                                 </a>
                             </li>
@@ -80,7 +80,7 @@
                              error under its own field --}}
                         <form class="form-contact pt-5 contact_form" action="{{route('front.message.enroll')}}" method="post" id="contactForm" novalidate="novalidate"
                               data-ajax-form data-ajax-notice="enroll-notice" data-ajax-reset
-                              data-msg-failed="The request didn&#39;t go through. Try again.">
+                              data-msg-failed="{{ __('front.course.request_failed') }}">
                             @csrf
                             {{-- the time this page was rendered, sealed: the form is
                                  refused when it comes back too soon, or without one
@@ -94,12 +94,12 @@
                                 <input type="text" name="website" id="website" tabindex="-1"
                                        autocomplete="off" value="">
                             </div>
-                            <p class="small text-muted">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
+                            <p class="small text-muted">{!! __('common.required_note', ['mark' => '<span class="text-danger" aria-hidden="true">*</span>']) !!}</p>
                             <div class="row">
                                 <input type="hidden" name="course_id" value="{{ $course->id}}">
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label for="name">Your name <span class="text-muted">(optional)</span></label>
+                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                                         <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
                                                value="{{old('name')}}" maxlength="191" autocomplete="name"
                                                aria-describedby="name-error">
@@ -108,7 +108,7 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <label for="email">{{ __('front.course.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
                                                value="{{old('email')}}" maxlength="191" autocomplete="email"
                                                aria-required="true" required aria-describedby="email-error">
@@ -117,7 +117,7 @@
                                 </div>
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label for="speciality">Speciality <span class="text-muted">(optional)</span></label>
+                                        <label for="speciality">{{ __('front.course.speciality') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                                         <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" type="text"
                                                value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
                                         <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{$message}}@enderror</div>
@@ -125,7 +125,7 @@
                                 </div>
                             </div>
                             <div class="form-group mt-3">
-                                <button type="submit" class="button button-contactForm btn_1">Enroll</button>
+                                <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.enroll') }}</button>
                             </div>
                         </form>
                         <p id="enroll-notice" class="mb-0" role="status" aria-live="polite"></p>
