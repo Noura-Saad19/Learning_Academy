@@ -145,7 +145,7 @@
                                             <a class="name" title="{{ $request->student_name }}" href="{{ route('admin.students.showCourses', $request->student_id) }}">{{ $request->student_name }}</a>
                                             <span class="email" title="{{ $request->student_email }}">{{ $request->student_email }}</span>
                                             @if ($request->student_archived_at)
-                                                <span class="badge bg-secondary">Archived student</span>
+                                                <span class="badge bg-secondary">{{ __('admin.badges.archived_student') }}</span>
                                             @endif
                                         </span>
                                     </div>
@@ -207,7 +207,7 @@
                                 <span class="name">
                                     {{ $student->name }}
                                     @if ($student->archived_at)
-                                        <span class="badge bg-secondary">Archived</span>
+                                        <span class="badge bg-secondary">{{ __('admin.badges.archived') }}</span>
                                     @endif
                                 </span>
                                 <span class="email">{{ $student->speciality ?: $student->email }}</span>

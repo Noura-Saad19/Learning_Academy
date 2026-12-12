@@ -127,6 +127,7 @@ return [
         'delete_confirm' => 'Delete the category ":name"? This cannot be undone.',
         'submit' => 'Submit',
         'back' => 'Back',
+        'search_label' => 'Search categories by name',
     ],
 
     'trainers' => [
@@ -149,6 +150,8 @@ return [
         'image_help' => 'A JPG or PNG photo.',
         'submit' => 'Submit',
         'back' => 'Back',
+        'search_label' => 'Search trainers by name, phone or speciality',
+        'photo_heading' => 'Photo',
     ],
 
     'courses' => [
@@ -179,6 +182,8 @@ return [
         'archived_badge' => 'Archived course',
         'submit' => 'Submit',
         'back' => 'Back',
+        'search_label' => 'Search courses by name',
+        'photo_heading' => 'Photo',
     ],
 
     'students' => [
@@ -212,6 +217,7 @@ return [
         'course' => 'Course',
         'submit' => 'Submit',
         'back' => 'Back',
+        'search_label' => 'Search students by name, email or speciality',
     ],
 
     'profile' => [
@@ -242,4 +248,23 @@ return [
         'keep_password' => 'This is the only dashboard account. Keep its password to yourself.',
     ],
 
+
+    'empty' => [
+        'no_categories' => 'No categories yet',
+        'add_first' => 'Add the first one',
+        'no_categories_found' => 'No categories found.',
+        'no_courses' => 'No courses yet',
+        'no_courses_found' => 'No courses found.',
+        'no_trainers' => 'No trainers yet',
+        'no_trainers_found' => 'No trainers found.',
+        'assign_one' => 'Assign one',
+        'removed_heading' => 'Removed from courses',
+        'th_course' => 'Course',
+        'th_status_removed' => 'Status when removed',
+    ],
+
+    'badges' => [
+        'archived' => 'Archived',
+        'archived_student' => 'Archived student',
+    ],
 ];

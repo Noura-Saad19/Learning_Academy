@@ -68,4 +68,10 @@ return [
     'students' => 'student|students',
     'days' => 'day|days',
 
+
+    'extra' => [
+        'remove' => 'Remove',
+        'showing' => 'Showing :from to :to of :total',
+        'page_of' => 'Page :page of :pages',
+    ],
 ];

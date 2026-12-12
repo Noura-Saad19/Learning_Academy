@@ -104,7 +104,7 @@
                                         <span class="email" title="{{ $enrollment->student_email }}">{{ $enrollment->student_email }}</span>
                                         @if ($enrollment->student_archived_at)
                                             {{-- the student is out of the working lists, but this request is still theirs --}}
-                                            <span class="badge bg-secondary">Archived student</span>
+                                            <span class="badge bg-secondary">{{ __('admin.badges.archived_student') }}</span>
                                         @endif
                                     </span>
                                 </div>

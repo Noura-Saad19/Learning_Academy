@@ -66,4 +66,10 @@ return [
     'students' => 'لا طلاب|طالب واحد|طالبان|:count طلاب|:count طالبًا|:count طالب',
     'days' => 'لا أيام|يوم واحد|يومان|:count أيام|:count يومًا|:count يوم',
 
+
+    'extra' => [
+        'remove' => 'إزالة',
+        'showing' => 'عرض :from إلى :to من :total',
+        'page_of' => 'صفحة :page من :pages',
+    ],
 ];

@@ -126,6 +126,7 @@ return [
         'delete_confirm' => 'هل تريد حذف التصنيف ":name"؟ لا يمكن التراجع عن ذلك.',
         'submit' => 'إرسال',
         'back' => 'رجوع',
+        'search_label' => 'ابحث باسم التصنيف',
     ],
 
     'trainers' => [
@@ -144,10 +145,12 @@ return [
         'missing_phone' => 'غير مسجَّل',
         'current_image' => 'الصورة الحالية',
         'replace_image' => 'استبدال الصورة',
-        'keep_image' => 'اترك هذا الحقل فارغًا للاحتفاظ بالصورة أعلاه. ملف JPG أو PNG.',
+        'keep_image' => 'اتركه فارغًا للاحتفاظ بالصورة الحالية. ملف JPG أو PNG.',
         'image_help' => 'صورة بصيغة JPG أو PNG.',
         'submit' => 'إرسال',
         'back' => 'رجوع',
+        'search_label' => 'ابحث باسم المدرّب أو هاتفه أو تخصّصه',
+        'photo_heading' => 'صورة المدرّب',
     ],
 
     'courses' => [
@@ -174,10 +177,12 @@ return [
         'image_help' => 'صورة بصيغة JPG أو PNG.',
         'current_image' => 'الصورة الحالية',
         'replace_image' => 'استبدال الصورة',
-        'keep_image' => 'اترك هذا الحقل فارغًا للاحتفاظ بالصورة أعلاه. ملف JPG أو PNG.',
+        'keep_image' => 'اتركه فارغًا للاحتفاظ بالصورة الحالية. ملف JPG أو PNG.',
         'archived_badge' => 'دورة مؤرشفة',
         'submit' => 'إرسال',
         'back' => 'رجوع',
+        'search_label' => 'ابحث باسم الدورة',
+        'photo_heading' => 'صورة الدورة',
     ],
 
     'students' => [
@@ -211,6 +216,7 @@ return [
         'course' => 'الدورة',
         'submit' => 'إرسال',
         'back' => 'رجوع',
+        'search_label' => 'ابحث باسم الطالب أو بريده أو تخصّصه',
     ],
 
     'profile' => [
@@ -241,4 +247,23 @@ return [
         'keep_password' => 'هذا هو حساب لوحة التحكم الوحيد. احتفظ بكلمة مروره لنفسك.',
     ],
 
+
+    'empty' => [
+        'no_categories' => 'لا توجد تصنيفات بعد',
+        'add_first' => 'أضف الأول',
+        'no_categories_found' => 'لا توجد تصنيفات مطابقة.',
+        'no_courses' => 'لا توجد دورات بعد',
+        'no_courses_found' => 'لا توجد دورات مطابقة.',
+        'no_trainers' => 'لا يوجد مدرّبون بعد',
+        'no_trainers_found' => 'لا يوجد مدرّبون مطابقون.',
+        'assign_one' => 'أسند واحدة',
+        'removed_heading' => 'أُزيل من الدورات',
+        'th_course' => 'الدورة',
+        'th_status_removed' => 'الحالة عند الإزالة',
+    ],
+
+    'badges' => [
+        'archived' => 'مؤرشف',
+        'archived_student' => 'طالب مؤرشف',
+    ],
 ];

@@ -36,7 +36,7 @@
 
         <aside class="form-side">
             <div class="form-block">
-                <h2 class="form-block-title">{{ __('common.photo') }}</h2>
+                <h2 class="form-block-title">{{ __('admin.trainers.photo_heading') }}</h2>
 
                 <div class="image-preview" data-image-preview>
                     <img src="" alt="" hidden data-image-preview-img>

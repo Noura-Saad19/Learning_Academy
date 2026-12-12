@@ -13,9 +13,9 @@
     @if($courses->isEmpty())
         <div class="panel">
             <div class="empty-state">
-                <strong>No courses yet</strong>
+                <strong>{{ __('admin.empty.no_courses') }}</strong>
                 This student has not asked for a course.
-                <a href="{{route('admin.students.addCourse',$student_id)}}">Assign one</a>.
+                <a href="{{route('admin.students.addCourse',$student_id)}}">{{ __('admin.empty.assign_one') }}</a>.
             </div>
         </div>
     @else
@@ -60,7 +60,7 @@
                         <form method="POST" action="{{route('admin.students.removeCourse',[$student_id,$course->id])}}"
                               onsubmit="return confirm('Remove this student from the course? The enrolment is deleted and the removal is recorded.');">
                             @csrf
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('common.remove') }}</button>
                         </form>
                     </div>
                 </td>
@@ -74,7 +74,7 @@
     </div>
 
     @if($removals->isNotEmpty())
-        <h6 class="mt-4">Removed from courses</h6>
+        <h6 class="mt-4">{{ __('admin.empty.removed_heading') }}</h6>
         <p class="page-sub">
             These enrolments were deleted. Each line says which course, what the request said at the time, who removed
             it and when.
@@ -84,8 +84,8 @@
             <table class="table align-middle">
                 <thead>
                 <tr>
-                    <th scope="col">Course</th>
-                    <th scope="col">Status when removed</th>
+                    <th scope="col">{{ __('admin.empty.th_course') }}</th>
+                    <th scope="col">{{ __('admin.empty.th_status_removed') }}</th>
                     <th scope="col">Removed by</th>
                     <th scope="col">Removed on</th>
                 </tr>

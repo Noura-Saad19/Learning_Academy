@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => 'Search students by name, email or speciality', 'scope' => $pending_only ? ['pending' => 1] : []])
+    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'scope' => $pending_only ? ['pending' => 1] : []])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
