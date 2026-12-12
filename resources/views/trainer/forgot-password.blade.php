@@ -3,15 +3,15 @@
 @section('main-class', 'auth-shell')
 @section('content')
     <section class="card auth-card auth-narrow">
-        <p class="eyebrow">ACCOUNT ACCESS</p>
-        <h1>Set or reset your password</h1>
-        <p class="muted">Enter the email linked by the academy. If it’s registered, we’ll email you a one-time link.</p>
+        <p class="eyebrow">{{ __('trainer.auth.eyebrow') }}</p>
+        <h1>{{ __('trainer.forgot.title') }}</h1>
+        <p class="muted">{{ __('trainer.forgot.body') }}</p>
         <form method="post" action="{{ route('trainer.password.email') }}" class="form-stack">
             @csrf
-            <label for="email">Trainer email address</label>
+            <label for="email">{{ __('trainer.forgot.email') }}</label>
             <input id="email" name="email" type="email" value="{{ old('email') }}" maxlength="191" autocomplete="username" required @error('email') aria-invalid="true" @enderror>
-            <button type="submit" class="button button-primary">Email me a password link</button>
+            <button type="submit" class="button button-primary">{{ __('trainer.forgot.submit') }}</button>
         </form>
-        <a class="auth-link" href="{{ route('trainer.login') }}">Back to sign in</a>
+        <a class="auth-link" href="{{ route('trainer.login') }}">{{ __('trainer.auth.back') }}</a>
     </section>
 @endsection
