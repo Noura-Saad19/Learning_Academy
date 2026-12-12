@@ -114,8 +114,8 @@
                         <td>
                             <span class="academy-status academy-status--{{ $removal->status_at_removal }}">{{ $statusLabels[$removal->status_at_removal] ?? ucfirst($removal->status_at_removal) }}</span>
                         </td>
-                        <td>{{ $removal->admin_username ?? __('common.not_recorded') }}</td>
-                        <td>{{ $removal->removed_at ? $removal->removed_at->translatedFormat('d M Y, H:i') : __('common.not_recorded') }}</td>
+                        <td>{{ \App\Support\EmptyValue::of($removal->admin_username) }}</td>
+                        <td>{{ \App\Support\EmptyValue::of($removal->removed_at ? $removal->removed_at->translatedFormat('d M Y, H:i') : null) }}</td>
                     </tr>
                 @endforeach
                 </tbody>

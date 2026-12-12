@@ -115,7 +115,7 @@
                                 </td>
                                 <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->name}}</td>
                                 <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
-                                <td data-label="{{ __('student.enrollments.requested') }}">{{$course->requested_at ? $course->requested_at->translatedFormat('d M Y') : __('common.not_recorded')}}</td>
+                                <td data-label="{{ __('student.enrollments.requested') }}">{{ \App\Support\EmptyValue::of($course->requested_at ? $course->requested_at->translatedFormat('d M Y') : null) }}</td>
                                 <td data-label="{{ __('student.enrollments.status') }}">
                                     <span class="academy-status academy-status--{{ $course->pivot->status }}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
