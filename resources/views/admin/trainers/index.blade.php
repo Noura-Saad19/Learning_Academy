@@ -44,7 +44,12 @@
             <tr>
                 <th scope="row">{{ $trainers->firstItem() + $loop->index }}</th>
                 <td data-label="{{ __('admin.trainers.image') }}">
-                    <img src="{{asset('uploads/trainers/'.$trainer->img)}}" height="50px" alt="{{$trainer->name}}">
+                    @include('shared.photo', [
+                        'photo' => $trainer->img,
+                        'name' => $trainer->name,
+                        'class' => 'avatar avatar--photo',
+                        'decorative' => true,
+                    ])
                 </td>
                 <td data-label="{{ __('admin.trainers.name') }}">{{$trainer->name}}</td>
                 <td data-label="{{ __('admin.trainers.phone') }}">{{ \App\Support\EmptyValue::of($trainer->phone) }}</td>
