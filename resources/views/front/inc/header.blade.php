@@ -91,6 +91,15 @@
                                     <a class="nav-link" href="{{route('student.login')}}" @if($currentRoute == 'student.login') aria-current="page" @endif>Student Login</a>
                                 @endif
                             </li>
+                            @if(auth()->guard('student')->check())
+                                {{-- a POST, not a link: another page cannot sign a student out with an image tag --}}
+                                <li class="nav-item">
+                                    <form method="post" action="{{route('student.logout')}}" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="nav-link nav-link-button">Log out</button>
+                                    </form>
+                                </li>
+                            @endif
 
                         </ul>
                     </div>
