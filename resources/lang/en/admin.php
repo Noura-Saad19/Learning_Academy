@@ -216,6 +216,8 @@ return [
         'choose_language' => 'Choose a language',
         'language_help' => 'The language the course is taught in. An Arabic course is a separate course with its own title and description.',
         'price_help' => 'Whole dollars, from 0 to :max.',
+        'capacity' => 'Capacity',
+        'capacity_help' => 'How many students the course takes, up to :max. Leave it empty for no limit.',
         'name' => 'Name',
         'price' => 'Price',
         'actions' => 'Actions',

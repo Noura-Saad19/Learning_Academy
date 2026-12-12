@@ -26,6 +26,7 @@ erDiagram
         bigint category_id FK
         bigint trainer_id FK
         string language
+        unsigned int capacity
         timestamp archived_at
     }
     STUDENTS {
@@ -64,7 +65,7 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 | `admins` | `id`, strings `username`, `email`, `password`, timestamps | No unique index on email in migrations. |
 | `categories` | `id`, string `name`, timestamps | Referenced by courses. |
 | `trainers` | `id`, strings `name`, `phone` (nullable), `speciality`, `img`, `email` (191, nullable), `password` (nullable), `remember_token` (100, nullable), timestamps | Unique `email`; referenced by courses. |
-| `courses` | `id`, unsigned bigints `category_id`, `trainer_id`, strings `name`, `small_desc`, `img`, text `desc`, integer `price`, string `language` (5, default `en`), timestamp `archived_at` (nullable), timestamps | FKs to `categories.id` and `trainers.id`. |
+| `courses` | `id`, unsigned bigints `category_id`, `trainer_id`, strings `name`, `small_desc`, `img`, text `desc`, integer `price`, string `language` (5, default `en`), unsigned integer `capacity` (nullable), timestamp `archived_at` (nullable), timestamps | FKs to `categories.id` and `trainers.id`. A null `capacity` means the course takes every student who is approved. |
 | `students` | `id`, strings `name`, `email`, `speciality` (nullable), `password` (nullable), `remember_token` (100, nullable), timestamps `email_verified_at` and `archived_at` (both nullable), plus `created_at` and `updated_at` | No unique index on email in migrations. |
 | `course_student` | `id`, unsigned bigints `course_id`, `student_id`, enum `status` (`pending`, `approve`, `reject`; default `pending`), timestamps | FKs to `courses.id` and `students.id`; unique `(student_id, course_id)`; index `(course_id, status)`. |
 | `reviews` | `id`, unsigned bigints `student_id`, `course_id`, unsigned tiny integer `rating`, text `body`, enum `status` (`pending`, `published`, `rejected`; default `pending`), timestamps | FKs to student and course, both cascade on delete; unique `(student_id, course_id)`. The controller validates ratings from 1 to 5. |
