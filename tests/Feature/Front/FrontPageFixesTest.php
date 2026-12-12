@@ -110,6 +110,26 @@ class FrontPageFixesTest extends TestCase
         $response->assertSee('method="post"', false);
     }
 
+    public function test_the_log_out_button_is_in_the_navbar_once_and_only_for_a_signed_in_student(): void
+    {
+        $student = $this->student();
+
+        $signedIn = $this->actingAs($student, 'student')->get(route('student.enrollments'))->getContent();
+        $this->assertSame(1, substr_count($signedIn, 'action="'.route('student.logout').'"'));
+        $this->assertLessThan(strpos($signedIn, '</header>'), strpos($signedIn, route('student.logout')));
+
+        $this->actingAs($student, 'student')->get(route('front.homepage'))
+            ->assertSee('action="'.route('student.logout').'"', false);
+    }
+
+    public function test_a_visitor_who_is_not_signed_in_sees_no_log_out_button(): void
+    {
+        $this->get(route('front.homepage'))
+            ->assertOk()
+            ->assertDontSee(route('student.logout'), false)
+            ->assertSee('Student Login');
+    }
+
     public function test_a_course_address_that_names_the_wrong_category_moves_to_the_right_one(): void
     {
         $programming = Category::factory()->create();

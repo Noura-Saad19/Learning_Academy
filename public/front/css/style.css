@@ -1,5 +1,14 @@
 /**************** extend css start ****************/
 @import url("https://fonts.googleapis.com/css?family=Open+Sans:800|Poppins:300,400,500,600,700,800|Roboto:300,400,500");
+
+/* The navbar's Log out is a form button, so it is drawn like the links beside it. */
+.nav-link-button {
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+}
 /* line 2, E:/172 Etrain Education/172_Etrain_Education_html/sass/_extends.scss */
 .btn_1, .btn_2:hover, .main_menu .navbar-toggler:after, .banner_part .banner_text .btn_1, .feature_part .single_feature:hover span {
   background-image: linear-gradient(to left, #ee390f 0%, #f9b700 51%, #ee390f 100%);
@@ -2273,7 +2282,8 @@ ul {
     padding: 5px 15px !important;
   }
   /* line 124, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
-  .main_menu .main-menu-item .nav-item a {
+  .main_menu .main-menu-item .nav-item a,
+  .main_menu .main-menu-item .nav-item .nav-link-button {
     padding: 5px 15px !important;
   }
   /* line 129, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
@@ -2326,7 +2336,8 @@ ul {
     padding: 10px 15px !important;
   }
   /* line 179, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
-  .main_menu .main-menu-item .nav-item a {
+  .main_menu .main-menu-item .nav-item a,
+  .main_menu .main-menu-item .nav-item .nav-link-button {
     padding: 5px 15px !important;
   }
   /* line 184, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
@@ -2378,7 +2389,8 @@ ul {
     padding: 10px 15px !important;
   }
   /* line 233, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
-  .main_menu .main-menu-item .nav-item a {
+  .main_menu .main-menu-item .nav-item a,
+  .main_menu .main-menu-item .nav-item .nav-link-button {
     padding: 5px 15px !important;
   }
   /* line 238, E:/172 Etrain Education/172_Etrain_Education_html/sass/_menu.scss */
