@@ -49,7 +49,10 @@
     review.owlCarousel({
       items: 1,
       rtl: document.documentElement.getAttribute('dir') === 'rtl',
-      loop: true,
+      // Owl's loop mode and its right-to-left mode disagree about where the
+      // first slide starts, which parked the quote outside the frame. Without
+      // the loop it starts at the first slide, inside the frame, both ways.
+      loop: document.documentElement.getAttribute('dir') !== 'rtl',
       dots: true,
       autoplay: true,
       autoplayHoverPause: true,

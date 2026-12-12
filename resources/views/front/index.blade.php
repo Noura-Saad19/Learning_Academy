@@ -4,6 +4,16 @@
 {{--@endsection--}}
 
 @section('content')
+@php
+    // The banner is content the academy writes in the dashboard, so the words
+    // on the page are the ones it wrote. Arabic has its own wording in the
+    // language file, because that stored copy exists in one language only.
+    $bannerContent = json_decode($banner->content);
+    $bannerIsTranslated = \Illuminate\Support\Facades\Lang::has('front.banner.headline', app()->getLocale(), false);
+    $heroEyebrow = $bannerIsTranslated ? __('front.banner.eyebrow') : $bannerContent->title;
+    $heroHeadline = $bannerIsTranslated ? __('front.banner.headline') : $bannerContent->subtitle;
+    $heroDesc = $bannerIsTranslated ? __('front.banner.desc') : $bannerContent->desc;
+@endphp
 <!-- banner part start-->
 <section class="banner_part">
     <div class="container">
@@ -11,9 +21,9 @@
             <div class="col-lg-6 col-xl-6">
                 <div class="banner_text">
                     <div class="banner_text_iner">
-                        <h5>{{ json_decode($banner->content)->title  }}</h5>
-                        <h1>{{ json_decode($banner->content)->subtitle  }}</h1>
-                        <p>{{ json_decode($banner->content)->desc  }}</p>
+                        <h5>{{ $heroEyebrow }}</h5>
+                        <h1>{{ $heroHeadline }}</h1>
+                        <p>{{ $heroDesc }}</p>
 
                     </div>
                 </div>

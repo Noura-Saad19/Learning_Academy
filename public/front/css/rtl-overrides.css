@@ -122,6 +122,10 @@ html[dir="rtl"] .nice-select .list {
    picture belongs on the side away from the words. */
 html[dir="rtl"] .banner_part {
   background-position: top left;
+  /* The picture is 68% wide on the left-to-right page and the words sit in
+     the other half. Mirrored, that would put both in the same half, so the
+     picture is narrowed to the half the words leave free. */
+  background-size: 50%;
 }
 
 /* The newsletter box and the password box put an add-on beside a field. In a
