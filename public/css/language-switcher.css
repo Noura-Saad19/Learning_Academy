@@ -48,13 +48,33 @@
 }
 
 .main_menu .navbar-nav .language-switcher__link {
-  color: inherit;
+  min-block-size: 2.25rem;
+  border-color: #c4d3e7;
+  background-color: #fff;
+  color: #0c2e60;
+  opacity: 1;
+}
+
+.main_menu .navbar-nav .language-switcher__link:hover,
+.main_menu .navbar-nav .language-switcher__link:focus-visible {
+  background-color: #e9f1fc;
+  color: #0c2e60;
+}
+
+.main_menu .navbar-nav .language-switcher__link:focus-visible {
+  outline: 2px solid #0c2e60;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #fff;
 }
 
 @media (max-width: 991px) {
   .main_menu .language-switcher {
     margin-inline-start: 0;
     margin-block: 0.75rem;
+  }
+
+  .main_menu .navbar-nav .language-switcher__link {
+    min-block-size: 2.75rem;
   }
 }
 
