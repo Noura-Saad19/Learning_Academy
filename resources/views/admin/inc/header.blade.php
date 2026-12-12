@@ -23,10 +23,10 @@
     $adminInitials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminName, 0, 1));
 
     // The sidebar shows how many enrolment requests are still waiting, on every
-    // dashboard page, so nobody has to open the dashboard to notice them.
-    $pendingRequests = \Illuminate\Support\Facades\DB::table('course_student')
-        ->where('status', 'pending')
-        ->count();
+    // dashboard page, so nobody has to open the dashboard to notice them. The
+    // dashboard banner and the requests queue ask the same class, so the three
+    // numbers cannot drift apart.
+    $pendingRequests = \App\Support\EnrollmentRequests::pendingCount();
 @endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
@@ -103,6 +103,8 @@
                 @if ($pendingRequests > 0)
                     <span class="nav-badge">{{ $pendingRequests }}</span>
                 @endif
+            </a>
+
             <span class="admin-nav-label">{{ __('admin.nav.account') }}</span>
 
             <a class="{{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.edit') }}">

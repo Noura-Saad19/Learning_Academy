@@ -57,7 +57,7 @@ return [
         'all_trainers' => 'All trainers',
         'all_categories' => 'All categories',
         'attention_title' => 'Pending enrollment requests',
-        'attention_body' => 'Waiting for an answer: :pending of :total. Approving one records the decision and emails the student; the schedule is confirmed with them afterwards.',
+        'attention_body' => ':pending of :total requests are still waiting for an answer. Approving one records the decision and emails the student; the schedule is confirmed with them afterwards.',
         'review_requests' => 'Review requests',
         'latest_requests' => 'Latest enrollment requests',
         'view_pending' => 'View pending',
@@ -115,6 +115,7 @@ return [
     // The four lists, and the forms behind them.
     'cats' => [
         'title' => 'Categories',
+        'search_label' => 'Search categories by name',
         'add' => 'Add New',
         'create_title' => 'Categories / Add New',
         'edit_title' => 'Categories / Edit / :name',
@@ -128,6 +129,7 @@ return [
 
     'trainers' => [
         'title' => 'Trainers',
+        'search_label' => 'Search trainers by name, phone or speciality',
         'add' => 'Add New',
         'create_title' => 'Trainers / Add New',
         'edit_title' => 'Trainers / Edit / :name',
@@ -149,6 +151,7 @@ return [
 
     'courses' => [
         'title' => 'Courses',
+        'search_label' => 'Search courses by name',
         'add' => 'Add New',
         'create_title' => 'Courses / Add New',
         'edit_title' => 'Courses / Edit / :name',
@@ -174,6 +177,10 @@ return [
 
     'students' => [
         'title' => 'Students',
+        'search_label' => 'Search students by name, email or speciality',
+        'pending_only' => 'Pending only',
+        'matching' => ':count matching students',
+        'empty_search' => 'No students match this search.',
         'with_pending' => 'with pending requests',
         'count' => 'Students: :count',
         'count_pending' => 'Students waiting for an answer on a course request: :count',

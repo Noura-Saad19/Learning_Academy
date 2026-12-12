@@ -1,15 +1,11 @@
 
 @extends('front.layout')
 
-@section('styles')
-    {{-- custom.js turns every select into a nice-select box, and this is the
-         stylesheet that plugin needs to draw it as one closed box. --}}
-    <link rel="stylesheet" href="{{asset('front/css/nice-select.css')}}">
-@endsection
-
 @section('content')
 
 
+    <div id="front-course-listing" data-ajax-list>
+    <div data-list-part="breadcrumb">
     @include('front.inc.breadcrumb', [
         'heading' => __('front.courses.heading'),
         'crumbs' => [
@@ -18,6 +14,7 @@
             ['label' => $Categories->name],
         ],
     ])
+    </div>
 
     <!--::review_part start::-->
     <section class="special_cource padding_top pb-5">
@@ -30,52 +27,39 @@
                     </div>
                 </div>
             </div>
-            {{-- sent with fetch and only the results below are replaced
-                 (public/front/js/search-ajax.js); without JavaScript the same
-                 form still submits and the page comes back as it used to --}}
             <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5"
-                  id="course-search-form" data-search-category="{{$Categories->id}}">
+                  data-list-form id="course-search-form" data-list-category="{{$Categories->id}}">
                 <div class="col-lg-4 mb-2">
                     <input class="form-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
-                           placeholder="{{ __('front.courses.search_placeholder') }}">
+                           placeholder="{{ __('front.courses.search_placeholder') }}"
+                           aria-label="{{ __('front.courses.search_placeholder') }}">
                 </div>
                 <div class="col-lg-3 mb-2">
-                    <div class="form-select">
-                        <select name="category_id">
-                            @foreach($Category as $cat)
-                                <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->name}}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select name="category_id" class="form-control" aria-label="{{ __('front.courses.category') }}" data-native-select>
+                        @foreach($Category as $cat)
+                            <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->name}}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-lg-3 mb-2">
-                    <div class="form-select">
-                        <select name="trainer_id">
-                            <option value="">{{ __('front.courses.all_trainers') }}</option>
-                            @foreach($Trainers as $trainer)
-                                <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
-                            @endforeach
-                        </select>
-                    </div>
+                    <select name="trainer_id" class="form-control" aria-label="{{ __('front.courses.trainer') }}" data-native-select>
+                        <option value="">{{ __('front.courses.all_trainers') }}</option>
+                        @foreach($Trainers as $trainer)
+                            <option value="{{$trainer->id}}" @if((string) $trainer->id === (string) $trainer_id) selected @endif>{{$trainer->name}}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="col-lg-2 mb-2">
                     <button type="submit" class="btn_1 w-100" id="course-search-button">{{ __('front.courses.search') }}</button>
                 </div>
-                <div class="col-12" id="course-clear-filters" @if($q === '' && !$trainer_id) hidden @endif>
-                    <a href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
+                <div class="col-12" id="course-clear-filters">
+                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id) hidden @endif href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
                 </div>
             </form>
 
-            {{-- a search that does not go through says so here, politely --}}
-            <p id="course-search-notice" class="text-center" role="status" aria-live="polite"
-               data-msg-failed="{{ __('front.courses.search_failed') }}"></p>
+            <p id="course-search-notice" data-list-notice class="text-center mb-0" role="status" aria-live="polite"></p>
 
-            {{-- a search replaces this block and nothing else --}}
-            <div class="row" id="course-results"
-                 data-search-ajax data-search-form="course-search-form"
-                 data-search-input="course-search-input" data-search-button="course-search-button"
-                 data-search-notice="course-search-notice" data-search-clear="course-clear-filters">
-
+            <div class="row" id="course-results" data-list-part="results" tabindex="-1">
                 @if($Courses->isEmpty())
                     <div class="col-12">
                         <p class="text-center">{{ __('front.courses.empty') }}</p>
@@ -107,18 +91,14 @@
                     </div>
                 @endforeach
 
-{{--                <div>--}}
-{{--                <div class="d-flex justify-content-center">--}}
-{{--                    {{ $Courses->links() }}--}}
-{{--                </div>--}}
-{{--                </div>--}}
             </div>
         </div>
     </section>
+    </div>
     <!--::blog_part end::-->
 
 @endsection
 
 @section('scripts')
-    <script src="{{asset('front/js/search-ajax.js')}}"></script>
+    <script src="{{asset('js/list-search.js')}}"></script>
 @endsection
