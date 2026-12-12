@@ -6,16 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Front\ContactRequest;
 use App\Http\Requests\Front\NewsletterRequest;
 use App\Mail\EnrollmentSubmitted;
+use App\Services\RequestEnrollment;
 use App\Support\FormFillTime;
 use App\Mail\NewEnrollmentRequest;
 use App\Models\Admin;
-use App\Models\Course;
 use App\Models\Message;
 use App\Models\Newsletter;
-use App\Models\Student;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -73,7 +71,7 @@ class MessageController extends Controller
         return back();
     }
 
-    public function enroll(Request $request)
+    public function enroll(Request $request, RequestEnrollment $enrollments)
     {
         // The page handed out a sealed timestamp when it was rendered. A script
         // that never loaded the page has none, and one that did not wait for a
@@ -109,64 +107,39 @@ class MessageController extends Controller
         // is nullable, so a post that leaves it out has no such key at all.
         $speciality = $data['speciality'] ?? null;
 
+        // One write: the student row and the request row, in one transaction
+        // with the course locked. What happened comes back as an outcome.
+        $result = $enrollments->handle(
+            (int) $data['course_id'],
+            $data['name'],
+            $data['email'],
+            $speciality
+        );
+
         // An archived course is off the public site and takes no new requests,
         // so a page left open in a browser cannot put one in.
-        $course = Course::find($data['course_id']);
-
-        if ($course === null || $course->isArchived()) {
+        if ($result['outcome'] === RequestEnrollment::COURSE_CLOSED) {
             return $this->refuse($request, 'That course is no longer open for enrolment. Please pick another one.');
         }
-
-        // The address links the request to a row and never rewrites one. This
-        // form is open to anyone, so it used to change the name and the
-        // speciality of whoever already owned the address: knowing an email was
-        // enough to edit that student's record.
-        $student = Student::where('email', $data['email'])->first();
 
         // An archived student is one the academy has closed. Enrolling the same
         // email again would put them back in the queue, so the visitor is asked
         // to contact the academy instead.
-        if ($student !== null && $student->isArchived()) {
+        if ($result['outcome'] === RequestEnrollment::STUDENT_CLOSED) {
             return $this->refuse($request, 'That email belongs to a student account the academy has closed. Please contact the academy if you would like to enrol again.');
         }
 
-        if ($student === null) {
-            $student = Student::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'speciality' => $speciality,
-            ]);
-        }
-
-        $student_id = $student->id;
-
-
         // One row per student per course. Asking twice used to insert a second
         // pending row, which counted twice on the dashboard and listed the same
-        // course twice on the student's own page.
-        $status = DB::table('course_student')
-            ->where('student_id', $student_id)
-            ->where('course_id', $data['course_id'])
-            ->value('status');
-
-        if ($status !== null) {
-            return $this->refuse($request, $this->alreadyAsked($status, $course));
+        // course twice on the student's own page. A request that lost the race
+        // to the index is answered here too, with the state the first one is in.
+        if ($result['outcome'] === RequestEnrollment::ALREADY) {
+            return $this->refuse($request, $this->alreadyAsked($result['status'], $result['course']));
         }
 
-        DB::table('course_student')->insert([
-            'course_id' => $data['course_id'],
-            'student_id' => $student_id,
-            'created_at' => now(),
-            'updated_at' => now()
-        ]);
+        $student = $result['student'];
+        $course = $result['course'];
 
-        $student = Student::find($student_id);
-
-        // The row is saved, so the request stands. Mail goes out afterwards and
-        // a mail server that is down must not turn a saved request into an
-        // error page: the student would think it failed, ask again, and be told
-        // they had already asked. Each message is written in the language of
-        // the person receiving it.
         $copy_sent = true;
 
         try {
