@@ -10,6 +10,8 @@ use App\Http\Controllers\front\MessageController;
 use App\Http\Controllers\Admin\CatController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Student\AuthController as StudentAuthController;
+use App\Http\Controllers\Student\EnrollmentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,6 +32,17 @@ Route::get('/contact', [ContactController::class, 'index'])->name('front.contact
 Route::post('/message/newsletter', [MessageController::class, 'newsletter'])->name('front.message.newsletter');
 Route::post('/message/contact', [MessageController::class, 'contact'])->name('front.message.contact');
 Route::post('/message/enroll', [MessageController::class, 'enroll'])->name('front.message.enroll');
+
+
+Route::get('/student/login', [StudentAuthController::class, 'login'])->name('student.login');
+Route::post('/student/do-login', [StudentAuthController::class, 'doLogin'])->name('student.doLogin');
+Route::get('/student/register', [StudentAuthController::class, 'register'])->name('student.register');
+Route::post('/student/register', [StudentAuthController::class, 'store'])->name('student.doRegister');
+
+Route::middleware('StudentAuth:student')->group(function () {
+    Route::get('/student/logout', [StudentAuthController::class, 'logout'])->name('student.logout');
+    Route::get('/student/enrollments', [EnrollmentController::class, 'index'])->name('student.enrollments');
+});
 
 
 Route::get('/dashboard/login', [AuthController::class, 'login'])->name('admin.login');

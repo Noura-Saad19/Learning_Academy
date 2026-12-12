@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Http\Controllers\Student;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Setting;
+use App\Models\Student;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class AuthController extends Controller
+{
+    public function login()
+    {
+        return view('student.auth.login')->with($this->siteData());
+    }
+
+    public function doLogin(Request $request)
+    {
+        $data = $request->validate([
+            'email' => 'required|email|max:191',
+            'password' => 'required|string',
+        ]);
+
+        $credentials = [
+            'email' => $data['email'],
+            'password' => $data['password'],
+        ];
+
+        if (! auth()->guard('student')->attempt($credentials)) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'These credentials do not match our records.']);
+        }
+
+        return redirect()->intended(route('student.enrollments'));
+    }
+
+    public function register()
+    {
+        return view('student.auth.register')->with($this->siteData());
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:191',
+            'email' => 'required|email|max:191',
+            'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $student = Student::where('email', $data['email'])->first();
+
+        if ($student !== null && $student->password !== null) {
+            return back()
+                ->withInput($request->only('email', 'name'))
+                ->withErrors(['email' => 'An account with this email already exists. Please log in instead.']);
+        }
+
+        if ($student === null) {
+            $student = Student::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+            ]);
+        }
+
+        $student->update(['password' => Hash::make($data['password'])]);
+
+        auth()->guard('student')->login($student);
+
+        return redirect(route('student.enrollments'));
+    }
+
+    public function logout()
+    {
+        auth()->guard('student')->logout();
+
+        return redirect(route('student.login'));
+    }
+
+    /**
+     * The front-end header and footer read the site settings and the category
+     * menu, so the student pages pass them the same way the front pages do.
+     *
+     * @return array
+     */
+    private function siteData()
+    {
+        return [
+            'Category' => Category::select('id', 'name')->get(),
+            'setting' => Setting::select('logo', 'favicon')->first(),
+            'set' => Setting::first(),
+        ];
+    }
+}
