@@ -42,7 +42,7 @@
                 <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
 
                 <div class="table-responsive">
-                    <table class="table">
+                    <table class="table table-stack">
                         <thead>
                         <tr>
                             <th scope="col">#</th>
@@ -58,18 +58,18 @@
                         @foreach($courses as $course)
                             <tr>
                                 <td>{{$loop->iteration}}</td>
-                                <td>
+                                <td data-label="Course">
                                     <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
                                 </td>
-                                <td>{{$course->Category->name}}</td>
-                                <td>{{$course->Trainer->name}}</td>
-                                <td>{{$course->requested_at ? $course->requested_at->format('d M Y') : 'Not recorded'}}</td>
-                                <td>
+                                <td data-label="Category">{{$course->Category->name}}</td>
+                                <td data-label="Trainer">{{$course->Trainer->name}}</td>
+                                <td data-label="Requested">{{$course->requested_at ? $course->requested_at->format('d M Y') : 'Not recorded'}}</td>
+                                <td data-label="Status">
                                     <span class="badge {{$statusClasses[$course->pivot->status] ?? 'badge-secondary'}}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="" class="actions-cell">
                                     @if($course->pivot->status === 'pending')
                                         {{-- posted without leaving the page
                                              (public/front/js/form-ajax.js); the confirm stays
