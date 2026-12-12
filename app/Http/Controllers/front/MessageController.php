@@ -26,6 +26,14 @@ class MessageController extends Controller
 
         Newsletter::create($data);
 
+        // the footer asks for json, so the answer can be shown where the box is
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Thanks, you are on the list.',
+            ]);
+        }
+
         return back();
     }
 
@@ -40,6 +48,13 @@ class MessageController extends Controller
         ]);
 
         Message::create($data);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Thanks, your message is with us. We will get back to you.',
+            ]);
+        }
 
         return back();
     }
@@ -100,6 +115,13 @@ class MessageController extends Controller
         // Each admin gets their own copy, so nobody sees the other addresses.
         foreach (Admin::pluck('email') as $admin_email) {
             Mail::to($admin_email)->send(new NewEnrollmentRequest($student, $course));
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => 'Your request is in. We emailed you a copy, and the academy will answer it.',
+            ]);
         }
 
         return back();
