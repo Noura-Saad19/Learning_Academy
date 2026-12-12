@@ -47,6 +47,8 @@
     @endif
     <link rel="stylesheet" href="{{asset('css/language-switcher.css')}}">
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
+    {{-- One height, radius and label size for every search and filter bar. --}}
+    <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
 
     @yield('styles')
 

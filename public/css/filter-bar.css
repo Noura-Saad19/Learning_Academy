@@ -1,0 +1,140 @@
+/*
+ * Search and filter bars.
+ *
+ * Every bar that narrows a list is built from the same two pieces:
+ *
+ *   .filter-bar      the row that holds the controls, wrapping when it runs
+ *                    out of room
+ *   .filter-control  on the search field, every filter select, the button that
+ *                    applies them, and the Clear link beside it
+ *
+ * The height, radius and label size of a control are set here and nowhere
+ * else, so the button can never come out shorter than the field beside it and
+ * no page needs a height rule of its own. An area that wants a different scale
+ * sets the three variables on its bar; the public site and the student area
+ * keep the smaller scale they were designed with, and the trainer workspace
+ * its own corner radius.
+ *
+ * Widths stay the bar's business: the field takes the free room, the selects
+ * keep a readable minimum, the buttons keep their own width.
+ */
+
+/* ---------- the row ---------- */
+
+.filter-bar {
+    /* The dashboard's scale: a 13.5px label in a 42px box, with the 9px corner
+       every panel in the dashboard uses. */
+    --filter-control-height: 42px;
+    --filter-control-radius: 9px;
+    --filter-control-font: 13.5px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+}
+
+/* The trainer workspace, which has its own corner radius. */
+.list-filter {
+    --filter-control-height: 42px;
+    --filter-control-radius: 8px;
+    --filter-control-font: .9rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    max-inline-size: 100%;
+}
+
+/* The public site and the student area are dressed by the public stylesheet
+   and keep their smaller scale. This one is only a scale, not a row: the
+   catalogue's bar is laid out by the page's own grid. */
+.filter-bar--site {
+    --filter-control-height: 38px;
+    --filter-control-radius: 4px;
+    --filter-control-font: 1rem;
+}
+
+/* ---------- the controls ---------- */
+
+.filter-control {
+    box-sizing: border-box;
+    block-size: var(--filter-control-height, 42px);
+    min-block-size: var(--filter-control-height, 42px);
+    max-block-size: var(--filter-control-height, 42px);
+    border-radius: var(--filter-control-radius, 9px);
+    margin-block: 0;
+    font-size: var(--filter-control-font, inherit);
+    line-height: 1.2;
+    vertical-align: middle;
+}
+
+/* A field keeps the inline padding it was drawn with, so a select's arrow and
+   a right-to-left field both stay where they were; only the height is shared. */
+input.filter-control,
+select.filter-control {
+    display: block;
+    padding-block: 0;
+}
+
+input.filter-control {
+    padding-inline: 12px;
+}
+
+/* A button or a link in the bar is a box the same height as the field, with
+   its label on one line. */
+button.filter-control,
+a.filter-control {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-block: 0;
+    padding-inline: 16px;
+    white-space: nowrap;
+    text-align: center;
+}
+
+/* An icon-only button is as wide as its icon. */
+button.filter-control--icon,
+a.filter-control--icon {
+    padding-inline: 0;
+}
+
+/* ---------- what the bar does with the room ---------- */
+
+/* The field takes what is left; the selects and the buttons keep their size. */
+.filter-bar .filter-search {
+    flex: 1 1 220px;
+    inline-size: auto;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.filter-bar .filter-select {
+    flex: 0 1 auto;
+    inline-size: auto;
+    min-inline-size: 140px;
+    max-inline-size: 220px;
+}
+
+/* Search and Clear travel together when the bar wraps, so the button is never
+   left on a line of its own. */
+.filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+/* On a phone the field takes its own line, and the filters share the next one
+   with the button rather than each taking a line of their own. */
+@media (max-width: 720px) {
+    .filter-bar .filter-search {
+        flex: 1 1 100%;
+    }
+
+    .filter-bar .filter-select {
+        flex: 1 1 140px;
+        max-inline-size: 100%;
+    }
+}
