@@ -55,6 +55,11 @@ return [
         'empty' => 'Students appear here once their enrollment is approved.',
         'back' => '← Back to courses',
         'search_students' => 'Search students',
+        'enrolled' => 'enrolled',
+        'approved_on' => 'Approved :date',
+        'waiting' => ':count waiting for review',
+        'waiting_none' => 'Nothing waiting for review',
+        'review_waiting' => 'Review them',
     ],
     'profile' => [
         'eyebrow' => 'ACCOUNT SETTINGS',
