@@ -103,6 +103,10 @@
                                 @endif
                             </li>
                             @if(auth()->guard('student')->check())
+                                {{-- the student's own account: name, address and password --}}
+                                <li class="nav-item @if($currentRoute == 'student.profile.edit') active @endif">
+                                    <a class="nav-link" href="{{route('student.profile.edit')}}" @if($currentRoute == 'student.profile.edit') aria-current="page" @endif>{{ __('front.nav.my_profile') }}</a>
+                                </li>
                                 {{-- a POST, not a link: another page cannot sign a student out with an image tag --}}
                                 <li class="nav-item">
                                     <form method="post" action="{{route('student.logout')}}" class="m-0">
