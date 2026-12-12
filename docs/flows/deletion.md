@@ -19,8 +19,9 @@ The admin handlers check dependencies before deleting and return an explanation 
 
 ## Enrolment removal
 
-- **Admin:** `admin.students.removeCourse` removes the selected student/course row in any status. It saves the previous status, timestamp, student name/email, course name and admin username in `enrollment_removals` in the same transaction as deleting the pivot. The admin's student courses page shows that student's history newest first. A missing enrolment returns 404.
-- **Student:** `student.enrollments.cancel` deletes only that student's own `pending` row. It doesn't write an admin removal entry. A decided row cannot be withdrawn through this route.
+- **Admin:** `admin.students.removeCourse` removes the selected student/course row in any status. It saves the previous status, timestamp, student name/email, course name and the name of the person who removed it in `enrollment_removals` in the same transaction as deleting the pivot. The admin's student courses page shows that student's history newest first. A missing enrolment returns 404.
+- **Trainer:** `trainer.courses.remove` removes a confirmed place on the trainer's own course through the same `RemoveEnrollment` service. Both areas record who ended the enrolment in `removed_by_type`/`removed_by_id`, which point at the `Admin` or the `Trainer`; `removed_by_name` keeps that person's name as a snapshot for the page to print. Rows written before that pair existed name their admin in `admin_id` and were backfilled from it.
+- **Student:** `student.enrollments.cancel` deletes only that student's own `pending` row. It doesn't write a removal entry. A decided row cannot be withdrawn through this route.
 - **Rejection:** changes the pivot to `reject`; it does not delete the enrolment.
 
 Archive, unarchive, record deletion and enrolment removal do not send mail from these handlers. Rejection through the decision service sends [decision mail](enrolment.md#email) when the state changes. Removal deletes the pivot, not a review: reviews reference courses and students directly, not the enrolment row.
