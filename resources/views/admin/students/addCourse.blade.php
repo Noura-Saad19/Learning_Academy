@@ -2,24 +2,31 @@
 @section('content')
     <div class="d-flex justify-content-between mb-3">
         <h6>Student / Add Course</h6>
-        <a class="btn btn-primary" href="{{route('admin.students.index')}}">Back</a>
     </div>
 
-    <form method="post" action="{{route('admin.students.storeCourse',$student_id)}}">
+    <form class="form-split" method="post" action="{{route('admin.students.storeCourse',$student_id)}}">
         @csrf
-        <p class="form-note">All fields are required.</p>
 
-        <div class="mb-3">
-            <label class="form-label" for="course_id">Course <span class="text-danger" aria-hidden="true">*</span></label>
-            <select name="course_id" id="course_id" class="form-select @error('course_id') is-invalid @enderror"
-                    aria-required="true" required aria-describedby="course_id-error">
-                @foreach($courses as $course)
-                    <option value="{{$course->id}}" @if((string) old('course_id') === (string) $course->id) selected @endif>{{$course->name}}</option>
-                @endforeach
-            </select>
-            <div class="invalid-feedback" id="course_id-error">@error('course_id'){{$message}}@enderror</div>
+        <div class="form-main">
+            <p class="form-note">All fields are required.</p>
+
+            <div class="mb-3">
+                <label class="form-label" for="course_id">Course <span class="text-danger" aria-hidden="true">*</span></label>
+                <select name="course_id" id="course_id" class="form-select @error('course_id') is-invalid @enderror"
+                        aria-required="true" required aria-describedby="course_id-error">
+                    @foreach($courses as $course)
+                        <option value="{{$course->id}}" @if((string) old('course_id') === (string) $course->id) selected @endif>{{$course->name}}</option>
+                    @endforeach
+                </select>
+                <div class="invalid-feedback" id="course_id-error">@error('course_id'){{$message}}@enderror</div>
+            </div>
         </div>
 
-        <button type="submit" class="btn btn-primary">Submit</button>
+        <aside class="form-side">
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Submit</button>
+                <a class="btn btn-outline-primary" href="{{route('admin.students.showCourses',$student_id)}}">Cancel</a>
+            </div>
+        </aside>
     </form>
 @endsection
