@@ -1,5 +1,5 @@
 
-@extends('front\layout')
+@extends('front.layout')
 
 @section('styles')
 
@@ -8,6 +8,8 @@
             width: 100%;
         }
     </style>
+@endsection
+
 @section('content')
 
     <!-- breadcrumb start-->
