@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\Student;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -26,7 +27,10 @@ class StudentController extends Controller
             });
         }
 
-        $data['students'] = $query->get();
+        $scope = clone $query;
+        $data['search'] = ListSearch::term($request);
+        $data['students'] = ListSearch::apply($query, $data['search'], ['name', 'email', 'speciality'])->get();
+        $data['scopeCount'] = $data['search'] === '' ? $data['students']->count() : $scope->count();
         $data['pending_only'] = $request->boolean('pending');
 
         return view('admin.students.index')->with($data);
