@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('content')
-@php view()->share('inlineErrors', ['name','phone','speciality','img']); @endphp
+@php view()->share('inlineErrors', ['name','phone','speciality','img','can_remove_students']); @endphp
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.trainers.create_title') }}</h6>
     </div>
@@ -32,6 +32,22 @@
                        value="{{old('speciality')}}" maxlength="50" aria-required="true" required
                        aria-describedby="speciality-error">
                 <div class="invalid-feedback" id="speciality-error">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
+            </div>
+
+            {{-- The one capability a trainer can be given: taking a student off
+                 a course they teach. It starts off for everyone, and the table
+                 behind it takes any further ability by name, so the next one
+                 needs a checkbox here rather than a new column. --}}
+            <div class="mb-3">
+                {{-- Posted before the box, so an unticked box still answers
+                     "no" instead of arriving as nothing at all. --}}
+                <input type="hidden" name="can_remove_students" value="0">
+                <div class="form-check">
+                    <input class="form-check-input @error('can_remove_students') is-invalid @enderror" type="checkbox" name="can_remove_students" id="can_remove_students" value="1"{{ old('can_remove_students') ? ' checked' : '' }} aria-describedby="can_remove_students-help can_remove_students-error">
+                    <label class="form-check-label" for="can_remove_students">{{ __('admin.trainers.can_remove_students') }}</label>
+                    <div class="invalid-feedback" id="can_remove_students-error">@error('can_remove_students'){{ implode(' ', $errors->get('can_remove_students')) }}@enderror</div>
+                </div>
+                <small class="form-text text-muted" id="can_remove_students-help">{{ __('admin.trainers.can_remove_students_help') }}</small>
             </div>
         </div>
 
