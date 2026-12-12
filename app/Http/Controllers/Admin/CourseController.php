@@ -6,18 +6,19 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
+use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 
 class CourseController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // the row links to the public course page, which needs the category it
-        // sits in, so the list has to select it as well
-        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id')
-            ->orderBy('id', 'DESC')->get();
-        return view('admin.courses.index')->with($data);
+        $search = ListSearch::term($request);
+        $query = Course::select('id', 'name', 'price', 'img', 'category_id')->orderByDesc('id');
+        $courses = ListSearch::apply($query, $search, ['name'])->get();
+
+        return view('admin.courses.index', compact('courses', 'search'));
     }
 
     public function create()
