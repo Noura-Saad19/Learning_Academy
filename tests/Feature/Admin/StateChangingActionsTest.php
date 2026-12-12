@@ -1,0 +1,109 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Category;
+use App\Models\Course;
+use App\Models\Student;
+use App\Models\Trainer;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Tests\TestCase;
+
+/**
+ * Approve, reject, every delete and logout used to be GET routes, so a link a
+ * browser prefetches or a mail client follows could approve an enrolment or
+ * delete a course, with no CSRF token in the way. They are POST only now.
+ *
+ * The two halves of that are tested here: the old GET reaches nothing, and the
+ * POST still does the work the dashboard depends on.
+ */
+class StateChangingActionsTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function enroll(Student $student, Course $course): void
+    {
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+    }
+
+    private function enrollmentStatus(Student $student, Course $course): ?string
+    {
+        return DB::table('course_student')
+            ->where('student_id', $student->id)
+            ->where('course_id', $course->id)
+            ->value('status');
+    }
+
+    public function test_a_get_request_to_a_state_changing_route_changes_nothing(): void
+    {
+        $this->signInAsAdmin();
+
+        $category = Category::factory()->create();
+        $trainer = Trainer::factory()->create();
+        $course = Course::factory()->create();
+        $student = Student::factory()->create();
+        $this->enroll($student, $course);
+
+        $urls = [
+            route('admin.cats.delete', $category->id),
+            route('admin.trainers.delete', $trainer->id),
+            route('admin.courses.delete', $course->id),
+            route('admin.students.delete', $student->id),
+            route('admin.students.approveCourses', [$student->id, $course->id]),
+            route('admin.students.rejectCourses', [$student->id, $course->id]),
+            route('admin.logout'),
+        ];
+
+        foreach ($urls as $url) {
+            $this->get($url)->assertStatus(405);
+        }
+
+        $this->assertDatabaseHas('categories', ['id' => $category->id]);
+        $this->assertDatabaseHas('trainers', ['id' => $trainer->id]);
+        $this->assertDatabaseHas('courses', ['id' => $course->id]);
+        $this->assertDatabaseHas('students', ['id' => $student->id]);
+        $this->assertSame('pending', $this->enrollmentStatus($student, $course));
+        $this->assertAuthenticated('admin');
+    }
+
+    public function test_a_post_request_still_does_the_work(): void
+    {
+        $this->signInAsAdmin();
+
+        $category = Category::factory()->create();
+        $this->from(route('admin.cats.index'))
+            ->post(route('admin.cats.delete', $category->id))
+            ->assertRedirect(route('admin.cats.index'));
+        $this->assertDatabaseMissing('categories', ['id' => $category->id]);
+
+        $trainer = Trainer::factory()->create();
+        $this->from(route('admin.trainers.index'))->post(route('admin.trainers.delete', $trainer->id));
+        $this->assertDatabaseMissing('trainers', ['id' => $trainer->id]);
+
+        $course = Course::factory()->create();
+        $this->from(route('admin.courses.index'))->post(route('admin.courses.delete', $course->id));
+        $this->assertDatabaseMissing('courses', ['id' => $course->id]);
+
+        $student = Student::factory()->create();
+        $this->from(route('admin.students.index'))->post(route('admin.students.delete', $student->id));
+        $this->assertDatabaseMissing('students', ['id' => $student->id]);
+
+        $approved = Student::factory()->create();
+        $approvedCourse = Course::factory()->create();
+        $this->enroll($approved, $approvedCourse);
+        $this->from(route('admin.students.showCourses', $approved->id))
+            ->post(route('admin.students.approveCourses', [$approved->id, $approvedCourse->id]));
+        $this->assertSame('approve', $this->enrollmentStatus($approved, $approvedCourse));
+
+        $rejected = Student::factory()->create();
+        $rejectedCourse = Course::factory()->create();
+        $this->enroll($rejected, $rejectedCourse);
+        $this->from(route('admin.students.showCourses', $rejected->id))
+            ->post(route('admin.students.rejectCourses', [$rejected->id, $rejectedCourse->id]));
+        $this->assertSame('reject', $this->enrollmentStatus($rejected, $rejectedCourse));
+
+        $this->post(route('admin.logout'));
+        $this->assertGuest('admin');
+    }
+}

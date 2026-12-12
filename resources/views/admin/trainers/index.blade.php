@@ -37,7 +37,10 @@
                 <td>{{$trainer->speciality}}</td>
                 <td>
                     <a class="btn btn-sm btn-info" href="{{route('admin.trainers.edit',$trainer->id)}}">Edit</a>
-                    <a class="btn btn-sm btn-danger" href="{{route('admin.trainers.delete',$trainer->id)}}">Delete</a>
+                    <form method="POST" action="{{route('admin.trainers.delete',$trainer->id)}}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
                 </td>
 
             </tr>

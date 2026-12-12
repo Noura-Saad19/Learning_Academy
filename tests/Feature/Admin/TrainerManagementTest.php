@@ -107,7 +107,7 @@ class TrainerManagementTest extends TestCase
         $this->signInAsAdmin();
         $trainer = Trainer::factory()->create(['img' => 'nonexistent-photo.png']);
 
-        $response = $this->from(route('admin.trainers.index'))->get(route('admin.trainers.delete', $trainer->id));
+        $response = $this->from(route('admin.trainers.index'))->post(route('admin.trainers.delete', $trainer->id));
 
         $response->assertRedirect(route('admin.trainers.index'));
         $this->assertDatabaseMissing('trainers', ['id' => $trainer->id]);

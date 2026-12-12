@@ -18,7 +18,6 @@ class AdminRouteProtectionTest extends TestCase
     {
         return [
             'dashboard' => ['/dashboard'],
-            'logout' => ['/dashboard/logout'],
             'categories' => ['/dashboard/cats'],
             'category create form' => ['/dashboard/cats/create'],
             'category edit form' => ['/dashboard/cats/edit/1'],
@@ -32,10 +31,35 @@ class AdminRouteProtectionTest extends TestCase
             'student create form' => ['/dashboard/students/create'],
             'student edit form' => ['/dashboard/students/edit/1'],
             'student courses' => ['/dashboard/students/showCourses/1'],
-            'approve enrollment' => ['/dashboard/students/1/courses/1/approve'],
-            'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
             'add course form' => ['/dashboard/students/1/addCourse'],
         ];
+    }
+
+    /**
+     * The routes that change something are POST only, so a guest is turned away
+     * from a POST as well as from the pages.
+     *
+     * @return array<string, array{0: string}>
+     */
+    public function stateChangingRoutes(): array
+    {
+        return [
+            'logout' => ['/dashboard/logout'],
+            'delete category' => ['/dashboard/cats/delete/1'],
+            'delete trainer' => ['/dashboard/trainers/delete/1'],
+            'delete course' => ['/dashboard/courses/delete/1'],
+            'delete student' => ['/dashboard/students/delete/1'],
+            'approve enrollment' => ['/dashboard/students/1/courses/1/approve'],
+            'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
+        ];
+    }
+
+    /**
+     * @dataProvider stateChangingRoutes
+     */
+    public function test_a_guest_cannot_post_to_a_state_changing_route(string $uri): void
+    {
+        $this->post($uri)->assertRedirect(route('admin.login'));
     }
 
     /**

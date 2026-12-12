@@ -30,7 +30,10 @@
             </ul>
             <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
                 <li class="nav-item active">
-                    <a class="nav-link " aria-current="page" href="{{route('admin.logout')}}">Logout</a>
+                    <form method="POST" action="{{route('admin.logout')}}">
+                        @csrf
+                        <button type="submit" class="nav-link btn btn-link border-0">Logout</button>
+                    </form>
                 </li>
             </ul>
 

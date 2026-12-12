@@ -23,7 +23,10 @@
                 <td>{{$cat->name}}</td>
                 <td>
                     <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">Edit</a>
-                    <a class="btn btn-sm btn-danger" href="{{route('admin.cats.delete',$cat->id)}}">Delete</a>
+                    <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                    </form>
 
                 </td>
 
