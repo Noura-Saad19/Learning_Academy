@@ -22,7 +22,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="phone">{{ __('admin.trainers.phone') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="text" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone') is-invalid @enderror"
+                <input type="tel" inputmode="tel" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone') is-invalid @enderror"
                        value="{{old('phone', $trainers->phone)}}" maxlength="20" autocomplete="tel"
                        aria-describedby="phone-error">
                 <div class="invalid-feedback" id="phone-error">@error('phone'){{ implode(' ', $errors->get('phone')) }}@enderror</div>
