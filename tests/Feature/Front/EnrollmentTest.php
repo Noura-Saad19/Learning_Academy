@@ -69,18 +69,19 @@ class EnrollmentTest extends TestCase
         ]);
     }
 
-    public function test_enrolling_without_a_name_or_a_speciality_is_accepted(): void
+    public function test_enrolling_without_a_speciality_is_accepted(): void
     {
         $course = Course::factory()->create();
 
         $this->post(route('front.message.enroll'), [
             'form_token' => $this->enrolFormToken(),
+            'name' => 'Nada Samir',
             'email' => 'newcomer@example.com',
             'course_id' => $course->id,
         ])->assertSessionHasNoErrors();
 
         $student = Student::where('email', 'newcomer@example.com')->firstOrFail();
-        $this->assertSame('newcomer', $student->name);
+        $this->assertSame('Nada Samir', $student->name);
         $this->assertNull($student->speciality);
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
@@ -88,7 +89,24 @@ class EnrollmentTest extends TestCase
         ]);
     }
 
-    public function test_enrolling_again_without_a_name_keeps_the_name_on_record(): void
+    public function test_enrolling_needs_a_name(): void
+    {
+        $course = Course::factory()->create();
+
+        foreach ([null, '', '   '] as $name) {
+            $this->post(route('front.message.enroll'), [
+                'form_token' => $this->enrolFormToken(),
+                'name' => $name,
+                'email' => 'newcomer@example.com',
+                'course_id' => $course->id,
+            ])->assertSessionHasErrors('name');
+        }
+
+        $this->assertDatabaseMissing('students', ['email' => 'newcomer@example.com']);
+        $this->assertDatabaseCount('course_student', 0);
+    }
+
+    public function test_enrolling_again_under_another_name_keeps_the_name_on_record(): void
     {
         $course = Course::factory()->create();
         $student = Student::factory()->create([
@@ -99,6 +117,7 @@ class EnrollmentTest extends TestCase
 
         $this->post(route('front.message.enroll'), [
             'form_token' => $this->enrolFormToken(),
+            'name' => 'Someone Else',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ])->assertSessionHasNoErrors();
@@ -194,6 +213,7 @@ class EnrollmentTest extends TestCase
 
         $response = $this->post(route('front.message.enroll'), [
             'form_token' => $this->enrolFormToken(),
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ]);
@@ -211,6 +231,7 @@ class EnrollmentTest extends TestCase
 
         $this->postJson(route('front.message.enroll'), [
             'form_token' => $this->enrolFormToken(),
+            'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'course_id' => $course->id,
         ])
