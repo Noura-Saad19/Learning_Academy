@@ -44,6 +44,7 @@ class CourseReviewsTest extends TestCase
         $response->assertSee('Lots of practice on real projects.');
         $response->assertSee('Mona Ibrahim');
         $response->assertSee('Hala Fathy');
+        $response->assertSee('reviews-summary', false);
         $response->assertSee('4.5 out of 5');
         $response->assertSee('2 reviews');
     }
@@ -187,6 +188,101 @@ class CourseReviewsTest extends TestCase
         $homepage->assertSee('Chris Dawson');
         // A course review belongs to the course page, not to the testimonials.
         $homepage->assertDontSee('A review of a course, not a testimonial.');
+    }
+
+    public function test_the_reviews_section_can_be_linked_to(): void
+    {
+        $course = Course::factory()->create();
+        $this->reviewed($course, 'Mona Ibrahim', 5, 'Worth the time.');
+
+        $response = $this->get(route('front.show', [$course->category_id, $course->id]));
+
+        $response->assertOk();
+        $response->assertSee('id="reviews"', false);
+    }
+
+    public function test_a_review_card_shows_the_students_initials_and_their_words(): void
+    {
+        $course = Course::factory()->create();
+        $this->reviewed($course, 'Mona Ibrahim', 5, 'Worth every hour of it.');
+
+        $response = $this->get(route('front.show', [$course->category_id, $course->id]));
+
+        $response->assertOk();
+        $response->assertSee('review-card', false);
+        $response->assertSee('aria-hidden="true">MI</span>', false);
+        $response->assertSee('Mona Ibrahim');
+        $response->assertSee('Worth every hour of it.');
+    }
+
+    public function test_a_course_card_links_to_the_reviews_of_that_course(): void
+    {
+        $category = Category::factory()->create();
+        $course = Course::factory()->create(['category_id' => $category->id, 'name' => 'PHP Basics']);
+        $this->reviewed($course, 'Mona Ibrahim', 4, 'Good pace.');
+
+        $response = $this->get(route('front.category', $category->id));
+
+        $response->assertOk();
+        $response->assertSee(route('front.show', [$category->id, $course->id]).'#reviews', false);
+        $response->assertSee('4.0');
+        $response->assertSee('1 review');
+    }
+
+    public function test_a_course_card_counts_only_the_published_reviews(): void
+    {
+        $category = Category::factory()->create();
+        $course = Course::factory()->create(['category_id' => $category->id]);
+
+        $this->reviewed($course, 'Mona Ibrahim', 5, 'Worth the time.');
+        $this->reviewed($course, 'Hala Fathy', 5, 'Just as good.');
+        Review::factory()->create(['course_id' => $course->id, 'rating' => 1, 'body' => 'Waiting for a decision.']);
+
+        $response = $this->get(route('front.category', $category->id));
+
+        $response->assertOk();
+        $response->assertSee('5.0');
+        $response->assertSee('2 reviews');
+        $response->assertDontSee('3 reviews');
+    }
+
+    public function test_a_course_card_without_reviews_offers_no_link_to_them(): void
+    {
+        $category = Category::factory()->create();
+        $course = Course::factory()->create(['category_id' => $category->id]);
+
+        $response = $this->get(route('front.category', $category->id));
+
+        $response->assertOk();
+        // the card still opens the course, but it does not point at a reviews
+        // section that would only say there is nothing there
+        $response->assertSee(route('front.show', [$category->id, $course->id]), false);
+        $response->assertDontSee(route('front.show', [$category->id, $course->id]).'#reviews', false);
+        $response->assertSee('No reviews yet');
+    }
+
+    public function test_the_homepage_cards_carry_the_course_rating(): void
+    {
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $this->reviewed($course, 'Mona Ibrahim', 5, 'Clear explanations.');
+
+        $response = $this->get(route('front.homepage'));
+
+        $response->assertOk();
+        $response->assertSee(route('front.show', [$course->category_id, $course->id]).'#reviews', false);
+        $response->assertSee('5.0');
+        $response->assertSee('1 review');
+    }
+
+    public function test_the_homepage_card_of_a_course_without_reviews_offers_no_link(): void
+    {
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        $response = $this->get(route('front.homepage'));
+
+        $response->assertOk();
+        $response->assertSee(route('front.show', [$course->category_id, $course->id]), false);
+        $response->assertDontSee(route('front.show', [$course->category_id, $course->id]).'#reviews', false);
     }
 
     /**

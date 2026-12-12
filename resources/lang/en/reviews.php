@@ -19,6 +19,9 @@ return [
     'trainer_rating' => 'Trainer rating',
     'trainer_no_rating' => 'No reviews yet',
     'rating_label_of_five' => ':rating out of 5',
+    // a course card in the catalog and on the homepage
+    'course_no_rating' => 'No reviews yet',
+    'course_rating_link' => 'Rated :average out of 5 from :count. Read the reviews.',
 
     // the student area
     'column_heading' => 'Review',
