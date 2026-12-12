@@ -43,8 +43,8 @@
                         <div class="form-group">
                             <label for="password">{{ __('student.register.password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password" name="password" placeholder="{{ __('placeholders.pw_min8') }}" type="password"
-                                       minlength="8" autocomplete="new-password" aria-required="true" required
+                                <input class="form-control" id="password" name="password" placeholder="{{ __('placeholders.pw_min12') }}" type="password"
+                                       minlength="12" autocomplete="new-password" aria-required="true" required
                                        aria-describedby="password-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password'])
                             </div>
@@ -56,7 +56,7 @@
                             <label for="password_confirmation">{{ __('student.register.confirm') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('placeholders.pw_again') }}" type="password"
-                                       minlength="8" autocomplete="new-password" aria-required="true" required
+                                       minlength="12" autocomplete="new-password" aria-required="true" required
                                        aria-describedby="password-confirmation-help">
                                 @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>

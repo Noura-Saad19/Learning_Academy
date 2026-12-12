@@ -26,7 +26,9 @@
         var messages = @json(__('student.password_rules'));
 
         var rules = [
-            { test: function (v) { return v.length >= 8; }, label: messages.length },
+            // The minimum is the one the server enforces, read from the policy
+            // itself, so the two cannot ask for different lengths.
+            { test: function (v) { return v.length >= {{ \App\Rules\PasswordPolicy::MIN_LENGTH }}; }, label: messages.length },
             { test: function (v) { return rule('\\p{Lu}').test(v); }, label: messages.uppercase },
             { test: function (v) { return rule('\\p{Ll}').test(v); }, label: messages.lowercase },
             { test: function (v) { return rule('\\p{N}').test(v); }, label: messages.number },

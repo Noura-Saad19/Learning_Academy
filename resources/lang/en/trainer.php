@@ -123,6 +123,7 @@ return [
         'new_link' => 'Request a new link',
         'new_password' => 'New password',
         'confirm' => 'Confirm new password',
+        'password_hint' => 'Use at least 12 characters and no more than 72 bytes.',
     ],
     'status' => [
         'check' => 'Please check the following:',

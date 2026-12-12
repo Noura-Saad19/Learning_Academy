@@ -25,7 +25,7 @@ class TrainerWorkspaceTest extends TestCase
     use RefreshDatabase;
 
     private const ORIGINAL = 'midnight-academy-472';
-    private const CHANGED = 'paper-lantern-592';
+    private const CHANGED = 'Paper-Lantern-592';
 
     public function test_the_login_rotates_session_id_and_authenticates_only_the_trainer_guard(): void
     {
@@ -216,7 +216,7 @@ class TrainerWorkspaceTest extends TestCase
         $this->assertTrue(Hash::check(self::CHANGED, $trainer->fresh()->password));
         $this->assertGuest('trainer');
         $this->get($path)->assertRedirect('/trainer/reset-password');
-        $this->post('/trainer/reset-password', $this->passwordFields('another-academy-password'))->assertSessionHasErrors('email');
+        $this->post('/trainer/reset-password', $this->passwordFields('Another-Academy-Password1'))->assertSessionHasErrors('email');
         $this->assertTrue(Hash::check(self::CHANGED, $trainer->fresh()->password));
         $this->assertDatabaseCount('trainer_password_resets', 0);
     }

@@ -28,7 +28,7 @@ class LocalisedFlashTest extends TestCase
     use RefreshDatabase;
 
     private const PASSWORD = 'midnight-academy-472';
-    private const CHANGED = 'paper-lantern-592';
+    private const CHANGED = 'Paper-Lantern-592';
 
     protected function setUp(): void
     {
@@ -221,8 +221,8 @@ class LocalisedFlashTest extends TestCase
             ->assertRedirect('/trainer/reset-password');
 
         $this->arabic()->post('/trainer/reset-password', [
-            'password' => 'another-academy-password',
-            'password_confirmation' => 'another-academy-password',
+            'password' => 'Another-Academy-Password1',
+            'password_confirmation' => 'Another-Academy-Password1',
         ])->assertSessionHas('status', 'تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.');
     }
 
