@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Setting;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -39,31 +40,42 @@ class EnrollmentController extends Controller
      * still waiting for an answer can go: once the academy has decided, the
      * student has to ask them to change it.
      */
-    public function cancel($course_id)
+    public function cancel(Request $request, $course_id)
     {
         $student = auth()->guard('student')->user();
 
-        $request = DB::table('course_student')
+        $enrollment = DB::table('course_student')
             ->where('student_id', $student->id)
             ->where('course_id', $course_id)
             ->first();
 
-        if ($request === null) {
+        if ($enrollment === null) {
             abort(404);
         }
 
-        if ($request->status !== 'pending') {
-            return back()->withErrors([
-                'enrollment' => 'That request has already been answered, so it cannot be cancelled here.',
-            ]);
+        if ($enrollment->status !== 'pending') {
+            $message = 'That request has already been answered, so it cannot be cancelled here.';
+
+            // the button asks for json, so the refusal is shown beside it
+            if ($request->wantsJson()) {
+                return response()->json(['ok' => false, 'message' => $message], 422);
+            }
+
+            return back()->withErrors(['enrollment' => $message]);
         }
 
-        DB::table('course_student')->where('id', $request->id)->delete();
+        DB::table('course_student')->where('id', $enrollment->id)->delete();
 
         $course = Course::find($course_id);
 
-        return back()->with('status', $course === null
+        $message = $course === null
             ? 'Your request was cancelled.'
-            : 'Your request for '.$course->name.' was cancelled.');
+            : 'Your request for '.$course->name.' was cancelled.';
+
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true, 'message' => $message]);
+        }
+
+        return back()->with('status', $message);
     }
 }
