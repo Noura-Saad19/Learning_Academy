@@ -8,6 +8,7 @@
         'admin.courses' => 'Courses',
         'admin.students' => 'Students',
         'admin.requests' => 'Requests',
+        'admin.profile' => 'Profile',
     ];
 
     $pageTitle = 'Dashboard';
@@ -39,6 +40,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <link href="{{ asset('admin/css/admin.css') }}" rel="stylesheet">
+    @stack('styles')
 </head>
 
 <body class="admin-body">
@@ -87,6 +89,11 @@
                 @if ($pendingRequests > 0)
                     <span class="nav-badge">{{ $pendingRequests }}</span>
                 @endif
+            <span class="admin-nav-label">Account</span>
+
+            <a class="{{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.edit') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Profile
             </a>
         </nav>
 
@@ -101,13 +108,17 @@
     <div class="admin-workspace">
         <header class="admin-topbar">
             <div>
+                {{-- the page name is already the title on the line above, so the
+                     trail that repeated it ("Admin / Trainers") is gone --}}
                 <p class="topbar-title">{{ $pageTitle }}</p>
-                <p class="topbar-crumbs">Admin / {{ $pageTitle }}</p>
             </div>
 
             <div class="topbar-user">
-                <span class="avatar">{{ $adminInitials }}</span>
-                <span class="topbar-name">{{ $adminName }}</span>
+                <a class="d-inline-flex align-items-center gap-2 text-decoration-none"
+                   href="{{ route('admin.profile.edit') }}" title="Open your profile">
+                    <span class="avatar">{{ $adminInitials }}</span>
+                    <span class="topbar-name">{{ $adminName }}</span>
+                </a>
 
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf

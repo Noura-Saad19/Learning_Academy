@@ -4,9 +4,26 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    /**
+     * Failed attempts allowed for one email address from one IP before the pair
+     * is locked. Counting the email with the IP means one visitor cannot lock
+     * the real admin out from their own machine, and one address cannot be
+     * sprayed from a single IP.
+     */
+    private const MAX_ATTEMPTS = 5;
+
+    /**
+     * How long a lock lasts, and the window the attempts are counted over.
+     */
+    private const LOCK_MINUTES = 15;
+
+    private const DECAY_SECONDS = self::LOCK_MINUTES * 60;
+
     public function login()
     {
         return view('admin.auth.login');
@@ -20,14 +37,27 @@ class AuthController extends Controller
 
         ]);
 
-        if (!auth()->guard('admin')->attempt(['email' => $data['email'], 'password' => $data['password']])) {
+        $throttleKey = $this->throttleKey($data['email'], $request->ip());
+
+        if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => 'These credentials do not match our records.']);
-        } else {
-            return redirect(route('admin.home'));
-
+                ->withErrors(['email' => $this->lockoutMessage(RateLimiter::availableIn($throttleKey))]);
         }
+
+        if (!auth()->guard('admin')->attempt(['email' => $data['email'], 'password' => $data['password']])) {
+            RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => $this->failureMessage(RateLimiter::attempts($throttleKey))]);
+        }
+
+        // A good sign-in wipes the record, so earlier typos do not creep up on
+        // whoever is signing in.
+        RateLimiter::clear($throttleKey);
+
+        return redirect(route('admin.home'));
     }
 
     public function logout()
@@ -38,5 +68,33 @@ class AuthController extends Controller
          return redirect(route('admin.login'));
     }
 
+    /**
+     * One bucket per email address and IP, so the limit follows the pair rather
+     * than the session and survives a cleared cookie jar.
+     */
+    private function throttleKey(string $email, ?string $ip): string
+    {
+        return 'admin-login|'.Str::lower($email).'|'.$ip;
+    }
 
+    private function lockoutMessage(int $seconds): string
+    {
+        $minutes = max(1, (int) ceil($seconds / 60));
+
+        return 'Too many failed sign-in attempts. Please wait '.$minutes.' minute'
+            .($minutes === 1 ? '' : 's').' and try again.';
+    }
+
+    private function failureMessage(int $attempts): string
+    {
+        $left = max(0, self::MAX_ATTEMPTS - $attempts);
+
+        if ($left === 0) {
+            return 'These credentials do not match our records.';
+        }
+
+        return 'These credentials do not match our records. '.$left.' attempt'
+            .($left === 1 ? '' : 's').' left before this address is locked for '
+            .self::LOCK_MINUTES.' minutes.';
+    }
 }

@@ -312,6 +312,40 @@ body.admin-body {
     border: 1px solid var(--line);
     border-radius: 16px;
     box-shadow: 0 1px 2px rgba(16, 24, 40, .05);
+    /* the whole card is one link now, so the text inside keeps its own colour
+       and none of it is underlined */
+    color: inherit;
+    text-decoration: none;
+    transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+
+/* the card answers the pointer over its whole surface, not only on the footer
+   line it used to end with */
+.stat-card:hover,
+.stat-card:focus-visible {
+    border-color: #c8d5ea;
+    box-shadow: 0 10px 24px rgba(16, 24, 40, .10);
+    transform: translateY(-2px);
+}
+
+.stat-card:hover .stat-link,
+.stat-card:focus-visible .stat-link {
+    color: var(--coral-deep);
+}
+
+.stat-card:hover .stat-link svg,
+.stat-card:focus-visible .stat-link svg {
+    transform: translateX(3px);
+}
+
+/* a keyboard visitor gets a ring they can see; a mouse click does not */
+.stat-card:focus {
+    outline: 3px solid var(--coral);
+    outline-offset: 2px;
+}
+
+.stat-card:focus:not(:focus-visible) {
+    outline: none;
 }
 
 .stat-top {
@@ -372,6 +406,7 @@ body.admin-body {
 .stat-link svg {
     width: 14px;
     height: 14px;
+    transition: transform .15s ease;
 }
 
 /* ---------- pending requests banner ---------- */
@@ -874,6 +909,36 @@ body.admin-body {
     color: var(--ink);
 }
 
+/* the line above a form's fields: what the star means */
+.admin-content .form-note {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+/* a field the server refused keeps its red edge: the border rule above is as
+   specific as Bootstrap's .form-control.is-invalid and comes later in the
+   cascade, so without these the red never shows */
+.admin-content .form-control.is-invalid,
+.admin-content .form-select.is-invalid {
+    border-color: #dc3545;
+}
+
+.admin-content .form-control.is-invalid:focus,
+.admin-content .form-select.is-invalid:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 3px rgba(220, 53, 69, .15);
+}
+
+.admin-content .invalid-feedback {
+    font-size: 12.5px;
+}
+
+.admin-content .form-text {
+    font-size: 12px;
+    color: var(--muted);
+}
+
 /* forms sit on their own card, at a readable width */
 
 .admin-content > form {
@@ -1090,4 +1155,40 @@ body.admin-body {
         flex-direction: column;
         align-items: flex-start;
     }
+}
+
+/* ---------------------------------------------------------------
+   Hover, focus and active states that keep the label readable
+   --------------------------------------------------------------- */
+
+/* The outline button went navy on navy: the theme sets its text colour on
+   .admin-content .btn-outline-primary, which outranks Bootstrap's own :hover
+   rule, so the label disappeared the moment the pointer landed on it. */
+.admin-content .btn-outline-primary:hover,
+.admin-content .btn-outline-primary:focus,
+.admin-content .btn-outline-primary:active,
+.admin-content .btn-outline-primary.active {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: #fff;
+}
+
+/* Keyboard ring for the admin controls. The sidebar is navy, so its links take
+   a white ring and everything on the page takes the navy one. */
+.admin-content .btn:focus-visible,
+.btn-logout:focus-visible,
+.btn-accent:focus-visible,
+.stat-link:focus-visible,
+.panel-link:focus-visible,
+.row-link:focus-visible,
+.cell-person .name:focus-visible {
+    outline: 2px solid var(--navy);
+    outline-offset: 2px;
+}
+
+.admin-nav a:focus-visible,
+.admin-sidebar-foot a:focus-visible,
+.admin-brand:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
 }
