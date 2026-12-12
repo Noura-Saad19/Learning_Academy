@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\Admin\LoginRequest;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -29,13 +29,9 @@ class AuthController extends Controller
         return view('admin.auth.login');
     }
 
-    public function doLogin(Request $request)
+    public function doLogin(LoginRequest $request)
     {
-        $data = $request->validate([
-            'email' => 'required|email|max:191',
-            'password' => 'required|string',
-
-        ]);
+        $data = $request->validated();
 
         $throttleKey = $this->throttleKey($data['email'], $request->ip());
 

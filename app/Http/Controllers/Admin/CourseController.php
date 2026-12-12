@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\CourseRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
@@ -14,12 +15,13 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class CourseController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Course::class);
+
         $search = ListSearch::term($request);
 
         // Category, language and whether the course is on the site. The
@@ -67,6 +69,8 @@ class CourseController extends Controller
 
     public function create()
     {
+        $this->authorize('create', Course::class);
+
         $data['cats']=Category::select('id','name')->get();
         $data['trainers']=Trainer::select('id','name')->get();
         $data['price_max']=Course::PRICE_MAX;
@@ -74,9 +78,15 @@ class CourseController extends Controller
         return view('admin.courses.create')->with($data);
     }
 
-    public function store(Request $request)
+    public function store(CourseRequest $request)
     {
-        $data = $this->validated($request);
+        $this->authorize('create', Course::class);
+
+        $data = $request->validated();
+
+        // Stored as the number the column holds, not as the string that came
+        // off the form.
+        $data['price'] = (int) $data['price'];
 
         $photo = null;
 
@@ -104,16 +114,23 @@ class CourseController extends Controller
         $data['trainers']=Trainer::select('id','name')->get();
         $data['languages']=Course::LANGUAGES;
         $data['courses'] = Course::findOrFail($id);
+        $this->authorize('update', $data['courses']);
         $data['price_max'] = Course::PRICE_MAX;
         return view('admin.courses.edit')->with($data);
 
     }
 
-    public function update(Request $request)
+    public function update(CourseRequest $request)
     {
-        $data = $this->validated($request, true);
+        $data = $request->validated();
+
+        // Stored as the number the column holds, not as the string that came
+        // off the form.
+        $data['price'] = (int) $data['price'];
 
         $course = Course::findOrFail($request->id);
+        $this->authorize('update', $course);
+
         $oldPhoto = $course->img;
         $newPhoto = null;
 
@@ -146,6 +163,7 @@ class CourseController extends Controller
     public function delete($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('delete', $course);
 
         // The enrolment rows are the history of who asked for this course and
         // what they were told, so the foreign key refuses the delete and the
@@ -169,42 +187,6 @@ class CourseController extends Controller
     }
 
     /**
-     * The rules and messages both the create and the edit form use, so the two
-     * can never drift apart.
-     *
-     * @return array<string, mixed>
-     */
-    private function validated(Request $request, bool $editing = false): array
-    {
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
-            'small_desc' => 'required|string|max:191',
-            'desc' => 'required|string',
-            'category_id' => 'required|exists:categories,id',
-            'trainer_id' => 'required|exists:trainers,id',
-            'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
-            'img' => ($editing ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
-        ], [
-            'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
-            'price.min' => 'The price cannot be negative.',
-            'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
-        ], [
-            'small_desc' => 'small description',
-            'desc' => 'description',
-            'category_id' => 'category',
-            'trainer_id' => 'trainer',
-            'img' => 'image',
-        ]);
-
-        // Stored as the number the column holds, not as the string that came
-        // off the form.
-        $data['price'] = (int) $data['price'];
-
-        return $data;
-    }
-
-    /**
      * Take a course off the public site. Everything about it stays on record,
      * and unarchive puts it back, so this is the answer for a course that
      * cannot be deleted because it has enrolments.
@@ -212,6 +194,8 @@ class CourseController extends Controller
     public function archive($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('archive', $course);
+
         $course->archive();
 
         return back()->with('status', $course->name.' is archived. It is off the public site and no longer takes new requests; its history is still here.');
@@ -220,6 +204,8 @@ class CourseController extends Controller
     public function unarchive($id)
     {
         $course = Course::findOrFail($id);
+        $this->authorize('unarchive', $course);
+
         $course->unarchive();
 
         return back()->with('status', $course->name.' is back on the public site.');

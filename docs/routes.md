@@ -1,6 +1,6 @@
 # HTTP routes
 
-Use `php artisan route:list` to check the router in a running checkout. The table lists explicit application routes from [web.php](../routes/web.php), [trainer.php](../routes/trainer.php) and [api.php](../routes/api.php). Laravel also accepts `HEAD` on `GET` routes. All public, student, trainer and admin routes use the `web` group (including session and CSRF middleware). Guard `None` means no sign-in middleware, not an exemption from validation, CSRF or rate limits.
+Use `php artisan route:list` to check the router in a running checkout. The table lists explicit application routes from [web.php](../routes/web.php), [trainer.php](../routes/trainer.php) and [api.php](../routes/api.php). Laravel also accepts `HEAD` on `GET` routes. All public, student, trainer and admin routes use the `web` group (including session and CSRF middleware). Guard `None` means no sign-in middleware, not an exemption from validation, CSRF or rate limits. The `AdminAuth:admin` and `TrainerAuth` entries name the middleware that authenticates the area; what the signed-in admin or trainer may then do is decided by the policies described in [roles and permissions](roles-and-permissions.md).
 
 ## Public site
 

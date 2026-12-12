@@ -4,12 +4,11 @@ namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
+use App\Http\Requests\Student\UpdatePasswordRequest;
+use App\Http\Requests\Student\UpdateProfileRequest;
 use App\Models\Category;
 use App\Models\Setting;
-use App\Rules\NotABreachedPassword;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -31,22 +30,13 @@ class ProfileController extends Controller
      * Name, address and speciality. The password has its own form, so a change
      * there always asks for the current one.
      */
-    public function update(Request $request)
+    public function update(UpdateProfileRequest $request)
     {
         $student = auth()->guard('student')->user();
 
         // The same rules the student met when they registered: a name and an
         // address of up to 191 characters, and an address nobody else holds.
-        $data = $request->validate([
-            'name' => 'required|string|max:191',
-            'email' => [
-                'required',
-                'email',
-                'max:191',
-                Rule::unique('students', 'email')->ignore($student->getKey()),
-            ],
-            'speciality' => 'nullable|string|max:191',
-        ]);
+        $data = $request->validated();
 
         $emailChanged = $data['email'] !== $student->email;
 
@@ -80,31 +70,9 @@ class ProfileController extends Controller
      * A new password, with the strength the registration form asks for, and
      * only for someone who can prove they are already signed in to this account.
      */
-    public function updatePassword(Request $request)
+    public function updatePassword(UpdatePasswordRequest $request)
     {
         $student = auth()->guard('student')->user();
-
-        $request->validate([
-            'current_password' => 'required|string',
-            'password' => [
-                'bail',
-                'required',
-                'string',
-                'confirmed',
-                'min:8',
-                // Spelled out rather than left to the framework's Password
-                // rule, whose messages are English whatever the page language
-                // is. See validation.custom.password.regex.
-                'regex:/\p{Ll}/u',
-                'regex:/\p{Lu}/u',
-                'regex:/\p{N}/u',
-                'regex:/[\p{Z}\p{S}\p{P}]/u',
-                // The same breach check the registration form makes, and the
-                // last rule, so a password that fails a local rule never costs
-                // a round trip to the service.
-                new NotABreachedPassword(),
-            ],
-        ]);
 
         // Checked against the stored hash, never against a readable value.
         if (! Hash::check($request->input('current_password'), $student->password)) {

@@ -20,6 +20,8 @@ class ReviewController extends Controller
 {
     public function index(Request $request)
     {
+        $this->authorize('viewAny', Review::class);
+
         $status = (string) $request->query('status', Review::PENDING);
 
         if ($status !== 'all' && ! in_array($status, Review::STATUSES, true)) {
@@ -136,6 +138,7 @@ class ReviewController extends Controller
     private function decide($id, $status, $message)
     {
         $review = Review::findOrFail($id);
+        $this->authorize('moderate', $review);
 
         if ($review->status !== $status) {
             $review->status = $status;
