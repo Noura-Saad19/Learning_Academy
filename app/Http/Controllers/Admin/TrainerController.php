@@ -7,6 +7,7 @@ use App\Models\Trainer;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
+use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
@@ -23,7 +24,8 @@ class TrainerController extends Controller
 
         $query = Trainer::select('id', 'name', 'phone', 'speciality', 'img')->orderByDesc('id');
         $query = ListFilters::equals($query, 'speciality', $speciality);
-        $trainers = ListSearch::apply($query, $search, ['name', 'phone', 'speciality'])->get();
+        $trainers = ListSearch::apply($query, $search, ['name', 'phone', 'speciality'])
+            ->paginate(ListPage::SIZE)->withQueryString();
 
         $filters = [
             [

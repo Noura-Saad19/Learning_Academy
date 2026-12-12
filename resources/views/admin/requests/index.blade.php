@@ -165,25 +165,8 @@
                 </table>
             </div>
 
-            <div class="pager">
-                <span class="pager-info">{{ __('admin.requests.pager_showing', ['from' => $requests->firstItem(), 'to' => $requests->lastItem(), 'total' => $requests->total()]) }}</span>
 
-                <span class="pager-links">
-                    @if ($requests->onFirstPage())
-                        <span class="pager-btn disabled">{{ __('admin.requests.pager_previous') }}</span>
-                    @else
-                        <a data-list-link class="pager-btn" href="{{ $requests->previousPageUrl() }}">{{ __('admin.requests.pager_previous') }}</a>
-                    @endif
-
-                    <span class="pager-page">{{ __('admin.requests.pager_page', ['page' => $requests->currentPage(), 'last' => $requests->lastPage()]) }}</span>
-
-                    @if ($requests->hasMorePages())
-                        <a data-list-link class="pager-btn" href="{{ $requests->nextPageUrl() }}">{{ __('admin.requests.pager_next') }}</a>
-                    @else
-                        <span class="pager-btn disabled">{{ __('admin.requests.pager_next') }}</span>
-                    @endif
-                </span>
-            </div>
+            @include('admin.inc.pager', ['rows' => $requests])
         @endif
     </section>
 

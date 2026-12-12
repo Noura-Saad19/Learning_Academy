@@ -39,7 +39,7 @@
         <tbody>
         @forelse($cats as $cat)
             <tr>
-                <th scope="row">{{$loop->iteration}}</th>
+                <th scope="row">{{ $cats->firstItem() + $loop->index }}</th>
                 <td data-label="{{ __('admin.cats.name') }}">{{$cat->name}}</td>
                 <td data-label="{{ __('admin.cats.actions') }}" class="actions-cell">
                     <div class="action-group">
@@ -62,6 +62,8 @@
     </table>
     @endif
     </div>
+
+    @include('admin.inc.pager', ['rows' => $cats])
 
     </div>
     </div>
