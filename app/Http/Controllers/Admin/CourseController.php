@@ -13,7 +13,9 @@ class CourseController extends Controller
 {
     public function index()
     {
-        $data['courses'] = Course::select('id', 'name', 'price', 'img')
+        // the row links to the public course page, which needs the category it
+        // sits in, so the list has to select it as well
+        $data['courses'] = Course::select('id', 'name', 'price', 'img', 'category_id')
             ->orderBy('id', 'DESC')->get();
         return view('admin.courses.index')->with($data);
     }
