@@ -14,7 +14,7 @@ class CategorySeeder extends Seeder
      */
     public function run()
     {
-        foreach (['programming', 'medical', 'english'] as $name) {
+        foreach (['Programming', 'Medical', 'English'] as $name) {
             Category::create(['name' => $name]);
         }
     }
