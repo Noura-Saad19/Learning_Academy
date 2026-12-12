@@ -101,6 +101,15 @@
                                     <a class="nav-link" href="{{route('student.login')}}" @if($currentRoute == 'student.login') aria-current="page" @endif>{{ __('front.nav.student_login') }}</a>
                                 @endif
                             </li>
+                            @if(auth()->guard('student')->check())
+                                {{-- a POST, not a link: another page cannot sign a student out with an image tag --}}
+                                <li class="nav-item">
+                                    <form method="post" action="{{route('student.logout')}}" class="m-0">
+                                        @csrf
+                                        <button type="submit" class="nav-link nav-link-button">{{ __('student.enrollments.log_out') }}</button>
+                                    </form>
+                                </li>
+                            @endif
 
                             <li class="nav-item">
                                 @include('partials.language-switcher')
