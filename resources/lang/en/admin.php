@@ -221,6 +221,7 @@ return [
         'capacity_warning' => 'Warning: :count students are currently enrolled. Lowering capacity will not remove anyone, but no new student can be approved until the enrolled count falls below the new capacity.',
         'name' => 'Name',
         'price' => 'Price',
+        'places_left' => 'Places left',
         'actions' => 'Actions',
         'view' => 'View',
         'edit' => 'Edit',

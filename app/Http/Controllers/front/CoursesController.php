@@ -76,7 +76,9 @@ class CoursesController extends Controller
     {
         // An archived course has left the public site, so a link to it is not
         // found here either, and there is no enrolment form to post from.
-        $course = Course::active()->findOrFail($c_id);
+        $course = Course::active()
+            ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')])
+            ->findOrFail($c_id);
 
         // The address names the category as well as the course, and nothing
         // made the two agree: the same course answered under every category,
