@@ -1,22 +1,22 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
-    <title>New enrollment request</title>
+    <title>{{ __('emails.titles.new_request') }}</title>
 </head>
-<body style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.5;">
-<p>A new enrollment request came in.</p>
+<body style="font-family: Tahoma, Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.7;">
+<p>{{ __('emails.new_request.intro') }}</p>
 
 <ul>
-    <li>Student: {{$student->name}}</li>
-    <li>Email: {{$student->email}}</li>
+    <li>{{ __('emails.new_request.student', ['name' => $student->name]) }}</li>
+    <li>{{ __('emails.new_request.email', ['email' => $student->email]) }}</li>
     @if($student->speciality)
-        <li>Speciality: {{$student->speciality}}</li>
+        <li>{{ __('emails.new_request.speciality', ['speciality' => $student->speciality]) }}</li>
     @endif
-    <li>Course: {{$course->name}}</li>
-    <li>Course fee: {{$course->formatted_price}}</li>
+    <li>{{ __('emails.new_request.course', ['name' => $course->name]) }}</li>
+    <li>{{ __('emails.new_request.fee_label') }} {{$course->formatted_price}}</li>
 </ul>
 
-<p>Approve or reject it from the student page in the dashboard.</p>
+<p>{{ __('emails.new_request.action') }}</p>
 </body>
 </html>

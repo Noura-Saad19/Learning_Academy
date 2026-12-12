@@ -20,11 +20,12 @@ class EnrollmentSubmitted extends Mailable
     {
         $this->student = $student;
         $this->course = $course;
+        $this->locale = $student->locale ?: app()->getLocale();
     }
 
     public function build()
     {
-        return $this->subject('We received your enrollment request for '.$this->course->name)
+        return $this->subject(__('emails.subjects.submitted', ['course' => $this->course->name]))
             ->view('emails.enrollment-submitted');
     }
 }

@@ -5,6 +5,9 @@
   if (review.length) {
     review.owlCarousel({
       items: 1,
+      // The carousel is told which way the page reads, which is the option the
+      // plugin documents for a right-to-left page.
+      rtl: document.documentElement.getAttribute('dir') === 'rtl',
       loop: true,
       dots: false,
       autoplay: true,
@@ -45,7 +48,11 @@
   if (review.length) {
     review.owlCarousel({
       items: 1,
-      loop: true,
+      rtl: document.documentElement.getAttribute('dir') === 'rtl',
+      // Owl's loop mode and its right-to-left mode disagree about where the
+      // first slide starts, which parked the quote outside the frame. Without
+      // the loop it starts at the first slide, inside the frame, both ways.
+      loop: document.documentElement.getAttribute('dir') !== 'rtl',
       dots: true,
       autoplay: true,
       autoplayHoverPause: true,

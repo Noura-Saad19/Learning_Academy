@@ -3,7 +3,7 @@
 @endif
 @if($errors->any())
     <div class="notice notice-error" role="alert">
-        <strong>Please check the following:</strong>
+        <strong>{{ __('trainer.status.check') }}</strong>
         <ul>
             @foreach($errors->all() as $message)
                 <li>{{ $message }}</li>

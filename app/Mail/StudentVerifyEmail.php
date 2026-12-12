@@ -22,6 +22,7 @@ class StudentVerifyEmail extends Mailable
     public function __construct(Student $student)
     {
         $this->student = $student;
+        $this->locale = $student->locale ?: app()->getLocale();
     }
 
     public function build()
@@ -41,7 +42,7 @@ class StudentVerifyEmail extends Mailable
                 config('mail.from.address') ?: 'no-reply@learningacademy.test',
                 config('mail.from.name') ?: 'Learning Academy'
             )
-            ->subject('Verify your email address')
+            ->subject(__('emails.subjects.verify'))
             ->view('emails.student-verify', ['url' => $url]);
     }
 }

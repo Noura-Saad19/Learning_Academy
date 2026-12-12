@@ -3,10 +3,10 @@
 @section('content')
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'Page Not Found',
+        'heading' => __('errors.not_found.title'),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Not found'],
+            ['label' => __('errors.not_found.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('errors.not_found.crumb_current')],
         ],
     ])
 
@@ -16,15 +16,12 @@
                 <div class="col-lg-8 text-center">
                     <div class="section_tittle">
                         <p>404</p>
-                        <h2>We could not find that page</h2>
+                        <h2>{{ __('errors.not_found.heading') }}</h2>
                     </div>
-                    <p class="mb-4">
-                        The link may be out of date, or the course may have been taken down.
-                        Everything the academy teaches is one click away.
-                    </p>
-                    <a class="btn_1" href="{{route('front.homepage')}}">Back to the homepage</a>
-                    <a class="btn_1 ml-2" href="{{route('front.homepage').'#courses'}}">Browse the courses</a>
-                    <p class="mt-4"><a href="{{route('front.contact')}}">Tell us what you were looking for</a></p>
+                    <p class="mb-4">{{ __('errors.not_found.body') }}</p>
+                    <a class="btn_1" href="{{route('front.homepage')}}">{{ __('errors.not_found.back_home') }}</a>
+                    <a class="btn_1 ml-2" href="{{route('front.homepage').'#courses'}}">{{ __('errors.not_found.browse') }}</a>
+                    <p class="mt-4"><a href="{{route('front.contact')}}">{{ __('errors.not_found.tell_us') }}</a></p>
                 </div>
             </div>
         </div>

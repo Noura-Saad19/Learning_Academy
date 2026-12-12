@@ -24,10 +24,10 @@
 @section('content')
 
     @include('front.inc.breadcrumb', [
-        'heading' => 'Contact us',
+        'heading' => __('front.contact.heading'),
         'crumbs' => [
-            ['label' => 'Home', 'url' => route('front.homepage')],
-            ['label' => 'Contact us'],
+            ['label' => __('front.contact.crumb_home'), 'url' => route('front.homepage')],
+            ['label' => __('front.contact.heading')],
         ],
     ])
 
@@ -47,7 +47,7 @@
 
             <div class="row">
                 <div class="col-12">
-                    <h2 class="contact-title">Get in Touch</h2>
+                    <h2 class="contact-title">{{ __('front.contact.title') }}</h2>
                 </div>
                 <div class="col-lg-8">
                     {{-- an answer that belongs to the whole form rather than one
@@ -59,16 +59,16 @@
                          each error under its own field --}}
                     <form class="form-contact contact_form" action="{{route('front.message.contact')}}" method="post" id="contactForm" novalidate="novalidate"
                           data-ajax-form data-ajax-notice="contact-notice" data-ajax-reset
-                          data-msg-failed="The message didn&#39;t go through. Try again."
-                          data-msg-invalid="Please check the fields marked in red.">
+                          data-msg-failed="{{ __('front.contact.failed') }}"
+                          data-msg-invalid="{{ __('front.contact.invalid') }}">
                         @csrf
 
-                        <p class="small text-muted">Fields marked <span class="text-danger" aria-hidden="true">*</span> are required.</p>
+                        <p class="small text-muted">{!! __('common.required_note', ['mark' => '<span class="text-danger" aria-hidden="true">*</span>']) !!}</p>
 
                         <div class="row">
                             <div class="col-sm-6">
                                 <div class="form-group">
-                                    <label for="name">Name <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <label for="name">{{ __('front.contact.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                     <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" type="text"
                                            value="{{old('name')}}" maxlength="191" autocomplete="name"
                                            aria-required="true" required aria-describedby="name-error">
@@ -77,7 +77,7 @@
                             </div>
                             <div class="col-sm-6">
                                 <div class="form-group">
-                                    <label for="email">Email address <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <label for="email">{{ __('front.contact.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                     <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" type="email"
                                            value="{{old('email')}}" maxlength="191" autocomplete="email"
                                            aria-required="true" required aria-describedby="email-error">
@@ -86,7 +86,7 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="subject">Subject <span class="text-muted">(optional)</span></label>
+                                    <label for="subject">{{ __('front.contact.subject') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                                     <input class="form-control @error('subject') is-invalid @enderror" name="subject" id="subject" type="text"
                                            value="{{old('subject')}}" maxlength="191"
                                            aria-describedby="subject-error">
@@ -95,7 +95,7 @@
                             </div>
                             <div class="col-12">
                                 <div class="form-group">
-                                    <label for="message">Message <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <label for="message">{{ __('front.contact.message') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                     <textarea class="form-control w-100 @error('message') is-invalid @enderror" name="message" id="message"
                                               cols="30" rows="9" maxlength="10000"
                                               aria-required="true" required aria-describedby="message-error">{{old('message')}}</textarea>
@@ -104,7 +104,7 @@
                             </div>
                         </div>
                         <div class="form-group mt-3">
-                            <button type="submit" class="button button-contactForm btn_1">Send Message</button>
+                            <button type="submit" class="button button-contactForm btn_1">{{ __('front.contact.send') }}</button>
                         </div>
                     </form>
                     <p id="contact-notice" class="mb-0" role="status" aria-live="polite"></p>
@@ -128,7 +128,7 @@
                         <span class="contact-info__icon"><i class="ti-email"></i></span>
                         <div class="media-body">
                             <h3>{{$set->email}}</h3>
-                            <p>Send us your query anytime!</p>
+                            <p>{{ __('front.contact.anytime') }}</p>
                         </div>
                     </div>
                 </div>

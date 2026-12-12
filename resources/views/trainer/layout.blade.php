@@ -9,20 +9,20 @@
     <link rel="stylesheet" href="{{ asset('trainer-assets/workspace.css') }}">
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{{ __('trainer.layout.skip') }}</a>
 <header class="topbar">
     <div class="shell topbar-inner">
         <a class="brand" href="{{ route(isset($trainer) ? 'trainer.dashboard' : 'trainer.login') }}">
             <span class="brand-mark" aria-hidden="true">LA</span>
-            <span>Learning Academy <small>Trainer workspace</small></span>
+            <span>Learning Academy <small>{{ __('trainer.layout.title') }}</small></span>
         </a>
         @isset($trainer)
             <nav aria-label="Trainer workspace">
-                <a href="{{ route('trainer.dashboard') }}" @if(request()->routeIs('trainer.dashboard', 'trainer.courses.*')) aria-current="page" @endif>Overview</a>
-                <a href="{{ route('trainer.profile.edit') }}" @if(request()->routeIs('trainer.profile.*')) aria-current="page" @endif>Profile</a>
+                <a href="{{ route('trainer.dashboard') }}" @if(request()->routeIs('trainer.dashboard', 'trainer.courses.*')) aria-current="page" @endif>{{ __('trainer.nav.overview') }}</a>
+                <a href="{{ route('trainer.profile.edit') }}" @if(request()->routeIs('trainer.profile.*')) aria-current="page" @endif>{{ __('trainer.nav.profile') }}</a>
                 <form method="post" action="{{ route('trainer.logout') }}">
                     @csrf
-                    <button class="button button-quiet" type="submit">Sign out</button>
+                    <button class="button button-quiet" type="submit">{{ __('trainer.nav.sign_out') }}</button>
                 </form>
             </nav>
         @endisset
@@ -32,6 +32,6 @@
     @include('trainer.partials.status')
     @yield('content')
 </main>
-<footer class="shell footer">Learning Academy <span>Trainer workspace</span></footer>
+<footer class="shell footer">Learning Academy <span>{{ __('trainer.layout.title') }}</span></footer>
 </body>
 </html>

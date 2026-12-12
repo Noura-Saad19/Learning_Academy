@@ -81,8 +81,9 @@ class AuthController extends Controller
     {
         $minutes = max(1, (int) ceil($seconds / 60));
 
-        return 'Too many failed sign-in attempts. Please wait '.$minutes.' minute'
-            .($minutes === 1 ? '' : 's').' and try again.';
+        return __('messages.login.locked', [
+            'minutes' => trans_choice('messages.minutes', $minutes, ['count' => $minutes]),
+        ]);
     }
 
     private function failureMessage(int $attempts): string
@@ -90,11 +91,12 @@ class AuthController extends Controller
         $left = max(0, self::MAX_ATTEMPTS - $attempts);
 
         if ($left === 0) {
-            return 'These credentials do not match our records.';
+            return __('messages.login.credentials');
         }
 
-        return 'These credentials do not match our records. '.$left.' attempt'
-            .($left === 1 ? '' : 's').' left before this address is locked for '
-            .self::LOCK_MINUTES.' minutes.';
+        return __('messages.login.credentials_left', [
+            'attempts' => trans_choice('messages.attempts', $left, ['count' => $left]),
+            'minutes' => self::LOCK_MINUTES,
+        ]);
     }
 }

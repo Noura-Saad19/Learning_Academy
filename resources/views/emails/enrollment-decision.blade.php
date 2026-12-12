@@ -1,20 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
-    <title>Enrollment decision</title>
+    <title>{{ __('emails.titles.decision') }}</title>
 </head>
-<body style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.5;">
-<p>Hello {{$student->name}},</p>
+{{-- Tahoma carries Arabic on every mail client; Cairo is not installed there. --}}
+<body style="font-family: Tahoma, Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.7;">
+<p>{{ __('emails.greeting', ['name' => $student->name]) }}</p>
 
 @if($status === 'approve')
-    <p>Good news: your enrollment in <strong>{{$course->name}}</strong> is approved.
-        We will be in touch with the schedule.</p>
+    <p>{{ __('emails.decision.approved_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.approved_after') }}</p>
 @else
-    <p>We are sorry: your request to enroll in <strong>{{$course->name}}</strong> was not approved this time.
-        You are welcome to ask about another course.</p>
+    <p>{{ __('emails.decision.rejected_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.rejected_after') }}</p>
 @endif
 
-<p>Thanks,<br>{{config('mail.from.name')}}</p>
+<p>{{ __('emails.thanks') }}<br>{{config('mail.from.name')}}</p>
 </body>
 </html>

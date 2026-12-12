@@ -56,6 +56,23 @@ class Handler extends ExceptionHandler
      */
     public function render($request, Throwable $e)
     {
+        // An address that matches no route never reaches the web group, so
+        // SetLocale does not run and the error page would come back in the
+        // default language. The chosen language is in the session, so it is
+        // applied here before anything is rendered.
+        $locale = $request->hasSession()
+            ? $request->session()->get(\App\Http\Middleware\SetLocale::SESSION_KEY)
+            : null;
+
+        if (! \App\Http\Middleware\SetLocale::isSupported($locale)) {
+            $locale = $request->cookie(\App\Http\Middleware\SetLocale::COOKIE_NAME);
+        }
+
+        if (\App\Http\Middleware\SetLocale::isSupported($locale)) {
+            app()->setLocale($locale);
+            \Illuminate\Support\Carbon::setLocale($locale);
+        }
+
         if ($e instanceof TokenMismatchException) {
             return $this->sessionExpired($request);
         }
