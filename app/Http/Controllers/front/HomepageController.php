@@ -23,7 +23,10 @@ class HomepageController extends Controller
             ->get();
         $data['courses_count']=Course::count();
         $data['trainers_count']=Trainer::count();
-        $data['students_count']=Student::count();
+        // Only students who confirmed their email address have an account they
+        // can sign in to. The row itself can also be an enrolment lead that was
+        // never verified, so the table count would overstate the number.
+        $data['students_count']=Student::whereNotNull('email_verified_at')->count();
 
         $data['testmonials']=Testmonial::select('name','spec','desc','img')->get();
 

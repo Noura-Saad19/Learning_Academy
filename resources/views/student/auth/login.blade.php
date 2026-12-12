@@ -1,4 +1,9 @@
 @extends('front.layout')
+
+@section('title', 'Student login')
+
+@section('meta_description', 'Log in to your Learning Academy student account to see the courses you have asked for and the status of each request.')
+
 @section('content')
 
     @include('front.inc.breadcrumb', [
