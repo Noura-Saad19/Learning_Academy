@@ -166,3 +166,54 @@ h3 { font-size: 1rem; }
         max-width: 100%;
     }
 }
+
+/* ---------- the request queue: filters, bulk actions, rows ---------- */
+
+.heading-pills { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.pill-new { color: #1d4d2b; background: #e2f4e8; }
+.queue-controls { margin-bottom: 12px; }
+.queue-controls .list-filter { margin-bottom: 0; }
+.bulk-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 14px; margin-bottom: 10px; background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
+.bulk-select { display: inline-flex; align-items: center; gap: 8px; font-size: .85rem; font-weight: 650; }
+.bulk-select input, .row-check { width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.bulk-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.request-row { align-items: flex-start; }
+.request-row h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.request-row h3 a { color: var(--ink); text-decoration: none; }
+.request-row h3 a:hover { color: var(--blue); text-decoration: underline; }
+.row-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+.row-email { color: var(--muted); }
+.detail-list { display: grid; gap: 12px; margin: 14px 0 0; }
+.detail-list div { display: grid; gap: 2px; }
+.detail-list dt { font-size: .78rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.detail-list dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.detail-actions { margin-top: 14px; }
+
+@media (max-width: 800px) {
+    /* The filter and the search stay on screen while the queue scrolls. */
+    .queue-controls { position: sticky; top: 0; z-index: 3; background: var(--page); padding-block: 8px; }
+}
+
+@media (max-width: 600px) {
+    /* A row reads as three short lines beside its checkbox, with the two
+       decisions on the first one, instead of a stacked block. */
+    .request-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: start; gap: 2px 8px; padding: 8px 12px; }
+    .row-check { grid-column: 1; grid-row: 1; margin-top: 2px; }
+    .row-body { display: contents; }
+    .row-body h3 { grid-column: 2; grid-row: 1; font-size: .95rem; }
+    .row-meta { grid-column: 2 / span 2; grid-row: 2; display: block; font-size: .78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .row-dot-email { display: none; }
+    .row-email { display: block; overflow: hidden; text-overflow: ellipsis; }
+    .decision-actions { grid-column: 3; grid-row: 1; }
+    .decision-actions .button { min-height: 34px; padding: 5px 10px; font-size: .8rem; }
+    /* The bulk bar rides at the bottom of the screen while the queue scrolls,
+       so a selection is never left without its buttons. */
+    .bulk-bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 4; margin: 0; border-radius: 0; border-inline: 0; border-bottom: 0; box-shadow: 0 -2px 10px #1a345214; padding-bottom: calc(9px + env(safe-area-inset-bottom)); }
+    #requests { padding-bottom: 72px; }
+    .heading-pills { justify-content: flex-start; }
+    /* The filter above the queue: the course picker on its own line, the
+       search and its button beside each other, so it takes half the screen
+       it did when it was pinned. */
+    .queue-controls .list-filter { gap: 6px; }
+    .queue-controls input[type="search"] { flex: 1 1 60%; }
+}
