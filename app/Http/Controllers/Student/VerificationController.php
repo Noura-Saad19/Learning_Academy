@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\StudentAuth;
 use App\Models\Category;
 use App\Models\Setting;
 use App\Models\Student;
@@ -39,7 +40,9 @@ class VerificationController extends Controller
 
         // Sign them in: they have just proven they own the address, and they
         // may well have opened the link on another device.
+        $request->session()->regenerate();
         auth()->guard('student')->login($student);
+        $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->getAuthPassword());
 
         return redirect()->intended(route('student.enrollments'));
     }

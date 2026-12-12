@@ -2,29 +2,40 @@
 
 
 @section('content')
+    <div id="students-listing" data-ajax-list>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div data-list-part="heading" class="d-flex justify-content-between align-items-center mb-3">
         <div>
             <h6> Students @if($pending_only) with pending requests @endif</h6>
             <p class="page-sub">
-                {{ $students->count() }} {{ \Illuminate\Support\Str::plural('student', $students->count()) }}@if($pending_only) waiting for an answer on a course request @endif
+                {{ $scopeCount }} {{ \Illuminate\Support\Str::plural('student', $scopeCount) }}@if($pending_only) waiting for an answer on a course request @endif
             </p>
         </div>
 
         <div class="d-flex gap-2">
-            @if($pending_only)
-                <a class="btn btn-sm btn-info" href="{{route('admin.students.index')}}">Show all students</a>
-            @endif
+            <a class="btn btn-sm btn-info" data-list-link data-list-filter="pending"
+               href="{{ route('admin.students.index', array_filter(['pending' => $pending_only ? null : 1, 'q' => $search], fn ($value) => $value !== null && $value !== '')) }}">
+                {{ $pending_only ? 'Show all students' : 'Pending only' }}
+            </a>
             <a class="btn btn-sm btn-primary" href="{{route('admin.students.create')}}">Add New</a>
         </div>
     </div>
 
+    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => 'Search students by name, email or speciality', 'scope' => $pending_only ? ['pending' => 1] : []])
+    <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
+
+    <div data-list-part="results" tabindex="-1">
+        @if($search !== '')
+            <p class="small">{{ $students->count() }} matching {{ \Illuminate\Support\Str::plural('student', $students->count()) }}</p>
+        @endif
     @if($students->isEmpty())
         <div class="panel">
             <div class="empty-state">
                 <strong>Nothing to show</strong>
-                @if($pending_only)
-                    Every request has an answer. <a href="{{route('admin.students.index')}}">Show every student</a>.
+                @if($search !== '')
+                    No students match this search.
+                @elseif($pending_only)
+                    Every request has an answer. <a data-list-link href="{{route('admin.students.index')}}">Show every student</a>.
                 @else
                     Students appear here once they enroll. <a href="{{route('admin.students.create')}}">Add the first one</a>.
                 @endif
@@ -32,7 +43,7 @@
         </div>
     @else
         <div class="table-responsive">
-            <table class="table align-middle">
+            <table class="table align-middle table-stack">
                 <thead>
                 <tr>
                     <th scope="col">#</th>
@@ -46,10 +57,10 @@
                 @foreach($students as $student)
                     <tr>
                         <th scope="row">{{$loop->iteration}}</th>
-                        <td>{{$student->name}}</td>
-                        <td>{{$student->email}}</td>
-                        <td>{{$student->speciality}}</td>
-                        <td class="actions-cell text-end">
+                        <td data-label="Name">{{$student->name}}</td>
+                        <td data-label="Email">{{$student->email}}</td>
+                        <td data-label="Speciality">{{$student->speciality}}</td>
+                        <td data-label="Actions" class="actions-cell text-end">
                             <div class="action-group">
                                 <a class="btn btn-sm btn-info" href="{{route('admin.students.edit',$student->id)}}">Edit</a>
                                 <form method="POST" action="{{route('admin.students.delete',$student->id)}}">
@@ -65,4 +76,10 @@
             </table>
         </div>
     @endif
+    </div>
+    </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
+@endpush
