@@ -1,22 +1,15 @@
 
 @extends('front.layout')
 @section('content')
-    <!-- breadcrumb start-->
-    <section class="breadcrumb breadcrumb_bg">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-12">
-                    <div class="breadcrumb_iner text-center">
-                        <div class="breadcrumb_iner_item">
-                            <h2>Course Details</h2>
-                            <p>Homepage<span>/</span>Courses<span>/</span>{{$course->Category->name}}<span>/</span>{{$course->name}}</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <!-- breadcrumb start-->
+    @include('front.inc.breadcrumb', [
+        'heading' => 'Course Details',
+        'crumbs' => [
+            ['label' => 'Homepage', 'url' => route('front.homepage')],
+            ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
+            ['label' => $course->Category->name, 'url' => route('front.category', $course->Category->id)],
+            ['label' => $course->name],
+        ],
+    ])
 
     <!--================ Start Course Details Area =================-->
     <section class="course_details_area section_padding">

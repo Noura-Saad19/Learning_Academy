@@ -7288,3 +7288,30 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /*# sourceMappingURL=style.css.map */
+
+/* breadcrumb trail links
+   The trail in the page breadcrumb is a list of links now, and it has to keep
+   the plain white look the block had when it was one line of text. The last
+   crumb is wrapped in a span for aria-current, and the span rule above would
+   shrink it to the separator's 12px, so it is put back to the paragraph's
+   size and margins. */
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p a,
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p a:hover,
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p a:focus {
+  color: #fff;
+}
+
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p a:hover,
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p a:focus {
+  text-decoration: underline;
+}
+
+.breadcrumb .breadcrumb_iner .breadcrumb_iner_item p span[aria-current] {
+  margin: 0px;
+  font-size: 15px;
+}
+
+/* the courses section the "Courses" crumb points at, clear of the fixed header */
+#courses {
+  scroll-margin-top: 90px;
+}
