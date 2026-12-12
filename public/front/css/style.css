@@ -4465,7 +4465,7 @@ ul {
 
 /* line 19, E:/172 Etrain Education/172_Etrain_Education_html/sass/_testimonial_part.scss */
 .testimonial_part .textimonial_iner {
-  margin-left: 13%;
+  margin-left: 0;
   overflow: hidden;
 }
 
@@ -4601,7 +4601,7 @@ ul {
 .testimonial_part .owl-dots {
   text-align: center;
   padding-top: 67px;
-  margin-left: -26%;
+  margin-left: 0;
   line-height: 0px;
 }
 
@@ -7406,4 +7406,18 @@ textarea:focus-visible {
 /* the courses section the "Courses" crumb points at, clear of the fixed header */
 #courses {
   scroll-margin-top: 90px;
+}
+
+/* Testimonial carousel: the card and photo are only half of the slide's width,
+   so the row is centred inside the slide. The old 13% left margin on the
+   carousel pushed it past the right edge of the page instead. */
+.testimonial_part .testimonial_slider > .row {
+  justify-content: center;
+}
+
+/* Newsletter button: the white keyboard ring of the email field was drawn 2px
+   outside the field, so it ran across the orange button when the field took
+   focus after a press. Inside the field it stays clear of the button. */
+.footer-area .input-group .form-control:focus-visible {
+  outline-offset: -2px !important;
 }
