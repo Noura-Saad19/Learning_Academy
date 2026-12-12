@@ -1,0 +1,83 @@
+/*
+ * Public pages on a phone.
+ *
+ * The template's own breakpoints cover the marketing pages well; the tables it
+ * never styled are the gap. A seven-column table cannot be read on a 360px
+ * screen, and scrolling it sideways pushed the two columns that matter, the
+ * status and the cancel button, out of sight. Below 640px each row becomes a
+ * card and every cell carries its column name in data-label.
+ */
+
+@media (max-width: 640px) {
+    .table-stack,
+    .table-stack tbody,
+    .table-stack tr,
+    .table-stack td,
+    .table-stack th {
+        display: block;
+        width: auto;
+    }
+
+    .table-stack {
+        border: 0;
+        background: transparent;
+    }
+
+    .table-stack thead {
+        display: none;
+    }
+
+    .table-stack tr {
+        margin: 0 0 14px;
+        padding: 4px 16px 10px;
+        background: #fff;
+        border: 1px solid #e5e5e5;
+        border-radius: 10px;
+    }
+
+    .table-stack tr:last-child {
+        margin-bottom: 0;
+    }
+
+    .table-stack td,
+    .table-stack tbody th {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 9px 0;
+        border: 0;
+        border-bottom: 1px solid #f1f1f1;
+        text-align: left;
+        white-space: normal;
+    }
+
+    .table-stack tr > *:last-child {
+        border-bottom: 0;
+    }
+
+    .table-stack td::before,
+    .table-stack tbody th::before {
+        content: attr(data-label);
+        flex: 0 0 84px;
+        padding-top: 2px;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        color: #8a8a8a;
+    }
+
+    .table-stack td:not([data-label])::before,
+    .table-stack td[data-label=""]::before,
+    .table-stack tbody th:not([data-label])::before {
+        content: none;
+    }
+
+    .table-stack td.actions-cell {
+        justify-content: flex-start;
+    }
+
+    .table-stack td.actions-cell .btn {
+        white-space: nowrap;
+    }
+}

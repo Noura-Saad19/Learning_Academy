@@ -81,7 +81,7 @@
             </div>
         @else
             <div class="table-responsive">
-                <table class="table align-middle queue-table">
+                <table class="table align-middle queue-table table-stack">
                     <thead>
                     <tr>
                         <th scope="col">Student</th>
@@ -100,7 +100,7 @@
                             $waitingDays = $requestedAt ? (int) $requestedAt->diffInDays(now()) : 0;
                         @endphp
                         <tr>
-                            <td>
+                            <td data-label="Student">
                                 <div class="cell-person">
                                     <span class="avatar">{{ $initials($enrollment->student_name) }}</span>
                                     <span class="cell-person-text">
@@ -110,8 +110,8 @@
                                     </span>
                                 </div>
                             </td>
-                            <td>{{ $enrollment->course_name }}</td>
-                            <td class="cell-muted">
+                            <td data-label="Course">{{ $enrollment->course_name }}</td>
+                            <td class="cell-muted" data-label="Requested">
                                 @if ($requestedAt)
                                     {{ $requestedAt->format('d M Y') }}
                                     @if ($enrollment->status === 'pending')
@@ -125,10 +125,10 @@
                                     Not recorded
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="Status">
                                 <span class="status status-{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
                             </td>
-                            <td class="text-end actions-cell">
+                            <td class="text-end actions-cell" data-label="Answer">
                                 @if ($enrollment->status === 'pending')
                                     <div class="action-group">
                                         <form method="POST"
