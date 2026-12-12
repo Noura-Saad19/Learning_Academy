@@ -97,7 +97,7 @@
 
         <div class="attention-actions">
             <span class="attention-count">{{ $pending_requests_count }}</span>
-            <a class="btn-accent" href="{{ route('admin.students.index', ['pending' => 1]) }}">Review requests</a>
+            <a class="btn-accent" href="{{ route('admin.requests.index') }}">Review requests</a>
         </div>
     </section>
 
@@ -105,7 +105,7 @@
         <section class="panel">
             <div class="panel-head">
                 <h2>Latest enrollment requests</h2>
-                <a class="panel-link" href="{{ route('admin.students.index', ['pending' => 1]) }}">View pending</a>
+                <a class="panel-link" href="{{ route('admin.requests.index') }}">View pending</a>
             </div>
 
             @if ($latest_requests->isEmpty())
