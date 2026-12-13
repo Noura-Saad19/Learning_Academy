@@ -100,6 +100,25 @@ class EmailLayoutTest extends TestCase
         }
     }
 
+    public function test_no_message_spaces_out_its_punctuation(): void
+    {
+        // A space before a comma or a full stop reads as a mistake in either
+        // language, and in Arabic it also strands the comma on the wrong side
+        // of the word. It is cheap to notice here and expensive to notice in a
+        // message that has already gone out.
+        foreach (['en', 'ar'] as $locale) {
+            foreach ($this->messages($locale) as $name => $message) {
+                $text = html_entity_decode(strip_tags($message['mailable']->render()), ENT_QUOTES, 'UTF-8');
+
+                $this->assertDoesNotMatchRegularExpression(
+                    '/\s[.,;:،](?=\s|$)/u',
+                    $text,
+                    $name.' should not put a space before its punctuation'
+                );
+            }
+        }
+    }
+
     public function test_every_message_uses_one_shell_and_no_style_sheet(): void
     {
         foreach (['en', 'ar'] as $locale) {

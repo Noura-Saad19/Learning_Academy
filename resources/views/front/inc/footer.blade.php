@@ -55,7 +55,7 @@
                 <div class="single-footer-widget footer_2">
                     <h4>{{ __('front.footer.contact_us') }}</h4>
                     <div class="contact_info">
-                        <p><span> {{ __('front.footer.address') }}</span> {{$set->address .' , '. $set->city }}</p>
+                        <p><span> {{ __('front.footer.address') }}</span> {{ $set->city ? $set->address.', '.$set->city : $set->address }}</p>
                         <p><span> {{ __('front.footer.phone') }}</span> {{$set->phone}}</p>
                         <p><span> {{ __('front.footer.email') }} </span>{{$set->email}} </p>
                     </div>
