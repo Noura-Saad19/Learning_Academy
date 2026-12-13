@@ -30,7 +30,7 @@ class Student extends Authenticatable implements MustVerifyEmail
 
     public function courses()
     {
-        return $this->belongsToMany('App\Models\Course')->withPivot('status', 'created_at');
+        return $this->belongsToMany('App\Models\Course')->withPivot('status', 'created_at', 'updated_at', 'rejection_reason');
     }
 
     public function enrollmentRemovals()

@@ -148,11 +148,17 @@
                                             @csrf
                                             <button type="submit" class="academy-table-action">{{ __('admin.requests.approve') }}</button>
                                         </form>
+                                        {{-- the box asks why before this posts
+                                             (js/reject-reason.js); with JavaScript off it
+                                             posts with no reason recorded --}}
                                         <form method="POST"
                                               action="{{ route('admin.students.rejectCourses', [$enrollment->student_id, $enrollment->course_id]) }}"
+                                              data-reject-summary="{{ $enrollment->student_name }} · {{ $enrollment->course_name }}"
                                               onsubmit="return confirm('{{ __('admin.requests.reject_confirm') }}');">
                                             @csrf
-                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('admin.requests.reject') }}</button>
+                                            <input type="hidden" name="rejection_reason" value="" data-reject-reason>
+                                            <input type="hidden" name="rejection_reason_other" value="" data-reject-reason-other>
+                                            <button type="submit" class="academy-table-action academy-table-action--danger" data-reject-open>{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
                                 @else
@@ -171,6 +177,8 @@
     </section>
 
     </div>
+
+    @include('admin.inc.reject-reason-modal')
 @endsection
 
 @push('scripts')

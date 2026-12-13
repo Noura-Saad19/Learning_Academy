@@ -114,6 +114,16 @@
                                     <span class="academy-status academy-status--{{ $course->pivot->status }}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
+                                    @if($course->pivot->status === 'reject')
+                                        {{-- the reason the academy gave, in a box instead of a
+                                             column: it is a sentence, and only a refused row has one --}}
+                                        <button type="button" class="academy-table-action"
+                                                data-reason-open
+                                                data-reason-course="{{ $course->name }}"
+                                                data-reason-text="{{ \App\Support\RejectionReason::label($course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
+                                                data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
+                                                aria-haspopup="dialog">{{ __('rejection.why') }}</button>
+                                    @endif
                                 </td>
                                 <td data-label="{{ __('reviews.column_heading') }}">
                                     @php($ownReview = $reviews[$course->id] ?? null)
@@ -161,4 +171,41 @@
         </div>
     </section>
 
+    {{-- The box behind the "Why?" button on a refused request. One box for the
+         page: the button carries the course, the reason and the date. --}}
+    <div class="modal fade enrollment-reason-modal" id="enrollment-reason-modal" tabindex="-1" role="dialog"
+         aria-labelledby="enrollment-reason-title" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="enrollment-reason-title">{{ __('rejection.student_title') }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('rejection.close') }}">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p class="mb-2">
+                        <strong>{{ __('rejection.student_course') }}</strong>
+                        <span class="d-block" data-reason-course></span>
+                    </p>
+                    <p class="mb-2">
+                        <strong>{{ __('rejection.student_reason') }}</strong>
+                        <span class="d-block" data-reason-text></span>
+                    </p>
+                    <p class="mb-0" data-reason-date-row>
+                        <strong>{{ __('rejection.student_decided') }}</strong>
+                        <span class="d-block" data-reason-date></span>
+                    </p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn_1" data-dismiss="modal">{{ __('rejection.close') }}</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+@endsection
+
+@section('scripts')
+    <script src="{{ asset('js/enrollment-reason.js') }}" defer></script>
 @endsection
