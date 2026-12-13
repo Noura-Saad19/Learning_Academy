@@ -151,6 +151,8 @@ return [
             'upload_required' => 'درس :kind يحتاج ملفه. اختر ملفًا قبل الحفظ.',
             'upload_too_large' => 'حجم هذا الملف :size، والحد الأقصى :limit. اختر ملفًا أصغر.',
             'upload_type' => 'هذا الملف ليس من الصيغ المقبولة: :extensions.',
+            'upload_over_server_limit' => 'رفض الخادم هذا الملف لأنه أكبر من الحد الذي يقبله (:ceiling). حد الدرس :limit. لم يُحفظ شيء.',
+            'upload_ceiling_unknown' => 'الحد الذي يسمح به الخادم',
         ],
     ],
     'profile' => [

@@ -151,6 +151,8 @@ return [
             'upload_required' => 'A :kind lesson needs its file. Choose one before saving.',
             'upload_too_large' => 'This file is :size, and the limit is :limit. Choose a smaller file.',
             'upload_type' => 'This file is not one of the accepted types: :extensions.',
+            'upload_over_server_limit' => 'The server refused this upload because it is larger than the server accepts (:ceiling). The lesson limit is :limit. Nothing was saved.',
+            'upload_ceiling_unknown' => 'the size the server allows',
         ],
     ],
     'profile' => [

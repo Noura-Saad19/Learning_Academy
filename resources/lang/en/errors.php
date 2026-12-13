@@ -11,6 +11,16 @@ return [
         'browse' => 'Browse the courses',
         'tell_us' => 'Tell us what you were looking for',
     ],
+    'upload_too_large' => [
+        'title' => 'Upload Too Large',
+        'heading' => 'The server refused that upload',
+        'crumb_home' => 'Homepage',
+        'crumb_current' => 'Upload too large',
+        'unknown' => 'the size the server allows',
+        'body' => 'It accepts files up to :ceiling, and the one you chose is larger. Nothing was saved. Choose a smaller file, or ask for the server\'s upload limit in php.ini to be raised.',
+        'back' => 'Back to the form',
+        'back_home' => 'Back to the homepage',
+    ],
     'dashboard_not_found' => [
         'title' => 'Page not found',
         'heading' => 'We could not find that page',

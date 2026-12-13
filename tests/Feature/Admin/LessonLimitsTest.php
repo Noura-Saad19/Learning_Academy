@@ -246,6 +246,87 @@ class LessonLimitsTest extends TestCase
         $arabic->assertSee('ميجابايت');
     }
 
+    public function test_a_request_the_server_emptied_says_the_file_was_too_large(): void
+    {
+        [$trainer, $course] = $this->course();
+        $this->signIn($trainer);
+
+        // The ceiling this test can move: php.ini values cannot be changed at
+        // runtime, so the reader takes a stated ceiling instead.
+        config(['lessons.server_ceiling_kb' => 1024]);
+
+        // What PHP leaves behind when post_max_size bit: the browser said how
+        // much it was sending, and nothing of it arrived.
+        $response = $this->call('POST', $this->storeUrl($course), [], [], [], [
+            'CONTENT_LENGTH' => (string) (2 * 1024 * 1024),
+        ]);
+
+        $response->assertSessionHasErrors('video');
+
+        $message = session('errors')->first('video');
+
+        $this->assertStringContainsString('1 MB', $message, $message);
+        $this->assertStringNotContainsString('Choose one before saving', $message, $message);
+        $this->assertSame(0, Lesson::query()->count());
+    }
+
+    public function test_a_post_over_php_post_max_size_is_answered_with_the_site_page(): void
+    {
+        [$trainer, $course] = $this->course();
+        $this->signIn($trainer);
+
+        $ceiling = \App\Support\ServerUploadLimits::ceilingLabel();
+        $this->assertNotNull($ceiling, 'This machine states no upload ceiling, so the test proves nothing.');
+
+        // Larger than post_max_size: the framework refuses the request before
+        // any session or form exists.
+        $response = $this->call('POST', $this->storeUrl($course), [], [], [], [
+            'CONTENT_LENGTH' => (string) (200 * 1024 * 1024),
+        ]);
+
+        $response->assertStatus(413);
+        $response->assertSee('The server refused that upload');
+        $response->assertSee($ceiling);
+    }
+
+    public function test_the_settings_page_warns_when_the_limit_is_above_the_server_ceiling(): void
+    {
+        $admin = Admin::factory()->create();
+        $this->actingAs($admin, 'admin');
+
+        config(['lessons.server_ceiling_kb' => 1024]);
+
+        $this->get(route('admin.settings.academy.edit'))
+            ->assertOk()
+            ->assertSee('The server accepts uploads up to 1 MB', false);
+
+        // A ceiling above the limit is nothing to warn about.
+        config(['lessons.server_ceiling_kb' => 512 * 1024]);
+
+        $this->get(route('admin.settings.academy.edit'))
+            ->assertOk()
+            ->assertDontSee('The server accepts uploads up to 512 MB', false);
+    }
+
+    public function test_the_form_carries_the_browser_guard_for_both_limits(): void
+    {
+        [$trainer, $course] = $this->course();
+        $this->signIn($trainer);
+
+        $this->saveLimits([
+            'lesson_video_max_mb' => 7,
+            'lesson_file_max_mb' => 3,
+        ]);
+
+        $page = $this->get('/trainer/courses/'.$course->id.'/lessons/create')->assertOk();
+
+        $page->assertSee('data-upload-guard', false);
+        $page->assertSee('data-upload-limit-video="'.(7 * 1024 * 1024).'"', false);
+        $page->assertSee('data-upload-limit-file="'.(3 * 1024 * 1024).'"', false);
+        // The sentence the guard prints is the server's sentence.
+        $page->assertSee('This file is {size}, and the limit is {limit}.', false);
+    }
+
     /**
      * Save the three limits on the settings row, as the page would.
      *
