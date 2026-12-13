@@ -34,7 +34,7 @@ return [
     'register' => [
         'heading' => 'Student Registration',
         'title' => 'Create your account',
-        'subtitle' => 'Use the email you enrolled with.',
+        'subtitle' => 'Use an address the academy can reach you on.',
         'name' => 'Name',
         'email' => 'Email address',
         'password' => 'Password',
@@ -42,6 +42,7 @@ return [
         'confirm' => 'Confirm password',
         'confirm_help' => 'Type the same password again.',
         'submit' => 'Create account',
+        'for_course' => 'You are creating an account to request a place on :course.',
         'have_account' => 'Already have an account?',
         'login' => 'Log in',
     ],

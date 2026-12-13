@@ -5,11 +5,11 @@ namespace App\Http\Controllers\front;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Front\CourseFilterRequest;
 use App\Models\Category;
-use App\Support\FormFillTime;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Trainer;
+use Illuminate\Support\Facades\DB;
 
 class CoursesController extends Controller
 {
@@ -92,7 +92,15 @@ class CoursesController extends Controller
         }
 
         $data['course'] = $course;
-        $data['form_token'] = FormFillTime::issue();
+
+        // What this visitor's own account already holds for this course, so the
+        // page offers the request once and then says where it stands. A visitor
+        // without an account is sent to register instead.
+        $viewer = auth()->guard('student')->user();
+        $data['myRequest'] = $viewer === null ? null : DB::table('course_student')
+            ->where('student_id', $viewer->id)
+            ->where('course_id', $course->id)
+            ->value('status');
 
         // Only published reviews are read here, and the averages are taken from
         // those same reviews: a review waiting for the academy changes nothing.

@@ -25,10 +25,21 @@
                     </div>
                     <p class="text-center mb-4">{{ __('student.register.subtitle') }}</p>
 
+                    @if($course)
+                        <p class="alert alert-info text-center">
+                            {{ __('student.register.for_course', ['course' => $course->name]) }}
+                        </p>
+                    @endif
+
                     @include('front.inc.errors')
 
                     <form method="post" action="{{route('student.doRegister')}}">
                         @csrf
+                        @if($course)
+                            {{-- the course the visitor came from, so the request
+                                 they wanted is one click away after they verify --}}
+                            <input type="hidden" name="course" value="{{ $course->id }}">
+                        @endif
                         <p class="small text-muted">{{ __('common.all_fields_required') }}</p>
                         <div class="form-group">
                             <label for="name">{{ __('student.register.name') }} <span class="text-danger" aria-hidden="true">*</span></label>

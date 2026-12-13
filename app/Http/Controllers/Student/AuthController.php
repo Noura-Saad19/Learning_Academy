@@ -8,8 +8,10 @@ use App\Http\Middleware\StudentAuth;
 use App\Http\Requests\Student\LoginRequest;
 use App\Http\Requests\Student\RegisterRequest;
 use App\Models\Category;
+use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Student;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -79,9 +81,15 @@ class AuthController extends Controller
         return redirect()->intended(route('student.enrollments'));
     }
 
-    public function register()
+    public function register(Request $request)
     {
-        return view('student.auth.register')->with($this->siteData());
+        // The course page sends a visitor here with the course they wanted, so
+        // the form can say what the account is for and keep it until the
+        // address is proven.
+        $data = $this->siteData();
+        $data['course'] = $this->intendedCourse($request->query('course'));
+
+        return view('student.auth.register')->with($data);
     }
 
     public function store(RegisterRequest $request)
@@ -113,6 +121,15 @@ class AuthController extends Controller
 
         $student->sendEmailVerificationNotification();
 
+        // The course the visitor came from waits in the session for the
+        // verification link, which sends them back to it. A session that is
+        // lost only means they land on their own requests page instead.
+        $course = $this->intendedCourse($request->input('course'));
+
+        if ($course !== null) {
+            $request->session()->put(StudentAuth::INTENDED_COURSE, $course->id);
+        }
+
         return redirect(route('student.verification.notice'))
             ->with('status', __('messages.student.verification_sent', ['email' => $student->email]));
     }
@@ -122,6 +139,20 @@ class AuthController extends Controller
         auth()->guard('student')->logout();
 
         return redirect(route('student.login'));
+    }
+
+    /**
+     * The course a link or a form named, if it is a real course still on the
+     * public site. Anything else is ignored rather than refused: a stale link
+     * must not stop somebody creating an account.
+     */
+    private function intendedCourse($id): ?Course
+    {
+        if (! ctype_digit((string) $id)) {
+            return null;
+        }
+
+        return Course::active()->find((int) $id, ['id', 'name', 'category_id']);
     }
 
     /**
