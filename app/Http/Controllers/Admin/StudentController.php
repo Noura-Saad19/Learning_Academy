@@ -242,14 +242,14 @@ class StudentController extends Controller
         return view('admin.students.showCourses')->with($data);
     }
 
-    public function approveCourses($id, $c_id, DecideEnrollment $decisions)
+    public function approveCourses(Request $request, $id, $c_id, DecideEnrollment $decisions)
     {
-        return $this->decide($decisions, $id, $c_id, 'approve');
+        return $this->decide($request, $decisions, $id, $c_id, 'approve');
     }
 
-    public function rejectCourses($id, $c_id, DecideEnrollment $decisions)
+    public function rejectCourses(Request $request, $id, $c_id, DecideEnrollment $decisions)
     {
-        return $this->decide($decisions, $id, $c_id, 'reject');
+        return $this->decide($request, $decisions, $id, $c_id, 'reject');
     }
 
     public function addCourse($id)
@@ -317,10 +317,9 @@ class StudentController extends Controller
 
     /**
      * Record the decision on a request and tell the student about it. The
-     * decision itself is DecideEnrollment's, which the trainer workspace uses
-     * too, so both routes answer a request the same way.
+     * decision itself is recorded through DecideEnrollment.
      */
-    private function decide(DecideEnrollment $decisions, $studentId, $courseId, string $status)
+    private function decide(Request $request, DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
         $this->authorize('decideEnrollment', Student::class);
 
@@ -328,7 +327,20 @@ class StudentController extends Controller
             return back();
         }
 
-        $result = $decisions->handle((int) $courseId, (int) $studentId, $status);
+        // The reject button opens a box that asks why. The reason is read only
+        // for a rejection, so nothing an approval sends can be stored on it.
+        $result = $decisions->handle(
+            (int) $courseId,
+            (int) $studentId,
+            $status,
+            $status === 'reject' ? $request->input('rejection_reason') : null,
+            $status === 'reject' ? $request->input('rejection_reason_other') : null
+        );
+
+        // Missing or unavailable reasons leave the enrollment unchanged.
+        if ($result === DecideEnrollment::NO_REASON) {
+            return back()->withErrors(['rejection_reason' => __('rejection.required')]);
+        }
 
         // A course that is already full keeps the request waiting instead of
         // putting a student on a roster that has no room for them.

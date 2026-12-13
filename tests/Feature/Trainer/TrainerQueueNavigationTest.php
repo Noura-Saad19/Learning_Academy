@@ -127,45 +127,23 @@ class TrainerQueueNavigationTest extends TestCase
             ->assertRedirect('/trainer?q=Laravel&course='.$course->id.'&request_page=3#requests');
     }
 
-    public function test_a_decision_returns_to_the_page_it_was_made_from(): void
+    public function test_a_report_returns_to_the_page_and_filters_without_removing_the_request(): void
     {
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics']);
         $requests = $this->waitingRequests($course, 25);
         $this->signIn($trainer);
 
-        // The third page of the queue, where the older requests are.
-        $onPageThree = $requests[count($requests) - 1];
-
-        $this->post('/trainer/courses/'.$course->id.'/requests/'.$onPageThree->id, [
-            'decision' => 'reject',
-            'request_page' => 3,
-        ])->assertRedirect('/trainer?request_page=3#requests');
-
-        $this->post('/trainer/courses/'.$course->id.'/requests/'.$requests[0]->id, [
-            'decision' => 'approve',
+        $this->post(route('trainer.requests.report', [$course->id, $requests[24]->id]), [
+            'rejection_reason' => '2',
+            'report_note' => 'Please check the application.',
             'request_page' => 3,
             'course' => $course->id,
             'q' => 'Laravel',
         ])->assertRedirect('/trainer?request_page=3&course='.$course->id.'&q=Laravel#requests');
-    }
 
-    public function test_a_page_emptied_by_a_decision_falls_back_to_the_one_before_it(): void
-    {
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create();
-        // Eleven waiting requests: page two holds exactly one of them.
-        $requests = $this->waitingRequests($course, 11);
-        $this->signIn($trainer);
-
-        $this->post('/trainer/courses/'.$course->id.'/requests/'.$requests[count($requests) - 1]->id, [
-            'decision' => 'reject',
-            'request_page' => 2,
-        ])->assertRedirect('/trainer?request_page=2#requests');
-
-        // Ten are left and they fit on one page, so the page the trainer asked
-        // for no longer exists and the queue sends them to the last real one.
-        $this->get('/trainer?request_page=2')->assertRedirect('/trainer#requests');
+        $this->get('/trainer?request_page=3')->assertOk()
+            ->assertViewHas('requests', fn ($requests) => $requests->total() === 25);
     }
 
     public function test_the_arabic_counter_reads_in_the_right_order_and_in_arabic(): void

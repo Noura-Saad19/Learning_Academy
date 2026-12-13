@@ -59,6 +59,8 @@ return [
         // Arabic carries its own comma instead.
         'approved_after' => ' is approved. We will be in touch with the schedule.',
         'rejected_before' => 'We are sorry: your request to enroll in',
+        'rejected_after' => 'was not approved this time. You are welcome to ask about another course.',
+        'reason' => 'The reason given: :reason',
         'rejected_after' => ' was not approved this time. You are welcome to ask about another course.',
     ],
 

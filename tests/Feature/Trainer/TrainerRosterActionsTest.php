@@ -44,7 +44,7 @@ class TrainerRosterActionsTest extends TestCase
         $this->get('/trainer/courses/'.$course->id)
             ->assertOk()
             ->assertSee('These are the students whose place on this course is confirmed.')
-            ->assertSee('Requests still waiting are answered from the review queue.');
+            ->assertSee('The administration decides pending requests.');
     }
 
     public function test_removing_a_student_frees_the_place_and_keeps_the_record(): void

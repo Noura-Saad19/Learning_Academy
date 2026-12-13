@@ -95,7 +95,7 @@ class TrainerLocalisationTest extends TestCase
             ->assertDontSee('No enrolled students yet');
     }
 
-    public function test_a_decision_confirmation_reads_in_arabic(): void
+    public function test_a_report_confirmation_reads_in_arabic(): void
     {
         Mail::fake();
         $trainer = $this->trainer();
@@ -104,8 +104,8 @@ class TrainerLocalisationTest extends TestCase
         $this->signIn($trainer);
 
         $this->withSession(['locale' => 'ar'])
-            ->post('/trainer/courses/'.$course->id.'/requests/'.$student->id, ['decision' => 'approve'])
-            ->assertSessionHas('status', 'تمت الموافقة على الطلب وسيُبلَّغ الطالب.');
+            ->post('/trainer/courses/'.$course->id.'/requests/'.$student->id.'/report', ['rejection_reason' => '1', 'report_note' => 'ملاحظة للإدارة'])
+            ->assertSessionHas('status', 'أُرسل البلاغ إلى الإدارة.');
     }
 
     public function test_no_trainer_page_shows_english_words_in_arabic(): void

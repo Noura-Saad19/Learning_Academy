@@ -18,7 +18,7 @@ return [
         'subtitle' => 'Use the email linked to your trainer account.',
         'hero_title' => 'Your courses.',
         'hero_lead' => 'Your classroom.',
-        'hero_body' => 'See who’s enrolled, answer learning requests, and manage your trainer profile in one place.',
+        'hero_body' => 'See who’s enrolled, report enrollment concerns to the administration, and manage your trainer profile in one place.',
         'for_trainers' => 'For Learning Academy trainers',
         'email' => 'Email address',
         'password' => 'Password',
@@ -28,7 +28,7 @@ return [
     'dashboard' => [
         'eyebrow' => 'TRAINER OVERVIEW',
         'classroom_eyebrow' => 'YOUR CLASSROOM',
-        'intro' => 'See how your courses are doing and decide who joins next.',
+        'intro' => 'See how your courses are doing and flag enrollment requests for the administration.',
         'welcome' => 'Welcome, ',
         'courses' => 'Courses',
         'courses_hint' => 'Assigned to you',
@@ -57,17 +57,6 @@ return [
         'decision_label' => 'Enrollment for :student in :course',
         'meta_title' => 'Trainer overview',
     ],
-    'action' => [
-        'approve' => 'Approve',
-        'reject' => 'Reject',
-    ],
-    // The line that confirms one decision, shown after the page comes back.
-    'decisions' => [
-        'approved' => 'Request approved. The student will be notified.',
-        'rejected' => 'Request rejected. The student will be notified.',
-        'unchanged' => 'That request has already been answered.',
-        'delivery_failed' => 'The decision was saved, but the confirmation email could not be sent. Contact the academy to follow up.',
-    ],
     'course' => [
         'eyebrow' => 'COURSE ROSTER',
         'students' => 'Students',
@@ -83,7 +72,7 @@ return [
         'students_none' => 'No enrolled students yet',
         'meta_title' => 'Course roster',
         // The line under the heading that says what this list is.
-        'intro' => 'These are the students whose place on this course is confirmed. Requests still waiting are answered from the review queue.',
+        'intro' => 'These are the students whose place on this course is confirmed. The administration decides pending requests.',
         // Taking one student off the course, which gives their place back.
         'remove' => 'Remove',
         'remove_confirm' => 'Remove this student from the course? Their place is freed for another student.',

@@ -10,6 +10,7 @@ use App\Http\Controllers\front\CoursesController;
 use App\Http\Controllers\front\HomepageController;
 use App\Http\Controllers\front\MessageController;
 use App\Http\Controllers\Admin\CatController;
+use App\Http\Controllers\Admin\ReasonController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
@@ -157,6 +158,15 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+        Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
+            Route::get('/', [ReasonController::class, 'index'])->name('index');
+            Route::post('/', [ReasonController::class, 'store'])->name('store');
+            Route::get('/{id}/edit', [ReasonController::class, 'edit'])->whereNumber('id')->name('edit');
+            Route::post('/{id}/update', [ReasonController::class, 'update'])->whereNumber('id')->name('update');
+            Route::post('/{id}/delete', [ReasonController::class, 'delete'])->whereNumber('id')->name('delete');
+            Route::post('/{id}/move', [ReasonController::class, 'move'])->whereNumber('id')->name('move');
+        });
+
         Route::get('/cats', [CatController::class, 'index'])->name('cats.index');
         Route::get('/cats/create', [CatController::class, 'create'])->name('cats.create');
         Route::get('/cats/edit/{id}', [CatController::class, 'edit'])->name('cats.edit');

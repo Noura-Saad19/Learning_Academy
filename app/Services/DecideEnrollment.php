@@ -6,7 +6,7 @@ use App\Mail\EnrollmentSubmitted;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
-use App\Models\Trainer;
+use App\Models\RejectionReason;
 use App\Notifications\EnrollmentDecided;
 use App\Notifications\EnrollmentRequested;
 use Illuminate\Support\Facades\DB;
@@ -41,35 +41,45 @@ class DecideEnrollment
      */
     public const CLOSED = 'closed';
 
-    public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null): string
+    /**
+     * A rejection has to say why, and nobody said. Nothing was recorded and
+     * nothing was mailed: the request keeps its place in the queue.
+     */
+    public const NO_REASON = 'no_reason';
+
+    public function handle(int $courseId, int $studentId, string $status, $reasonChoice = null, $writtenReason = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
             throw new InvalidArgumentException('Unknown enrollment decision.');
         }
 
-        $details = DB::transaction(function () use ($courseId, $studentId, $status, $trainer) {
-            // Hold course ownership steady through the decision, even if an
-            // administrator is assigning the course to another trainer.
-            $courses = $trainer ? $trainer->courses() : Course::query();
-            $course = $courses->lockForUpdate()->find($courseId);
+        // A rejection carries the reason it was given. An approval carries none,
+        // so reversing a rejection clears the reason it had: an approved row is
+        // never left holding why it was once refused.
+        $details = DB::transaction(function () use ($courseId, $studentId, $status, $reasonChoice, $writtenReason) {
+            $course = Course::lockForUpdate()->find($courseId);
             if (! $course) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
             $enrollments = DB::table('course_student')->where('course_id', $course->id)->where('student_id', $studentId);
             $enrollment = $enrollments->lockForUpdate()->first();
             if (! $enrollment) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
-            // Trainers can answer pending requests only. Admins keep their
-            // existing ability to reverse a decision. Replays never mail twice.
-            if ($enrollment->status === $status || ($trainer && $enrollment->status !== 'pending')) {
+            // Replaying a decision never sends another email.
+            if ($enrollment->status === $status) {
                 return null;
+            }
+
+            // A rejection has to say why. It is checked here, inside the same
+            // transaction that would record the decision, so a caller cannot
+            // skip the rule and an already-answered request is still reported
+            // as answered rather than as missing a reason.
+            $reason = $status === 'reject' ? RejectionReason::resolve($reasonChoice, $writtenReason) : null;
+            if ($status === 'reject' && $reason === null) {
+                return self::NO_REASON;
             }
 
             // A place is taken when a student enters the roster, so only an
@@ -82,26 +92,40 @@ class DecideEnrollment
             }
 
             $student = Student::findOrFail($enrollment->student_id);
-            $enrollments->update(['status' => $status, 'updated_at' => now()]);
+            $enrollments->update([
+                'status' => $status,
+                'rejection_reason' => $reason['text'] ?? null,
+                'rejection_reason_id' => $reason['id'] ?? null,
+                'rejection_reason_en' => $reason['en'] ?? null,
+                'rejection_reason_ar' => $reason['ar'] ?? null,
+                'updated_at' => now(),
+            ]);
 
-            return [$student, $course];
+            return [$student, $course, $reason];
         }, 3);
 
-        if ($details === self::FULL) {
-            return self::FULL;
+        if ($details === self::FULL || $details === self::NO_REASON) {
+            return $details;
         }
 
         if (! $details) {
             return self::UNCHANGED;
         }
 
-        // The notice is dispatched after the database transaction, never during
-        // a lock or a retry, so the row it writes describes a decision that is
-        // already committed.
-        [$student, $course] = $details;
+        [$student, $course, $reason] = $details;
+
+        // What the student reads: the snapshot taken when the decision was made,
+        // in the reader's language, never a live lookup of a reason that may
+        // since have been edited or deleted.
+        $reasonLabel = \App\Models\RejectionReason::labelFor(
+            $reason['en'] ?? null,
+            $reason['ar'] ?? null,
+            $reason['text'] ?? null
+        );
+
         try {
             $student->notify(
-                (new EnrollmentDecided($student, $course, $status))
+                (new EnrollmentDecided($student, $course, $status, $reasonLabel))
                     ->locale($student->locale ?: config('app.locale'))
             );
         } catch (Throwable $exception) {

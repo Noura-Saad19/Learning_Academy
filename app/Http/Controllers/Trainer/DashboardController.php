@@ -6,16 +6,16 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Trainer\AnnounceCourseRequest;
 use App\Http\Requests\Trainer\CoursePageRequest;
 use App\Http\Requests\Trainer\DashboardRequest;
-use App\Http\Requests\Trainer\DecideRequest;
+use App\Http\Requests\Trainer\ReportRequest;
 use App\Http\Requests\Trainer\RemoveStudentRequest;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Services\AnnounceToRoster;
-use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Models\RejectionReason;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -44,11 +44,11 @@ class DashboardController extends Controller
 
         $requests = ListFilters::equals($this->enrollments($trainer, 'pending'), 'course_student.course_id', $course)
             ->select([
-                'course_student.id', 'course_student.student_id', 'course_student.course_id', 'course_student.created_at',
+                'course_student.id', 'course_student.student_id', 'course_student.course_id', 'course_student.created_at', 'course_student.reported_at',
                 'students.name as student_name', 'courses.name as course_name',
             ])
             // Newest first: a request that arrived this morning is the one the
-            // trainer is here to answer, so it belongs on the first page.
+            // trainer is here to review, so it belongs on the first page.
             ->orderByDesc('course_student.created_at')->orderByDesc('course_student.id')
             ->paginate(10, ['*'], 'request_page')->withQueryString()->fragment('requests');
 
@@ -63,6 +63,7 @@ class DashboardController extends Controller
             'trainer' => $trainer,
             'courses' => $courses,
             'requests' => $requests,
+            'reportReasons' => $requests->isEmpty() ? [] : RejectionReason::options(),
             'enrolledCount' => $this->enrollments($trainer, 'approve')->count(),
             // The waiting total counts every request, not the filtered page,
             // so the number on the card and the pill stay the real workload.
@@ -260,31 +261,54 @@ class DashboardController extends Controller
         return route('trainer.courses.show', ['course' => $course->id] + $query);
     }
 
-    public function decide(DecideRequest $request, int $course, int $student, DecideEnrollment $decisions)
+    public function report(ReportRequest $request, int $course, int $student)
     {
+        $trainer = $this->trainer($request);
         $data = $request->validated();
-        // A course the trainer does not teach is not one they can answer for,
-        // and saying "not found" keeps the rest of the catalog out of reach.
-        $ownCourse = Course::findOrFail($course);
-        abort_unless(Gate::allows('decide', $ownCourse), 404);
+        $result = DB::transaction(function () use ($trainer, $course, $student, $data) {
+            // Use the same course-first lock order as the admin decision service.
+            $trainer->courses()->lockForUpdate()->findOrFail($course);
+            $query = DB::table('course_student')->where('course_id', $course)->where('student_id', $student);
+            $enrollment = $query->lockForUpdate()->first();
+            abort_if($enrollment === null, 404);
 
-        $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
+            if ($enrollment->status !== 'pending') {
+                return 'answered';
+            }
 
-        $message = [
-            DecideEnrollment::UNCHANGED => __('trainer.decisions.unchanged'),
-            DecideEnrollment::FULL => __('messages.enrollments.course_full', ['course' => $ownCourse->name]),
-            DecideEnrollment::SENT => $data['decision'] === 'approve' ? __('trainer.decisions.approved') : __('trainer.decisions.rejected'),
-            DecideEnrollment::DELIVERY_FAILED => __('trainer.decisions.delivery_failed'),
-        ][$result];
+            if ($enrollment->reported_at !== null) {
+                return 'already_sent';
+            }
 
-        return redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests')->with('status', $message);
+            $reason = RejectionReason::resolve($data['rejection_reason'], $data['rejection_reason_other'] ?? null);
+            if ($reason === null) {
+                return 'missing';
+            }
+
+            // Report is internal and does not alter status or the decision timestamp.
+            $query->update([
+                'reported_by_trainer_id' => $trainer->id,
+                'reported_by_trainer_name' => $trainer->name,
+                'reported_at' => now(),
+                'report_reason_id' => $reason['id'],
+                'report_reason_en' => $reason['en'],
+                'report_reason_ar' => $reason['ar'],
+                'report_reason_text' => $reason['text'],
+                'report_note' => $data['report_note'],
+            ]);
+
+            return 'sent';
+        }, 3);
+
+        $redirect = redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests');
+        return match ($result) {
+            'missing' => $redirect->withErrors(['rejection_reason' => __('rejection.report_invalid')])->withInput(),
+            'answered' => $redirect->with('status', __('rejection.report_answered')),
+            'already_sent' => $redirect->with('status', __('rejection.report_already_sent')),
+            'sent' => $redirect->with('status', __('rejection.report_sent')),
+        };
     }
 
-    /**
-     * Where a decision sends the trainer back to: the page of the queue they
-     * were working through, with the filter and the search they had applied.
-     * Answering one request should not cost them their place in the list.
-     */
     private function returnTo(Request $request): array
     {
         $query = [];
