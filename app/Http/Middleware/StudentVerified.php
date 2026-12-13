@@ -23,7 +23,8 @@ class StudentVerified
         $student = auth()->guard('student')->user();
 
         if ($student instanceof MustVerifyEmail && ! $student->hasVerifiedEmail()) {
-            return redirect(route('student.verification.notice'));
+            return redirect(route('student.verification.notice'))
+                ->with('status', __('messages.student.verify_to_request'));
         }
 
         return $next($request);

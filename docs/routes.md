@@ -30,10 +30,11 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `GET` | `/student/email/verify/{id}/{hash}` | `student.verification.verify` | None | `signed`, `throttle:6,1` |
 | `POST` | `/student/email/verification-notification` | `student.verification.send` | None | `throttle:6,1` |
 | `POST` | `/student/logout` | `student.logout` | `StudentAuth:student` | None |
-| `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` + `StudentVerified` | None |
-| `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` + `StudentVerified` | None |
-| `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` + `StudentVerified` | None |
-| `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` + `StudentVerified` | None |
+| `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/request` | `student.enrollments.request` | `StudentAuth:student` | `StudentVerified`, `throttle:student-enrollment-request` |
+| `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` | None |
 
 ## Trainer
 

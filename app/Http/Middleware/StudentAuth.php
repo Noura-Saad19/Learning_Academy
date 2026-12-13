@@ -20,6 +20,9 @@ class StudentAuth
      */
     public const INTENDED_COURSE = 'intended_course';
 
+    /** The address shown on the verification notice for a guest. */
+    public const SESSION_VERIFY_EMAIL = 'student_verify_email';
+
     /**
      * Handle an incoming request.
      *

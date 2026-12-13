@@ -91,10 +91,9 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/logout', [StudentAuthController::class, 'logout'])->name('logout');
     });
 
-    Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function () {
-        // The student's own account: the name and the address the academy writes
-        // to, and the password. Changing the address sends a new confirmation
-        // link, so the access the old one earned is not carried over.
+    Route::middleware('StudentAuth:student')->group(function () {
+        // The student's own account stays readable before confirmation; a new
+        // email address still has to be confirmed before asking for a course.
         Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [StudentProfileController::class, 'updatePassword'])->name('profile.password');
@@ -104,11 +103,12 @@ Route::prefix('student')->name('student.')->group(function () {
             ->name('enrollments.cancel');
 
         // A place is asked for from inside the account. The student is signed
-        // in and their address is proven, so the request is tied to a student
-        // id and never to a name and an email typed by a stranger. Asking
+        // in, and StudentVerified gates this action until the address is proven,
+        // so the request is tied to a student id and never to a name and an
+        // email typed by a stranger. Asking
         // sends mail to the academy, so it is counted per student.
         Route::post('/enrollments/{course_id}/request', [EnrollmentController::class, 'request'])
-            ->middleware('throttle:student-enrollment-request')
+            ->middleware(['StudentVerified', 'throttle:student-enrollment-request'])
             ->name('enrollments.request');
 
         // One page per course the student was approved for: the review they wrote,
