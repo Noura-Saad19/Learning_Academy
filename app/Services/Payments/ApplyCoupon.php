@@ -1,0 +1,217 @@
+<?php
+
+namespace App\Services\Payments;
+
+use App\Models\Coupon;
+use App\Models\CouponRedemption;
+use App\Models\Course;
+use App\Models\Payment;
+use App\Models\Student;
+use App\Support\CourseFee;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * The one place a coupon changes what a student owes.
+ *
+ * It answers with a reason rather than throwing, because every refusal is a
+ * sentence the pay page has to print: an expired code, one that is used up,
+ * one for another course. Nothing here decides a price: the amount comes from
+ * App\Support\CourseFee, so a coupon is never a second pricing path.
+ *
+ * A coupon is applied to the payment that already exists for the request, and
+ * the gateway is asked for the discounted amount when the student pays. The
+ * webhook compares the callback against the amount stored on the payment, so
+ * the two cannot disagree: a callback carrying the old, undiscounted amount is
+ * refused as an amount mismatch.
+ */
+class ApplyCoupon
+{
+    /** The code was good and is now on the payment. */
+    public const APPLIED = 'applied';
+
+    /** No coupon carries that code. */
+    public const MISSING = 'missing';
+
+    /** The academy has switched the code off. */
+    public const INACTIVE = 'inactive';
+
+    /** The code's window has not opened yet. */
+    public const NOT_STARTED = 'not_started';
+
+    /** The code's window has closed. */
+    public const EXPIRED = 'expired';
+
+    /** The code is for another course. */
+    public const WRONG_COURSE = 'wrong_course';
+
+    /** Every use the code allowed has been taken. */
+    public const USED_UP = 'used_up';
+
+    /** This student has already used this code. */
+    public const ALREADY_USED = 'already_used';
+
+    /** This payment already has a coupon; codes do not stack. */
+    public const STACKED = 'stacked';
+
+    /** The money is settled, so there is nothing left to discount. */
+    public const SETTLED = 'settled';
+
+    /** The code would leave nothing to pay, which is not a charge we can take. */
+    public const COVERS_ALL = 'covers_all';
+
+    /**
+     * Put a code on a payment.
+     *
+     * Everything that decides whether the code may be used happens under one
+     * lock on the payment row and one on the coupon row, so two students
+     * redeeming the last use at the same moment cannot both get it.
+     */
+    public function apply(Payment $payment, string $code, ?Student $student = null): string
+    {
+        $code = Coupon::normalise($code);
+
+        if ($code === '') {
+            return self::MISSING;
+        }
+
+        return DB::transaction(function () use ($payment, $code, $student) {
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->first();
+
+            if ($locked === null) {
+                return self::MISSING;
+            }
+
+            // Money already taken, or given back, is not discounted after the
+            // fact: the student has paid what the academy asked for.
+            if ($locked->isSettled()) {
+                return self::SETTLED;
+            }
+
+            // One code per payment. The unique index on the redemption says the
+            // same thing, so a second code cannot be written even by a race.
+            if (CouponRedemption::where('payment_id', $locked->id)->exists()) {
+                return self::STACKED;
+            }
+
+            $coupon = Coupon::where('code', $code)->lockForUpdate()->first();
+
+            if ($coupon === null) {
+                return self::MISSING;
+            }
+
+            $problem = $this->problem($coupon, $locked, $student);
+
+            if ($problem !== null) {
+                return $problem;
+            }
+
+            $course = Course::find($locked->course_id);
+
+            if ($course === null) {
+                return self::MISSING;
+            }
+
+            $discount = CourseFee::discount($course, $coupon);
+
+            // A code worth more than the fee would leave a charge of nothing,
+            // and this site cannot take a payment of nothing. The academy
+            // enrolls that student by hand instead.
+            if ($discount <= 0 || $discount >= $locked->amount) {
+                return self::COVERS_ALL;
+            }
+
+            CouponRedemption::create([
+                'coupon_id' => $coupon->id,
+                'payment_id' => $locked->id,
+                'student_id' => $locked->student_id,
+                'course_id' => $locked->course_id,
+                'code' => $coupon->code,
+                'amount_off' => $discount,
+            ]);
+
+            $locked->amount = $locked->amount - $discount;
+            $locked->save();
+
+            return self::APPLIED;
+        }, 3);
+    }
+
+    /**
+     * Take the code back off a payment and give the use back with it.
+     *
+     * @return bool True when a coupon was on the payment and is now gone.
+     */
+    public function remove(Payment $payment): bool
+    {
+        return DB::transaction(function () use ($payment) {
+            $locked = Payment::whereKey($payment->id)->lockForUpdate()->first();
+
+            if ($locked === null || $locked->isSettled()) {
+                return false;
+            }
+
+            $redemption = CouponRedemption::where('payment_id', $locked->id)->lockForUpdate()->first();
+
+            if ($redemption === null) {
+                return false;
+            }
+
+            // What was taken off goes back exactly, from the redemption rather
+            // than from the course fee as it stands now.
+            $locked->amount = $locked->amount + $redemption->amount_off;
+            $locked->save();
+
+            $redemption->delete();
+
+            return true;
+        }, 3);
+    }
+
+    /**
+     * Why this coupon may not be used on this payment, or null when it may.
+     */
+    private function problem(Coupon $coupon, Payment $payment, ?Student $student): ?string
+    {
+        if (! $coupon->is_active) {
+            return self::INACTIVE;
+        }
+
+        if (! $coupon->hasStarted()) {
+            return self::NOT_STARTED;
+        }
+
+        if ($coupon->hasEnded()) {
+            return self::EXPIRED;
+        }
+
+        // A code tied to one course is not a code for another.
+        if ($coupon->course_id !== null && (int) $coupon->course_id !== (int) $payment->course_id) {
+            return self::WRONG_COURSE;
+        }
+
+        if ($coupon->isUsedUp()) {
+            return self::USED_UP;
+        }
+
+        // One use per student, so a code cannot be spent twice by one person
+        // on two requests.
+        if ($student !== null && $this->usedBy($coupon, $student, $payment)) {
+            return self::ALREADY_USED;
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether this student already holds a live use of the coupon somewhere
+     * other than this payment.
+     */
+    private function usedBy(Coupon $coupon, Student $student, Payment $payment): bool
+    {
+        return CouponRedemption::live()
+            ->where('coupon_id', $coupon->id)
+            ->where('student_id', $student->id)
+            ->where('payment_id', '!=', $payment->id)
+            ->exists();
+    }
+}

@@ -35,6 +35,9 @@ class AdminRouteProtectionTest extends TestCase
             'add course form' => ['/dashboard/students/1/addCourse'],
             'academy settings' => ['/dashboard/settings/academy'],
             'rejection reasons' => ['/dashboard/settings/rejection-reasons'],
+            'revenue' => ['/dashboard/revenue'],
+            'coupons' => ['/dashboard/coupons'],
+            'new coupon form' => ['/dashboard/coupons/create'],
         ];
     }
 
@@ -60,6 +63,9 @@ class AdminRouteProtectionTest extends TestCase
             'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
             'remove student from course' => ['/dashboard/students/1/courses/1/remove'],
             'save academy settings' => ['/dashboard/settings/academy'],
+            'save a coupon' => ['/dashboard/coupons'],
+            'stop a coupon' => ['/dashboard/coupons/1/toggle'],
+            'delete a coupon' => ['/dashboard/coupons/1/delete'],
         ];
     }
 
@@ -91,7 +97,7 @@ class AdminRouteProtectionTest extends TestCase
     {
         $this->signInAsAdmin();
 
-        foreach (['/dashboard', '/dashboard/cats', '/dashboard/trainers', '/dashboard/courses', '/dashboard/students'] as $uri) {
+        foreach (['/dashboard', '/dashboard/cats', '/dashboard/trainers', '/dashboard/courses', '/dashboard/students', '/dashboard/revenue', '/dashboard/coupons'] as $uri) {
             $this->get($uri)->assertOk();
         }
     }

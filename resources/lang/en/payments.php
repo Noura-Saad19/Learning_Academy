@@ -26,6 +26,35 @@ return [
     // What the gateway is told the student is buying.
     'item_description' => 'Course fee: :course',
 
+    // A coupon on the page the student pays on. One code per payment, and the
+    // amount due above it already carries the discount.
+    'coupon' => [
+        'label' => 'Coupon code',
+        'placeholder' => 'For example LAUNCH20',
+        'hint' => 'If the academy gave you a code, enter it here and the amount due goes down.',
+        'apply' => 'Apply',
+        'remove' => 'Remove the code',
+        'on_payment' => 'is applied: :amount off this fee.',
+        'full_fee' => 'Fee before the code',
+        'discount' => 'Code :code',
+        'applied' => 'The code :code is applied.',
+        'removed' => 'The code was taken off, so the full fee is due again.',
+
+        'errors' => [
+            'missing' => 'This code is not valid.',
+            'inactive' => 'This code is no longer available.',
+            'not_started' => 'This code is not active yet.',
+            'expired' => 'This code has expired.',
+            'wrong_course' => 'This code is not valid for this course.',
+            'used_up' => 'This code has been used the maximum number of times.',
+            'already_used' => 'You have already used this code.',
+            'stacked' => 'Only one code can be used on a payment. Remove the current one first.',
+            'settled' => 'This payment is already settled, so a code cannot be applied to it.',
+            'covers_all' => 'This code covers the whole fee, which cannot be paid through the site. Please contact the academy.',
+            'not_applied' => 'There is no code on this payment.',
+        ],
+    ],
+
     'show' => [
         'title' => 'Pay for your place',
         'meta_description' => 'Pay the fee for the place you asked for.',

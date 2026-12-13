@@ -6,12 +6,14 @@ use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\front\ContactController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\EnrollmentRequestController;
 use App\Http\Controllers\front\CoursesController;
 use App\Http\Controllers\front\HomepageController;
 use App\Http\Controllers\front\MessageController;
 use App\Http\Controllers\Admin\CatController;
 use App\Http\Controllers\Admin\ReasonController;
+use App\Http\Controllers\Admin\RevenueController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
@@ -89,6 +91,19 @@ Route::post('/pay/{payment}', [PaymentController::class, 'pay'])
     ->where('payment', '[1-9][0-9]{0,17}')
     ->middleware(['signed', 'throttle:10,1'])
     ->name('payments.pay');
+
+// A coupon, applied on the page the student pays on. The same signed link is
+// the credential: only the person holding the message can change what this
+// payment costs, and the code's own rules decide by how much.
+Route::post('/pay/{payment}/coupon', [PaymentController::class, 'applyCoupon'])
+    ->where('payment', '[1-9][0-9]{0,17}')
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('payments.coupon.apply');
+
+Route::post('/pay/{payment}/coupon/remove', [PaymentController::class, 'removeCoupon'])
+    ->where('payment', '[1-9][0-9]{0,17}')
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('payments.coupon.remove');
 
 // Test mode only: a stand-in for the gateway's callback, for a laptop with no
 // address Paymob can reach. It is not registered in live mode, and the
@@ -330,6 +345,18 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
 
         Route::get('/requests', [EnrollmentRequestController::class, 'index'])->name('requests.index');
+
+        // What the academy earned, and the codes it gives off a fee. Both read
+        // or write the same money the pay page does, through the same classes.
+        Route::get('/revenue', [RevenueController::class, 'index'])->name('revenue.index');
+
+        Route::prefix('coupons')->name('coupons.')->group(function () {
+            Route::get('/', [CouponController::class, 'index'])->name('index');
+            Route::get('/create', [CouponController::class, 'create'])->name('create');
+            Route::post('/', [CouponController::class, 'store'])->name('store');
+            Route::post('/{id}/toggle', [CouponController::class, 'toggle'])->whereNumber('id')->name('toggle');
+            Route::post('/{id}/delete', [CouponController::class, 'delete'])->whereNumber('id')->name('delete');
+        });
 
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
         Route::post('/reviews/{id}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
