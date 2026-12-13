@@ -54,14 +54,14 @@ abstract class AcademyNotification extends Notification implements ShouldQueue
     public $tries = 3;
 
     /**
-     * The message every mail from here leaves on, with the same fallbacks the
-     * rest of the application's mail uses so a fresh clone can still send.
+     * The message every mail from here leaves on: the academy's own name,
+     * with the configured sender behind it so a fresh clone can still send.
      */
     protected function mail(): MailMessage
     {
         return (new MailMessage)->from(
             config('mail.from.address') ?: 'no-reply@learningacademy.test',
-            config('mail.from.name') ?: 'Learning Academy'
+            \App\Support\Academy::mailFromName()
         );
     }
 

@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\AcademySettingsRequest;
+use App\Models\Setting;
+use App\Support\Academy;
+use App\Support\PaymentRules;
+use App\Support\PhotoUpload;
+
+/**
+ * The academy's own details, its marks, and the rules its payments follow.
+ *
+ * All of it is one row in the settings table, and the whole site reads that
+ * row: the name in every page title and message, the logo and favicon, the
+ * address and phone the footer and the emails carry, and the payment rules
+ * that used to live in a configuration file.
+ */
+class AcademySettingsController extends Controller
+{
+    /**
+     * Where the logo and the favicon are written, under public/uploads.
+     */
+    private const UPLOAD_DIRECTORY = 'settings';
+
+    public function edit()
+    {
+        return view('admin.settings.academy', [
+            'settings' => Academy::settings(),
+            'paymentRules' => PaymentRules::all(),
+        ]);
+    }
+
+    public function update(AcademySettingsRequest $request)
+    {
+        $data = $request->validated();
+
+        $settings = Setting::first() ?: new Setting();
+
+        // The two columns are not nullable, and a site that has never uploaded
+        // a mark still has to be able to save its name: an empty string means
+        // "no file", and the pages that show it check before they do.
+        $settings->logo = (string) $settings->logo;
+        $settings->favicon = (string) $settings->favicon;
+
+        $replaced = [];
+
+        foreach (['logo', 'favicon'] as $field) {
+            if (! $request->hasFile($field)) {
+                continue;
+            }
+
+            // The file the row points at now is kept until the new one is
+            // saved, so a failure in between leaves the site with its mark.
+            $replaced[$field] = $settings->{$field};
+            $settings->{$field} = PhotoUpload::store($request->file($field), self::UPLOAD_DIRECTORY);
+        }
+
+        $settings->fill([
+            'name' => $data['name'],
+            'city' => $data['city'],
+            'address' => $data['address'],
+            'phone' => $data['phone'],
+            'work_hours' => $data['work_hours'],
+            'email' => $data['email'],
+            'map' => (string) ($data['map'] ?? ''),
+            'fb' => (string) ($data['fb'] ?? ''),
+            'twitter' => (string) ($data['twitter'] ?? ''),
+            'insta' => (string) ($data['insta'] ?? ''),
+            'currency' => $data['currency'],
+            'seat_hold_hours' => (int) $data['seat_hold_hours'],
+            'link_hours' => (int) $data['link_hours'],
+        ]);
+
+        $settings->save();
+
+        // The row now points at the new files, so the ones it used to point at
+        // belong to nobody: a replaced mark is removed rather than left behind.
+        foreach ($replaced as $field => $name) {
+            PhotoUpload::delete($name, self::UPLOAD_DIRECTORY);
+        }
+
+        return redirect(route('admin.settings.academy.edit'))->with('status', __('admin.academy.saved'));
+    }
+}

@@ -45,8 +45,11 @@ class StudentResetPassword extends Mailable implements ShouldQueue
         );
 
         return $this->from(
+                // The address is MAIL_FROM_ADDRESS when it is set, and the name
+                // is the academy's own, with MAIL_FROM_NAME behind it. The
+                // fallbacks only exist so a fresh clone can still send.
                 config('mail.from.address') ?: 'no-reply@learningacademy.test',
-                config('mail.from.name') ?: 'Learning Academy'
+                \App\Support\Academy::mailFromName()
             )
             ->subject(__('emails.subjects.reset_password'))
             ->view('emails.student-reset-password', ['url' => $url]);

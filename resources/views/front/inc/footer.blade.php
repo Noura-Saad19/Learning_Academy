@@ -6,7 +6,9 @@
         <div class="row justify-content-between">
             <div class="col-sm-6 col-md-4 col-xl-3">
                 <div class="single-footer-widget footer_1">
-                    <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ __('common.brand') }}"> </a>
+                    @if ($set->logo)
+                        <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ \App\Support\Academy::name() }}"> </a>
+                    @endif
                     <p>{{ __('front.footer.about') }}</p>
                     <p>{{$set->work_hours}}</p>
                 </div>

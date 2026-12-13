@@ -116,7 +116,7 @@ return [
     'profile' => [
         'heading' => 'My Profile',
         'crumb' => 'My Profile',
-        'meta_description' => 'Your name, email address and password on your Learning Academy student account.',
+        'meta_description' => 'Your name, email address and password on your :academy student account.',
         'student_role' => 'Student',
         'joined' => 'Joined :date',
         'email_confirmed' => 'Email confirmed',
