@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AcademySettingsController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -367,6 +368,11 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
         Route::post('/reviews/{id}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
         Route::post('/reviews/{id}/reject', [AdminReviewController::class, 'reject'])->name('reviews.reject');
+
+        // The dashboard's own record of what has been done in it: who did what,
+        // when, and what moved. Read-only by design - there is no route here
+        // that writes, changes or removes an entry.
+        Route::get('/activity', [ActivityController::class, 'index'])->name('activity.index');
 
         Route::get('/students', [StudentController::class, 'index'])->name('students.index');
         Route::get('/students/create', [StudentController::class, 'create'])->name('students.create');

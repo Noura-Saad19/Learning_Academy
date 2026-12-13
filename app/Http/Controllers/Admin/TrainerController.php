@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\TrainerRequest;
 use App\Models\Trainer;
 use App\Models\TrainerPermission;
+use App\Services\AuditLog;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
@@ -173,12 +174,28 @@ class TrainerController extends Controller
      */
     private function saveRemoveStudentAbility(Trainer $trainer, bool $granted): void
     {
+        $held = $trainer->hasAbility(TrainerPermission::REMOVE_STUDENT);
+
         if ($granted) {
             $trainer->grantAbility(TrainerPermission::REMOVE_STUDENT);
+        } else {
+            $trainer->revokeAbility(TrainerPermission::REMOVE_STUDENT);
+        }
 
+        // A capability is a row of its own, written and removed through the
+        // relation, and the audit observer does not watch that model: the line
+        // for it is written here, where the grant is made, and only when the
+        // grant really changed.
+        if ($held === $granted) {
             return;
         }
 
-        $trainer->revokeAbility(TrainerPermission::REMOVE_STUDENT);
+        app(AuditLog::class)->record(
+            $granted ? 'permission_granted' : 'permission_revoked',
+            'trainer',
+            $trainer->getKey(),
+            $trainer->name,
+            ['remove_students' => ['old' => $held, 'new' => $granted]]
+        );
     }
 }
