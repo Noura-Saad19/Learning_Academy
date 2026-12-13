@@ -61,20 +61,23 @@ class RouteServiceProvider extends ServiceProvider
             return Limit::perMinute(60)->by(optional($request->user())->id ?: $request->ip());
         });
 
-        // The three forms anyone can post to. A person fills them in one at a
+        // The two forms anyone can post to. A person fills them in one at a
         // time; a script filling the academy's inbox is what these are for.
         // The answer is the friendly one in App\Exceptions\Handler, not a raw
         // 429 page.
-        RateLimiter::for('public-enroll', function (Request $request) {
-            return Limit::perMinute(10)->by($request->ip());
-        });
-
         RateLimiter::for('public-contact', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });
 
         RateLimiter::for('public-newsletter', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
+        });
+
+        // Asking for a place sends mail to the academy, so it is counted per
+        // student rather than per connection: one account cannot fill the
+        // inbox by asking over and over.
+        RateLimiter::for('student-enrollment-request', function (Request $request) {
+            return Limit::perMinute(10)->by(optional($request->user('student'))->id ?: $request->ip());
         });
 
         // Asking for a reset link sends mail, so it is the tightest of the
