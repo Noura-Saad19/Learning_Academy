@@ -13,13 +13,13 @@
 
             <div class="mb-3">
                 <label class="form-label" for="course_id">{{ __('admin.students.course') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="course_id" id="course_id" class="form-select @error('course_id') is-invalid @enderror"
+                <select name="course_id" id="course_id" class="form-select @error('course_id', 'admin') is-invalid @enderror"
                         aria-required="true" required aria-describedby="course_id-error">
                     @foreach($courses as $course)
-                        <option value="{{$course->id}}" @if((string) old('course_id') === (string) $course->id) selected @endif>{{$course->name}}</option>
+                        <option value="{{$course->id}}" @if((string) form_old('admin', 'course_id') === (string) $course->id) selected @endif>{{$course->name}}</option>
                     @endforeach
                 </select>
-                <div class="invalid-feedback" id="course_id-error">@error('course_id'){{ implode(' ', $errors->get('course_id')) }}@enderror</div>
+                <div class="invalid-feedback" id="course_id-error">@error('course_id', 'admin'){{ implode(' ', $errors->getBag('admin')->get('course_id')) }}@enderror</div>
             </div>
         </div>
 

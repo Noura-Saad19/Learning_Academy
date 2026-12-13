@@ -72,12 +72,12 @@
 
                 <div class="login-field">
                     <label for="email">{{ __('admin.login.email') }} <span class="req" aria-hidden="true">*</span></label>
-                    <input type="email" name="email" id="email" placeholder="{{ __('placeholders.email') }}" value="{{ old('email') }}"
-                           class="form-control @error('email') is-invalid @enderror"
+                    <input type="email" name="email" id="email" placeholder="{{ __('placeholders.email') }}" value="{{ form_old('admin', 'email') }}"
+                           class="form-control @error('email', 'admin') is-invalid @enderror"
                            autocomplete="username" required autofocus
-                           @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
-                    @error('email')
-                        <p class="field-error" id="email-error">{{ implode(' ', $errors->get('email')) }}</p>
+                           @error('email', 'admin') aria-invalid="true" aria-describedby="email-error" @enderror>
+                    @error('email', 'admin')
+                        <p class="field-error" id="email-error">{{ implode(' ', $errors->getBag('admin')->get('email')) }}</p>
                     @enderror
                 </div>
 
@@ -85,9 +85,9 @@
                     <label for="password">{{ __('admin.login.password') }} <span class="req" aria-hidden="true">*</span></label>
                     <div class="password-wrap">
                         <input type="password" name="password" placeholder="{{ __('placeholders.password') }}" id="password"
-                               class="form-control @error('password') is-invalid @enderror"
+                               class="form-control @error('password', 'admin') is-invalid @enderror"
                                autocomplete="current-password" required
-                               @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+                               @error('password', 'admin') aria-invalid="true" aria-describedby="password-error" @enderror>
                         <button type="button" class="password-toggle" data-toggle-password="password"
                                 aria-pressed="false" aria-label="{{ __('common.show_password') }}" title="{{ __('common.show_password') }}">
                             <svg class="icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -104,8 +104,8 @@
                             </svg>
                         </button>
                     </div>
-                    @error('password')
-                        <p class="field-error" id="password-error">{{ implode(' ', $errors->get('password')) }}</p>
+                    @error('password', 'admin')
+                        <p class="field-error" id="password-error">{{ implode(' ', $errors->getBag('admin')->get('password')) }}</p>
                     @enderror
                 </div>
 

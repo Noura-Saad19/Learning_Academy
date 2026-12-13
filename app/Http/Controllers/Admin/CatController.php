@@ -58,7 +58,7 @@ class CatController extends Controller
         $this->authorize('create', Category::class);
 
         Category::create($request->validated());
-        return redirect(route('admin.cats.index'))->with('status', __('admin.flash.cats.created'));
+        return redirect(route('admin.cats.index'))->with('admin_status', __('admin.flash.cats.created'));
     }
     public function edit($id){
 
@@ -76,7 +76,7 @@ class CatController extends Controller
 
         $category->update($request->validated());
 
-        return redirect(route('admin.cats.index'))->with('status', __('admin.flash.cats.updated'));
+        return redirect(route('admin.cats.index'))->with('admin_status', __('admin.flash.cats.updated'));
     }
 
     public function delete($id){
@@ -90,7 +90,7 @@ class CatController extends Controller
         $courses = $category->courses()->count();
 
         if ($courses > 0) {
-            return back()->with('error', trans_choice('admin.flash.cats.delete_blocked', $courses, [
+            return back()->with('admin_error', trans_choice('admin.flash.cats.delete_blocked', $courses, [
                 'name' => $category->name,
                 'count' => $courses,
             ]));
@@ -98,6 +98,6 @@ class CatController extends Controller
 
         $category->delete();
 
-        return back()->with('status', __('admin.flash.cats.deleted'));
+        return back()->with('admin_status', __('admin.flash.cats.deleted'));
     }
 }

@@ -155,7 +155,7 @@ class CourseSearchTest extends TestCase
         $response = $this->get(route('front.courses.category', ['id' => $category->id, 'trainer_id' => 999]));
 
         $response->assertRedirect();
-        $response->assertSessionHasErrors('trainer_id');
+        $response->assertSessionHasErrorsIn('front', 'trainer_id');
     }
 
     public function test_a_search_longer_than_hundred_characters_is_rejected(): void
@@ -165,7 +165,7 @@ class CourseSearchTest extends TestCase
         $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => str_repeat('a', 101)]));
 
         $response->assertRedirect();
-        $response->assertSessionHasErrors('q');
+        $response->assertSessionHasErrorsIn('front', 'q');
     }
 
     private function courseIn(Category $category, string $name, ?Trainer $trainer = null): Course

@@ -63,8 +63,8 @@ class FrontPageFixesTest extends TestCase
         ]);
 
         $response->assertRedirect(route('front.contact'));
-        $response->assertSessionHasErrors('form');
-        $this->assertStringContainsString('session expired', session('errors')->first('form'));
+        $response->assertSessionHasErrorsIn('front', 'form');
+        $this->assertStringContainsString('session expired', session('errors')->getBag('front')->first('form'));
         $this->assertDatabaseCount('messages', 0);
     }
 

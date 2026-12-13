@@ -103,7 +103,7 @@ class StudentController extends Controller
 
         Student::create($data);
 
-        return redirect(route('admin.students.index'))->with('status', __('admin.flash.students.created'));
+        return redirect(route('admin.students.index'))->with('admin_status', __('admin.flash.students.created'));
     }
 
     public function edit($id)
@@ -132,7 +132,7 @@ class StudentController extends Controller
 
         $student->update($data);
 
-        return back()->with('status', __('admin.flash.students.updated'));
+        return back()->with('admin_status', __('admin.flash.students.updated'));
     }
 
     public function delete($id)
@@ -147,7 +147,7 @@ class StudentController extends Controller
         $requests = DB::table('course_student')->where('student_id', $student->id)->count();
 
         if ($requests > 0) {
-            return back()->with('error', trans_choice('admin.flash.students.delete_blocked', $requests, [
+            return back()->with('admin_error', trans_choice('admin.flash.students.delete_blocked', $requests, [
                 'name' => $student->name,
                 'count' => $requests,
             ]));
@@ -155,7 +155,7 @@ class StudentController extends Controller
 
         $student->delete();
 
-        return back()->with('status', __('admin.flash.students.deleted'));
+        return back()->with('admin_status', __('admin.flash.students.deleted'));
     }
 
     /**
@@ -169,7 +169,7 @@ class StudentController extends Controller
 
         $student->archive();
 
-        return back()->with('status', __('admin.flash.students.archived', ['name' => $student->name]));
+        return back()->with('admin_status', __('admin.flash.students.archived', ['name' => $student->name]));
     }
 
     public function unarchive($id)
@@ -179,7 +179,7 @@ class StudentController extends Controller
 
         $student->unarchive();
 
-        return back()->with('status', __('admin.flash.students.unarchived', ['name' => $student->name]));
+        return back()->with('admin_status', __('admin.flash.students.unarchived', ['name' => $student->name]));
     }
 
     /**
@@ -201,7 +201,7 @@ class StudentController extends Controller
             abort(404);
         }
 
-        return back()->with('status', __('admin.flash.students.course_removed', [
+        return back()->with('admin_status', __('admin.flash.students.course_removed', [
             'student' => $student->name,
             'course' => $course->name,
         ]));
@@ -277,7 +277,7 @@ class StudentController extends Controller
         if ($course->isArchived()) {
             return back()->withErrors([
                 'course_id' => 'That course is archived, so it cannot be assigned. Unarchive it first.',
-            ]);
+            ], 'admin');
         }
 
         // Assigning a course is a decision the admin has already taken, not a
@@ -312,7 +312,7 @@ class StudentController extends Controller
                 : __('messages.enrollments.course_full', ['course' => $course->name]);
         }
 
-        return redirect(route('admin.students.showCourses', $id))->with('status', $status);
+        return redirect(route('admin.students.showCourses', $id))->with('admin_status', $status);
     }
 
     /**
@@ -335,22 +335,22 @@ class StudentController extends Controller
         if ($result === DecideEnrollment::FULL) {
             $course = Course::find((int) $courseId);
 
-            return back()->with('status', __('messages.enrollments.course_full', [
+            return back()->with('admin_status', __('messages.enrollments.course_full', [
                 'course' => $course === null ? __('messages.front.this_course') : $course->name,
             ]));
         }
 
         if ($result === DecideEnrollment::DELIVERY_FAILED) {
-            return back()->with('error', __('admin.decisions.delivery_failed'));
+            return back()->with('admin_error', __('admin.decisions.delivery_failed'));
         }
 
         if ($result === DecideEnrollment::UNCHANGED) {
-            return back()->with('status', $status === 'approve'
+            return back()->with('admin_status', $status === 'approve'
                 ? __('admin.decisions.already_approved')
                 : __('admin.decisions.already_rejected'));
         }
 
-        return back()->with('status', $status === 'approve'
+        return back()->with('admin_status', $status === 'approve'
             ? __('admin.decisions.approved')
             : __('admin.decisions.rejected'));
     }

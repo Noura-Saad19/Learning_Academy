@@ -43,16 +43,16 @@ class LocalisedFlashTest extends TestCase
         $this->signInAsAdmin();
 
         $this->arabic()->post(route('admin.cats.store'), ['name' => 'design'])
-            ->assertSessionHas('status', 'تم إنشاء التصنيف.');
+            ->assertSessionHas('admin_status', 'تم إنشاء التصنيف.');
 
         $category = Category::where('name', 'design')->firstOrFail();
 
         $this->arabic()->post(route('admin.cats.update'), ['id' => $category->id, 'name' => 'designs'])
-            ->assertSessionHas('status', 'تم تحديث التصنيف.');
+            ->assertSessionHas('admin_status', 'تم تحديث التصنيف.');
 
         $this->arabic()->from(route('admin.cats.index'))
             ->post(route('admin.cats.delete', $category->id))
-            ->assertSessionHas('status', 'تم حذف التصنيف.');
+            ->assertSessionHas('admin_status', 'تم حذف التصنيف.');
     }
 
     public function test_the_admin_lines_for_a_student_read_in_arabic(): void
@@ -63,7 +63,7 @@ class LocalisedFlashTest extends TestCase
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'speciality' => 'Backend',
-        ])->assertSessionHas('status', 'تمت إضافة الطالب.');
+        ])->assertSessionHas('admin_status', 'تمت إضافة الطالب.');
 
         $student = Student::where('email', 'mona@example.com')->firstOrFail();
 
@@ -71,11 +71,11 @@ class LocalisedFlashTest extends TestCase
             'id' => $student->id,
             'name' => 'Mona Fathy',
             'email' => 'mona@example.com',
-        ])->assertSessionHas('status', 'تم تحديث بيانات الطالب.');
+        ])->assertSessionHas('admin_status', 'تم تحديث بيانات الطالب.');
 
         $this->arabic()->from(route('admin.students.index'))
             ->post(route('admin.students.delete', $student->id))
-            ->assertSessionHas('status', 'تم حذف الطالب.');
+            ->assertSessionHas('admin_status', 'تم حذف الطالب.');
     }
 
     public function test_the_admin_lines_for_a_trainer_read_in_arabic(): void
@@ -87,7 +87,7 @@ class LocalisedFlashTest extends TestCase
             'phone' => '01000000000',
             'speciality' => 'Web Development',
             'img' => UploadedFile::fake()->image('trainer.png'),
-        ])->assertSessionHas('status', 'تمت إضافة المدرّب.');
+        ])->assertSessionHas('admin_status', 'تمت إضافة المدرّب.');
 
         $trainer = Trainer::where('name', 'Yahia Srour')->firstOrFail();
 
@@ -95,11 +95,11 @@ class LocalisedFlashTest extends TestCase
             'id' => $trainer->id,
             'name' => 'Yahia Srour',
             'speciality' => 'Laravel',
-        ])->assertSessionHas('status', 'تم تحديث بيانات المدرّب.');
+        ])->assertSessionHas('admin_status', 'تم تحديث بيانات المدرّب.');
 
         $this->arabic()->from(route('admin.trainers.index'))
             ->post(route('admin.trainers.delete', $trainer->id))
-            ->assertSessionHas('status', 'تم حذف المدرّب.');
+            ->assertSessionHas('admin_status', 'تم حذف المدرّب.');
     }
 
     public function test_the_admin_lines_for_a_course_read_in_arabic(): void
@@ -108,11 +108,11 @@ class LocalisedFlashTest extends TestCase
         $course = $this->course();
 
         $this->arabic()->post(route('admin.courses.update'), $this->courseForm($course) + ['name' => 'PHP Advanced'])
-            ->assertSessionHas('status', 'تم تحديث الدورة.');
+            ->assertSessionHas('admin_status', 'تم تحديث الدورة.');
 
         $this->arabic()->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('status', 'تم حذف الدورة.');
+            ->assertSessionHas('admin_status', 'تم حذف الدورة.');
 
         $this->arabic()->post(route('admin.courses.store'), [
             'name' => 'PHP Basics',
@@ -123,7 +123,7 @@ class LocalisedFlashTest extends TestCase
             'trainer_id' => $course->trainer_id,
             'language' => 'en',
             'img' => UploadedFile::fake()->image('course.png'),
-        ])->assertSessionHas('status', 'تم إنشاء الدورة.');
+        ])->assertSessionHas('admin_status', 'تم إنشاء الدورة.');
     }
 
     public function test_the_archive_and_removal_lines_read_in_arabic(): void
@@ -135,22 +135,22 @@ class LocalisedFlashTest extends TestCase
 
         $this->arabic()->from(route('admin.courses.index'))
             ->post(route('admin.courses.archive', $course->id))
-            ->assertSessionHas('status', 'أُرشفت دورة PHP Basics وأُزيلت من الموقع العام، ولم تعد تستقبل طلبات جديدة، وسجلّها ما يزال محفوظًا.');
+            ->assertSessionHas('admin_status', 'أُرشفت دورة PHP Basics وأُزيلت من الموقع العام، ولم تعد تستقبل طلبات جديدة، وسجلّها ما يزال محفوظًا.');
 
         $this->arabic()->from(route('admin.courses.index'))
             ->post(route('admin.courses.unarchive', $course->id))
-            ->assertSessionHas('status', 'عادت دورة PHP Basics إلى الموقع العام.');
+            ->assertSessionHas('admin_status', 'عادت دورة PHP Basics إلى الموقع العام.');
 
         $this->arabic()->from(route('admin.students.index'))
             ->post(route('admin.students.archive', $student->id))
-            ->assertSessionHas('status', 'أُرشف الطالب Mona Fathy وأُزيل من القوائم العاملة، ويبقى سجلّه محفوظًا.');
+            ->assertSessionHas('admin_status', 'أُرشف الطالب Mona Fathy وأُزيل من القوائم العاملة، ويبقى سجلّه محفوظًا.');
 
         $this->arabic()->from(route('admin.students.index'))
             ->post(route('admin.students.unarchive', $student->id))
-            ->assertSessionHas('status', 'عاد الطالب Mona Fathy إلى القوائم العاملة.');
+            ->assertSessionHas('admin_status', 'عاد الطالب Mona Fathy إلى القوائم العاملة.');
 
         $this->arabic()->post(route('admin.students.removeCourse', [$student->id, $course->id]))
-            ->assertSessionHas('status', 'أُزيل الطالب Mona Fathy من دورة PHP Basics، وسُجّلت الإزالة أدناه.');
+            ->assertSessionHas('admin_status', 'أُزيل الطالب Mona Fathy من دورة PHP Basics، وسُجّلت الإزالة أدناه.');
     }
 
     public function test_the_delete_refusals_read_in_arabic_with_the_number_in_agreement(): void
@@ -163,7 +163,7 @@ class LocalisedFlashTest extends TestCase
         // one student waiting on the course: the singular sentence
         $this->arabic()->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('error', 'لا يمكن حذف دورة PHP Basics، فعليها طالب واحد مسجّل أو منتظر للرد. أرشفها بدلًا من حذفها: تخرج من الموقع العام ويبقى سجلّ الالتحاق محفوظًا.');
+            ->assertSessionHas('admin_error', 'لا يمكن حذف دورة PHP Basics، فعليها طالب واحد مسجّل أو منتظر للرد. أرشفها بدلًا من حذفها: تخرج من الموقع العام ويبقى سجلّ الالتحاق محفوظًا.');
 
         // three of them: the sentence that carries the number
         foreach (Student::factory()->count(2)->create() as $extra) {
@@ -172,17 +172,17 @@ class LocalisedFlashTest extends TestCase
 
         $this->arabic()->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('error', 'لا يمكن حذف دورة PHP Basics، فعليها 3 طلاب مسجّلون أو منتظرون للرد. أرشفها بدلًا من حذفها: تخرج من الموقع العام ويبقى سجلّ الالتحاق محفوظًا.');
+            ->assertSessionHas('admin_error', 'لا يمكن حذف دورة PHP Basics، فعليها 3 طلاب مسجّلون أو منتظرون للرد. أرشفها بدلًا من حذفها: تخرج من الموقع العام ويبقى سجلّ الالتحاق محفوظًا.');
 
         // a student who still holds a request
         $this->arabic()->from(route('admin.students.index'))
             ->post(route('admin.students.delete', $student->id))
-            ->assertSessionHas('error', 'لا يمكن حذف الطالب Mona Fathy، فعليه طلب دورة واحد مسجّل. أرشف الطالب بدلًا من حذفه: يخرج من القوائم العاملة ويبقى سجلّه محفوظًا.');
+            ->assertSessionHas('admin_error', 'لا يمكن حذف الطالب Mona Fathy، فعليه طلب دورة واحد مسجّل. أرشف الطالب بدلًا من حذفه: يخرج من القوائم العاملة ويبقى سجلّه محفوظًا.');
 
         // a category that still holds the course
         $this->arabic()->from(route('admin.cats.index'))
             ->post(route('admin.cats.delete', $course->category_id))
-            ->assertSessionHas('error', 'لا يزال التصنيف '.Category::find($course->category_id)->name.' يحمل دورة واحدة. انقلها إلى تصنيف آخر أولًا ثم احذف التصنيف.');
+            ->assertSessionHas('admin_error', 'لا يزال التصنيف '.Category::find($course->category_id)->name.' يحمل دورة واحدة. انقلها إلى تصنيف آخر أولًا ثم احذف التصنيف.');
 
         // a trainer who still teaches two of them
         Course::factory()->create([
@@ -192,7 +192,7 @@ class LocalisedFlashTest extends TestCase
 
         $this->arabic()->from(route('admin.trainers.index'))
             ->post(route('admin.trainers.delete', $course->trainer_id))
-            ->assertSessionHas('error', 'لا يزال المدرّب '.Trainer::find($course->trainer_id)->name.' يدرّس دورتين. انقلها إلى مدرّب آخر أولًا ثم احذف المدرّب.');
+            ->assertSessionHas('admin_error', 'لا يزال المدرّب '.Trainer::find($course->trainer_id)->name.' يدرّس دورتين. انقلها إلى مدرّب آخر أولًا ثم احذف المدرّب.');
     }
 
     public function test_the_trainer_lines_read_in_arabic(): void
@@ -205,16 +205,16 @@ class LocalisedFlashTest extends TestCase
             'name' => 'Updated trainer',
             'phone' => '+20 1234567',
             'speciality' => 'Laravel',
-        ])->assertSessionHas('status', 'تم حفظ ملف المدرّب.');
+        ])->assertSessionHas('trainer_status', 'تم حفظ ملف المدرّب.');
 
         $this->arabic()->post('/trainer/profile/password', [
             'password' => self::CHANGED,
             'password_confirmation' => self::CHANGED,
             'current_password' => self::PASSWORD,
-        ])->assertSessionHas('status', 'تم تغيير كلمة المرور، وتم تسجيل الخروج من جلسات المدرّب الأخرى.');
+        ])->assertSessionHas('trainer_status', 'تم تغيير كلمة المرور، وتم تسجيل الخروج من جلسات المدرّب الأخرى.');
 
         $this->arabic()->post('/trainer/forgot-password', ['email' => 'nobody@example.test'])
-            ->assertSessionHas('status', 'إذا كان بريد المدرّب هذا مسجّلًا فسيُرسل إليه رابط كلمة المرور.');
+            ->assertSessionHas('trainer_status', 'إذا كان بريد المدرّب هذا مسجّلًا فسيُرسل إليه رابط كلمة المرور.');
 
         $token = Password::broker('trainers')->createToken($trainer->fresh());
         $this->arabic()->get('/trainer/reset-password/'.$token.'?email='.$trainer->email)
@@ -223,7 +223,7 @@ class LocalisedFlashTest extends TestCase
         $this->arabic()->post('/trainer/reset-password', [
             'password' => 'Another-Academy-Password1',
             'password_confirmation' => 'Another-Academy-Password1',
-        ])->assertSessionHas('status', 'تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.');
+        ])->assertSessionHas('trainer_status', 'تم حفظ كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.');
     }
 
     public function test_the_student_reset_line_reads_in_arabic(): void
@@ -243,7 +243,7 @@ class LocalisedFlashTest extends TestCase
         $this->arabic()->post($url, [
             'password' => 'Brand-New-Secret1',
             'password_confirmation' => 'Brand-New-Secret1',
-        ])->assertSessionHas('status', 'تم تغيير كلمة المرور، وأنت مسجّل الدخول بها الآن.');
+        ])->assertSessionHas('student_status', 'تم تغيير كلمة المرور، وأنت مسجّل الدخول بها الآن.');
     }
 
     public function test_the_english_lines_are_the_words_they_were(): void
@@ -254,23 +254,23 @@ class LocalisedFlashTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $this->post(route('admin.cats.store'), ['name' => 'design'])
-            ->assertSessionHas('status', 'Category created.');
+            ->assertSessionHas('admin_status', 'Category created.');
 
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.archive', $course->id))
-            ->assertSessionHas('status', 'PHP Basics is archived. It is off the public site and no longer takes new requests; its history is still here.');
+            ->assertSessionHas('admin_status', 'PHP Basics is archived. It is off the public site and no longer takes new requests; its history is still here.');
 
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('error', 'PHP Basics has 1 student enrolled or waiting for an answer, so the course cannot be deleted. Archive it instead: it leaves the public site and keeps its enrolment history.');
+            ->assertSessionHas('admin_error', 'PHP Basics has 1 student enrolled or waiting for an answer, so the course cannot be deleted. Archive it instead: it leaves the public site and keeps its enrolment history.');
 
         $this->from(route('admin.students.index'))
             ->post(route('admin.students.delete', $student->id))
-            ->assertSessionHas('error', 'Mona Ibrahim has 1 course request on record, so the student cannot be deleted. Archive the student instead: they leave the working lists and keep their history.');
+            ->assertSessionHas('admin_error', 'Mona Ibrahim has 1 course request on record, so the student cannot be deleted. Archive the student instead: they leave the working lists and keep their history.');
 
         $this->from(route('admin.students.index'))
             ->post(route('admin.students.removeCourse', [$student->id, $course->id]))
-            ->assertSessionHas('status', 'Mona Ibrahim was removed from PHP Basics. The removal is on record below.');
+            ->assertSessionHas('admin_status', 'Mona Ibrahim was removed from PHP Basics. The removal is on record below.');
     }
 
     /**

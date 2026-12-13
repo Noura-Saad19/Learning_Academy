@@ -28,7 +28,7 @@ class DeletingRecordsTest extends TestCase
 
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('error', function ($message) {
+            ->assertSessionHas('admin_error', function ($message) {
                 return str_contains($message, '2 students');
             });
 
@@ -46,7 +46,7 @@ class DeletingRecordsTest extends TestCase
 
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
-            ->assertSessionHas('error');
+            ->assertSessionHas('admin_error');
 
         $this->assertDatabaseHas('courses', ['id' => $course->id]);
     }
@@ -60,7 +60,7 @@ class DeletingRecordsTest extends TestCase
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.delete', $course->id))
             ->assertRedirect(route('admin.courses.index'))
-            ->assertSessionHas('status');
+            ->assertSessionHas('admin_status');
 
         $this->assertDatabaseMissing('courses', ['id' => $course->id]);
     }
@@ -74,7 +74,7 @@ class DeletingRecordsTest extends TestCase
         $this->from(route('admin.students.index'))
             ->post(route('admin.students.delete', $student->id))
             ->assertRedirect(route('admin.students.index'))
-            ->assertSessionHas('status');
+            ->assertSessionHas('admin_status');
 
         $this->assertDatabaseMissing('students', ['id' => $student->id]);
     }

@@ -50,7 +50,7 @@ class MessageController extends Controller
             ]);
         }
 
-        return back()->with('status', $message);
+        return back()->with('front_status', $message);
     }
 
     public function contact(ContactRequest $request)

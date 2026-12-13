@@ -113,7 +113,7 @@ class CourseController extends Controller
             throw $exception;
         }
 
-        return redirect(route('admin.courses.index'))->with('status', __('admin.flash.courses.created'));
+        return redirect(route('admin.courses.index'))->with('admin_status', __('admin.flash.courses.created'));
     }
 
     public function edit($id)
@@ -173,7 +173,7 @@ class CourseController extends Controller
             PhotoUpload::delete($oldPhoto, 'Courses');
         }
 
-        return redirect(route('admin.courses.index'))->with('status', __('admin.flash.courses.updated'));
+        return redirect(route('admin.courses.index'))->with('admin_status', __('admin.flash.courses.updated'));
     }
 
     public function delete($id)
@@ -187,7 +187,7 @@ class CourseController extends Controller
         $students = DB::table('course_student')->where('course_id', $course->id)->count();
 
         if ($students > 0) {
-            return back()->with('error', trans_choice('admin.flash.courses.delete_blocked', $students, [
+            return back()->with('admin_error', trans_choice('admin.flash.courses.delete_blocked', $students, [
                 'name' => $course->name,
                 'count' => $students,
             ]));
@@ -196,7 +196,7 @@ class CourseController extends Controller
         $course->delete();
         PhotoUpload::delete($course->img, 'Courses');
 
-        return back()->with('status', __('admin.flash.courses.deleted'));
+        return back()->with('admin_status', __('admin.flash.courses.deleted'));
     }
 
     /**
@@ -211,7 +211,7 @@ class CourseController extends Controller
 
         $course->archive();
 
-        return back()->with('status', __('admin.flash.courses.archived', ['name' => $course->name]));
+        return back()->with('admin_status', __('admin.flash.courses.archived', ['name' => $course->name]));
     }
 
     public function unarchive($id)
@@ -221,6 +221,6 @@ class CourseController extends Controller
 
         $course->unarchive();
 
-        return back()->with('status', __('admin.flash.courses.unarchived', ['name' => $course->name]));
+        return back()->with('admin_status', __('admin.flash.courses.unarchived', ['name' => $course->name]));
     }
 }

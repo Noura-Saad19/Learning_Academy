@@ -79,7 +79,7 @@ class PasswordPolicyTest extends TestCase
             'email' => 'nada@example.com',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('student', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertDatabaseCount('students', 0);
     }
@@ -92,7 +92,7 @@ class PasswordPolicyTest extends TestCase
             'current_password' => 'secret-password',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('student', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
@@ -109,7 +109,7 @@ class PasswordPolicyTest extends TestCase
         $this->post($url, [
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('student', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
@@ -122,7 +122,7 @@ class PasswordPolicyTest extends TestCase
             'current_password' => 'secret-password',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('admin', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertTrue(Hash::check('secret-password', $admin->fresh()->password));
     }
@@ -139,7 +139,7 @@ class PasswordPolicyTest extends TestCase
             'current_password' => 'midnight-academy-472',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('trainer', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertTrue(Hash::check('midnight-academy-472', $trainer->fresh()->password));
     }
@@ -155,7 +155,7 @@ class PasswordPolicyTest extends TestCase
         $this->post('/trainer/reset-password', [
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
+        ])->assertSessionHasErrorsIn('trainer', ['password' => self::SHAPE_SENTENCE]);
 
         $this->assertTrue(Hash::check('midnight-academy-472', $trainer->fresh()->password));
     }
@@ -186,7 +186,7 @@ class PasswordPolicyTest extends TestCase
             'email' => 'nada@example.com',
             'password' => self::TOO_LONG,
             'password_confirmation' => self::TOO_LONG,
-        ])->assertSessionHasErrors(['password' => self::BYTES_SENTENCE]);
+        ])->assertSessionHasErrorsIn('student', ['password' => self::BYTES_SENTENCE]);
 
         $this->assertDatabaseCount('students', 0);
     }
@@ -200,7 +200,7 @@ class PasswordPolicyTest extends TestCase
             'email' => 'nada@example.com',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
-        ])->assertSessionHasErrors([
+        ])->assertSessionHasErrorsIn('student', [
             'password' => 'يجب أن تتكون كلمة المرور من ١٢ حرفًا على الأقل، وأن تتضمن حرفًا كبيرًا وحرفًا صغيرًا ورقمًا ورمزًا.',
         ]);
     }

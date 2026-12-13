@@ -13,25 +13,25 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.trainers.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" class="form-control @error('name') is-invalid @enderror"
-                       value="{{old('name')}}" maxlength="50" autocomplete="name" aria-required="true" required
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" class="form-control @error('name', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'name')}}" maxlength="50" autocomplete="name" aria-required="true" required
                        aria-describedby="name-error">
-                <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
+                <div class="invalid-feedback" id="name-error">@error('name', 'admin'){{ implode(' ', $errors->getBag('admin')->get('name')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="phone">{{ __('admin.trainers.phone') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="tel" inputmode="tel" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone') is-invalid @enderror"
-                       value="{{old('phone')}}" maxlength="20" autocomplete="tel" aria-describedby="phone-error">
-                <div class="invalid-feedback" id="phone-error">@error('phone'){{ implode(' ', $errors->get('phone')) }}@enderror</div>
+                <input type="tel" inputmode="tel" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'phone')}}" maxlength="20" autocomplete="tel" aria-describedby="phone-error">
+                <div class="invalid-feedback" id="phone-error">@error('phone', 'admin'){{ implode(' ', $errors->getBag('admin')->get('phone')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="speciality">{{ __('admin.trainers.speciality') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="speciality" id="speciality" placeholder="{{ __('placeholders.category_name_lower') }}" class="form-control @error('speciality') is-invalid @enderror"
-                       value="{{old('speciality')}}" maxlength="50" aria-required="true" required
+                <input type="text" name="speciality" id="speciality" placeholder="{{ __('placeholders.category_name_lower') }}" class="form-control @error('speciality', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'speciality')}}" maxlength="50" aria-required="true" required
                        aria-describedby="speciality-error">
-                <div class="invalid-feedback" id="speciality-error">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
+                <div class="invalid-feedback" id="speciality-error">@error('speciality', 'admin'){{ implode(' ', $errors->getBag('admin')->get('speciality')) }}@enderror</div>
             </div>
 
             {{-- The one capability a trainer can be given: taking a student off
@@ -43,9 +43,9 @@
                      "no" instead of arriving as nothing at all. --}}
                 <input type="hidden" name="can_remove_students" value="0">
                 <div class="form-check">
-                    <input class="form-check-input @error('can_remove_students') is-invalid @enderror" type="checkbox" name="can_remove_students" id="can_remove_students" value="1"{{ old('can_remove_students') ? ' checked' : '' }} aria-describedby="can_remove_students-help can_remove_students-error">
+                    <input class="form-check-input @error('can_remove_students', 'admin') is-invalid @enderror" type="checkbox" name="can_remove_students" id="can_remove_students" value="1"{{ form_old('admin', 'can_remove_students') ? ' checked' : '' }} aria-describedby="can_remove_students-help can_remove_students-error">
                     <label class="form-check-label" for="can_remove_students">{{ __('admin.trainers.can_remove_students') }}</label>
-                    <div class="invalid-feedback" id="can_remove_students-error">@error('can_remove_students'){{ implode(' ', $errors->get('can_remove_students')) }}@enderror</div>
+                    <div class="invalid-feedback" id="can_remove_students-error">@error('can_remove_students', 'admin'){{ implode(' ', $errors->getBag('admin')->get('can_remove_students')) }}@enderror</div>
                 </div>
                 <small class="form-text text-muted" id="can_remove_students-help">{{ __('admin.trainers.can_remove_students_help') }}</small>
             </div>
@@ -62,11 +62,11 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="img">{{ __('admin.trainers.image') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input type="file" name="img" id="img" class="form-control @error('img') is-invalid @enderror"
+                    <input type="file" name="img" id="img" class="form-control @error('img', 'admin') is-invalid @enderror"
                            accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-required="true" required
                            aria-describedby="img-help img-error" data-image-preview-input>
                     <small class="form-text text-muted" id="img-help">{{ __('admin.trainers.image_help') }}</small>
-                    <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
+                    <div class="invalid-feedback" id="img-error">@error('img', 'admin'){{ implode(' ', $errors->getBag('admin')->get('img')) }}@enderror</div>
                 </div>
             </div>
 

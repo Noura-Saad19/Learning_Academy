@@ -14,10 +14,10 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.cats.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.category_name') }}" class="form-control @error('name') is-invalid @enderror"
-                       value="{{old('name', $cat->name)}}" maxlength="20" aria-required="true" required
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.category_name') }}" class="form-control @error('name', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'name', $cat->name)}}" maxlength="20" aria-required="true" required
                        aria-describedby="name-error">
-                <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
+                <div class="invalid-feedback" id="name-error">@error('name', 'admin'){{ implode(' ', $errors->getBag('admin')->get('name')) }}@enderror</div>
             </div>
         </div>
 

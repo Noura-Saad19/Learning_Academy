@@ -56,7 +56,7 @@ class AdminAuth
             $request->session()->regenerateToken();
 
             return redirect(route('admin.login'))
-                ->withErrors(['email' => __('messages.profile.session_signed_out')]);
+                ->withErrors(['email' => __('messages.profile.session_signed_out')], 'admin');
         }
 
         // The gates and policies ask the request's user for their answer, and

@@ -102,7 +102,7 @@ class AdminProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.profile.edit'));
-        $response->assertSessionHas('profile_status');
+        $response->assertSessionHas('admin_profile_status');
 
         $fresh = $admin->fresh();
         $this->assertSame('Noura Saad', $fresh->username);
@@ -117,7 +117,7 @@ class AdminProfileTest extends TestCase
         $this->post(route('admin.profile.update'), [
             'username' => '',
             'email' => 'still@learningacademy.test',
-        ])->assertSessionHasErrors('username');
+        ])->assertSessionHasErrorsIn('admin', 'username');
 
         $this->assertSame($admin->username, $admin->fresh()->username);
     }
@@ -129,7 +129,7 @@ class AdminProfileTest extends TestCase
         $this->post(route('admin.profile.update'), [
             'username' => 'Admin',
             'email' => 'not-an-email',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('admin', 'email');
     }
 
     public function test_the_email_cannot_take_another_accounts_address(): void
@@ -142,7 +142,7 @@ class AdminProfileTest extends TestCase
         $this->post(route('admin.profile.update'), [
             'username' => 'Admin',
             'email' => 'taken@learningacademy.test',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('admin', 'email');
 
         $this->assertSame('mine@learningacademy.test', $admin->fresh()->email);
     }
@@ -170,7 +170,7 @@ class AdminProfileTest extends TestCase
             'email' => 'not-an-email',
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
 
         $this->get(route('admin.profile.edit'))
             ->assertSee('value="Typed Name"', false)
@@ -188,7 +188,7 @@ class AdminProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.profile.edit'));
-        $response->assertSessionHas('password_status');
+        $response->assertSessionHas('admin_password_status');
         $response->assertSessionHasNoErrors();
 
         $this->assertTrue(Hash::check('Str0ng!Pass1', $admin->fresh()->password));
@@ -204,7 +204,7 @@ class AdminProfileTest extends TestCase
             'password_confirmation' => 'Str0ng!Pass1',
         ]);
 
-        $response->assertSessionHasErrors('current_password');
+        $response->assertSessionHasErrorsIn('admin', 'current_password');
         $this->assertTrue(Hash::check('password', $admin->fresh()->password));
     }
 
@@ -216,7 +216,7 @@ class AdminProfileTest extends TestCase
             'current_password' => 'password',
             'password' => 'alllowercase',
             'password_confirmation' => 'alllowercase',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('admin', 'password');
 
         $this->assertTrue(Hash::check('password', $admin->fresh()->password));
     }
@@ -229,7 +229,7 @@ class AdminProfileTest extends TestCase
             'current_password' => 'password',
             'password' => 'Str0ng!Pass1',
             'password_confirmation' => 'Str0ng!Pass2',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('admin', 'password');
 
         $this->assertTrue(Hash::check('password', $admin->fresh()->password));
     }
@@ -242,7 +242,7 @@ class AdminProfileTest extends TestCase
             'current_password' => 'password',
             'password' => 'alllowercase',
             'password_confirmation' => 'alllowercase',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('admin', 'password');
 
         $this->get(route('admin.profile.edit'))
             ->assertDontSee('alllowercase');
@@ -265,7 +265,7 @@ class AdminProfileTest extends TestCase
         // the field shows every message it has, not only the first. Seeded
         // directly because the password rules bail on the first failure, so a
         // real submission only ever carries one message for this field.
-        $bag = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag([
+        $bag = (new \Illuminate\Support\ViewErrorBag)->put('admin', new \Illuminate\Support\MessageBag([
             'password' => ['First thing wrong with the password.', 'Second thing wrong with the password.'],
         ]));
 
@@ -284,7 +284,7 @@ class AdminProfileTest extends TestCase
         $this->withSession(['errors' => new \Illuminate\Support\ViewErrorBag])
             ->get(route('admin.profile.edit'))->assertOk();
 
-        $bag = (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['general' => ['Something went wrong.']]));
+        $bag = (new \Illuminate\Support\ViewErrorBag)->put('admin', new \Illuminate\Support\MessageBag(['general' => ['Something went wrong.']]));
         $this->withSession(['errors' => $bag])->get(route('admin.profile.edit'))
             ->assertSee('Something went wrong.');
     }

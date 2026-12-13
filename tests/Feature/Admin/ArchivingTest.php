@@ -146,7 +146,7 @@ class ArchivingTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors('enrollment');
+        $response->assertSessionHasErrorsIn('student', 'enrollment');
         $this->assertDatabaseCount('course_student', 0);
     }
 
@@ -164,7 +164,7 @@ class ArchivingTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors('enrollment');
+        $response->assertSessionHasErrorsIn('student', 'enrollment');
         $this->assertDatabaseCount('course_student', 0);
         $this->assertDatabaseCount('students', 1);
     }
@@ -180,7 +180,7 @@ class ArchivingTest extends TestCase
         $response = $this->from(route('admin.students.showCourses', $student->id))
             ->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id]);
 
-        $response->assertSessionHasErrors('course_id');
+        $response->assertSessionHasErrorsIn('admin', 'course_id');
         $this->assertDatabaseCount('course_student', 0);
 
         // and the form does not offer it in the first place

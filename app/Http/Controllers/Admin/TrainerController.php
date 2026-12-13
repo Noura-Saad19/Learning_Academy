@@ -79,7 +79,7 @@ class TrainerController extends Controller
             throw $exception;
         }
 
-        return redirect(route('admin.trainers.index'))->with('status', __('admin.flash.trainers.created'));
+        return redirect(route('admin.trainers.index'))->with('admin_status', __('admin.flash.trainers.created'));
     }
 
     public function edit($id)
@@ -129,7 +129,7 @@ class TrainerController extends Controller
             PhotoUpload::delete($oldPhoto, 'trainers');
         }
 
-        return redirect(route('admin.trainers.index'))->with('status', __('admin.flash.trainers.updated'));
+        return redirect(route('admin.trainers.index'))->with('admin_status', __('admin.flash.trainers.updated'));
     }
 
     public function delete($id)
@@ -142,7 +142,7 @@ class TrainerController extends Controller
         $courses = $record->courses()->count();
 
         if ($courses > 0) {
-            return back()->with('error', trans_choice('admin.flash.trainers.delete_blocked', $courses, [
+            return back()->with('admin_error', trans_choice('admin.flash.trainers.delete_blocked', $courses, [
                 'name' => $record->name,
                 'count' => $courses,
             ]));
@@ -151,7 +151,7 @@ class TrainerController extends Controller
         $record->delete();
         PhotoUpload::delete($record->img, 'trainers');
 
-        return back()->with('status', __('admin.flash.trainers.deleted'));
+        return back()->with('admin_status', __('admin.flash.trainers.deleted'));
     }
 
     /**
