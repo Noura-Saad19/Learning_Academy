@@ -388,6 +388,7 @@ echo 'Demo trainer '.$trainer->email.': '
 | Rejection reason settings | `/dashboard/settings/rejection-reasons` | Manage and order reasons in English and Arabic. |
 | Paying for a place | `/pay/{payment}` (signed link, sent by email) | See the fee, apply a coupon, pay it through Paymob, and read what happened to it. See [Payments](#payments). |
 | Revenue and coupons | `/dashboard/revenue`, `/dashboard/coupons` | Read what the academy earned over a period, per course and per trainer, what is still owed and what ran out; write the codes that take something off a fee. See [Payments](#payments). |
+| Activity log | `/dashboard/activity` | Read the record of what admins have done: who, what kind of change, when, and what moved field by field. Narrow it by who did it, by kind of action, by period, or to one record. Entries are append-only: nothing in the dashboard can edit or delete one. |
 | Notifications | the bell in every signed-in header, `/student/notifications`, `/dashboard/notifications`, `/trainer/notifications` | Read what the academy has told you, newest first. The bell counts what you have not opened yet. See [Notifications](#notifications). |
 
 The Arabic/English switch changes the interface and layout direction. A course's **teaching language** is separate metadata: choosing Arabic on a course does not translate its title or description. Catalogue text is stored as entered. Blade renders the pages; form and list scripts add in-place updates where implemented. Admin, trainer and student access use separate session guards. The four admin management lists and both admin queues show 15 rows per page. The public category list is not paginated.
@@ -399,6 +400,12 @@ The Arabic/English switch changes the interface and layout direction. A course's
 - An approved student can rate a course 1 to 5 and write a review. A new or edited review is pending; only published reviews appear on the public site and count toward ratings. Homepage testimonials are separate seed content.
 - Archiving a course removes it from the public catalogue and stops new enrolments without deleting its history. Archiving a student keeps their existing requests and blocks new public enrolment from that record. Admins can unarchive either. A student can withdraw their own pending request; an admin can remove an enrolment and leave a history entry with the previous state and who removed it.
 - Hard deletes have dependency checks: a category or trainer with courses, or a course or student with enrolment rows, cannot be deleted through the admin UI. A successful hard delete of a course or student also removes its reviews. Removal logs preserve snapshots even after a related record is deleted.
+
+### The record of what was done
+
+Every change the dashboard makes is written to `audit_entries` as it happens: the admin who made it, what kind of change it was, the record it was made to, and the fields that moved with their value before and after. The page at `/dashboard/activity` reads that record, and its filters are the four questions somebody asks of a log: who did it, what kind of change, over what period, and what does this one record's history say.
+
+Nothing in the dashboard can change the record. There is no route on the page but the read, the model refuses an update or a delete, and no setting turns the record off. A password change is recorded as a change and never as the two values, and a replaced photo is recorded as "changed" rather than as the generated file name. A student's own pages and the trainer's workspace are not in this log: it is the dashboard's record. [The activity log](docs/flows/activity-log.md) has the details, including how a new admin screen is covered without anybody remembering to call anything.
 
 ### Activate a regular trainer
 

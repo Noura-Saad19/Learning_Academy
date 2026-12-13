@@ -104,7 +104,7 @@ class DecideEnrollment
                 'updated_at' => now(),
             ]);
 
-            return [$student, $course, $reason];
+            return [$student, $course, $reason, $enrollment->status];
         }, 3);
 
         if ($details === self::FULL || $details === self::NO_REASON) {
@@ -115,7 +115,23 @@ class DecideEnrollment
             return self::UNCHANGED;
         }
 
-        [$student, $course, $reason] = $details;
+        [$student, $course, $reason, $previous] = $details;
+
+        // The decision moves the enrolment row, which is a pivot row rather
+        // than a model, so no observer sees it: the line is written here, where
+        // the decision is made. It is written for the admin who made it and for
+        // nobody else, so a request that came from the student's own page is
+        // not in the dashboard's log.
+        app(AuditLog::class)->record(
+            $status === 'approve' ? 'enrollment_approved' : 'enrollment_rejected',
+            'student',
+            $student->getKey(),
+            $student->name,
+            [
+                'course' => ['old' => null, 'new' => $course->name],
+                'status' => ['old' => $previous, 'new' => $status],
+            ]
+        );
 
         // What the student reads: the snapshot taken when the decision was made,
         // in the reader's language, never a live lookup of a reason that may
@@ -165,6 +181,22 @@ class DecideEnrollment
                 'created_at' => now(),
                 'updated_at' => now(),
             ]);
+
+            // Written in the same transaction as the row it describes: an
+            // enrolment that was never committed must not leave a line saying
+            // it was.
+            $student = Student::find($studentId);
+
+            app(AuditLog::class)->record(
+                'enrollment_assigned',
+                'student',
+                $studentId,
+                $student === null ? null : $student->name,
+                [
+                    'course' => ['old' => null, 'new' => $course->name],
+                    'status' => ['old' => null, 'new' => 'approve'],
+                ]
+            );
 
             return true;
         }, 3);
