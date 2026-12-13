@@ -22,7 +22,7 @@
         'crumbs' => [
             ['label' => __('front.course.crumb_home'), 'url' => route('front.homepage')],
             ['label' => __('front.course.crumb_courses'), 'url' => route('front.homepage').'#courses'],
-            ['label' => $course->Category->name, 'url' => route('front.category', $course->Category->id)],
+            ['label' => $course->Category->name, 'url' => route('front.courses.category', $course->Category->id)],
             ['label' => $course->name],
         ],
     ])

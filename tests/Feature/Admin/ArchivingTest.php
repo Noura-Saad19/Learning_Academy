@@ -38,7 +38,7 @@ class ArchivingTest extends TestCase
         // while it is live the public site offers it, so the checks below are
         // about the archiving and not about a page that never showed it
         $this->get(route('front.homepage'))->assertSee('Laravel From Scratch');
-        $this->get(route('front.category', $course->category_id))->assertSee('Laravel From Scratch');
+        $this->get(route('front.courses.category', $course->category_id))->assertSee('Laravel From Scratch');
 
         $this->from(route('admin.courses.index'))
             ->post(route('admin.courses.archive', $course->id))
@@ -53,7 +53,7 @@ class ArchivingTest extends TestCase
         $home->assertViewHas('courses_count', 0);
 
         // nor does its category page
-        $this->get(route('front.category', $course->category_id))
+        $this->get(route('front.courses.category', $course->category_id))
             ->assertOk()
             ->assertDontSee('Laravel From Scratch');
 
@@ -87,7 +87,7 @@ class ArchivingTest extends TestCase
         $this->get(route('front.show', [$course->category_id, $course->id]))
             ->assertOk()
             ->assertSee('Laravel From Scratch');
-        $this->get(route('front.category', $course->category_id))
+        $this->get(route('front.courses.category', $course->category_id))
             ->assertOk()
             ->assertSee('Laravel From Scratch');
     }

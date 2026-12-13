@@ -44,7 +44,7 @@ class FrontPagesTest extends TestCase
 
     public function test_a_category_page_that_does_not_exist_is_not_found(): void
     {
-        $this->get(route('front.category', 999))->assertNotFound();
+        $this->get(route('front.courses.category', 999))->assertNotFound();
     }
 
     public function test_a_course_page_shows_the_course(): void

@@ -20,7 +20,7 @@ class CoursesController extends Controller
         // Picking another category in the filter is the same listing under a
         // different URL, so send the browser there and keep the other filters.
         if (isset($filters['category_id']) && (int) $filters['category_id'] !== (int) $id) {
-            return redirect()->route('front.category', array_filter([
+            return redirect()->route('front.courses.category', array_filter([
                 'id' => (int) $filters['category_id'],
                 'q' => $filters['q'] ?? null,
                 'trainer_id' => $filters['trainer_id'] ?? null,

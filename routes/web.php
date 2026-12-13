@@ -38,7 +38,7 @@ Route::get('/', [HomepageController::class, 'index'])->name('front.homepage');
 // The language switcher. One address for the whole site, so the public pages,
 // the student area and the dashboard all change language the same way.
 Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
-Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.category');
+Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.courses.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');
 // Anyone can post to these two, so each is counted per connection; the

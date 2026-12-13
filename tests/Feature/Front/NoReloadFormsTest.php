@@ -33,7 +33,7 @@ class NoReloadFormsTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('js/list-search.js', false);
@@ -50,7 +50,7 @@ class NoReloadFormsTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertSee('id="course-search-notice"', false);
         $response->assertSee('role="status"', false);
@@ -64,7 +64,7 @@ class NoReloadFormsTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch');
         $this->courseIn($category, 'Advanced PHP');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => 'laravel']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => 'laravel']));
 
         $response->assertOk();
 
@@ -82,10 +82,10 @@ class NoReloadFormsTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $plain = $this->get(route('front.category', $category->id))->assertOk();
+        $plain = $this->get(route('front.courses.category', $category->id))->assertOk();
         $this->assertMatchesRegularExpression('/data-list-clear data-list-link\s+hidden/', $plain->getContent());
 
-        $filtered = $this->get(route('front.category', ['id' => $category->id, 'q' => 'laravel']))->assertOk();
+        $filtered = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => 'laravel']))->assertOk();
         $this->assertDoesNotMatchRegularExpression('/data-list-clear data-list-link\s+hidden/', $filtered->getContent());
     }
 
