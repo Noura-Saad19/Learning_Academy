@@ -29,7 +29,7 @@ return [
         'review_published' => 'Your review of :course is published',
         'review_rejected' => 'Your review of :course was not published',
         'reset_password' => 'Set a new password',
-        'trainer_reset' => 'Set your Learning Academy trainer password',
+        'trainer_reset' => 'Set your :academy trainer password',
     ],
 
     'greeting' => 'Hello :name,',

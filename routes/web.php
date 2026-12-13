@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AcademySettingsController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ProfileController;
@@ -197,6 +198,13 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+        // The academy's own details, and the payment rules it used to keep in a
+        // configuration file. One row, edited here, read by the whole site.
+        Route::prefix('settings/academy')->name('settings.academy.')->group(function () {
+            Route::get('/', [AcademySettingsController::class, 'edit'])->name('edit');
+            Route::post('/', [AcademySettingsController::class, 'update'])->name('update');
+        });
+
         Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
             Route::get('/', [ReasonController::class, 'index'])->name('index');
             Route::post('/', [ReasonController::class, 'store'])->name('store');

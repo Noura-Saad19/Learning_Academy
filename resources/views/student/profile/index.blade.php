@@ -2,7 +2,7 @@
 
 @section('title', __('student.profile.heading'))
 
-@section('meta_description', __('student.profile.meta_description'))
+@section('meta_description', __('student.profile.meta_description', ['academy' => \App\Support\Academy::name()]))
 
 @section('styles')
     <link href="{{ asset('front/css/profile.css') }}" rel="stylesheet">

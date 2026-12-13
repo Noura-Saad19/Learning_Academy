@@ -7,7 +7,9 @@
 
 return [
 
-    'title' => 'Learning Academy Admin',
+    'title' => ':academy Admin',
+
+    'meta_description' => ':academy admin console, :page: manage categories, trainers and courses, and answer enrolment requests.',
 
     'nav' => [
         'manage' => 'Manage',
@@ -43,7 +45,7 @@ return [
         'email' => 'Email address',
         'password' => 'Password',
         'submit' => 'Sign in',
-        'meta_description' => 'Sign in to the Learning Academy admin console to keep the catalogue current and answer enrolment requests.',
+        'meta_description' => 'Sign in to the :academy admin console to keep the catalogue current and answer enrolment requests.',
         'student_area' => 'Looking for the student area?',
         'student_login' => 'Student login',
     ],
@@ -104,6 +106,56 @@ return [
         'created' => 'Reason added.',
         'updated' => 'Reason updated.',
         'deleted' => 'Reason removed from the list.',
+    ],
+
+    /*
+     * The academy's own details, its marks, and the rules its payments follow.
+     * They are one settings row, and the whole site reads it: the name in every
+     * title and message, the marks, the contact details and the payment windows.
+     */
+    'academy' => [
+        'title' => 'Academy settings',
+        'subtitle' => "The academy's own details, its marks, and the rules its payments follow. They are used across the site, in this dashboard and in every message it sends.",
+        'back' => 'Back to the dashboard',
+        'identity' => 'The academy',
+        'name' => 'Academy name',
+        'name_hint' => 'The one name the whole site uses: page titles, the header, this dashboard and the messages it sends.',
+        'email' => 'Email address',
+        'email_hint' => 'Where a message sent from the contact form arrives.',
+        'phone' => 'Phone number',
+        'phone_hint' => 'Also the number the payment gateway is given when a student has none.',
+        'work_hours' => 'Working hours',
+        'city' => 'City',
+        'address' => 'Address',
+        'map' => 'Map embed',
+        'map_hint' => 'The embed code from Google Maps. Left empty, the contact page shows no map.',
+        'marks' => 'Logo and favicon',
+        'logo' => 'Logo',
+        'logo_hint' => 'A PNG or JPEG image up to 2 MB. Uploading a new one replaces the current file.',
+        'favicon' => 'Favicon',
+        'favicon_hint' => 'A PNG, JPEG or ICO image up to 512 KB. Uploading a new one replaces the current file.',
+        'current_file' => 'Current file: :file.',
+        'no_file' => 'No file uploaded yet.',
+        'social' => 'Social links',
+        'social_hint' => 'A link left empty is not shown in the footer.',
+        'fb' => 'Facebook',
+        'twitter' => 'Twitter / X',
+        'insta' => 'Instagram',
+        'payments' => 'Payment rules',
+        'payments_hint' => 'They apply to requests made from now on. A payment already created keeps the window it was given.',
+        'currency' => 'Currency',
+        'currency_hint' => 'The three-letter code the academy charges in, for example EGP.',
+        'currency_invalid' => 'The currency is a three-letter code, for example EGP.',
+        'seat_hold_hours' => 'Seat hold (hours)',
+        'seat_hold_hours_hint' => 'How long an unpaid request keeps its place. 0 keeps no place at all.',
+        'seat_hold_invalid' => 'The seat hold is a whole number of hours, 0 or more.',
+        'link_hours' => 'Payment link (hours)',
+        'link_hours_hint' => 'How long the payment link in the email keeps working.',
+        'link_hours_invalid' => 'The payment link lasts at least one hour.',
+        'logo_invalid' => 'The logo must be a PNG or JPEG image.',
+        'favicon_invalid' => 'The favicon must be a PNG, JPEG or ICO image.',
+        'save' => 'Save settings',
+        'saved' => 'Settings saved.',
     ],
 
     'requests' => [

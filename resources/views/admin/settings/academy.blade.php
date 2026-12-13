@@ -1,0 +1,201 @@
+@extends('admin.layout')
+
+@php
+    view()->share('inlineErrors', [
+        'name', 'city', 'address', 'phone', 'work_hours', 'email', 'map',
+        'fb', 'twitter', 'insta', 'logo', 'favicon',
+        'currency', 'seat_hold_hours', 'link_hours',
+    ]);
+
+    // The logo and the favicon are stored as a file name under public/uploads/settings.
+    $logoUrl = $settings->logo ? asset('/uploads/settings/'.$settings->logo) : null;
+    $faviconUrl = $settings->favicon ? asset('/uploads/settings/'.$settings->favicon) : null;
+@endphp
+
+@section('content')
+    <div class="page-head">
+        <div>
+            <h1>{{ __('admin.academy.title') }}</h1>
+            <p class="page-sub">{{ __('admin.academy.subtitle') }}</p>
+        </div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.home') }}">{{ __('admin.academy.back') }}</a>
+    </div>
+
+    <form class="form-split" method="POST" action="{{ route('admin.settings.academy.update') }}" enctype="multipart/form-data">
+        @csrf
+
+        <div class="form-main">
+            <p class="form-note">{!! __('common.required_note', ['mark' => '<span class="text-danger" aria-hidden="true">*</span>']) !!}</p>
+
+            <h2 class="form-block-title">{{ __('admin.academy.identity') }}</h2>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label class="form-label" for="name">{{ __('admin.academy.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('name') is-invalid @enderror" id="name" name="name" type="text"
+                           value="{{ old('name', $settings->name) }}" maxlength="100" aria-required="true"
+                           aria-describedby="name-hint name-error" required>
+                    <p class="form-hint" id="name-hint">{{ __('admin.academy.name_hint') }}</p>
+                    <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="email">{{ __('admin.academy.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('email') is-invalid @enderror" id="email" name="email" type="email"
+                           value="{{ old('email', $settings->email) }}" maxlength="191" aria-required="true"
+                           aria-describedby="email-hint email-error" required>
+                    <p class="form-hint" id="email-hint">{{ __('admin.academy.email_hint') }}</p>
+                    <div class="invalid-feedback" id="email-error">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="phone">{{ __('admin.academy.phone') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" type="tel"
+                           inputmode="tel" value="{{ old('phone', $settings->phone) }}" maxlength="30" aria-required="true"
+                           aria-describedby="phone-hint phone-error" required>
+                    <p class="form-hint" id="phone-hint">{{ __('admin.academy.phone_hint') }}</p>
+                    <div class="invalid-feedback" id="phone-error">@error('phone'){{ implode(' ', $errors->get('phone')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="work_hours">{{ __('admin.academy.work_hours') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('work_hours') is-invalid @enderror" id="work_hours" name="work_hours" type="text"
+                           value="{{ old('work_hours', $settings->work_hours) }}" maxlength="100" aria-required="true"
+                           aria-describedby="work_hours-error" required>
+                    <div class="invalid-feedback" id="work_hours-error">@error('work_hours'){{ implode(' ', $errors->get('work_hours')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="city">{{ __('admin.academy.city') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('city') is-invalid @enderror" id="city" name="city" type="text"
+                           value="{{ old('city', $settings->city) }}" maxlength="100" aria-required="true"
+                           aria-describedby="city-error" required>
+                    <div class="invalid-feedback" id="city-error">@error('city'){{ implode(' ', $errors->get('city')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="address">{{ __('admin.academy.address') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('address') is-invalid @enderror" id="address" name="address" type="text"
+                           value="{{ old('address', $settings->address) }}" maxlength="255" aria-required="true"
+                           aria-describedby="address-error" required>
+                    <div class="invalid-feedback" id="address-error">@error('address'){{ implode(' ', $errors->get('address')) }}@enderror</div>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="map">{{ __('admin.academy.map') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <textarea class="form-control @error('map') is-invalid @enderror" id="map" name="map" rows="3"
+                              maxlength="2000" dir="ltr" aria-describedby="map-hint map-error">{{ old('map', $settings->map) }}</textarea>
+                    <p class="form-hint" id="map-hint">{{ __('admin.academy.map_hint') }}</p>
+                    <div class="invalid-feedback" id="map-error">@error('map'){{ implode(' ', $errors->get('map')) }}@enderror</div>
+                </div>
+            </div>
+
+            <h2 class="form-block-title">{{ __('admin.academy.social') }}</h2>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label class="form-label" for="fb">{{ __('admin.academy.fb') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('fb') is-invalid @enderror" id="fb" name="fb" type="url"
+                           value="{{ old('fb', $settings->fb) }}" maxlength="255" dir="ltr" aria-describedby="fb-hint fb-error">
+                    <p class="form-hint" id="fb-hint">{{ __('admin.academy.social_hint') }}</p>
+                    <div class="invalid-feedback" id="fb-error">@error('fb'){{ implode(' ', $errors->get('fb')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="twitter">{{ __('admin.academy.twitter') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('twitter') is-invalid @enderror" id="twitter" name="twitter" type="url"
+                           value="{{ old('twitter', $settings->twitter) }}" maxlength="255" dir="ltr" aria-describedby="twitter-error">
+                    <div class="invalid-feedback" id="twitter-error">@error('twitter'){{ implode(' ', $errors->get('twitter')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="insta">{{ __('admin.academy.insta') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('insta') is-invalid @enderror" id="insta" name="insta" type="url"
+                           value="{{ old('insta', $settings->insta) }}" maxlength="255" dir="ltr" aria-describedby="insta-error">
+                    <div class="invalid-feedback" id="insta-error">@error('insta'){{ implode(' ', $errors->get('insta')) }}@enderror</div>
+                </div>
+            </div>
+
+            <h2 class="form-block-title">{{ __('admin.academy.payments') }}</h2>
+            <p class="form-hint mb-3">{{ __('admin.academy.payments_hint') }}</p>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="currency">{{ __('admin.academy.currency') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('currency') is-invalid @enderror" id="currency" name="currency" type="text"
+                           value="{{ old('currency', $paymentRules['currency']) }}" maxlength="3" minlength="3" dir="ltr"
+                           aria-required="true" aria-describedby="currency-hint currency-error" required>
+                    <p class="form-hint" id="currency-hint">{{ __('admin.academy.currency_hint') }}</p>
+                    <div class="invalid-feedback" id="currency-error">@error('currency'){{ implode(' ', $errors->get('currency')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="seat_hold_hours">{{ __('admin.academy.seat_hold_hours') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('seat_hold_hours') is-invalid @enderror" id="seat_hold_hours" name="seat_hold_hours" type="number"
+                           value="{{ old('seat_hold_hours', $paymentRules['seat_hold_hours']) }}" min="0" max="8760" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="seat_hold_hours-hint seat_hold_hours-error" required>
+                    <p class="form-hint" id="seat_hold_hours-hint">{{ __('admin.academy.seat_hold_hours_hint') }}</p>
+                    <div class="invalid-feedback" id="seat_hold_hours-error">@error('seat_hold_hours'){{ implode(' ', $errors->get('seat_hold_hours')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="link_hours">{{ __('admin.academy.link_hours') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('link_hours') is-invalid @enderror" id="link_hours" name="link_hours" type="number"
+                           value="{{ old('link_hours', $paymentRules['link_hours']) }}" min="1" max="8760" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="link_hours-hint link_hours-error" required>
+                    <p class="form-hint" id="link_hours-hint">{{ __('admin.academy.link_hours_hint') }}</p>
+                    <div class="invalid-feedback" id="link_hours-error">@error('link_hours'){{ implode(' ', $errors->get('link_hours')) }}@enderror</div>
+                </div>
+            </div>
+        </div>
+
+        <aside class="form-side">
+            <div class="form-block">
+                <h2 class="form-block-title">{{ __('admin.academy.marks') }}</h2>
+
+                <div class="mb-3">
+                    <label class="form-label" for="logo">{{ __('admin.academy.logo') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('logo') is-invalid @enderror" id="logo" name="logo" type="file"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="logo-hint logo-error">
+                    <p class="form-text" id="logo-hint">
+                        @if ($logoUrl)
+                            {{ __('admin.academy.current_file', ['file' => $settings->logo]) }}
+                        @else
+                            {{ __('admin.academy.no_file') }}
+                        @endif
+                        {{ __('admin.academy.logo_hint') }}
+                    </p>
+                    <div class="invalid-feedback" id="logo-error">@error('logo'){{ implode(' ', $errors->get('logo')) }}@enderror</div>
+
+                    @if ($logoUrl)
+                        <img src="{{ $logoUrl }}" alt="{{ $settings->name }}" style="display: block; max-width: 100%; max-height: 74px; margin-top: 10px;">
+                    @endif
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="favicon">{{ __('admin.academy.favicon') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('favicon') is-invalid @enderror" id="favicon" name="favicon" type="file"
+                           accept=".png,.jpg,.jpeg,.ico,image/png,image/jpeg,image/vnd.microsoft.icon" aria-describedby="favicon-hint favicon-error">
+                    <p class="form-text" id="favicon-hint">
+                        @if ($faviconUrl)
+                            {{ __('admin.academy.current_file', ['file' => $settings->favicon]) }}
+                        @else
+                            {{ __('admin.academy.no_file') }}
+                        @endif
+                        {{ __('admin.academy.favicon_hint') }}
+                    </p>
+                    <div class="invalid-feedback" id="favicon-error">@error('favicon'){{ implode(' ', $errors->get('favicon')) }}@enderror</div>
+
+                    @if ($faviconUrl)
+                        <img src="{{ $faviconUrl }}" alt="{{ __('admin.academy.favicon') }}" style="display: block; max-width: 40px; max-height: 40px; margin-top: 10px;">
+                    @endif
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">{{ __('admin.academy.save') }}</button>
+                <a class="btn btn-outline-primary" href="{{ route('admin.home') }}">{{ __('common.cancel') }}</a>
+            </div>
+        </aside>
+    </form>
+@endsection

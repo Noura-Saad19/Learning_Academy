@@ -12,5 +12,5 @@
 
     <p style="margin: 0 0 16px;">{{ __('emails.course_message.course', ['course' => $course->name]) }}</p>
 
-    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ config('mail.from.name') }}</p>
+    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ \App\Support\Academy::mailFromName() }}</p>
 @endsection

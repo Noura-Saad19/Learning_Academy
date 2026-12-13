@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Support\Academy;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -29,7 +30,7 @@ class TrainerResetPasswordLink extends Mailable
 
     public function build()
     {
-        return $this->subject(__('emails.subjects.trainer_reset'))
+        return $this->subject(__('emails.subjects.trainer_reset', ['academy' => Academy::mailFromName()]))
             ->view('emails.trainer-reset-password');
     }
 }
