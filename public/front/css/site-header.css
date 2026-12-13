@@ -107,15 +107,34 @@
 
 /* Brand
  *
- * The uploaded logo carries Etrain's mark. The academy's name sits beside it,
- * in the header's own label colours, so the two read as one brand instead of
- * the mark standing alone. On a phone the mark is scaled down to leave room for
- * the name next to the menu button.
+ * The academy's uploaded logo sits beside its name, in the header's own label
+ * colours, so the two read as one brand. Until a logo is uploaded the name is
+ * the mark: a monogram in the same orange as the dashboard's, so a site that
+ * has not chosen a logo never shows the theme's wordmark as its own. On a phone
+ * the mark is scaled down to leave room for the name next to the menu button.
  */
 .main_menu .navbar-brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+}
+
+.main_menu .navbar-brand .brand-monogram,
+.footer-area .brand-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #ff8a3d 0%, #f4610f 100%);
+  color: #fff;
+  font-family: "Poppins", sans-serif;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
 .main_menu .navbar-brand .brand-academy {
@@ -137,6 +156,22 @@
 
 .main_menu.menu_fixed .navbar-brand .brand-academy {
   color: #000;
+}
+
+.footer-area .footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+  text-decoration: none;
+}
+
+.footer-area .footer-brand-name {
+  font-family: "Poppins", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.15;
+  color: #0c2e60;
 }
 
 @media only screen and (max-width: 991px) {

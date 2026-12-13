@@ -2,7 +2,7 @@
 
 @section('title', 'My enrollments')
 
-@section('meta_description', 'The courses you have asked Learning Academy for, with the status of each request.')
+@section('meta_description', __('student.meta.enrollments', ['academy' => \App\Support\Academy::name()]))
 
 @section('content')
 

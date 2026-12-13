@@ -125,7 +125,8 @@ class AcademySettingsTest extends TestCase
         $this->assertStringContainsString('<title>Courses and trainers · Nile Academy</title>', $home);
         $this->assertStringContainsString('brand-academy">Nile Academy<', $home);
         $this->assertStringContainsString('content="Nile Academy in Giza, Egypt', $home);
-        $this->assertStringContainsString('alt="Nile Academy"', $home);
+        // the mark stands as the name's first letter until a logo is uploaded
+        $this->assertStringContainsString('<span class="brand-monogram" aria-hidden="true">N</span>', $home);
         $this->assertStringNotContainsString('Etrain', $home);
 
         // the dashboard, signed in

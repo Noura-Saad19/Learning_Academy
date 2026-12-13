@@ -35,8 +35,9 @@ class FrontPageFixesTest extends TestCase
         $response->assertSee('We could not find that page');
         $response->assertSee('Back to the homepage');
 
-        // the site chrome: the logo in the header, and the menu
-        $response->assertSee('/uploads/settings/logo.png', false);
+        // the site chrome: the academy's name as its mark, and the menu
+        $response->assertSee('brand-monogram', false);
+        $response->assertSee('Learning Academy');
         $response->assertSee('Homepage');
     }
 

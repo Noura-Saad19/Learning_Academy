@@ -74,11 +74,14 @@
         <div class="row align-items-center">
             <div class="col-lg-12">
                 <nav class="navbar navbar-expand-lg navbar-light" aria-label="{{ __('front.nav.main') }}">
-                    {{-- the uploaded mark, with the academy's name beside it, so
-                         the two read as one brand --}}
+                    {{-- The academy's own mark once one has been uploaded, and
+                         until then the name itself stands as the mark: the
+                         theme's wordmark is never shown as the academy's. --}}
                     <a class="navbar-brand" href="{{route('front.homepage')}}">
-                        @if ($set->logo)
+                        @if ($set->hasOwnLogo())
                             <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ $academyName }}">
+                        @else
+                            <span class="brand-monogram" aria-hidden="true">{{ \App\Support\Academy::initials(1) }}</span>
                         @endif
                         <span class="brand-academy">{{ $academyName }}</span>
                     </a>

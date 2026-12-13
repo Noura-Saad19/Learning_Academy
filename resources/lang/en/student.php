@@ -7,6 +7,17 @@
 
 return [
 
+    /*
+     * The words a search result shows for the student area. :academy is the
+     * academy's own name, from the settings the dashboard edits.
+     */
+    'meta' => [
+        'login' => 'Log in to your :academy student account to see the courses you have asked for and the status of each request.',
+        'register' => 'Create your :academy student account with the email you enrolled with, then track your course requests.',
+        'verify' => 'Confirm the email address on your :academy student account so you can log in and track your course requests.',
+        'enrollments' => 'The courses you have asked :academy for, with the status of each request.',
+    ],
+
     'crumb_student' => 'Student',
     'crumb_login' => 'Login',
     'crumb_register' => 'Register',
