@@ -74,7 +74,7 @@
                                 <div class="payment-result payment-result--warn">
                                     <h4>{{ __('payments.show.expired_title') }}</h4>
                                     <p class="mb-0">{{ __('payments.show.expired_body', [
-                                        'hours' => (int) config('services.payments.seat_hold_hours'),
+                                        'hours' => \App\Support\PaymentRules::seatHoldHours(),
                                     ]) }}</p>
                                 </div>
                             @endif

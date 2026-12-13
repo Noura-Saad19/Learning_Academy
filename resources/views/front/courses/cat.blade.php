@@ -3,7 +3,7 @@
 
 @section('title', $Categories->name.' courses')
 
-@section('meta_description', 'Courses in '.$Categories->name.' at Learning Academy: what each one covers, who teaches it and its fee, with a form to request a place.')
+@section('meta_description', __('front.meta.category', ['category' => $Categories->name, 'academy' => \App\Support\Academy::name()]))
 
 @section('styles')
     {{-- custom.js turns every select into a nice-select box, and this is the

@@ -33,6 +33,8 @@ class AdminRouteProtectionTest extends TestCase
             'student edit form' => ['/dashboard/students/edit/1'],
             'student courses' => ['/dashboard/students/showCourses/1'],
             'add course form' => ['/dashboard/students/1/addCourse'],
+            'academy settings' => ['/dashboard/settings/academy'],
+            'rejection reasons' => ['/dashboard/settings/rejection-reasons'],
         ];
     }
 
@@ -57,6 +59,7 @@ class AdminRouteProtectionTest extends TestCase
             'approve enrollment' => ['/dashboard/students/1/courses/1/approve'],
             'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
             'remove student from course' => ['/dashboard/students/1/courses/1/remove'],
+            'save academy settings' => ['/dashboard/settings/academy'],
         ];
     }
 

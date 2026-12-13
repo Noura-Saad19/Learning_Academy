@@ -8,6 +8,7 @@
         'admin.courses' => __('admin.nav.courses'),
         'admin.students' => __('admin.nav.students'),
         'admin.reasons' => __('admin.reasons.title'),
+        'admin.settings' => __('admin.academy.title'),
         'admin.requests' => __('admin.nav.requests'),
         'admin.reviews' => __('admin.nav.reviews'),
         'admin.notifications' => __('admin.nav.notifications'),
@@ -21,6 +22,12 @@
             $pageTitle = $label;
         }
     }
+
+    // The academy's name and the letter that stands for it come from the
+    // settings the dashboard edits, so renaming the academy renames the
+    // console too.
+    $academyName = \App\Support\Academy::name();
+    $brandMark = \App\Support\Academy::initials(1);
 
     $adminName = auth('admin')->user()->username ?? __('admin.profile.administrator');
     $adminInitials = \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($adminName, 0, 1));
@@ -40,8 +47,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $pageTitle }} · {{ __('admin.title') }}</title>
-    <meta name="description" content="Learning Academy admin console, {{ $pageTitle }}: manage categories, trainers and courses, and answer enrolment requests.">
+    <title>{{ $pageTitle }} · {{ __('admin.title', ['academy' => $academyName]) }}</title>
+    <meta name="description" content="{{ __('admin.meta_description', ['academy' => $academyName, 'page' => $pageTitle]) }}">
     {{-- Arabic loads Bootstrap's own right-to-left build, so the grid, the
          utilities and every component mirror together. --}}
     @if(app()->getLocale() === 'ar')
@@ -81,9 +88,9 @@
 <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="{{ route('admin.home') }}">
-            <span class="brand-mark">E</span>
+            <span class="brand-mark">{{ $brandMark }}</span>
             <span class="brand-text">
-                <strong>{{ __('common.brand') }}</strong>
+                <strong>{{ $academyName }}</strong>
                 <span>{{ __('common.brand_tagline') }}</span>
             </span>
         </a>
@@ -133,6 +140,11 @@
             </a>
 
             <span class="admin-nav-label">{{ __('admin.reasons.settings') }}</span>
+            <a class="{{ request()->routeIs('admin.settings.*') ? 'active' : '' }}" href="{{ route('admin.settings.academy.edit') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                {{ __('admin.academy.title') }}
+            </a>
+
             <a class="{{ request()->routeIs('admin.reasons.*') ? 'active' : '' }}" href="{{ route('admin.reasons.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
                 {{ __('admin.reasons.title') }}

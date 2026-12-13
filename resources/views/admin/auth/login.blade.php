@@ -1,11 +1,17 @@
+@php
+    // The academy's name and the letter that stands for it, from the settings
+    // the dashboard edits, so this page carries the same identity as the rest.
+    $academyName = \App\Support\Academy::name();
+    $brandMark = \App\Support\Academy::initials(1);
+@endphp
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ __('admin.login.title') }} · {{ __('admin.title') }}</title>
-    <meta name="description" content="{{ __('admin.login.meta_description') }}">
+    <title>{{ __('admin.login.title') }} · {{ __('admin.title', ['academy' => $academyName]) }}</title>
+    <meta name="description" content="{{ __('admin.login.meta_description', ['academy' => $academyName]) }}">
     {{-- Arabic loads Bootstrap's own right-to-left build, so the grid, the
          utilities and every component mirror together. --}}
     @if(app()->getLocale() === 'ar')
@@ -33,9 +39,9 @@
 <main class="login-shell">
     <section class="login-brand-panel">
         <a class="admin-brand login-brand" href="{{ route('front.homepage') }}">
-            <span class="brand-mark">E</span>
+            <span class="brand-mark">{{ $brandMark }}</span>
             <span class="brand-text">
-                <strong>{{ __('common.brand') }}</strong>
+                <strong>{{ $academyName }}</strong>
                 <span>{{ __('common.brand_tagline') }}</span>
             </span>
         </a>

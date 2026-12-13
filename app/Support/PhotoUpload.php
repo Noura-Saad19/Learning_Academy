@@ -8,7 +8,8 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Course and trainer photos, stored under public/uploads.
+ * The images the dashboard uploads: course and trainer photos, and the
+ * academy's logo and favicon, stored under public/uploads.
  *
  * The name used to be time().ext, so two photos uploaded in the same second
  * were written to the same file: the second one replaced the first and the
@@ -33,6 +34,9 @@ class PhotoUpload
         'jpg' => 'jpg',
         'jpeg' => 'jpg',
         'png' => 'png',
+        // A favicon is the one image that may be an icon file; the request
+        // rules hold it to a sniffed image type before it gets this far.
+        'ico' => 'ico',
     ];
 
     /**

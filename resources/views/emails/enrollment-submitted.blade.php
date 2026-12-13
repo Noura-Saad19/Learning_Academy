@@ -34,7 +34,7 @@
                 </a>
             </p>
 
-            <p style="margin: 0 0 12px;">{{ __('emails.submitted.pay_lifetime', ['hours' => (int) config('services.payments.link_hours')]) }}</p>
+            <p style="margin: 0 0 12px;">{{ __('emails.submitted.pay_lifetime', ['hours' => \App\Support\PaymentRules::linkHours()]) }}</p>
 
             <p style="margin: 0 0 12px; font-size: 13px; color: #555555;">
                 {{ __('emails.submitted.pay_note') }}<br>
@@ -45,5 +45,5 @@
         @endif
     @endif
 
-    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ config('mail.from.name') }}</p>
+    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ \App\Support\Academy::mailFromName() }}</p>
 @endsection

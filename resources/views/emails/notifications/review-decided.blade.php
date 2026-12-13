@@ -16,6 +16,6 @@
     <p>{{ __('emails.review.rejected_next') }}</p>
 @endif
 
-<p>{{ __('emails.thanks') }}<br>{{config('mail.from.name')}}</p>
+<p>{{ __('emails.thanks') }}<br>{{ \App\Support\Academy::mailFromName() }}</p>
 </body>
 </html>

@@ -14,9 +14,15 @@ class SettingSeeder extends Seeder
      */
     public function run()
     {
-        // firstOrCreate on the name, so seeding twice leaves one row. The site
-        // reads the first row, so a second copy would be invisible anyway.
-        Setting::firstOrCreate(['name' => 'Learning Academy'], [
+        // One row and no more. The site reads the first row, so a second copy
+        // would be invisible; and the name is something the admin edits now, so
+        // looking the row up by name would add a second one after a rename.
+        if (Setting::query()->exists()) {
+            return;
+        }
+
+        Setting::create([
+            'name' => 'Learning Academy',
             'logo' => 'logo.png',
             'favicon' => 'favicon.png',
             'city' => 'Giza, Egypt',

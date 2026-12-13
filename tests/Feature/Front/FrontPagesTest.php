@@ -70,10 +70,11 @@ class FrontPagesTest extends TestCase
         $response->assertSee('50 El-Nozha, Pyramids Gardens');
     }
 
-    public function test_the_layout_shows_the_site_logo_on_every_front_page(): void
+    public function test_the_layout_shows_the_academy_mark_on_every_front_page(): void
     {
-        $this->get(route('front.homepage'))->assertSee('/uploads/settings/logo.png', false);
-        $this->get(route('front.contact'))->assertSee('/uploads/settings/logo.png', false);
+        // Nothing uploaded yet, so the name stands as the mark on every page.
+        $this->get(route('front.homepage'))->assertSee('brand-monogram', false);
+        $this->get(route('front.contact'))->assertSee('brand-monogram', false);
     }
 
     public function test_a_trainer_without_courses_does_not_break_the_homepage(): void

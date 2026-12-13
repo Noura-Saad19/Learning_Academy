@@ -7,11 +7,16 @@
 
 return [
 
-    'title' => 'Etrain',
-
-    'brand_academy' => 'Learning Academy',
-
-    'meta_description' => 'Learning Academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want.',
+    /*
+     * The words a search result shows. :academy is the academy's own name, from
+     * the settings the dashboard edits.
+     */
+    'meta' => [
+        'home' => ':academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want. The academy answers every request by email.',
+        'contact' => 'Contact :academy in Giza: our address, phone number and working hours, with a form to send us a message.',
+        'category' => 'Courses in :category at :academy: what each one covers, who teaches it and its fee, with a form to request a place.',
+        'course' => ':course with :trainer at :academy. :summary',
+    ],
 
     'nav' => [
         'home' => 'Home',
@@ -53,7 +58,7 @@ return [
     ],
 
     'footer' => [
-        'about' => 'Learning Academy teaches short professional courses in Giza. Browse the courses, read what each one covers, and request a place on the one you want.',
+        'about' => ':academy teaches short professional courses in Giza. Browse the courses, read what each one covers, and request a place on the one you want.',
         'about_second' => 'But when shot real her hamber her',
         'newsletter_title' => 'Newsletter',
         'newsletter_desc' => 'New courses and enrolment dates, straight to your inbox.',

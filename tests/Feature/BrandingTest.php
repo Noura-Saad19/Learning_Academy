@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Course;
+use App\Models\Setting;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -81,13 +82,27 @@ class BrandingTest extends TestCase
         $this->assertStringNotContainsString('@section', $html);
     }
 
-    public function test_the_home_page_shows_the_academy_name_beside_the_etrain_mark(): void
+    public function test_the_home_page_stands_the_academy_name_in_place_of_the_themes_mark(): void
     {
         $html = $this->get(route('front.homepage'))->assertOk()->getContent();
 
-        $this->assertStringContainsString('/uploads/settings/logo.png', $html);
-        $this->assertStringContainsString('brand-academy', $html);
-        $this->assertStringContainsString('Learning Academy', $html);
+        // The logo the project ships is the theme's own wordmark, not the
+        // academy's, so a site that has not uploaded one shows the name as its
+        // mark rather than two names disagreeing side by side.
+        $this->assertStringNotContainsString('/uploads/settings/logo.png', $html);
+        $this->assertStringContainsString('brand-monogram', $html);
+        $this->assertStringContainsString('brand-academy">Learning Academy<', $html);
+    }
+
+    public function test_an_uploaded_logo_takes_the_place_of_the_name_mark(): void
+    {
+        Setting::first()->update(['logo' => 'an-uploaded-logo.png']);
+
+        $html = $this->get(route('front.homepage'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('/uploads/settings/an-uploaded-logo.png', $html);
+        $this->assertStringContainsString('alt="Learning Academy"', $html);
+        $this->assertStringNotContainsString('brand-monogram', $html);
     }
 
     public function test_the_home_page_no_longer_shows_the_themes_placeholder_copy(): void
@@ -142,6 +157,38 @@ class BrandingTest extends TestCase
 
         $this->assertStringContainsString('<title>Sign in · Learning Academy Admin</title>', $html);
         $this->assertStringContainsString('Learning Academy', $html);
+    }
+
+    public function test_no_page_prints_the_placeholder_the_name_is_filled_into(): void
+    {
+        $course = Course::factory()->create(['name' => 'PHP Basics']);
+
+        $pages = [
+            route('front.homepage'),
+            route('front.contact'),
+            route('front.courses.category', $course->category_id),
+            route('front.show', [$course->category_id, $course->id]),
+            route('student.login'),
+            route('student.register'),
+            route('admin.login'),
+            route('trainer.login'),
+        ];
+
+        foreach ($pages as $url) {
+            $this->assertStringNotContainsString(':academy', $this->get($url)->assertOk()->getContent(), $url);
+        }
+
+        // and the same pages in Arabic, where the placeholder sits in another sentence
+        foreach ([route('front.homepage'), route('front.contact')] as $url) {
+            $html = $this->withSession(['locale' => 'ar'])->get($url)->assertOk()->getContent();
+            $this->assertStringNotContainsString(':academy', $html, $url.' in Arabic');
+        }
+
+        $this->signInAsAdmin();
+
+        foreach ([route('admin.home'), route('admin.settings.academy.edit')] as $url) {
+            $this->assertStringNotContainsString(':academy', $this->get($url)->assertOk()->getContent(), $url);
+        }
     }
 
     public function test_empty_admin_tables_explain_what_is_missing(): void
