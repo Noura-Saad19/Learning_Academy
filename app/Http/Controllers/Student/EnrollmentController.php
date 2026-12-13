@@ -7,11 +7,11 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 class EnrollmentController extends Controller
 {
@@ -84,20 +84,21 @@ class EnrollmentController extends Controller
      * still waiting for an answer can go: once the academy has decided, the
      * student has to ask them to change it.
      */
-    public function cancel(Request $request, $course_id)
+    public function cancel(Request $request, $course_id, RemoveEnrollment $removals)
     {
         $student = auth()->guard('student')->user();
+        $course = Course::find($course_id);
 
-        $enrollment = DB::table('course_student')
-            ->where('student_id', $student->id)
-            ->where('course_id', $course_id)
-            ->first();
+        $outcome = $course === null
+            ? RemoveEnrollment::MISSING
+            : $removals->cancelByStudent($course, $student);
 
-        if ($enrollment === null) {
+        if ($outcome === RemoveEnrollment::MISSING) {
             abort(404);
         }
 
-        if ($enrollment->status !== 'pending') {
+        // The academy has answered, so the request is theirs to change now.
+        if ($outcome === RemoveEnrollment::ANSWERED) {
             $message = __('messages.enrollments.answered');
 
             // the button asks for json, so the refusal is shown beside it
@@ -108,13 +109,7 @@ class EnrollmentController extends Controller
             return back()->withErrors(['enrollment' => $message]);
         }
 
-        DB::table('course_student')->where('id', $enrollment->id)->delete();
-
-        $course = Course::find($course_id);
-
-        $message = $course === null
-            ? __('messages.enrollments.cancelled')
-            : __('messages.enrollments.cancelled_course', ['course' => $course->name]);
+        $message = __('messages.enrollments.cancelled_course', ['course' => $course->name]);
 
         if ($request->wantsJson()) {
             return response()->json(['ok' => true, 'message' => $message]);
