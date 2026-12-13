@@ -18,7 +18,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // The helpers a Blade form reads its own carried-back input with. They
+        // live in one file because a form in every area uses them, and the
+        // autoloader does not need a rebuild for a function.
+        require_once app_path('Support/form.php');
     }
 
     /**
