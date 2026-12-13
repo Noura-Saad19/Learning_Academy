@@ -97,7 +97,11 @@
                         <div class="single_special_cource">
                             <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="">
                             <div class="special_cource_text">
-                                <a href="{{ route('front.category' ,  $c->Category->id)  }}" class="btn_4">{{$c->Category->name}}</a>
+                                @if (auth()->guard('student')->check())
+                                    <a href="{{ route('front.category', $c->Category->id) }}" class="btn_4">{{$c->Category->name}}</a>
+                                @else
+                                    <span class="btn_4">{{$c->Category->name}}</span>
+                                @endif
                                 <h4>{{$c->formatted_price}}</h4>
                                 <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->name}}</h3></a>
                                 @include('front.courses.partials.course-rating', ['course' => $c, 'summary' => $courseRatings[$c->id] ?? null])
