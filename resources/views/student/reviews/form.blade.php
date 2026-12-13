@@ -9,23 +9,6 @@
             border-radius: 6px;
         }
 
-        .review_form .review_choice {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .review_form .review_choice .form-check {
-            margin: 0;
-            padding: 8px 14px;
-            border: 1px solid #e3e3ef;
-            border-radius: 999px;
-        }
-
-        .review_form .review_choice .form-check-input {
-            margin-right: 6px;
-        }
-
     </style>
 @endsection
 
@@ -79,16 +62,22 @@
 
                             <div class="form-group">
                                 <span class="d-block mb-2" id="rating-label">{{ __('reviews.your_rating') }}</span>
-                                <div class="review_choice" role="radiogroup" aria-labelledby="rating-label">
+                                {{-- Five stars, one radio behind each: the form still posts a
+                                     single `rating` of 1 to 5, but the choice is drawn as
+                                     stars rather than five labelled buttons. The stars run
+                                     1 to 5 in the markup, which is the order the arrow keys
+                                     walk through them; the stylesheet draws the row the other
+                                     way round in Arabic so the first star is the first one
+                                     read. Each star carries its number for a screen reader. --}}
+                                <div class="review_rating" role="radiogroup" aria-labelledby="rating-label">
                                     @for ($rating = 1; $rating <= 5; $rating++)
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="radio" name="rating"
-                                                   id="rating-{{ $rating }}" value="{{ $rating }}" required
-                                                   @if ((string) old('rating', $review->rating ?? '') === (string) $rating) checked @endif>
-                                            <label class="form-check-label" for="rating-{{ $rating }}">
-                                                {{ __('reviews.rating_choice', ['rating' => $rating]) }}
-                                            </label>
-                                        </div>
+                                        <input class="review_rating-input" type="radio" name="rating"
+                                               id="rating-{{ $rating }}" value="{{ $rating }}" required
+                                               @if ((string) old('rating', $review->rating ?? '') === (string) $rating) checked @endif>
+                                        <label class="review_rating-star" for="rating-{{ $rating }}">
+                                            <span class="review_rating-glyph" aria-hidden="true">★</span>
+                                            <span class="sr-only">{{ __('reviews.rating_choice', ['rating' => $rating]) }}</span>
+                                        </label>
                                     @endfor
                                 </div>
                             </div>
