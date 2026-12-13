@@ -27,6 +27,17 @@
 
                     @include('front.inc.errors')
 
+                    {{-- Shown only when the address just typed belongs to a
+                         trainer or an admin who proved that account's
+                         password, so it points at the door that will work. --}}
+                    @if(in_array(session('staff_door'), ['trainer', 'admin'], true))
+                        <p class="text-center">
+                            <a href="{{ route(session('staff_door').'.login') }}">
+                                {{ session('staff_door') === 'trainer' ? __('student.login.trainer_login') : __('student.login.admin_login') }}
+                            </a>
+                        </p>
+                    @endif
+
                     <form method="post" action="{{route('student.doLogin')}}">
                         @csrf
                         <p class="small text-muted">{{ __('common.all_fields_required') }}</p>

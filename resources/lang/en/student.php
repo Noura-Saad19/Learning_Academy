@@ -26,6 +26,8 @@ return [
         'forgot' => 'Forgot your password?',
         'no_account' => 'No account yet?',
         'create_one' => 'Create one',
+        'trainer_login' => 'Go to the trainer login',
+        'admin_login' => 'Go to the dashboard login',
         'create_hint' => 'with the email you used to enroll.',
     ],
 
@@ -65,7 +67,7 @@ return [
         'heading' => 'Verify Your Email',
         'eyebrow' => 'one more step',
         'title' => 'Check your inbox',
-        'sent_to' => 'We sent a link to :email.',
+        'sent_to' => 'We sent a link to :email. Open it to confirm the address. The link works for :hours hours.',
         'unknown_email' => 'your email address',
         'link_lifetime' => 'Open it to confirm the address. The link works for :hours hours.',
         'until_confirmed' => 'Confirm your email address before requesting a course.',

@@ -26,6 +26,8 @@ return [
         'verification_resent' => 'If that address still needs verifying, we sent a new link.',
         'link_mismatch' => 'This verification link does not belong to that account.',
         'password_changed_session' => 'Your password was changed, so this session was signed out. Log in with the new password.',
+        'trainer_account' => 'This address belongs to a trainer account, not a student account. Sign in at the trainer login instead.',
+        'admin_account' => 'This address belongs to an admin account, not a student account. Sign in at the dashboard login instead.',
         'already_signed_in' => 'You are already signed in as :email. To create a second account, sign out first.',
     ],
 
