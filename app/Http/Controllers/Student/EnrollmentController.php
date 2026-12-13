@@ -27,6 +27,9 @@ class EnrollmentController extends Controller
 
         $data['student'] = $student;
         $courses = $student->courses()
+            // The row prints the category and the trainer, so both come with the
+            // list instead of one query per request.
+            ->with(['Category:id,name', 'Trainer:id,name'])
             ->orderBy('course_student.created_at', 'desc')
             ->orderBy('course_student.id', 'desc')
             ->get()
