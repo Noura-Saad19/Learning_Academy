@@ -313,3 +313,10 @@ a.course-rating:focus .course-rating-value {
         font-size: 27px;
     }
 }
+
+/* the "back to my enrollments" link sits beside the save button. The space
+   between them is a logical margin, so it lands between the two in both
+   directions instead of only on left-to-right pages. */
+.review_form_back {
+    margin-inline-start: 24px;
+}
