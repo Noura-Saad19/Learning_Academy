@@ -21,11 +21,9 @@
         $joined = $student->created_at ? $student->created_at->translatedFormat('d M Y') : null;
     @endphp
 
-    @include('front.inc.breadcrumb', [
+    @include('student.partials.breadcrumb', [
         'heading' => __('student.profile.heading'),
         'crumbs' => [
-            ['label' => __('student.crumb_home'), 'url' => route('front.homepage')],
-            ['label' => __('student.crumb_student')],
             ['label' => __('student.profile.crumb')],
         ],
     ])

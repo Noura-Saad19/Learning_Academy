@@ -8,6 +8,7 @@
 
     @php
         $statusLabels = __('common.status');
+        $filtered = $search !== '' || \App\Support\ListFilters::any($filters);
         $reviewLabels = [
             \App\Models\Review::PENDING => __('reviews.status_pending_short'),
             \App\Models\Review::PUBLISHED => __('reviews.status_published_short'),
@@ -15,23 +16,20 @@
         ];
     @endphp
 
-    @include('front.inc.breadcrumb', [
+    @include('student.partials.breadcrumb', [
         'heading' => __('student.enrollments.heading'),
         'crumbs' => [
-            ['label' => __('student.crumb_home'), 'url' => route('front.homepage')],
-            ['label' => __('student.crumb_student')],
             ['label' => __('student.crumb_enrollments')],
         ],
     ])
 
+    {{-- The list answers a search or a filter in place. The form below is an
+         ordinary GET form and still submits without JavaScript; when the
+         script is there (public/js/list-search.js) it swaps the results block
+         and keeps the address in step, so a refresh or a shared link keeps the
+         filters. --}}
     <section class="section_padding">
-        <div class="container">
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <div>
-                    <h3>{{$student->name}}</h3>
-                    <p class="mb-0">{{$student->email}}</p>
-                </div>
-            </div>
+        <div class="container" id="enrollments-listing" data-ajax-list>
 
             @if(session('status'))
                 <div class="alert alert-success">{{session('status')}}</div>
@@ -43,122 +41,177 @@
                 {{-- Narrow the student's own list: the state of each request, and a
                      search over the course names. --}}
                 <form class="filter-bar filter-bar--site enrollment-filters mb-3" method="get"
-                      action="{{ route('student.enrollments') }}">
+                      action="{{ route('student.enrollments') }}" data-list-form>
                     {{-- The select is a native one here: the front script turns
                          every other select into a plugin box this page does not
-                         load, so it keeps the same class as the field beside
-                         it. The row, and the height of everything in it, come
-                         from css/filter-bar.css. --}}
+                         load. It carries filter-select as well as filter-control
+                         so the bar gives it a select's width instead of the
+                         full width a plain form control asks for, which is what
+                         put the field, the select and the button on three lines.
+                         The row, and the height of everything in it, come from
+                         css/filter-bar.css. --}}
                     <input class="form-control filter-control filter-search" type="search" name="q"
                            value="{{ $search }}" maxlength="100"
                            placeholder="{{ __('student.enrollments.search_placeholder') }}"
                            aria-label="{{ __('student.enrollments.search_placeholder') }}">
-                    @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control', 'native' => true])
-                    <button class="btn btn-primary filter-control" type="submit">{{ __('common.search') }}</button>
-                    @if($search !== '' || \App\Support\ListFilters::any($filters))
-                        <a class="btn btn-outline-secondary filter-control"
+                    @include('shared.filter-selects', ['filters' => $filters, 'class' => 'form-control filter-select', 'native' => true])
+                    {{-- Search and Clear travel together when the bar wraps, so
+                         the button is never left on a line of its own. --}}
+                    <span class="filter-actions">
+                        <button class="btn btn-primary filter-control" type="submit">{{ __('common.search') }}</button>
+                        {{-- Clear is always in the bar so the script can reveal it
+                             after a search without redrawing the whole page; it is
+                             hidden while nothing is filtered. --}}
+                        <a class="btn btn-outline-secondary filter-control" data-list-clear data-list-link
+                           @if(!$filtered) hidden @endif
                            href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
-                    @endif
+                    </span>
                 </form>
             @endif
 
-            @if($courses->isEmpty())
-                @if($hasAny)
-                    <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
-                        <h4>{{ __('common.filter.no_match') }}</h4>
-                        <p class="mb-4">{{ __('student.enrollments.empty_filtered') }}</p>
-                        <a class="btn_1" href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
-                    </div>
+            <p id="enrollments-list-notice" data-list-notice class="mb-0" role="status" aria-live="polite"></p>
+
+            <div data-list-part="results" tabindex="-1">
+                @if($courses->isEmpty())
+                    @if($hasAny)
+                        <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                            <h4>{{ __('common.filter.no_match') }}</h4>
+                            <p class="mb-4">{{ __('student.enrollments.empty_filtered') }}</p>
+                            <a class="btn_1" href="{{ route('student.enrollments') }}">{{ __('common.filter.clear') }}</a>
+                        </div>
+                    @else
+                        <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
+                            <h4>{{ __('student.enrollments.empty_title') }}</h4>
+                            <p class="mb-4">{{ __('student.enrollments.empty_body') }}</p>
+                            <a class="btn_1" href="{{route('front.homepage')}}">{{ __('student.enrollments.browse') }}</a>
+                        </div>
+                    @endif
                 @else
-                    <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
-                        <h4>{{ __('student.enrollments.empty_title') }}</h4>
-                        <p class="mb-4">{{ __('student.enrollments.empty_body') }}</p>
-                        <a class="btn_1" href="{{route('front.homepage')}}">{{ __('student.enrollments.browse') }}</a>
-                    </div>
-                @endif
-            @else
-                <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
+                    <p id="enrollment-notice" class="mb-3" role="status" aria-live="polite"></p>
 
-                <div class="table-responsive">
-                    <table class="table table-stack enrollment-table">
-                        <thead>
-                        <tr>
-                            <th scope="col">#</th>
-                            <th scope="col">{{ __('student.enrollments.course') }}</th>
-                            <th scope="col">{{ __('student.enrollments.category') }}</th>
-                            <th scope="col">{{ __('student.enrollments.trainer') }}</th>
-                            <th scope="col">{{ __('student.enrollments.requested') }}</th>
-                            <th scope="col">{{ __('student.enrollments.status') }}</th>
-                            <th scope="col">{{ __('reviews.column_heading') }}</th>
-                            <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @foreach($courses as $course)
+                    <div class="table-responsive">
+                        <table class="table table-stack enrollment-table">
+                            <thead>
                             <tr>
-                                <td>{{$loop->iteration}}</td>
-                                <td data-label="{{ __('student.enrollments.course') }}">
-                                    @if($course->archived_at)
-                                        {{-- the course is off the public site, so there is no page to link to.
-                                             The enrolment itself is history and stays. --}}
-                                        {{$course->name}}
-                                        <span class="academy-status">{{ __('student.enrollments.no_longer_offered') }}</span>
-                                    @else
-                                        <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
-                                    @endif
-                                </td>
-                                <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->name}}</td>
-                                <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
-                                <td data-label="{{ __('student.enrollments.requested') }}">{{ \App\Support\EmptyValue::of($course->requested_at ? $course->requested_at->translatedFormat('d M Y') : null) }}</td>
-                                <td data-label="{{ __('student.enrollments.status') }}">
-                                    <span class="academy-status academy-status--{{ $course->pivot->status }}">
-                                        {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
-                                    </span>
-                                </td>
-                                <td data-label="{{ __('reviews.column_heading') }}">
-                                    @php($ownReview = $reviews[$course->id] ?? null)
-                                    @if($course->pivot->status !== 'approve')
-                                        <span class="text-muted">&mdash;</span>
-                                    @else
-                                        <div class="enrollment-review">
-                                            @if($ownReview)
-                                                <span class="academy-status academy-status--{{ $ownReview->status }}">
-                                                    {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
-                                                </span>
-                                            @endif
-                                            <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
-                                                {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
-                                            </a>
-                                        </div>
-                                    @endif
-                                </td>
-                                @if($course->pivot->status === 'pending')
-                                    <td data-label="" class="actions-cell">
-                                        {{-- posted without leaving the page
-                                             (public/front/js/form-ajax.js); the confirm stays
-                                             for a browser without JavaScript --}}
-                                        <form method="post" class="enrollment-action"
-                                              action="{{route('student.enrollments.cancel', $course->id)}}"
-                                              onsubmit="return confirm('{{ __('student.enrollments.cancel_confirm') }}');"
-                                              data-ajax-form data-ajax-notice="enrollment-notice"
-                                              data-ajax-remove="tr"
-                                              data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
-                                            @csrf
-                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('student.enrollments.cancel') }}</button>
-                                        </form>
-                                    </td>
-                                @else
-                                    <td data-label="" class="actions-cell"></td>
-                                @endif
+                                <th scope="col">#</th>
+                                <th scope="col">{{ __('student.enrollments.course') }}</th>
+                                <th scope="col">{{ __('student.enrollments.category') }}</th>
+                                <th scope="col">{{ __('student.enrollments.trainer') }}</th>
+                                <th scope="col">{{ __('student.enrollments.requested') }}</th>
+                                <th scope="col">{{ __('student.enrollments.status') }}</th>
+                                <th scope="col">{{ __('reviews.column_heading') }}</th>
+                                <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
                             </tr>
-                        @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                            </thead>
+                            <tbody>
+                            @foreach($courses as $course)
+                                <tr>
+                                    <td>{{$loop->iteration}}</td>
+                                    <td data-label="{{ __('student.enrollments.course') }}">
+                                        @if($course->archived_at)
+                                            {{-- the course is off the public site, so there is no page to link to.
+                                                 The enrolment itself is history and stays. --}}
+                                            {{$course->name}}
+                                            <span class="academy-status">{{ __('student.enrollments.no_longer_offered') }}</span>
+                                        @else
+                                            <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                                        @endif
+                                    </td>
+                                    <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->name}}</td>
+                                    <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
+                                    <td data-label="{{ __('student.enrollments.requested') }}">{{ \App\Support\EmptyValue::of($course->requested_at ? $course->requested_at->translatedFormat('d M Y') : null) }}</td>
+                                    <td data-label="{{ __('student.enrollments.status') }}">
+                                        <span class="academy-status academy-status--{{ $course->pivot->status }}">
+                                            {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
+                                        </span>
+                                    </td>
+                                    <td data-label="{{ __('reviews.column_heading') }}">
+                                        @php($ownReview = $reviews[$course->id] ?? null)
+                                        @if($course->pivot->status !== 'approve')
+                                            <span class="text-muted">&mdash;</span>
+                                        @else
+                                            <div class="enrollment-review">
+                                                @if($ownReview)
+                                                    <span class="academy-status academy-status--{{ $ownReview->status }}">
+                                                        {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
+                                                    </span>
+                                                @endif
+                                                <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
+                                                    {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
+                                                </a>
+                                            </div>
+                                        @endif
+                                    </td>
+                                    @if($course->pivot->status === 'pending')
+                                        <td data-label="" class="actions-cell">
+                                            {{-- posted without leaving the page
+                                                 (public/front/js/form-ajax.js); the question
+                                                 before it is the page's own modal
+                                                 (public/front/js/confirm-cancel.js) --}}
+                                            <form method="post" class="enrollment-action"
+                                                  action="{{route('student.enrollments.cancel', $course->id)}}"
+                                                  data-confirm-cancel data-course="{{ $course->name }}"
+                                                  data-ajax-form data-ajax-notice="enrollment-notice"
+                                                  data-ajax-remove="tr"
+                                                  data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
+                                                @csrf
+                                                <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('student.enrollments.cancel') }}</button>
+                                            </form>
+                                        </td>
+                                    @else
+                                        <td data-label="" class="actions-cell"></td>
+                                    @endif
+                                </tr>
+                            @endforeach
+                            </tbody>
+                        </table>
+                    </div>
 
-                <p id="enrollments-empty" hidden>{{ __('student.enrollments.empty_after_cancel') }}</p>
-            @endif
+                    <p id="enrollments-empty" hidden>{{ __('student.enrollments.empty_after_cancel') }}</p>
+                @endif
+            </div>
+        </div>
+
+        {{-- The question before a request is cancelled. It sits outside the
+             block a search replaces, so it is never thrown away and redrawn. --}}
+        <div class="modal fade" id="cancel-request-modal" tabindex="-1" role="dialog"
+             aria-labelledby="cancel-request-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancel-request-title">
+                            {{ __('student.enrollments.cancel_title') }} <bdi data-cancel-course></bdi>
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal"
+                                aria-label="{{ __('student.enrollments.cancel_modal_close') }}">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">{{ __('student.enrollments.cancel_body') }}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                            {{ __('student.enrollments.cancel_modal_keep') }}
+                        </button>
+                        <button type="button" class="btn btn-danger" data-cancel-confirm>
+                            {{ __('student.enrollments.cancel_modal_confirm') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 
+@endsection
+
+@section('styles')
+    {{-- the header of the cancel question: the title never runs into the close
+         button, in either direction --}}
+    <link rel="stylesheet" href="{{ asset('css/confirm-modal.css') }}">
+@endsection
+
+@section('scripts')
+    <script src="{{asset('js/list-search.js')}}"></script>
+    <script src="{{asset('front/js/confirm-cancel.js')}}"></script>
 @endsection

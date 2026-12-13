@@ -3,11 +3,11 @@
 namespace Tests\Feature\Trainer;
 
 use App\Http\Middleware\VerifyCsrfToken;
-use App\Mail\EnrollmentDecision;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Notifications\EnrollmentDecided;
 use App\Notifications\TrainerResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -40,6 +40,18 @@ class TrainerWorkspaceTest extends TestCase
         $this->assertGuest('admin');
         $this->assertGuest('student');
         $this->get('/trainer')->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee($trainer->name);
+    }
+
+    public function test_a_signed_in_trainer_is_sent_to_the_workspace_instead_of_the_sign_in_form(): void
+    {
+        $trainer = $this->trainer();
+        $this->signIn($trainer);
+
+        $this->get('/trainer/login')->assertRedirect('/trainer');
+        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => 'not-correct'])
+            ->assertRedirect('/trainer');
+
+        $this->assertAuthenticatedAs($trainer, 'trainer');
     }
 
     public function test_no_public_registration_and_no_sign_in_for_a_legacy_or_unactivated_trainer(): void
@@ -129,6 +141,7 @@ class TrainerWorkspaceTest extends TestCase
     public function test_a_trainer_can_approve_and_reject_own_requests_but_cannot_reverse_or_email_twice(): void
     {
         Mail::fake();
+        Notification::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create();
         $approve = $this->enroll($course, 'Approve student', 'pending');
@@ -142,9 +155,9 @@ class TrainerWorkspaceTest extends TestCase
         $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject'])->assertRedirect('/trainer#requests');
         $this->assertDatabaseHas('course_student', ['student_id' => $approve->id, 'course_id' => $course->id, 'status' => 'approve']);
         $this->assertDatabaseHas('course_student', ['student_id' => $reject->id, 'course_id' => $course->id, 'status' => 'reject']);
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'approve' && $mail->hasTo($approve->email));
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'reject' && $mail->hasTo($reject->email));
-        Mail::assertSent(EnrollmentDecision::class, 2);
+        Notification::assertSentTo($approve, EnrollmentDecided::class, fn ($notification) => $notification->status === 'approve');
+        Notification::assertSentTo($reject, EnrollmentDecided::class, fn ($notification) => $notification->status === 'reject');
+        Notification::assertSentToTimes($approve, EnrollmentDecided::class, 1);
         $this->get('/trainer')->assertViewHas('enrolledCount', 1)->assertViewHas('requests', fn ($requests) => $requests->total() === 0);
     }
 
@@ -207,7 +220,7 @@ class TrainerWorkspaceTest extends TestCase
         Notification::assertNothingSent();
         $this->post('/trainer/forgot-password', ['email' => strtoupper($trainer->email)])->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
         $notification = Notification::sent($trainer, TrainerResetPassword::class)->sole();
-        $link = $notification->toMail($trainer)->actionUrl;
+        $link = $notification->toMail($trainer)->url;
         $this->assertStringStartsWith('https://academy.example.test/trainer/reset-password/', $link);
         $path = substr($link, strlen('https://academy.example.test'));
         $this->get($path)->assertHeader('Referrer-Policy', 'no-referrer')->assertRedirect('/trainer/reset-password');

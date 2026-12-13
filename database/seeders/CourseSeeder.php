@@ -10,6 +10,11 @@ use Illuminate\Database\Seeder;
 class CourseSeeder extends Seeder
 {
     /**
+     * The places a seeded course starts with.
+     */
+    public const DEMO_CAPACITY = 20;
+
+    /**
      * Run the database seeds.
      *
      * @return void
@@ -43,6 +48,15 @@ class CourseSeeder extends Seeder
                         'small_desc' => 'Lorem Ipsum is simply dummy text of the printing and typesetting industry.',
                         'desc' => "Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.",
                         'price' => rand(1000, 5000),
+                        // A seeded course is a course with places, so a fresh
+                        // seed does not leave every card saying there is no
+                        // limit. Like the price and the trainer, it is only
+                        // written when the row is created: a capacity she has
+                        // set by hand on a course survives a re-seed. Twenty is
+                        // under Course::CAPACITY_MAX and far above the twenty
+                        // demo enrolments spread over eighteen courses, so no
+                        // seeded course starts out full.
+                        'capacity' => self::DEMO_CAPACITY,
                         'img' => $category->id.$j.'.png',
                     ]
                 );

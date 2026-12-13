@@ -62,7 +62,6 @@
 
                     <p class="mt-4">{{ __('student.login.no_account') }} <a href="{{route('student.register')}}">{{ __('student.login.create_one') }}</a> {{ __('student.login.create_hint') }}</p>
 
-                    <p>{{ __('student.login.not_confirmed') }} <a href="{{route('student.verification.notice')}}">{{ __('student.login.ask_new_link') }}</a>.</p>
                 </div>
             </div>
         </div>
