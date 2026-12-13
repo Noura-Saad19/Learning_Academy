@@ -9,8 +9,13 @@ use App\Http\Middleware\TrainerAuth;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('trainer')->name('trainer.')->group(function () {
-    Route::get('/login', [AuthController::class, 'show'])->name('login');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:25,1,trainer-login-ip:')->name('login.store');
+    // A trainer who is already signed in goes to the workspace, not to a
+    // sign-in form whose session has moved on. Same rule as the student and
+    // admin forms.
+    Route::middleware('signedIn:trainer,trainer.dashboard')->group(function () {
+        Route::get('/login', [AuthController::class, 'show'])->name('login');
+        Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:25,1,trainer-login-ip:')->name('login.store');
+    });
     Route::get('/forgot-password', [PasswordController::class, 'requestLink'])->name('password.request');
     Route::post('/forgot-password', [PasswordController::class, 'sendLink'])->middleware('throttle:6,1,trainer-reset-request:')->name('password.email');
     Route::get('/reset-password/{token}', [PasswordController::class, 'showReset'])

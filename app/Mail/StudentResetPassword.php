@@ -24,6 +24,10 @@ class StudentResetPassword extends Mailable implements ShouldQueue
     public function __construct(Student $student)
     {
         $this->student = $student;
+
+        // Written in the reader's language, like every other message to a
+        // student. It is set before the message is rendered.
+        $this->locale = $student->locale ?: app()->getLocale();
     }
 
     public function build()
@@ -44,7 +48,7 @@ class StudentResetPassword extends Mailable implements ShouldQueue
                 config('mail.from.address') ?: 'no-reply@learningacademy.test',
                 config('mail.from.name') ?: 'Learning Academy'
             )
-            ->subject('Set a new password')
+            ->subject(__('emails.subjects.reset_password'))
             ->view('emails.student-reset-password', ['url' => $url]);
     }
 }

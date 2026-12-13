@@ -37,7 +37,7 @@
                     </div>
                 </div>
             </div>
-            <form method="get" action="{{route('front.category', $Categories->id)}}" class="row mb-5 filter-bar--site"
+            <form method="get" action="{{route('front.courses.category', $Categories->id)}}" class="row mb-5 filter-bar--site"
                   data-list-form id="course-search-form" data-list-category="{{$Categories->id}}">
                 <div class="col-lg-3 mb-2">
                     <input class="form-control filter-control" type="text" name="q" id="course-search-input" value="{{$q}}" maxlength="100"
@@ -74,7 +74,7 @@
                         <i class="ti-search" aria-hidden="true"></i></button>
                 </div>
                 <div class="col-12" id="course-clear-filters">
-                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
+                    <a data-list-clear data-list-link @if($q === '' && !$trainer_id && !$language) hidden @endif href="{{route('front.courses.category', $Categories->id)}}">{{ __('front.courses.clear_filters') }}</a>
                 </div>
             </form>
 

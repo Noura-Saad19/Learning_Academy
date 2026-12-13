@@ -22,7 +22,7 @@
         'crumbs' => [
             ['label' => __('front.course.crumb_home'), 'url' => route('front.homepage')],
             ['label' => __('front.course.crumb_courses'), 'url' => route('front.homepage').'#courses'],
-            ['label' => $course->Category->name, 'url' => route('front.category', $course->Category->id)],
+            ['label' => $course->Category->name, 'url' => route('front.courses.category', $course->Category->id)],
             ['label' => $course->name],
         ],
     ])
@@ -106,8 +106,21 @@
                                     <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.request_place') }}</button>
                                 </form>
                             @else
-                                <p class="alert alert-info" role="status">
-                                    @if($myRequest === 'approve')
+                                {{-- One line for where this course stands, never two.
+                                     A request the student has just sent and one
+                                     they sent last week are the same fact, so the
+                                     page states it once: the page load that
+                                     follows the submission carries the flash and
+                                     shows the confirmation, and every later visit
+                                     shows the standing line. That is also why the
+                                     request form above is offered only while there
+                                     is nothing on this course yet. --}}
+                                <p class="alert {{ session()->has('enrollment_submitted') ? 'alert-success' : 'alert-info' }}" role="status">
+                                    @if(session()->has('enrollment_submitted'))
+                                        {{ session('enrollment_submitted')
+                                            ? __('messages.front.enroll_thanks', ['course' => $course->name])
+                                            : __('messages.front.enroll_thanks_no_copy', ['course' => $course->name]) }}
+                                    @elseif($myRequest === 'approve')
                                         {{ __('messages.front.already_enrolled', ['course' => $course->name]) }}
                                     @elseif($myRequest === 'reject')
                                         {{ __('messages.front.already_rejected', ['course' => $course->name]) }}

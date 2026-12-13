@@ -1,0 +1,23 @@
+/*
+ * The question before a request is cancelled.
+ * Path: public/css/confirm-modal.css
+ *
+ * Bootstrap 4 floats .close to the right, which is the inline start in Arabic,
+ * so on an Arabic page the title ran straight into the button. The header is a
+ * flex row, so the float is not what places it there: the title simply took the
+ * whole row and left no room. A logical gap after the title and a button that
+ * keeps its own width fix both directions without a dir="rtl" patch, and only
+ * this modal is touched.
+ */
+#cancel-request-modal .modal-header .modal-title {
+    margin-inline-end: 1rem;
+    min-inline-size: 0;
+}
+
+#cancel-request-modal .modal-header .close {
+    float: none;
+    flex: 0 0 auto;
+    margin: 0;
+    padding-inline: .5rem;
+    padding-block: 1rem;
+}

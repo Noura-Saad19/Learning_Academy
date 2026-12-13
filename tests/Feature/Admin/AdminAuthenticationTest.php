@@ -61,6 +61,28 @@ class AdminAuthenticationTest extends TestCase
         $this->get(route('admin.login'))->assertOk();
     }
 
+    public function test_a_signed_in_admin_is_sent_to_the_dashboard_instead_of_the_login_form(): void
+    {
+        $admin = Admin::factory()->create();
+        $this->actingAs($admin, 'admin');
+
+        $this->get(route('admin.login'))->assertRedirect(route('admin.home'));
+    }
+
+    public function test_a_signed_in_admin_cannot_post_the_login_form_again(): void
+    {
+        $admin = Admin::factory()->create();
+        $this->actingAs($admin, 'admin');
+
+        $response = $this->post('/dashboard/do-login', [
+            'email' => 'someone-else@learningacademy.test',
+            'password' => 'not-the-password',
+        ]);
+
+        $response->assertRedirect(route('admin.home'));
+        $this->assertAuthenticatedAs($admin, 'admin');
+    }
+
     public function test_admin_signs_out(): void
     {
         $this->signInAsAdmin();

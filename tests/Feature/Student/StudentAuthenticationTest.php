@@ -200,6 +200,190 @@ class StudentAuthenticationTest extends TestCase
             ->assertSee('aria-required="true"', false);
     }
 
+    public function test_a_signed_in_student_is_sent_to_their_own_area_instead_of_the_login_form(): void
+    {
+        $this->actingAs($this->studentWithPassword(), 'student');
+
+        $this->get(route('student.login'))->assertRedirect(route('student.enrollments'));
+    }
+
+    public function test_a_signed_in_student_is_sent_to_their_own_area_instead_of_the_register_form(): void
+    {
+        $this->actingAs($this->studentWithPassword(), 'student');
+
+        $this->get(route('student.register'))->assertRedirect(route('student.enrollments'));
+    }
+
+    /**
+     * The form she posted: a register page left open in one tab while another
+     * tab signed in. Its token belongs to a session that has since been
+     * replaced, so the post could only fail; it is now answered with the
+     * student's own area instead of being processed.
+     */
+    public function test_a_signed_in_student_cannot_post_the_register_form_for_a_second_account(): void
+    {
+        Mail::fake();
+
+        $student = $this->studentWithPassword();
+        $this->actingAs($student, 'student');
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.enrollments'));
+
+        // No second account, no verification mail for one, and the student who
+        // posted it is still the one holding the session.
+        $this->assertDatabaseCount('students', 1);
+        $this->assertDatabaseMissing('students', ['email' => 'nada@example.com']);
+        Mail::assertNothingSent();
+        $this->assertAuthenticatedAs($student, 'student');
+    }
+
+    public function test_a_signed_in_student_cannot_post_the_login_form_as_somebody_else(): void
+    {
+        $student = $this->studentWithPassword();
+
+        $this->studentWithPassword([
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => Hash::make('another-secret-password'),
+        ]);
+
+        $this->actingAs($student, 'student');
+
+        $response = $this->post(route('student.doLogin'), [
+            'email' => 'nada@example.com',
+            'password' => 'another-secret-password',
+        ]);
+
+        $response->assertRedirect(route('student.enrollments'));
+        $this->assertAuthenticatedAs($student, 'student');
+    }
+
+    public function test_a_signed_out_visitor_still_gets_both_forms(): void
+    {
+        $this->get(route('student.login'))->assertOk()->assertSee('Log in to your account');
+        $this->get(route('student.register'))->assertOk()->assertSee('Create your account');
+    }
+
+    /**
+     * The form she posted: a register page left open from before the sign-in in
+     * another tab. Its token belongs to the session that sign-in replaced, so
+     * the post is refused, and the answer is who they are signed in as rather
+     * than "reload the page and send it again".
+     */
+    public function test_a_stale_register_form_from_a_signed_in_student_gets_the_signed_in_answer(): void
+    {
+        // The test runner skips the token check; this makes it apply, which is
+        // what the tab left open before the sign-in runs into.
+        $this->app['env'] = 'local';
+
+        Mail::fake();
+
+        $student = $this->studentWithPassword();
+        $this->actingAs($student, 'student');
+
+        $response = $this->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.enrollments'));
+        $response->assertSessionHasErrors([
+            'account' => 'You are already signed in as mona@example.com. To create a second account, sign out first.',
+        ]);
+
+        $this->assertDatabaseCount('students', 1);
+        $this->assertDatabaseMissing('students', ['email' => 'nada@example.com']);
+        Mail::assertNothingSent();
+        $this->assertAuthenticatedAs($student, 'student');
+    }
+
+    public function test_a_stale_login_form_from_a_signed_in_student_gets_the_signed_in_answer(): void
+    {
+        $this->app['env'] = 'local';
+
+        $student = $this->studentWithPassword();
+        $this->actingAs($student, 'student');
+
+        $response = $this->post(route('student.doLogin'), [
+            'email' => 'mona@example.com',
+            'password' => 'secret-password',
+        ]);
+
+        $response->assertRedirect(route('student.enrollments'));
+        $response->assertSessionHasErrors([
+            'account' => 'You are already signed in as mona@example.com. To create a second account, sign out first.',
+        ]);
+        $this->assertAuthenticatedAs($student, 'student');
+    }
+
+    public function test_a_stale_form_from_a_signed_in_student_answers_the_script_with_their_state(): void
+    {
+        $this->app['env'] = 'local';
+
+        $student = $this->studentWithPassword();
+        $this->actingAs($student, 'student');
+
+        $response = $this->postJson(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertStatus(422);
+        $response->assertJson([
+            'ok' => false,
+            'signed_in_as' => 'mona@example.com',
+            'sign_out_url' => route('student.logout'),
+        ]);
+        $this->assertDatabaseCount('students', 1);
+    }
+
+    public function test_a_stale_form_from_a_signed_out_visitor_keeps_the_expired_session_answer(): void
+    {
+        $this->app['env'] = 'local';
+
+        $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'name' => 'Nada Hassan',
+            'email' => 'nada@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.login'));
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString('session expired', session('errors')->first('email'));
+        $this->assertDatabaseCount('students', 0);
+        $this->assertGuest('student');
+    }
+
+    public function test_a_stale_token_on_another_student_form_keeps_the_generic_answer(): void
+    {
+        $this->app['env'] = 'local';
+
+        $student = $this->studentWithPassword();
+        $this->actingAs($student, 'student');
+
+        $response = $this->from(route('student.profile.edit'))->post(route('student.profile.update'), [
+            'name' => 'Someone Else',
+            'email' => 'someone-else@example.com',
+        ]);
+
+        $response->assertRedirect(route('student.login'));
+        $response->assertSessionHasErrors('email');
+        $this->assertStringContainsString('session expired', session('errors')->first('email'));
+        $this->assertSame('Mona Ibrahim', $student->fresh()->name);
+    }
+
     public function test_five_failed_student_sign_ins_lock_that_email_and_ip_out(): void
     {
         $this->seed(DemoStudentSeeder::class);
@@ -316,18 +500,18 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_an_unverified_student_with_the_right_password_is_not_counted_as_guessing(): void
     {
-        $this->studentWithPassword(['email_verified_at' => null]);
+        $student = $this->studentWithPassword(['email_verified_at' => null]);
+        Mail::fake();
 
         for ($attempt = 0; $attempt < 6; $attempt++) {
             $this->post(route('student.doLogin'), [
                 'email' => 'mona@example.com',
                 'password' => 'secret-password',
-            ])->assertSessionHasErrors([
-                'email' => 'Verify your email address first. We can send you a new link.',
-            ]);
+            ])->assertRedirect(route('student.enrollments'));
         }
 
-        $this->assertGuest('student');
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
+        $this->assertAuthenticatedAs($student, 'student');
     }
 
     public function test_a_password_that_appears_in_a_breach_is_refused(): void

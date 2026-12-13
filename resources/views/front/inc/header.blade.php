@@ -56,7 +56,12 @@
 
 </head>
 
-<body>
+{{-- The words the live list update writes into its status line
+     (public/js/list-search.js), so a page that answers a search in place
+     speaks the language the page is in. --}}
+<body data-list-loading="{{ __('common.list.loading') }}"
+      data-list-updated="{{ __('common.list.updated') }}"
+      data-list-failed="{{ __('common.list.failed') }}">
 <!--::header part start::-->
 <header class="main_menu @if(Route::currentRouteName()=='front.homepage') home_menu  @else single_page_menu @endif ">
     <div class="container">
@@ -79,7 +84,7 @@
                          id="navbarSupportedContent">
                         @php
                             $currentRoute = Route::currentRouteName();
-                            $coursesRoutes = ['front.category', 'front.show'];
+                            $coursesRoutes = ['front.courses.category', 'front.show'];
                         @endphp
                         <ul class="navbar-nav align-items-center">
                             <li class="nav-item @if($currentRoute == 'front.homepage') active @endif">
@@ -92,7 +97,7 @@
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                     @foreach($Category as $cat)
-                                        <a class="dropdown-item" href="{{route('front.category',$cat->id)}}">{{$cat->name}}</a>
+                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->name}}</a>
                                     @endforeach
                                 </div>
                             </li>

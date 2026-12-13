@@ -51,7 +51,7 @@ class EnrolmentEmailsTest extends TestCase
         $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        Mail::assertQueued(EnrollmentSubmitted::class, function ($mail) use ($course) {
+        Mail::assertSent(EnrollmentSubmitted::class, function ($mail) use ($course) {
             return $mail->hasTo('mona@example.com') && $mail->course->is($course);
         });
 
