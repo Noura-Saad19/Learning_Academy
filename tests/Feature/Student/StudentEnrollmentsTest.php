@@ -256,6 +256,117 @@ class StudentEnrollmentsTest extends TestCase
             ->assertDontSee('No requests yet');
     }
 
+    public function test_the_filter_bar_answers_without_reloading_the_page(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(
+            Course::factory()->create(['name' => 'Laravel From Scratch'])->id,
+            ['status' => 'pending']
+        );
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+        $response->assertSee('js/list-search.js', false);
+        $response->assertSee('id="enrollments-listing"', false);
+
+        // the hooks public/js/list-search.js looks for: the block a search
+        // replaces, the form it reads, the line it speaks through and the link
+        // it rewrites
+        foreach (['data-ajax-list', 'data-list-form', 'data-list-notice',
+            'data-list-part="results"', 'data-list-clear'] as $hook) {
+            $response->assertSee($hook, false);
+        }
+    }
+
+    public function test_the_filter_bar_is_one_row_of_controls(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(Course::factory()->create()->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+
+        // the bar is a flex row (css/filter-bar.css): the select has to carry
+        // filter-select to get a select's width, and the two buttons travel
+        // together so Search is never left on a line of its own
+        $response->assertSee('class="filter-bar filter-bar--site enrollment-filters mb-3"', false);
+        $response->assertSee('class="form-control filter-select filter-control"', false);
+        $response->assertSee('class="filter-actions"', false);
+    }
+
+    public function test_the_results_block_holds_what_a_search_replaces(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(
+            Course::factory()->create(['name' => 'Laravel From Scratch'])->id,
+            ['status' => 'pending']
+        );
+        $student->courses()->attach(
+            Course::factory()->create(['name' => 'Advanced PHP'])->id,
+            ['status' => 'pending']
+        );
+
+        $content = $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['q' => 'Laravel']))
+            ->assertOk()
+            ->getContent();
+
+        // the swapped block is the only thing a search sends back, so the course
+        // it matched has to be inside it
+        $start = strpos($content, 'data-list-part="results"');
+
+        $this->assertNotFalse($start, 'the results block is missing');
+        $this->assertStringContainsString('Laravel From Scratch', substr($content, $start));
+        $this->assertStringNotContainsString('Advanced PHP', substr($content, $start));
+    }
+
+    public function test_the_clear_link_is_only_offered_while_a_filter_is_on(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(
+            Course::factory()->create(['name' => 'Only Course'])->id,
+            ['status' => 'pending']
+        );
+
+        $plain = $this->actingAs($student, 'student')
+            ->get(route('student.enrollments'))->assertOk();
+        $this->assertMatchesRegularExpression('/data-list-clear data-list-link\s+hidden/', $plain->getContent());
+
+        $filtered = $this->actingAs($student, 'student')
+            ->get(route('student.enrollments', ['q' => 'Only']))->assertOk();
+        $this->assertDoesNotMatchRegularExpression('/data-list-clear data-list-link\s+hidden/', $filtered->getContent());
+    }
+
+    public function test_the_list_notice_speaks_the_language_of_the_page(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(Course::factory()->create()->id, ['status' => 'pending']);
+
+        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get(route('student.enrollments'))
+            ->assertOk()
+            ->assertSee('data-list-loading="جارٍ تحميل النتائج…"', false)
+            ->assertSee('data-list-updated="تم تحديث النتائج."', false)
+            ->assertSee('data-list-failed="تعذّر تحديث النتائج. حاول مرة أخرى."', false);
+    }
+
+    public function test_the_page_does_not_repeat_the_signed_in_students_name_and_address(): void
+    {
+        $student = $this->student();
+        $student->courses()->attach(Course::factory()->create()->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+
+        // who is signed in belongs on the account page, and the trail and the
+        // menu both lead there; the list itself is about the requests
+        $response->assertDontSee('Mona Ibrahim');
+        $response->assertDontSee('mona@example.com');
+    }
+
     private function student(): Student
     {
         return Student::create([

@@ -30,12 +30,10 @@
 @endsection
 
 @section('content')
-    @include('front.inc.breadcrumb', [
+    @include('student.partials.breadcrumb', [
         'heading' => __('reviews.form_heading', ['course' => $course->name]),
         'crumbs' => [
-            ['label' => 'Homepage', 'url' => route('front.homepage')],
-            ['label' => 'Student'],
-            ['label' => 'My Enrollments', 'url' => route('student.enrollments')],
+            ['label' => __('student.crumb_enrollments'), 'url' => route('student.enrollments')],
             ['label' => __('reviews.column_heading')],
         ],
     ])
