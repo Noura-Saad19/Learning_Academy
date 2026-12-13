@@ -51,7 +51,7 @@ class StudentPhoneTest extends TestCase
                 'phone' => $bad,
                 'password' => self::PASSWORD,
                 'password_confirmation' => self::PASSWORD,
-            ])->assertSessionHasErrors(['phone' => 'The phone must be an Egyptian mobile number, like 01012345678.']);
+            ])->assertSessionHasErrors(['phone' => 'Enter an Egyptian mobile number, like 01012345678.']);
         }
 
         $this->assertDatabaseCount('students', 0);
@@ -79,6 +79,26 @@ class StudentPhoneTest extends TestCase
             ->assertSee('Mobile number');
     }
 
+    public function test_the_field_and_its_message_read_in_arabic(): void
+    {
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('student.register'))
+            ->assertOk()
+            ->assertSee('رقم المحمول')
+            ->assertSee('رقم محمول مصري، مثل 01012345678')
+            ->assertDontSee('Mobile number');
+
+        $this->withSession(['locale' => 'ar'])
+            ->post(route('student.doRegister'), [
+                'name' => 'ندى حسن',
+                'email' => 'nada@example.com',
+                'phone' => '12345',
+                'password' => self::PASSWORD,
+                'password_confirmation' => self::PASSWORD,
+            ])
+            ->assertSessionHasErrors(['phone' => 'أدخل رقم محمول مصريًا، مثل 01012345678.']);
+    }
+
     public function test_an_admin_can_fill_the_number_in_later(): void
     {
         $student = Student::factory()->create(['phone' => null, 'email' => 'mona@example.com']);
@@ -87,7 +107,15 @@ class StudentPhoneTest extends TestCase
 
         $this->get(route('admin.students.edit', $student->id))
             ->assertOk()
-            ->assertSee('name="phone"', false);
+            ->assertSee('name="phone"', false)
+            ->assertSee('Mobile number');
+
+        // and the admin page speaks the reader's language too
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('admin.students.edit', $student->id))
+            ->assertOk()
+            ->assertSee('رقم المحمول')
+            ->assertDontSee('Mobile number');
 
         $this->post(route('admin.students.update'), [
             'id' => $student->id,
