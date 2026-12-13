@@ -97,7 +97,7 @@
                 {{-- The navy closes the message, the way the theme's own footer does. --}}
                 <tr>
                     <td style="padding: 12px 28px; background-color: #0c2e60; font-family: Tahoma, Verdana, Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.5; color: #ffffff; text-align: center;">
-                        {{ __('front.footer.copyright') }} &copy; {{ now()->year }} {{ $brand }}. {{ __('front.footer.rights') }}
+                        {{ __('front.footer.copyright') }} <span dir="ltr" style="unicode-bidi: isolate;">&copy; {{ now()->year }} {{ $brand }}.</span> {{ __('front.footer.rights') }}
                     </td>
                 </tr>
 

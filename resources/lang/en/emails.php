@@ -49,9 +49,11 @@ return [
 
     'decision' => [
         'approved_before' => 'Good news: your enrollment in',
-        'approved_after' => 'is approved. We will be in touch with the schedule.',
+        // The leading space is the word space before the sentence goes on;
+        // Arabic carries its own comma instead.
+        'approved_after' => ' is approved. We will be in touch with the schedule.',
         'rejected_before' => 'We are sorry: your request to enroll in',
-        'rejected_after' => 'was not approved this time. You are welcome to ask about another course.',
+        'rejected_after' => ' was not approved this time. You are welcome to ask about another course.',
     ],
 
     'submitted' => [
