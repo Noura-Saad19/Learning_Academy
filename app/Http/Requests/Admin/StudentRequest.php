@@ -13,6 +13,11 @@ use Illuminate\Validation\Rule;
  */
 class StudentRequest extends FormRequest
 {
+    /**
+     * The admin area's own bag, so a form here never reads another area's errors.
+     */
+    protected $errorBag = 'admin';
+
     public function authorize(): bool
     {
         return true;

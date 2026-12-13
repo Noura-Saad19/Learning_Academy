@@ -40,7 +40,7 @@ class CategoryManagementTest extends TestCase
 
         $response = $this->post(route('admin.cats.store'), ['name' => '']);
 
-        $response->assertSessionHasErrors('name');
+        $response->assertSessionHasErrorsIn('admin', 'name');
         $this->assertDatabaseCount('categories', 0);
     }
 
@@ -50,7 +50,7 @@ class CategoryManagementTest extends TestCase
 
         $response = $this->post(route('admin.cats.store'), ['name' => str_repeat('a', 21)]);
 
-        $response->assertSessionHasErrors('name');
+        $response->assertSessionHasErrorsIn('admin', 'name');
         $this->assertDatabaseCount('categories', 0);
     }
 
@@ -86,7 +86,7 @@ class CategoryManagementTest extends TestCase
 
         $response = $this->post(route('admin.cats.update'), ['id' => $category->id, 'name' => '']);
 
-        $response->assertSessionHasErrors('name');
+        $response->assertSessionHasErrorsIn('admin', 'name');
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'programming']);
     }
 

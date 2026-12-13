@@ -145,6 +145,6 @@ class ReviewController extends Controller
             $review->save();
         }
 
-        return back()->with('status', $message);
+        return back()->with('admin_status', $message);
     }
 }

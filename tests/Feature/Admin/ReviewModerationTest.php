@@ -108,7 +108,7 @@ class ReviewModerationTest extends TestCase
         $this->from(route('admin.reviews.index'))
             ->post(route('admin.reviews.approve', $review->id))
             ->assertRedirect(route('admin.reviews.index'))
-            ->assertSessionHas('status', 'The review is published on the course page.');
+            ->assertSessionHas('admin_status', 'The review is published on the course page.');
 
         $this->assertSame(Review::PUBLISHED, $review->fresh()->status);
 
@@ -130,7 +130,7 @@ class ReviewModerationTest extends TestCase
 
         $this->from(route('admin.reviews.index'))
             ->post(route('admin.reviews.reject', $review->id))
-            ->assertSessionHas('status', 'The review was rejected and stays off the course page.');
+            ->assertSessionHas('admin_status', 'The review was rejected and stays off the course page.');
 
         $this->assertSame(Review::REJECTED, $review->fresh()->status);
 

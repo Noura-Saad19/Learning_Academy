@@ -52,7 +52,7 @@ class CourseCapacityTest extends TestCase
 
         foreach ([$first, $second] as $student) {
             $this->post($this->decisionUrl($course, $student), ['decision' => 'approve'])
-                ->assertSessionHas('status', 'Request approved. The student was emailed.');
+                ->assertSessionHas('trainer_status', 'Request approved. The student was emailed.');
         }
 
         $this->assertSame(2, $this->approved($course));
@@ -69,10 +69,10 @@ class CourseCapacityTest extends TestCase
         $this->signIn($trainer);
 
         $this->post($this->decisionUrl($course, $first), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('trainer_status', 'Request approved. The student was emailed.');
 
         $this->post($this->decisionUrl($course, $second), ['decision' => 'approve'])
-            ->assertSessionHas('status', self::FULL);
+            ->assertSessionHas('trainer_status', self::FULL);
 
         // One place, one student. The approval that lost took nothing, mailed
         // nothing, and left the request where it was.
@@ -95,7 +95,7 @@ class CourseCapacityTest extends TestCase
 
         $this->withSession(['locale' => 'ar'])
             ->post($this->decisionUrl($course, $second), ['decision' => 'approve'])
-            ->assertSessionHas('status', self::FULL_ARABIC);
+            ->assertSessionHas('trainer_status', self::FULL_ARABIC);
     }
 
     public function test_the_admin_queue_refuses_the_approval_that_would_overbook_the_course(): void
@@ -108,7 +108,7 @@ class CourseCapacityTest extends TestCase
 
         $this->post(route('admin.students.approveCourses', [$waiting->id, $course->id]))
             ->assertRedirect()
-            ->assertSessionHas('status', self::FULL);
+            ->assertSessionHas('admin_status', self::FULL);
 
         $this->assertSame(1, $this->approved($course));
         $this->assertSame('approve', $this->statusOf($course, $enrolled));
@@ -129,11 +129,11 @@ class CourseCapacityTest extends TestCase
         // One of the two places is taken, so the second is still free even
         // though three students are on the list.
         $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('trainer_status', 'Request approved. The student was emailed.');
         $this->assertSame(2, $this->approved($course));
 
         $this->post($this->decisionUrl($course, $last), ['decision' => 'approve'])
-            ->assertSessionHas('status', self::FULL);
+            ->assertSessionHas('trainer_status', self::FULL);
         $this->assertSame(2, $this->approved($course));
     }
 
@@ -146,13 +146,13 @@ class CourseCapacityTest extends TestCase
         $waiting = $this->request($course, 'Waiting Student');
 
         $this->post(route('admin.students.approveCourses', [$waiting->id, $course->id]))
-            ->assertSessionHas('status', self::FULL);
+            ->assertSessionHas('admin_status', self::FULL);
 
         $this->post(route('admin.students.removeCourse', [$enrolled->id, $course->id]))
             ->assertRedirect();
 
         $this->post(route('admin.students.approveCourses', [$waiting->id, $course->id]))
-            ->assertSessionHas('status', 'Request approved and the student has been emailed.');
+            ->assertSessionHas('admin_status', 'Request approved and the student has been emailed.');
         $this->assertSame(1, $this->approved($course));
         $this->assertSame('approve', $this->statusOf($course, $waiting));
     }
@@ -166,7 +166,7 @@ class CourseCapacityTest extends TestCase
         $student = Student::factory()->create(['name' => 'Assigned Student']);
 
         $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id])
-            ->assertSessionHas('status', self::FULL);
+            ->assertSessionHas('admin_status', self::FULL);
 
         $this->assertSame(1, $this->approved($course));
         $this->assertNull($this->statusOf($course, $student));
@@ -200,7 +200,7 @@ class CourseCapacityTest extends TestCase
         });
 
         $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('trainer_status', 'Request approved. The student was emailed.');
 
         $inside = array_values(array_filter($statements, fn ($statement) => $statement['in_transaction']));
         $this->assertNotEmpty($inside, 'The approval wrote nothing inside a transaction.');
@@ -245,10 +245,10 @@ class CourseCapacityTest extends TestCase
             ->assertSee('value="12"', false);
 
         $this->post(route('admin.courses.store'), $this->courseForm($category, $trainer, ['name' => 'No Places', 'capacity' => '0']))
-            ->assertSessionHasErrors(['capacity' => 'A course that has a capacity takes at least one student. Leave it empty for no limit.']);
+            ->assertSessionHasErrorsIn('admin', ['capacity' => 'A course that has a capacity takes at least one student. Leave it empty for no limit.']);
 
         $this->post(route('admin.courses.store'), $this->courseForm($category, $trainer, ['name' => 'Half a Place', 'capacity' => '5.5']))
-            ->assertSessionHasErrors(['capacity' => 'The capacity has to be a whole number of students, with no decimals.']);
+            ->assertSessionHasErrorsIn('admin', ['capacity' => 'The capacity has to be a whole number of students, with no decimals.']);
 
         // An empty box is a course with no limit, which is what every course
         // had before the column existed.

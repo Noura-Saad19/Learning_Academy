@@ -32,15 +32,15 @@
                             <label for="newsletter-email">{{ __('front.footer.newsletter_email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group mb-3">
                                 <input type="email" name="email" id="newsletter-email"
-                                       class="form-control @if($newsletterFailed) @error('email') is-invalid @enderror @endif"
-                                       value="{{ $newsletterFailed ? old('email') : '' }}" maxlength="191" autocomplete="email"
+                                       class="form-control @if($newsletterFailed) @error('email', 'front') is-invalid @enderror @endif"
+                                       value="{{ $newsletterFailed ? form_old('front', 'email') : '' }}" maxlength="191" autocomplete="email"
                                        placeholder="name@example.com" aria-required="true" required aria-describedby="newsletter-email-error">
                                 <div class="input-group-append">
                                     <button class="btn btn_1" type="submit" aria-label="{{ __('front.footer.newsletter_subscribe') }}">
                                         <i class="ti-angle-right" aria-hidden="true"></i></button>
                                 </div>
                             </div>
-                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@if($newsletterFailed) @error('email'){{ implode(' ', $errors->get('email')) }}@enderror @endif</div>
+                            <div class="invalid-feedback d-block" id="newsletter-email-error" data-error-for="email">@if($newsletterFailed) @error('email', 'front'){{ implode(' ', $errors->getBag('front')->get('email')) }}@enderror @endif</div>
                         </div>
                     </form>
                     <p id="newsletter-notice" class="small mb-0" role="status" aria-live="polite"></p>

@@ -41,9 +41,13 @@ class ValidationMessagesTest extends TestCase
      *
      * @param  array<string, array<int, string>>  $expected
      */
-    private function assertErrors(array $expected, TestResponse $response): void
+    /**
+     * The messages one area's form answered with. The bags are kept apart per
+     * area, so the test names the area it posted to.
+     */
+    private function assertErrors(string $area, array $expected, TestResponse $response): void
     {
-        $actual = session('errors') ? session('errors')->getBag('default')->getMessages() : [];
+        $actual = session('errors') ? session('errors')->getBag($area)->getMessages() : [];
 
         $this->assertSame($expected, $actual, 'The validation answer changed: '.json_encode($actual));
     }
@@ -93,12 +97,12 @@ class ValidationMessagesTest extends TestCase
         $this->actingAs($this->admin(), 'admin');
         $category = Category::create(['name' => 'Design']);
 
-        $this->assertErrors(
+        $this->assertErrors('admin', 
             ['name' => ['The name field is required.']],
             $this->post(route('admin.cats.store'), ['name' => ''])
         );
 
-        $this->assertErrors(
+        $this->assertErrors('admin', 
             ['name' => ['The name must not be greater than 20 characters.']],
             $this->post(route('admin.cats.update'), ['id' => $category->id, 'name' => str_repeat('x', 21)])
         );
@@ -109,7 +113,7 @@ class ValidationMessagesTest extends TestCase
         $this->actingAs($this->admin(), 'admin');
         $trainer = $this->trainer();
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'name' => ['The name field is required.'],
             'phone' => ['The phone must not be greater than 20 characters.'],
             'speciality' => ['The speciality field is required.'],
@@ -118,7 +122,7 @@ class ValidationMessagesTest extends TestCase
             'name' => '', 'speciality' => '', 'phone' => str_repeat('1', 21),
         ]));
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'name' => ['The name field is required.'],
             'phone' => ['The phone must not be greater than 20 characters.'],
             'speciality' => ['The speciality field is required.'],
@@ -138,7 +142,7 @@ class ValidationMessagesTest extends TestCase
             'category_id' => 999, 'trainer_id' => 999, 'language' => 'xx',
         ];
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'name' => ['The name field is required.'],
             'price' => ['The price has to be a whole number of dollars, with no cents.'],
             'small_desc' => ['The small description field is required.'],
@@ -149,7 +153,7 @@ class ValidationMessagesTest extends TestCase
             'img' => ['The image field is required.'],
         ], $this->post(route('admin.courses.store'), $payload));
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'name' => ['The name field is required.'],
             'price' => ['The price has to be a whole number of dollars, with no cents.'],
             'small_desc' => ['The small description field is required.'],
@@ -159,14 +163,14 @@ class ValidationMessagesTest extends TestCase
             'language' => ['The selected language is invalid.'],
         ], $this->post(route('admin.courses.update'), $payload + ['id' => $course->id]));
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'price' => ['The price cannot be negative.'],
         ], $this->post(route('admin.courses.update'), [
             'id' => $course->id, 'name' => 'Laravel', 'price' => -1, 'small_desc' => 'short', 'desc' => 'long',
             'category_id' => $course->category_id, 'trainer_id' => $trainer->id, 'language' => 'en',
         ]));
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'price' => ['The price cannot be more than '.number_format(Course::PRICE_MAX).'.'],
         ], $this->post(route('admin.courses.update'), [
             'id' => $course->id, 'name' => 'Laravel', 'price' => Course::PRICE_MAX + 1, 'small_desc' => 'short',
@@ -179,17 +183,17 @@ class ValidationMessagesTest extends TestCase
         $this->actingAs($this->admin(), 'admin');
         $student = $this->student();
 
-        $this->assertErrors(
+        $this->assertErrors('admin', 
             ['email' => ['The email address must be a valid email address.']],
             $this->post(route('admin.students.store'), ['email' => 'not-an-email'])
         );
 
-        $this->assertErrors(
+        $this->assertErrors('admin', 
             ['email' => ['The email address field is required.']],
             $this->post(route('admin.students.update'), ['id' => $student->id, 'email' => ''])
         );
 
-        $this->assertErrors(
+        $this->assertErrors('admin', 
             ['course_id' => ['The course field is required.']],
             $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => ''])
         );
@@ -199,12 +203,12 @@ class ValidationMessagesTest extends TestCase
     {
         $this->actingAs($this->admin(), 'admin');
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'username' => ['The name field is required.'],
             'email' => ['The email address must be a valid email address.'],
         ], $this->post(route('admin.profile.update'), ['username' => '', 'email' => 'nope']));
 
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'current_password' => ['The current password field is required.'],
             'password' => ['The password confirmation does not match.'],
         ], $this->post(route('admin.profile.password'), ['current_password' => '', 'password' => 'short']));
@@ -212,7 +216,7 @@ class ValidationMessagesTest extends TestCase
 
     public function test_admin_sign_in_form_keeps_its_messages(): void
     {
-        $this->assertErrors([
+        $this->assertErrors('admin', [
             'email' => ['The email address field is required.'],
             'password' => ['The password field is required.'],
         ], $this->post(route('admin.doLogin'), ['email' => '', 'password' => '']));
@@ -220,17 +224,17 @@ class ValidationMessagesTest extends TestCase
 
     public function test_trainer_sign_in_and_recovery_forms_keep_their_messages(): void
     {
-        $this->assertErrors([
+        $this->assertErrors('trainer', [
             'email' => ['The email address must be a valid email address.'],
             'password' => ['The password field is required.'],
         ], $this->post(route('trainer.login.store'), ['email' => 'bad', 'password' => '']));
 
-        $this->assertErrors(
+        $this->assertErrors('trainer', 
             ['email' => ['The email address field is required.']],
             $this->post(route('trainer.password.email'), ['email' => ''])
         );
 
-        $this->assertErrors(
+        $this->assertErrors('trainer', 
             ['email' => ['The email address must be a valid email address.']],
             $this->get(route('trainer.password.reset', ['token' => str_repeat('a', 64)]).'?email=bad')
         );
@@ -251,28 +255,28 @@ class ValidationMessagesTest extends TestCase
             'email' => $trainer->email, 'password' => self::TRAINER_PASSWORD,
         ])->assertRedirect(route('trainer.dashboard'));
 
-        $this->assertErrors([
+        $this->assertErrors('trainer', [
             'email' => ['The email address field is prohibited.'],
             'name' => ['The name field is required.'],
             'speciality' => ['The speciality field is required.'],
         ], $this->patch(route('trainer.profile.update'), ['name' => '', 'speciality' => '', 'email' => 'x@y.z']));
 
-        $this->assertErrors([
+        $this->assertErrors('trainer', [
             'current_password' => ['The current password field is required.'],
             'password' => ['The password confirmation does not match.'],
         ], $this->post(route('trainer.profile.password'), ['current_password' => '', 'password' => 'short']));
 
-        $this->assertErrors(
+        $this->assertErrors('trainer', 
             ['decision' => ['The selected decision is invalid.']],
             $this->post(route('trainer.requests.decide', ['course' => $course->id, 'student' => $student->id]), ['decision' => 'maybe'])
         );
 
-        $this->assertErrors([
+        $this->assertErrors('trainer', [
             'course_page' => ['The course page must be at least 1.'],
             'request_page' => ['The request page must be at least 1.'],
         ], $this->get(route('trainer.dashboard').'?course_page=0&request_page=0'));
 
-        $this->assertErrors(
+        $this->assertErrors('trainer', 
             ['page' => ['The page must be at least 1.']],
             $this->get(route('trainer.courses.show', ['course' => $course->id]).'?page=0')
         );
@@ -280,18 +284,18 @@ class ValidationMessagesTest extends TestCase
 
     public function test_student_sign_in_and_recovery_forms_keep_their_messages(): void
     {
-        $this->assertErrors([
+        $this->assertErrors('student', [
             'email' => ['The email address field is required.'],
             'password' => ['The password field is required.'],
         ], $this->post(route('student.doLogin'), ['email' => '', 'password' => '']));
 
-        $this->assertErrors([
+        $this->assertErrors('student', [
             'name' => ['The name field is required.'],
             'email' => ['The email address must be a valid email address.'],
             'password' => ['The password confirmation does not match.'],
         ], $this->post(route('student.doRegister'), ['name' => '', 'email' => 'bad', 'password' => 'short']));
 
-        $this->assertErrors(
+        $this->assertErrors('student', 
             ['email' => ['The email address field is required.']],
             $this->post(route('student.password.email'), ['email' => ''])
         );
@@ -301,17 +305,17 @@ class ValidationMessagesTest extends TestCase
     {
         $this->actingAs($this->student(), 'student');
 
-        $this->assertErrors([
+        $this->assertErrors('student', [
             'name' => ['The name field is required.'],
             'email' => ['The email address must be a valid email address.'],
         ], $this->post(route('student.profile.update'), ['name' => '', 'email' => 'bad']));
 
-        $this->assertErrors([
+        $this->assertErrors('student', [
             'current_password' => ['The current password field is required.'],
             'password' => ['The password confirmation does not match.'],
         ], $this->post(route('student.profile.password'), ['current_password' => '', 'password' => 'short']));
 
-        $this->assertErrors([
+        $this->assertErrors('student', [
             'email' => ['The email address field is required.'],
             'password' => ['The password field is required.'],
         ], $this->post(route('student.verification.send'), ['email' => '', 'password' => '']));
@@ -321,18 +325,18 @@ class ValidationMessagesTest extends TestCase
     {
         $category = Category::create(['name' => 'Design']);
 
-        $this->assertErrors(
+        $this->assertErrors('front', 
             ['email' => ['The email address must be a valid email address.']],
             $this->post(route('front.message.newsletter'), ['email' => 'bad'])
         );
 
-        $this->assertErrors([
+        $this->assertErrors('front', [
             'name' => ['The name field is required.'],
             'email' => ['The email address must be a valid email address.'],
             'message' => ['The message field is required.'],
         ], $this->post(route('front.message.contact'), ['name' => '', 'email' => 'bad']));
 
-        $this->assertErrors([
+        $this->assertErrors('front', [
             'q' => ['The search text must not be greater than 100 characters.'],
             'language' => ['The selected language is invalid.'],
         ], $this->get(route('front.courses.category', $category->id).'?q='.str_repeat('q', 101).'&language=xx'));

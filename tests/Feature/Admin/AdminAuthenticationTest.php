@@ -52,7 +52,7 @@ class AdminAuthenticationTest extends TestCase
     {
         $response = $this->post('/dashboard/do-login', []);
 
-        $response->assertSessionHasErrors(['email', 'password']);
+        $response->assertSessionHasErrorsIn('admin', ['email', 'password']);
         $this->assertGuest('admin');
     }
 
@@ -88,10 +88,10 @@ class AdminAuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('admin.login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
         $this->assertStringContainsString(
             'Too many failed sign-in attempts. Please wait 15 minutes and try again.',
-            session('errors')->first('email')
+            session('errors')->getBag('admin')->first('email')
         );
         $this->assertGuest('admin');
     }
@@ -112,7 +112,7 @@ class AdminAuthenticationTest extends TestCase
             'password' => AdminSeeder::PASSWORD,
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
         $this->assertGuest('admin');
     }
 
@@ -150,7 +150,7 @@ class AdminAuthenticationTest extends TestCase
 
         $this->assertStringContainsString(
             'These credentials do not match our records.',
-            session('errors')->first('email')
+            session('errors')->getBag('admin')->first('email')
         );
     }
 
@@ -169,11 +169,11 @@ class AdminAuthenticationTest extends TestCase
         $this->post('/dashboard/do-login', [
             'email' => 'someone-else@learningacademy.test',
             'password' => 'not-the-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('admin', 'email');
 
         $this->assertStringContainsString(
             'These credentials do not match our records.',
-            session('errors')->first('email')
+            session('errors')->getBag('admin')->first('email')
         );
 
         // The locked address is not locked from another IP.

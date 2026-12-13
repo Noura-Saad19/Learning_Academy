@@ -40,7 +40,7 @@ class ContactAndNewsletterTest extends TestCase
             'message' => '',
         ]);
 
-        $response->assertSessionHasErrors(['name', 'email', 'message']);
+        $response->assertSessionHasErrorsIn('front', ['name', 'email', 'message']);
         $this->assertDatabaseCount('messages', 0);
     }
 
@@ -68,7 +68,7 @@ class ContactAndNewsletterTest extends TestCase
     {
         $response = $this->post(route('front.message.newsletter'), ['email' => 'not-an-email']);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('front', 'email');
         $this->assertDatabaseCount('newsletters', 0);
     }
 }

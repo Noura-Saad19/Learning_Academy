@@ -46,7 +46,7 @@ class StudentManagementTest extends TestCase
 
         $response = $this->post(route('admin.students.store'), ['email' => '']);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
         $this->assertDatabaseCount('students', 0);
     }
 
@@ -57,7 +57,7 @@ class StudentManagementTest extends TestCase
 
         $response = $this->post(route('admin.students.store'), ['email' => 'mona@example.com']);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
         $this->assertDatabaseCount('students', 1);
     }
 
@@ -180,7 +180,7 @@ class StudentManagementTest extends TestCase
 
         $response = $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => 999]);
 
-        $response->assertSessionHasErrors('course_id');
+        $response->assertSessionHasErrorsIn('admin', 'course_id');
         $this->assertDatabaseCount('course_student', 0);
     }
 
@@ -213,7 +213,7 @@ class StudentManagementTest extends TestCase
             'email' => 'not-an-email',
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('admin', 'email');
         $this->assertDatabaseCount('students', 0);
     }
 

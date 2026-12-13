@@ -13,80 +13,80 @@
 
             <div class="mb-3">
                 <label class="form-label" for="name">{{ __('admin.courses.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.course_name') }}" class="form-control @error('name') is-invalid @enderror"
-                       value="{{old('name')}}" maxlength="50" aria-required="true" required
+                <input type="text" name="name" id="name" placeholder="{{ __('placeholders.course_name') }}" class="form-control @error('name', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'name')}}" maxlength="50" aria-required="true" required
                        aria-describedby="name-error">
-                <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
+                <div class="invalid-feedback" id="name-error">@error('name', 'admin'){{ implode(' ', $errors->getBag('admin')->get('name')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="category_id">{{ __('admin.courses.category') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
+                <select name="category_id" id="category_id" class="form-select @error('category_id', 'admin') is-invalid @enderror"
                         aria-required="true" required aria-describedby="category_id-error">
                     @foreach($cats as $cat)
-                        <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
+                        <option value="{{$cat->id}}" @if((string) form_old('admin', 'category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
                     @endforeach
                 </select>
-                <div class="invalid-feedback" id="category_id-error">@error('category_id'){{ implode(' ', $errors->get('category_id')) }}@enderror</div>
+                <div class="invalid-feedback" id="category_id-error">@error('category_id', 'admin'){{ implode(' ', $errors->getBag('admin')->get('category_id')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="language">{{ __('common.language') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="language" id="language" class="form-select @error('language') is-invalid @enderror"
+                <select name="language" id="language" class="form-select @error('language', 'admin') is-invalid @enderror"
                         aria-required="true" required aria-describedby="language-help language-error">
-                    <option value="" @if(old('language') === null) selected @endif disabled>{{ __('admin.courses.choose_language') }}</option>
+                    <option value="" @if(form_old('admin', 'language') === null) selected @endif disabled>{{ __('admin.courses.choose_language') }}</option>
                     @foreach($languages as $code => $label)
-                        <option value="{{$code}}" @if(old('language') === $code) selected @endif>{{$label}}</option>
+                        <option value="{{$code}}" @if(form_old('admin', 'language') === $code) selected @endif>{{$label}}</option>
                     @endforeach
                 </select>
                 <small class="form-text text-muted" id="language-help">{{ __('admin.courses.language_help') }}</small>
-                <div class="invalid-feedback" id="language-error">@error('language'){{ implode(' ', $errors->get('language')) }}@enderror</div>
+                <div class="invalid-feedback" id="language-error">@error('language', 'admin'){{ implode(' ', $errors->getBag('admin')->get('language')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="trainer_id">{{ __('admin.courses.trainer') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="trainer_id" id="trainer_id" class="form-select @error('trainer_id') is-invalid @enderror"
+                <select name="trainer_id" id="trainer_id" class="form-select @error('trainer_id', 'admin') is-invalid @enderror"
                         aria-required="true" required aria-describedby="trainer_id-error">
                     @foreach($trainers as $trainer)
-                        <option value="{{$trainer->id}}" @if((string) old('trainer_id') === (string) $trainer->id) selected @endif>{{$trainer->name}}</option>
+                        <option value="{{$trainer->id}}" @if((string) form_old('admin', 'trainer_id') === (string) $trainer->id) selected @endif>{{$trainer->name}}</option>
                     @endforeach
                 </select>
-                <div class="invalid-feedback" id="trainer_id-error">@error('trainer_id'){{ implode(' ', $errors->get('trainer_id')) }}@enderror</div>
+                <div class="invalid-feedback" id="trainer_id-error">@error('trainer_id', 'admin'){{ implode(' ', $errors->getBag('admin')->get('trainer_id')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="price">{{ __('admin.courses.price') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="number" name="price" id="price" class="form-control @error('price') is-invalid @enderror"
-                       value="{{old('price')}}" min="0" max="{{$price_max}}" step="1" inputmode="numeric"
+                <input type="number" name="price" id="price" class="form-control @error('price', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'price')}}" min="0" max="{{$price_max}}" step="1" inputmode="numeric"
                        aria-required="true" required aria-describedby="price-help price-error">
                 <small class="form-text text-muted" id="price-help">{{ __('admin.courses.price_help', ['max' => number_format($price_max)]) }}</small>
-                <div class="invalid-feedback" id="price-error">@error('price'){{ implode(' ', $errors->get('price')) }}@enderror</div>
+                <div class="invalid-feedback" id="price-error">@error('price', 'admin'){{ implode(' ', $errors->getBag('admin')->get('price')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="capacity">{{ __('admin.courses.capacity') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                <input type="number" name="capacity" id="capacity" class="form-control @error('capacity') is-invalid @enderror"
-                       value="{{old('capacity')}}" min="1" max="{{$capacity_max}}" step="1" inputmode="numeric"
+                <input type="number" name="capacity" id="capacity" class="form-control @error('capacity', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'capacity')}}" min="1" max="{{$capacity_max}}" step="1" inputmode="numeric"
                        aria-describedby="capacity-help capacity-error capacity-warning">
                 <small class="form-text text-muted" id="capacity-help">{{ __('admin.courses.capacity_help', ['max' => number_format($capacity_max)]) }}</small>
-                <div class="invalid-feedback" id="capacity-error">@error('capacity'){{ implode(' ', $errors->get('capacity')) }}@enderror</div>
+                <div class="invalid-feedback" id="capacity-error">@error('capacity', 'admin'){{ implode(' ', $errors->getBag('admin')->get('capacity')) }}@enderror</div>
                 @include('admin.courses.capacity-warning', ['enrolledCount' => 0])
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="small_desc">{{ __('admin.courses.small_desc') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <input type="text" name="small_desc" id="small_desc" placeholder="{{ __('placeholders.course_small_desc') }}" class="form-control @error('small_desc') is-invalid @enderror"
-                       value="{{old('small_desc')}}" maxlength="191" aria-required="true" required
+                <input type="text" name="small_desc" id="small_desc" placeholder="{{ __('placeholders.course_small_desc') }}" class="form-control @error('small_desc', 'admin') is-invalid @enderror"
+                       value="{{form_old('admin', 'small_desc')}}" maxlength="191" aria-required="true" required
                        aria-describedby="small_desc-help small_desc-error">
                 <small class="form-text text-muted" id="small_desc-help">{{ __('admin.courses.small_desc_help') }}</small>
-                <div class="invalid-feedback" id="small_desc-error">@error('small_desc'){{ implode(' ', $errors->get('small_desc')) }}@enderror</div>
+                <div class="invalid-feedback" id="small_desc-error">@error('small_desc', 'admin'){{ implode(' ', $errors->getBag('admin')->get('small_desc')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="desc">{{ __('admin.courses.desc') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <textarea name="desc" id="desc" placeholder="{{ __('placeholders.course_desc') }}" class="form-control @error('desc') is-invalid @enderror"
-                          cols="30" rows="10" aria-required="true" required aria-describedby="desc-error">{{old('desc')}}</textarea>
-                <div class="invalid-feedback" id="desc-error">@error('desc'){{ implode(' ', $errors->get('desc')) }}@enderror</div>
+                <textarea name="desc" id="desc" placeholder="{{ __('placeholders.course_desc') }}" class="form-control @error('desc', 'admin') is-invalid @enderror"
+                          cols="30" rows="10" aria-required="true" required aria-describedby="desc-error">{{form_old('admin', 'desc')}}</textarea>
+                <div class="invalid-feedback" id="desc-error">@error('desc', 'admin'){{ implode(' ', $errors->getBag('admin')->get('desc')) }}@enderror</div>
             </div>
         </div>
 
@@ -101,11 +101,11 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="img">{{ __('admin.courses.image') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                    <input type="file" name="img" id="img" class="form-control @error('img') is-invalid @enderror"
+                    <input type="file" name="img" id="img" class="form-control @error('img', 'admin') is-invalid @enderror"
                            accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-required="true" required
                            aria-describedby="img-help img-error" data-image-preview-input>
                     <small class="form-text text-muted" id="img-help">{{ __('admin.courses.image_help') }}</small>
-                    <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
+                    <div class="invalid-feedback" id="img-error">@error('img', 'admin'){{ implode(' ', $errors->getBag('admin')->get('img')) }}@enderror</div>
                 </div>
             </div>
 

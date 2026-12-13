@@ -132,7 +132,7 @@ class CourseLanguageTest extends TestCase
             'img' => UploadedFile::fake()->image('course.png'),
         ]);
 
-        $response->assertSessionHasErrors('language');
+        $response->assertSessionHasErrorsIn('admin', 'language');
         $this->assertDatabaseCount('courses', 0);
     }
 
@@ -153,7 +153,7 @@ class CourseLanguageTest extends TestCase
             'img' => UploadedFile::fake()->image('course.png'),
         ]);
 
-        $response->assertSessionHasErrors('language');
+        $response->assertSessionHasErrorsIn('admin', 'language');
         $this->assertDatabaseCount('courses', 0);
     }
 
@@ -230,8 +230,9 @@ class CourseLanguageTest extends TestCase
 
         $response = $this->get(route('front.courses.category', ['id' => $category->id, 'language' => 'fr']));
 
+        // The catalog's filter is the public area's form, not the admin's.
         $response->assertRedirect();
-        $response->assertSessionHasErrors('language');
+        $response->assertSessionHasErrorsIn('front', 'language');
     }
 
     public function test_the_course_page_says_which_language_the_course_is_taught_in(): void

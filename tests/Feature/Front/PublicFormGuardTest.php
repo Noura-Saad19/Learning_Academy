@@ -45,7 +45,7 @@ class PublicFormGuardTest extends TestCase
         ]);
 
         $response->assertRedirect(route('front.contact'));
-        $response->assertSessionHasErrors('form');
+        $response->assertSessionHasErrorsIn('front', 'form');
         $this->assertDatabaseCount('messages', 5);
     }
 

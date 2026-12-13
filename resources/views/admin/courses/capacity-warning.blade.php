@@ -1,5 +1,5 @@
 @php
-    $capacityValue = old('capacity', isset($courses) ? $courses->capacity : null);
+    $capacityValue = form_old('admin', 'capacity', isset($courses) ? $courses->capacity : null);
     $showCapacityWarning = $capacityValue !== null && $capacityValue !== '' && (int) $capacityValue < $enrolledCount;
 @endphp
 <div class="alert alert-warning mt-2 mb-0{{ $showCapacityWarning ? '' : ' d-none' }}" id="capacity-warning"

@@ -134,7 +134,8 @@ class Handler extends ExceptionHandler
                 return response()->json(['ok' => false, 'message' => $message], 429, ['Retry-After' => $seconds]);
             }
 
-            return redirect()->back(302, [], route('front.homepage'))->withErrors(['enrollment' => $message]);
+            return redirect()->back(302, [], route('front.homepage'))
+                ->withErrors(['enrollment' => $message], 'student');
         }
 
         $message = 'Too many requests from your connection. Please wait '
@@ -144,7 +145,30 @@ class Handler extends ExceptionHandler
             return response()->json(['ok' => false, 'message' => $message], 429, ['Retry-After' => $seconds]);
         }
 
-        return redirect()->back(302, [], route('front.homepage'))->withErrors(['form' => $message]);
+        return redirect()->back(302, [], route('front.homepage'))
+            ->withErrors(['form' => $message], $this->areaOf($request));
+    }
+
+    /**
+     * The area a request belongs to, so an answer flashed by the framework
+     * lands in that area's bag and is read by that area's page, not by whichever
+     * form happens to render next.
+     */
+    private function areaOf($request): string
+    {
+        if ($request->is('student', 'student/*')) {
+            return 'student';
+        }
+
+        if ($request->is('trainer', 'trainer/*')) {
+            return 'trainer';
+        }
+
+        if ($request->is('dashboard', 'dashboard/*')) {
+            return 'admin';
+        }
+
+        return 'front';
     }
 
     /**
@@ -175,13 +199,18 @@ class Handler extends ExceptionHandler
     private function backToSignIn($request, string $message)
     {
         if ($request->is('dashboard', 'dashboard/*')) {
-            return redirect()->route('admin.login')->withErrors(['email' => $message]);
+            return redirect()->route('admin.login')->withErrors(['email' => $message], 'admin');
         }
 
         if ($request->is('student', 'student/*')) {
-            return redirect()->route('student.login')->withErrors(['email' => $message]);
+            return redirect()->route('student.login')->withErrors(['email' => $message], 'student');
         }
 
-        return redirect()->back(302, [], route('front.homepage'))->withErrors(['form' => $message]);
+        if ($request->is('trainer', 'trainer/*')) {
+            return redirect()->route('trainer.login')->withErrors(['email' => $message], 'trainer');
+        }
+
+        return redirect()->back(302, [], route('front.homepage'))
+            ->withErrors(['form' => $message], $this->areaOf($request));
     }
 }

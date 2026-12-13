@@ -37,8 +37,8 @@
         </div>
     </div>
 
-    @if (session('status'))
-        <div class="alert alert-success" role="status">{{ session('status') }}</div>
+    @if (session('admin_status'))
+        <div class="alert alert-success" role="status">{{ session('admin_status') }}</div>
     @endif
 
     <div class="queue-toolbar">

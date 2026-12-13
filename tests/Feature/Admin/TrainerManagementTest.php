@@ -54,7 +54,7 @@ class TrainerManagementTest extends TestCase
             'img' => UploadedFile::fake()->image('trainer.png'),
         ]);
 
-        $response->assertSessionHasErrors(['name', 'speciality']);
+        $response->assertSessionHasErrorsIn('admin', ['name', 'speciality']);
         $this->assertDatabaseCount('trainers', 0);
     }
 
@@ -67,7 +67,7 @@ class TrainerManagementTest extends TestCase
             'speciality' => 'Doctor',
         ]);
 
-        $response->assertSessionHasErrors('img');
+        $response->assertSessionHasErrorsIn('admin', 'img');
         $this->assertDatabaseCount('trainers', 0);
     }
 
@@ -81,7 +81,7 @@ class TrainerManagementTest extends TestCase
             'img' => UploadedFile::fake()->create('cv.pdf', 10, 'application/pdf'),
         ]);
 
-        $response->assertSessionHasErrors('img');
+        $response->assertSessionHasErrorsIn('admin', 'img');
         $this->assertDatabaseCount('trainers', 0);
     }
 

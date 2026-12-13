@@ -80,7 +80,7 @@ class CourseManagementTest extends TestCase
 
         $response = $this->post(route('admin.courses.store'), []);
 
-        $response->assertSessionHasErrors(['name', 'price', 'small_desc', 'desc', 'category_id', 'trainer_id', 'language', 'img']);
+        $response->assertSessionHasErrorsIn('admin', ['name', 'price', 'small_desc', 'desc', 'category_id', 'trainer_id', 'language', 'img']);
         $this->assertDatabaseCount('courses', 0);
     }
 
@@ -99,7 +99,7 @@ class CourseManagementTest extends TestCase
             'img' => UploadedFile::fake()->image('course.png'),
         ]);
 
-        $response->assertSessionHasErrors(['category_id', 'trainer_id']);
+        $response->assertSessionHasErrorsIn('admin', ['category_id', 'trainer_id']);
         $this->assertDatabaseCount('courses', 0);
     }
 
@@ -213,7 +213,7 @@ class CourseManagementTest extends TestCase
                 'img' => UploadedFile::fake()->image('course.png'),
             ]);
 
-            $response->assertSessionHasErrors(['price' => $message]);
+            $response->assertSessionHasErrorsIn('admin', ['price' => $message]);
         }
 
         $this->assertDatabaseCount('courses', 0);

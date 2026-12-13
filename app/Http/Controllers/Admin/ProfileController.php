@@ -46,7 +46,7 @@ class ProfileController extends Controller
 
         return redirect()
             ->route('admin.profile.edit')
-            ->with('profile_status', __('messages.profile.saved'));
+            ->with('admin_profile_status', __('messages.profile.saved'));
     }
 
     /**
@@ -62,7 +62,7 @@ class ProfileController extends Controller
         if (! Hash::check($request->input('current_password'), $admin->password)) {
             return redirect()
                 ->route('admin.profile.edit')
-                ->withErrors(['current_password' => __('messages.profile.current_password_wrong')]);
+                ->withErrors(['current_password' => __('messages.profile.current_password_wrong')], 'admin');
         }
 
         $admin->update(['password' => Hash::make($request->input('password'))]);
@@ -78,6 +78,6 @@ class ProfileController extends Controller
 
         return redirect()
             ->route('admin.profile.edit')
-            ->with('password_status', __('messages.profile.password_changed'));
+            ->with('admin_password_status', __('messages.profile.password_changed'));
     }
 }

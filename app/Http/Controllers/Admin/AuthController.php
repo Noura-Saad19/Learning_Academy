@@ -40,7 +40,7 @@ class AuthController extends Controller
         if (RateLimiter::tooManyAttempts($throttleKey, self::MAX_ATTEMPTS)) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => $this->lockoutMessage(RateLimiter::availableIn($throttleKey))]);
+                ->withErrors(['email' => $this->lockoutMessage(RateLimiter::availableIn($throttleKey))], 'admin');
         }
 
         if (!auth()->guard('admin')->attempt(['email' => $data['email'], 'password' => $data['password']])) {
@@ -48,7 +48,7 @@ class AuthController extends Controller
 
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => $this->failureMessage(RateLimiter::attempts($throttleKey))]);
+                ->withErrors(['email' => $this->failureMessage(RateLimiter::attempts($throttleKey))], 'admin');
         }
 
         // A good sign-in wipes the record, so earlier typos do not creep up on

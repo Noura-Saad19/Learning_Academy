@@ -12,6 +12,11 @@ use Illuminate\Validation\Rule;
  */
 class CourseFilterRequest extends FormRequest
 {
+    /**
+     * The front area's own bag, so a form here never reads another area's errors.
+     */
+    protected $errorBag = 'front';
+
     public function authorize(): bool
     {
         return true;
