@@ -5,19 +5,21 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Course;
 use App\Models\Lesson;
-use App\Models\LessonOpen;
+use App\Models\LessonProgress;
 use App\Models\Student;
+use App\Support\CourseProgress;
 use App\Support\LessonAccess;
 use Illuminate\Http\Request;
 
 /**
- * The student's side of a course: the lessons in order, and one lesson at a time.
+ * The student's side of a course: the lessons in order, one lesson at a time,
+ * and what they have done with each of them.
  *
- * Both pages are behind the same question, and it is asked in one place
- * (App\Support\LessonAccess): is this student's enrolment in this course
- * approved? A request still waiting, a rejection and a student who never asked
- * are three different answers to a student and the same answer to the site,
- * which is that there is nothing here for them yet.
+ * Every page and every action here is behind the same question, and it is asked
+ * in one place (App\Support\LessonAccess): is this student's enrolment in this
+ * course approved? A request still waiting, a rejection and a student who never
+ * asked are three different answers to a student and the same answer to the
+ * site, which is that there is nothing here for them yet.
  *
  * The refusal is a 403 rather than a 404, unlike a trainer who names somebody
  * else's course. The student is not being kept from learning that the course
@@ -29,7 +31,7 @@ class LessonController extends Controller
 {
     /**
      * One course, with the lessons this student may open, in the trainer's
-     * order, and a mark on the ones they have not opened yet.
+     * order, and what they have done with each of them.
      */
     public function course(Request $request, int $course)
     {
@@ -42,7 +44,7 @@ class LessonController extends Controller
 
         // One query for the whole list rather than one per lesson: a course with
         // forty lessons is forty questions the page does not need to ask.
-        $opens = LessonOpen::query()
+        $progress = LessonProgress::query()
             ->where('student_id', $student->getKey())
             ->whereIn('lesson_id', $lessons->pluck('id'))
             ->get()
@@ -51,19 +53,23 @@ class LessonController extends Controller
         return view('student.lessons.course', [
             'course' => $ownCourse,
             'lessons' => $lessons,
-            'opens' => $opens,
-            'unopenedCount' => $lessons->reject(fn ($lesson) => $opens->has($lesson->id))->count(),
+            'progress' => $progress,
+            // The same rows, counted: the heading and the bar the student reads
+            // first, and the per-lesson marks below them, cannot disagree.
+            'summary' => CourseProgress::summary($ownCourse, $student, $lessons, $progress->values()),
+            'unopenedCount' => $lessons->reject(fn (Lesson $lesson) => $progress->has($lesson->id))->count(),
         ]);
     }
 
     /**
-     * One lesson, and the record that this student has opened it.
+     * One lesson, the record that this student has opened it, and what they have
+     * done with it so far.
      *
-     * The record is written on this page load rather than by a button, because
-     * reading is what the student came to do and a "mark as read" button would
-     * be a second action for the same fact. It writes one row per student per
-     * lesson and touches it after that, so the page can say what is still
-     * unopened without the table growing with every visit.
+     * The open is written on this page load rather than by a button, because
+     * reading is what the student came to do and a "mark as read" button would be
+     * a second action for the same fact. Finishing it is a separate fact and has
+     * its own action: opening a page is not evidence of having read it, and a
+     * certificate is not issued on evidence of that kind.
      */
     public function show(Request $request, int $lesson)
     {
@@ -72,7 +78,8 @@ class LessonController extends Controller
 
         $this->allow($student, LessonAccess::refusal($student, $model));
 
-        $this->recordOpen($student, $model);
+        $progress = $this->recordOpen($student, $model);
+        $progress->save();
 
         // The lessons either side of this one, so a student can read a course in
         // order without going back to the list between every lesson.
@@ -84,11 +91,104 @@ class LessonController extends Controller
             'course' => $model->course,
             'previous' => $index === false ? null : $siblings->get($index - 1),
             'next' => $index === false ? null : $siblings->get($index + 1),
-            'openedAt' => LessonOpen::query()
-                ->where('student_id', $student->getKey())
-                ->where('lesson_id', $model->id)
-                ->value('first_opened_at'),
+            'progress' => $progress,
         ]);
+    }
+
+    /**
+     * The student says they have finished this lesson.
+     *
+     * This is the fact a certificate will be issued on, so it is written here and
+     * nowhere else: no page view, no watched share and no trainer can set it. A
+     * second press, or a form sent twice, says the same thing twice and changes
+     * nothing the second time.
+     */
+    public function complete(Request $request, int $lesson)
+    {
+        $student = $request->user('student');
+        $model = Lesson::findOrFail($lesson);
+
+        $this->allow($student, LessonAccess::refusal($student, $model));
+
+        $progress = $this->recordOpen($student, $model);
+
+        if (! $progress->isComplete()) {
+            $progress->completed_at = now();
+            $progress->save();
+        }
+
+        return redirect()->route('student.lessons.show', $model->id)
+            ->with('status', __('student.lessons.flash.completed'));
+    }
+
+    /**
+     * And takes it back, because a student who pressed the button by mistake
+     * should not have to ask their trainer to undo it.
+     */
+    public function incomplete(Request $request, int $lesson)
+    {
+        $student = $request->user('student');
+        $model = Lesson::findOrFail($lesson);
+
+        $this->allow($student, LessonAccess::refusal($student, $model));
+
+        $progress = $this->recordOpen($student, $model);
+
+        if ($progress->isComplete()) {
+            $progress->completed_at = null;
+            $progress->save();
+        }
+
+        return redirect()->route('student.lessons.show', $model->id)
+            ->with('status', __('student.lessons.flash.reopened'));
+    }
+
+    /**
+     * How far into a video the student has got.
+     *
+     * The player reports it as it plays, so the trainer can see somebody who
+     * stopped after four minutes of a forty minute lesson instead of a row that
+     * only says "opened". It is the student's own report about their own reading:
+     * it is shown as evidence next to the completion they declare, and it never
+     * sets that completion.
+     */
+    public function position(Request $request, int $lesson)
+    {
+        $student = $request->user('student');
+        $model = Lesson::findOrFail($lesson);
+
+        $this->allow($student, LessonAccess::refusal($student, $model));
+
+        // Only a video has a position. Any other kind is a request the page never
+        // makes, and saying so is better than recording a number that means
+        // nothing.
+        abort_unless($model->kind === Lesson::KIND_VIDEO, 422, __('student.lessons.position_video_only'));
+
+        $data = $request->validate([
+            'seconds' => ['required', 'integer', 'min:0', 'max:86400'],
+            'duration' => ['required', 'integer', 'min:0', 'max:86400'],
+        ]);
+
+        $progress = $this->recordOpen($student, $model);
+
+        $furthest = (int) $data['seconds'];
+
+        // A length of zero is a player that has not read the file yet, not a file
+        // of no length: it is left alone rather than stored as a fact.
+        if ((int) $data['duration'] > 0) {
+            $progress->duration_seconds = (int) $data['duration'];
+            $furthest = min($furthest, (int) $data['duration']);
+        }
+
+        // The deepest point stays the deepest point: a student who goes back to
+        // re-watch the first minute has not un-watched the rest of it.
+        if ($furthest > (int) $progress->furthest_seconds) {
+            $progress->furthest_seconds = $furthest;
+        }
+
+        $progress->save();
+
+        return response()->noContent();
     }
 
     /**
@@ -101,16 +201,26 @@ class LessonController extends Controller
         }
     }
 
-    private function recordOpen(Student $student, Lesson $lesson): void
+    /**
+     * This student's row for this lesson, created the first time they touch it.
+     *
+     * Every action that touches a lesson goes through here, so a student who
+     * reports a position before the page has finished loading still ends up with
+     * the same single row.
+     */
+    private function recordOpen(Student $student, Lesson $lesson): LessonProgress
     {
-        $open = LessonOpen::firstOrNew([
+        $progress = LessonProgress::firstOrNew([
             'student_id' => $student->getKey(),
             'lesson_id' => $lesson->id,
         ]);
 
-        $open->first_opened_at = $open->first_opened_at ?? now();
-        $open->last_opened_at = now();
+        if (! $progress->exists) {
+            $progress->first_opened_at = now();
+        }
 
-        $open->save();
+        $progress->last_opened_at = now();
+
+        return $progress;
     }
 }

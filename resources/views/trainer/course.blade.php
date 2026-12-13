@@ -29,6 +29,10 @@
                     <span class="muted">{{ __('trainer.course.waiting_none') }}</span>
                 @endif
             </div>
+            {{-- What the class has done with the lessons: who opened each one,
+                 how far they got, who finished and who has gone quiet. There are
+                 no live sessions, so this is the register. --}}
+            <a class="button button-primary" href="{{ route('trainer.courses.progress', $course) }}">{{ __('trainer.progress.meta_title') }}</a>
             {{-- The list as a spreadsheet, for a trainer who works outside the
                  page: the same confirmed places, with the approval date. --}}
             <a class="button button-quiet" href="{{ route('trainer.courses.export', $course) }}">{{ __('trainer.course.export') }}</a>

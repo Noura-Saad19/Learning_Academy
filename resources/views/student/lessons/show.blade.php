@@ -19,6 +19,9 @@
 
     <section class="section_padding">
         <div class="container">
+            @if(session('status'))
+                <div class="alert alert-success" role="status">{{ session('status') }}</div>
+            @endif
             <div class="row">
                 <div class="col-lg-8">
                     <h3 class="mb-2"><bdi>{{ $lesson->title }}</bdi></h3>
@@ -31,12 +34,13 @@
                          route, which is the only place the bytes exist for a
                          student; the browser asks for ranges of it as it plays. --}}
                     @if($lesson->kind === \App\Models\Lesson::KIND_VIDEO)
-                        <video controls preload="metadata" playsinline
+                        <video id="lesson-player" controls preload="metadata" playsinline
                                style="width:100%; max-height:520px; background:#000; border-radius:8px"
                                src="{{ route('student.lessons.content', $lesson) }}">
                             {{-- Shown when the browser cannot play the file at all. --}}
                             <a href="{{ route('student.lessons.content', ['lesson' => $lesson, 'download' => 1]) }}">{{ __('student.lessons.download') }}</a>
                         </video>
+                        @include('student.partials.lesson-position-script', ['lesson' => $lesson])
                     @elseif($lesson->kind === \App\Models\Lesson::KIND_EXTERNAL)
                         @php($video = \App\Support\ExternalVideo::parse($lesson->external_url))
                         @if($video !== null)
@@ -63,6 +67,46 @@
                         </div>
                     @endif
 
+                    {{-- Finishing a lesson is the student's own word, and it is
+                         what a certificate will be built on, so it is a button
+                         rather than something the page decides from a visit.
+                         Marking it by mistake is undoable here, without asking
+                         the trainer. --}}
+                    <div class="mt-4 p-4" style="border: 1px solid #e5e5e5; border-radius: 8px; background: #f9f9ff;">
+                        @if($progress->isComplete())
+                            <p class="mb-3">
+                                <span class="academy-status academy-status--approve">{{ __('student.lessons.completed') }}</span>
+                                <span class="text-muted small">{{ __('student.lessons.completed_on', ['date' => $progress->completed_at->translatedFormat('d M Y')]) }}</span>
+                            </p>
+                        @else
+                            <p class="mb-3 text-muted small">{{ __('student.lessons.mark_complete_hint') }}</p>
+                        @endif
+                        {{-- The button and the evidence sit on one line: the mark
+                             is the student's to give, and how far they watched
+                             is there for them to see beside it. --}}
+                        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px;">
+                            @if($progress->isComplete())
+                                <form method="post" action="{{ route('student.lessons.incomplete', $lesson) }}">
+                                    @csrf
+                                    <button class="btn_1" type="submit" style="background: #fff; color: #1b2a4a; border: 1px solid #1b2a4a">{{ __('student.lessons.mark_incomplete') }}</button>
+                                </form>
+                            @else
+                                <form method="post" action="{{ route('student.lessons.complete', $lesson) }}">
+                                    @csrf
+                                    <button class="btn_1" type="submit">{{ __('student.lessons.mark_complete') }}</button>
+                                </form>
+                            @endif
+                            @if($lesson->kind === \App\Models\Lesson::KIND_VIDEO && $progress->watchedShare() !== null)
+                                <span class="text-muted small">
+                                    <bdi>{{ __('student.lessons.watched_to', [
+                                        'position' => \App\Support\CourseProgress::clock($progress->furthest_seconds),
+                                        'duration' => \App\Support\CourseProgress::clock($progress->duration_seconds),
+                                    ]) }}</bdi>
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
                     {{-- The lessons either side of this one, so a course can be read
                          in order without going back to the list between each. --}}
                     <div class="d-flex justify-content-between mt-4">
@@ -85,9 +129,12 @@
                         <p>{{ $lesson->kindLabel() }}</p>
                         <p class="mb-2 text-muted small">{{ __('student.lessons.trainer') }}</p>
                         <p><bdi>{{ $course->Trainer->name ?? '' }}</bdi></p>
-                        @if($openedAt)
+                        @if($progress->isComplete())
+                            <p class="mb-2 text-muted small">{{ __('student.lessons.completed_on', ['date' => $progress->completed_at->translatedFormat('d M Y')]) }}</p>
+                        @endif
+                        @if($progress->first_opened_at)
                             <p class="mb-0 text-muted small">
-                                {{ __('student.lessons.opened_on', ['date' => \Illuminate\Support\Carbon::parse($openedAt)->translatedFormat('d M Y')]) }}
+                                {{ __('student.lessons.opened_on', ['date' => $progress->first_opened_at->translatedFormat('d M Y')]) }}
                             </p>
                         @endif
                     </div>
