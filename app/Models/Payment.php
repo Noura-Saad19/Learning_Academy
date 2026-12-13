@@ -64,6 +64,44 @@ class Payment extends Model
         return $this->belongsTo(Course::class);
     }
 
+    /**
+     * The coupon use on this payment, if there is one. One payment carries at
+     * most one: codes do not stack.
+     */
+    public function redemption()
+    {
+        return $this->hasOne(CouponRedemption::class);
+    }
+
+    /**
+     * What a coupon took off this payment, in the smallest unit, or 0 when no
+     * coupon is on it.
+     */
+    public function couponDiscount(): int
+    {
+        return (int) optional($this->redemption)->amount_off;
+    }
+
+    /**
+     * The fee before the coupon: what the course costs, as this payment was
+     * written. Reading it from the payment and not from the course is what
+     * keeps an old request readable after the course fee changes.
+     */
+    public function fullAmount(): int
+    {
+        return (int) $this->amount + $this->couponDiscount();
+    }
+
+    /**
+     * The code on this payment, ready to print, or null when there is none.
+     */
+    public function couponCode(): ?string
+    {
+        $code = optional($this->redemption)->code;
+
+        return filled($code) ? (string) $code : null;
+    }
+
     public function scopeUnpaid($query)
     {
         return $query->where('status', self::UNPAID);

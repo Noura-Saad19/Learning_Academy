@@ -252,17 +252,18 @@ class EnrollmentRequestQueueTest extends TestCase
 
         $labels = $xpath->query('//nav[contains(@class, "admin-nav")]//span[contains(@class, "admin-nav-label")]');
 
-        // Manage, Settings and Account
-        $this->assertSame(3, $labels->length);
+        // Manage, Money, Settings and Account
+        $this->assertSame(4, $labels->length);
 
         foreach ($labels as $label) {
             $this->assertSame('nav', $label->parentNode->nodeName, 'a section label is nested inside a link');
         }
 
-        // and the Requests link is closed before the Account label starts
+        // and the Requests link is closed before the next label starts
         // (Dashboard, Categories, Trainers, Courses, Students, Requests,
-        // Reviews, Academy settings, Rejection reasons and Profile)
+        // Reviews, Revenue, Coupons, Academy settings, Rejection reasons and
+        // Profile)
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(10, $links->length);
+        $this->assertSame(12, $links->length);
     }
 }

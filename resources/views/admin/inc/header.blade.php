@@ -11,6 +11,8 @@
         'admin.settings' => __('admin.academy.title'),
         'admin.requests' => __('admin.nav.requests'),
         'admin.reviews' => __('admin.nav.reviews'),
+        'admin.revenue' => __('admin.nav.revenue'),
+        'admin.coupons' => __('admin.nav.coupons'),
         'admin.notifications' => __('admin.nav.notifications'),
         'admin.profile' => __('admin.nav.profile'),
     ];
@@ -137,6 +139,18 @@
                 @if ($pendingReviews > 0)
                     <span class="nav-badge">{{ $pendingReviews }}</span>
                 @endif
+            </a>
+
+            <span class="admin-nav-label">{{ __('admin.nav.money') }}</span>
+
+            <a class="{{ request()->routeIs('admin.revenue.*') ? 'active' : '' }}" href="{{ route('admin.revenue.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-5 3 3 5-7"/></svg>
+                {{ __('admin.nav.revenue') }}
+            </a>
+
+            <a class="{{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}" href="{{ route('admin.coupons.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 8.4 15.6 3.4a1.5 1.5 0 0 0-2.1 0L3.4 13.5a1.5 1.5 0 0 0 0 2.1l5 5a1.5 1.5 0 0 0 2.1 0L20.6 10.5a1.5 1.5 0 0 0 0-2.1z"/><circle cx="9" cy="9" r="1.2"/><path d="M15 15l-3-3"/></svg>
+                {{ __('admin.nav.coupons') }}
             </a>
 
             <span class="admin-nav-label">{{ __('admin.reasons.settings') }}</span>
