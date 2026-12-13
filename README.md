@@ -410,8 +410,6 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 | Command | Purpose |
 | --- | --- |
 | `php artisan route:list` | List routes for the running checkout. |
-| `php artisan academy:duplicates` | Preview cleanup of old duplicate seed rows without persisting changes. |
-| `php artisan academy:duplicates --remove` | Run duplicate cleanup after confirmation. Back up and review the preview first. |
 | `php artisan auth:clear-resets trainers` | Clear expired tokens from the trainer reset broker. |
 
 ## Stack and deployment notes

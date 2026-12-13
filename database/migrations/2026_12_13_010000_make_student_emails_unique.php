@@ -21,10 +21,8 @@ use Illuminate\Support\Facades\Schema;
  * This migration deletes nothing and merges nothing. When the table already
  * holds an address more than once the index cannot go on, so the migration
  * stops before changing anything, lists the addresses it found with the rows
- * that hold them, and leaves the decision to the person running it. The
- * deliberate tool for that decision is `php artisan academy:duplicates`, which
- * reports what it would remove and only removes it with --remove; the migration
- * is then run again.
+ * that hold them, and leaves the decision to the person running it: merge or
+ * remove those rows by hand, then run the migration again.
  */
 class MakeStudentEmailsUnique extends Migration
 {
@@ -101,9 +99,8 @@ class MakeStudentEmailsUnique extends Migration
         }
 
         $lines[] = '';
-        $lines[] = 'Run `php artisan academy:duplicates` to see what merging them would do, then';
-        $lines[] = '`php artisan academy:duplicates --remove` if that is what you want, and run this';
-        $lines[] = 'migration again. Nothing is deleted by this migration.';
+        $lines[] = 'Merge or remove those rows by hand, then run this migration again.';
+        $lines[] = 'Nothing is deleted by this migration.';
 
         return implode(PHP_EOL, $lines);
     }
