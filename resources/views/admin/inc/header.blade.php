@@ -3,6 +3,7 @@
 
     $sections = [
         'admin.home' => __('admin.nav.dashboard'),
+        'admin.kpis' => __('admin.nav.kpis'),
         'admin.cats' => __('admin.nav.categories'),
         'admin.trainers' => __('admin.nav.trainers'),
         'admin.courses' => __('admin.nav.courses'),
@@ -103,6 +104,11 @@
             <a class="{{ request()->routeIs('admin.home') ? 'active' : '' }}" href="{{ route('admin.home') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
                 {{ __('admin.nav.dashboard') }}
+            </a>
+
+            <a class="{{ request()->routeIs('admin.kpis.*') ? 'active' : '' }}" href="{{ route('admin.kpis.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M12 20V8"/><path d="M18 20v-9"/></svg>
+                {{ __('admin.nav.kpis') }}
             </a>
 
             <a class="{{ request()->routeIs('admin.cats.*') ? 'active' : '' }}" href="{{ route('admin.cats.index') }}">
