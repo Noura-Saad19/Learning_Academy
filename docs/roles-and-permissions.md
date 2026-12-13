@@ -11,7 +11,7 @@
 
 ## Sign-in and profile boundaries
 
-- [`StudentAuth`](../app/Http/Middleware/StudentAuth.php) checks for an authenticated student and drops password-bound sessions whose saved password hash no longer matches. [`StudentVerified`](../app/Http/Middleware/StudentVerified.php) checks the student guard, not the default `web` guard. Logout requires student authentication but not verification.
+- [`StudentAuth`](../app/Http/Middleware/StudentAuth.php) checks for an authenticated student and drops password-bound sessions whose saved password hash no longer matches. [`StudentVerified`](../app/Http/Middleware/StudentVerified.php) checks the student guard, not the default `web` guard, and is applied only to requesting a course. Unverified students can still browse their account; a persistent banner links to verification. Logout requires student authentication but not verification.
 - [`TrainerAuth`](../app/Http/Middleware/TrainerAuth.php) requires a linked email, a password and a matching password fingerprint in the session. Its authenticated responses receive `Cache-Control: no-store, private`. There is no public trainer registration. The profile form edits only the signed-in trainer's name, phone, speciality and photo, and refuses email changes. Setting or changing the password invalidates other trainer sessions when they return; the profile password path renews the current session.
 - Admin profile updates are scoped to the admin from the guard. The admin guard does not satisfy trainer or student authentication. Route guards and rate-limit middleware are in the [route reference](routes.md).
 

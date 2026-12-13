@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Trainer;
 
+use App\Http\Controllers\Concerns\EndsTheSession;
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\TrainerAuth;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    use ThrottlesLogins;
+    use EndsTheSession, ThrottlesLogins;
 
     private const THROTTLE_PREFIX = 'trainer-login';
 
@@ -51,9 +52,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::guard('trainer')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $this->endSession($request, 'trainer');
 
         return redirect()->route('trainer.login');
     }

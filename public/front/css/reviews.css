@@ -232,3 +232,91 @@ a.course-rating:focus .course-rating-value {
         padding: 20px;
     }
 }
+
+/* the rating on the review form: five radios drawn as stars
+
+   The radios sit in the markup in the order 1 to 5, because that is the order
+   the browser walks through them with the arrow keys and the order a screen
+   reader announces them in. That is also the order they are drawn in, and a
+   plain row already follows the page: left to right in English, right to left
+   in Arabic, so the first star is the first one a reader meets either way.
+   Nothing here forces a direction - forcing one is what broke it. */
+.review_rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* out of sight but still focusable and still validated by the browser */
+.review_rating-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.review_rating-star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    cursor: pointer;
+    font-size: 30px;
+    line-height: 1;
+    color: #d8d8e4;
+    transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.review_rating-glyph {
+    pointer-events: none;
+}
+
+/* the stars up to the chosen one, and the same run up to the star under the
+   pointer before it is chosen */
+.review_rating:has(#rating-1:checked) label:nth-of-type(-n + 1),
+.review_rating:has(#rating-2:checked) label:nth-of-type(-n + 2),
+.review_rating:has(#rating-3:checked) label:nth-of-type(-n + 3),
+.review_rating:has(#rating-4:checked) label:nth-of-type(-n + 4),
+.review_rating:has(#rating-5:checked) label:nth-of-type(-n + 5),
+.review_rating-star:hover,
+.review_rating-star:has(~ .review_rating-star:hover) {
+    color: #f5a623;
+}
+
+.review_rating-star:hover {
+    transform: scale(1.08);
+}
+
+/* a browser without :has() still marks the chosen star itself */
+.review_rating-input:checked + .review_rating-star {
+    color: #f5a623;
+}
+
+/* the keyboard gets a ring on the star the focus is on */
+.review_rating-input:focus-visible + .review_rating-star {
+    outline: 2px solid #0c2e60;
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+@media (max-width: 575px) {
+    .review_rating-star {
+        min-width: 40px;
+        font-size: 27px;
+    }
+}
+
+/* the "back to my enrollments" link sits beside the save button. The space
+   between them is a logical margin, so it lands between the two in both
+   directions instead of only on left-to-right pages. */
+.review_form_back {
+    margin-inline-start: 24px;
+}

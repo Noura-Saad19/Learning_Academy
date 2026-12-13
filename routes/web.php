@@ -14,11 +14,13 @@ use App\Http\Controllers\Admin\ReasonController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
+use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -57,10 +59,18 @@ Route::post('/message/contact', [MessageController::class, 'contact'])
 // with "student.", so a route inside the group names only what comes after
 // that: ->name('login') is student.login, and '/login' is /student/login.
 Route::prefix('student')->name('student.')->group(function () {
-    Route::get('/login', [StudentAuthController::class, 'login'])->name('login');
-    Route::post('/do-login', [StudentAuthController::class, 'doLogin'])->name('doLogin');
-    Route::get('/register', [StudentAuthController::class, 'register'])->name('register');
-    Route::post('/register', [StudentAuthController::class, 'store'])->name('doRegister');
+    // The forms a visitor fills in to get a session, and the two posts that
+    // open one. A student who already has a session is sent to their own area
+    // instead of being shown them: the token in a form left open in another tab
+    // belongs to the session that tab has since replaced, so that form could
+    // only come back as "your session expired". The signed-in student is the
+    // student guard's answer rather than the default guard's, so it is named.
+    Route::middleware('signedIn:student,student.enrollments')->group(function () {
+        Route::get('/login', [StudentAuthController::class, 'login'])->name('login');
+        Route::post('/do-login', [StudentAuthController::class, 'doLogin'])->name('doLogin');
+        Route::get('/register', [StudentAuthController::class, 'register'])->name('register');
+        Route::post('/register', [StudentAuthController::class, 'store'])->name('doRegister');
+    });
 
     // Setting a new password from a link we email. The link is signed and expires
     // like the verification link, and it carries the hash of the password on the
@@ -92,24 +102,29 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/logout', [StudentAuthController::class, 'logout'])->name('logout');
     });
 
-    Route::middleware(['StudentAuth:student', 'StudentVerified'])->group(function () {
-        // The student's own account: the name and the address the academy writes
-        // to, and the password. Changing the address sends a new confirmation
-        // link, so the access the old one earned is not carried over.
+    Route::middleware('StudentAuth:student')->group(function () {
+        // The student's own account stays readable before confirmation; a new
+        // email address still has to be confirmed before asking for a course.
         Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [StudentProfileController::class, 'updatePassword'])->name('profile.password');
+
+        // What the academy has told this student, and the bell that points at
+        // it. Opening the page marks what it shows as read.
+        Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [StudentNotificationController::class, 'readAll'])->name('notifications.readAll');
 
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments');
         Route::post('/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
             ->name('enrollments.cancel');
 
         // A place is asked for from inside the account. The student is signed
-        // in and their address is proven, so the request is tied to a student
-        // id and never to a name and an email typed by a stranger. Asking
+        // in, and StudentVerified gates this action until the address is proven,
+        // so the request is tied to a student id and never to a name and an
+        // email typed by a stranger. Asking
         // sends mail to the academy, so it is counted per student.
         Route::post('/enrollments/{course_id}/request', [EnrollmentController::class, 'request'])
-            ->middleware('throttle:student-enrollment-request')
+            ->middleware(['StudentVerified', 'throttle:student-enrollment-request'])
             ->name('enrollments.request');
 
         // One page per course the student was approved for: the review they wrote,
@@ -125,13 +140,20 @@ Route::prefix('student')->name('student.')->group(function () {
 // The dashboard. The same shape: /dashboard on every address, "admin." on
 // every route name, and the names inside the group carry only the rest.
 Route::prefix('dashboard')->name('admin.')->group(function () {
-    Route::get('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/do-login', [AuthController::class, 'doLogin'])->name('doLogin');
+    // The same rule as the student forms: an admin who is already signed in
+    // goes to the dashboard rather than to a form whose session has moved on.
+    Route::middleware('signedIn:admin,admin.home')->group(function () {
+        Route::get('/login', [AuthController::class, 'login'])->name('login');
+        Route::post('/do-login', [AuthController::class, 'doLogin'])->name('doLogin');
+    });
 
 
     Route::middleware('AdminAuth:admin')->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [AdminNotificationController::class, 'readAll'])->name('notifications.readAll');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');

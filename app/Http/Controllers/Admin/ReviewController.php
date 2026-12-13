@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Review;
+use App\Services\ModerateReview;
 use App\Support\ListFilters;
 use App\Support\ReviewQueue;
 use App\Support\ListPage;
@@ -121,29 +122,29 @@ class ReviewController extends Controller
         return view('admin.reviews.index')->with($data);
     }
 
-    public function approve($id)
+    public function approve($id, ModerateReview $moderations)
     {
-        return $this->decide($id, Review::PUBLISHED, __('reviews.published_notice'));
+        return $this->decide($id, Review::PUBLISHED, __('reviews.published_notice'), $moderations);
     }
 
-    public function reject($id)
+    public function reject($id, ModerateReview $moderations)
     {
-        return $this->decide($id, Review::REJECTED, __('reviews.rejected_notice'));
+        return $this->decide($id, Review::REJECTED, __('reviews.rejected_notice'), $moderations);
     }
 
     /**
      * Publishing and rejecting are the same decision with a different answer,
      * and either one can be taken back by the other.
+     *
+     * The decision itself belongs to ModerateReview, which the student's notice
+     * follows from, so the answer reaches the student whoever asked for it.
      */
-    private function decide($id, $status, $message)
+    private function decide($id, $status, $message, ModerateReview $moderations)
     {
         $review = Review::findOrFail($id);
         $this->authorize('moderate', $review);
 
-        if ($review->status !== $status) {
-            $review->status = $status;
-            $review->save();
-        }
+        $moderations->decide($review, $status);
 
         return back()->with('status', $message);
     }

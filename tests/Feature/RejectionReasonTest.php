@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Mail\EnrollmentDecision;
+use App\Notifications\EnrollmentDecided;
 use App\Models\Course;
 use App\Models\RejectionReason;
 use App\Models\Student;
@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 /**
@@ -37,6 +38,7 @@ class RejectionReasonTest extends TestCase
     public function test_rejecting_with_a_reason_from_the_list_stores_it_and_shows_it_to_the_student(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
@@ -62,6 +64,7 @@ class RejectionReasonTest extends TestCase
     public function test_rejecting_with_a_written_reason_stores_the_sentence(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create();
@@ -86,6 +89,7 @@ class RejectionReasonTest extends TestCase
     public function test_a_rejection_without_a_reason_is_refused_and_nothing_is_recorded(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create();
@@ -130,6 +134,7 @@ class RejectionReasonTest extends TestCase
     public function test_approving_a_rejected_request_clears_the_reason_it_had(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create();
@@ -162,6 +167,7 @@ class RejectionReasonTest extends TestCase
     public function test_an_approval_never_writes_a_reason(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create();
@@ -178,6 +184,7 @@ class RejectionReasonTest extends TestCase
     public function test_the_decision_email_carries_the_reason(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create(['name' => 'Advanced PHP']);
@@ -188,8 +195,8 @@ class RejectionReasonTest extends TestCase
             'rejection_reason' => '3',
         ]);
 
-        Mail::assertSent(EnrollmentDecision::class, function (EnrollmentDecision $mail) {
-            return $mail->hasTo('mona@example.com') && $mail->reasonEn === 'The course is full';
+        Notification::assertSentTo($student, EnrollmentDecided::class, function ($notification) {
+            return $notification->reason === 'The course is full';
         });
     }
 
@@ -198,16 +205,16 @@ class RejectionReasonTest extends TestCase
         $course = Course::factory()->create(['name' => 'Advanced PHP']);
         $student = Student::factory()->create(['email' => 'mona@example.com']);
 
-        $rejected = (new EnrollmentDecision($student, $course, 'reject', null, 'The course is full'))->render();
+        $rejected = (new EnrollmentDecided($student, $course, 'reject', 'The course is full'))->toMail($student)->render();
 
         $this->assertStringContainsString('The course is full', $rejected);
         $this->assertStringContainsString(__('emails.decision.rejected_before'), $rejected);
 
-        $withoutReason = (new EnrollmentDecision($student, $course, 'reject'))->render();
+        $withoutReason = (new EnrollmentDecided($student, $course, 'reject'))->toMail($student)->render();
 
         $this->assertStringNotContainsString(__('emails.decision.reason', ['reason' => '']), $withoutReason);
 
-        $approved = (new EnrollmentDecision($student, $course, 'approve', null, 'The course is full'))->render();
+        $approved = (new EnrollmentDecided($student, $course, 'approve', 'The course is full'))->toMail($student)->render();
 
         $this->assertStringNotContainsString('The course is full', $approved);
     }
@@ -242,7 +249,7 @@ class RejectionReasonTest extends TestCase
             ->assertDontSee('نص جديد');
 
         // The mail is written in the student's language too, not the admin's.
-        $mail = new EnrollmentDecision($student, $course, 'reject', null, 'The request details are incomplete', 'بيانات الطلب غير مكتملة');
+        $mail = (new EnrollmentDecided($student, $course, 'reject', 'بيانات الطلب غير مكتملة'))->toMail($student);
 
         $this->assertStringContainsString('بيانات الطلب غير مكتملة', $mail->render());
     }
@@ -250,6 +257,7 @@ class RejectionReasonTest extends TestCase
     public function test_a_trainer_can_report_once_and_only_the_admin_sees_the_report(): void
     {
         Mail::fake();
+        Notification::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create();
         $student = Student::factory()->create(['email_verified_at' => now()]);
@@ -282,7 +290,7 @@ class RejectionReasonTest extends TestCase
             ->assertSee('Trainer report')->assertSee($trainer->name)
             ->assertSee('Check the next intake.')->assertSee('Private note for admin.');
         $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]), ['rejection_reason' => '1']);
-        Mail::assertSent(EnrollmentDecision::class, 1);
+        Notification::assertSentTo($student, EnrollmentDecided::class);
         $this->actingAs($student, 'student')->get(route('student.enrollments'))->assertOk()
             ->assertSee('The payment was not made within the given time')
             ->assertDontSee('Check the next intake.')->assertDontSee('Private note for admin.');
@@ -291,6 +299,7 @@ class RejectionReasonTest extends TestCase
     public function test_the_trainer_and_admin_use_the_updated_list_and_a_report_keeps_its_snapshot(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
         $this->post(route('admin.reasons.store'), ['text_en' => 'Please review the dates', 'text_ar' => 'يُرجى مراجعة التواريخ']);
         $reason = RejectionReason::where('text_en', 'Please review the dates')->firstOrFail();
@@ -317,6 +326,7 @@ class RejectionReasonTest extends TestCase
     public function test_a_long_written_reason_is_refused_without_truncating_it(): void
     {
         Mail::fake();
+        Notification::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create();

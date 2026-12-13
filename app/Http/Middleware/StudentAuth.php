@@ -21,6 +21,13 @@ class StudentAuth
     public const INTENDED_COURSE = 'intended_course';
 
     /**
+     * The address the last confirmation link went to. Whoever lands on the page
+     * that says a link was sent is not signed in yet, so the session is the
+     * only place that knows which address the page is about.
+     */
+    public const SESSION_VERIFY_EMAIL = 'student_verify_email';
+
+    /**
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
