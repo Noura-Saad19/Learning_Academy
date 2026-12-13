@@ -90,6 +90,8 @@ return [
         'trainer' => 'Trainer',
         'requested' => 'Requested',
         'status' => 'Status',
+        'payment' => 'Payment',
+        'pay_now' => 'Pay now',
         'cancel' => 'Cancel request',
         'cancel_confirm' => 'Cancel this request?',
         'cancel_failed' => 'The request wasn\'t cancelled. Try again.',

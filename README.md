@@ -383,7 +383,8 @@ echo 'Demo trainer '.$trainer->email.': '
 | Student account | `/student/register`, `/student/login`, `/student/enrollments`, `/student/profile` | Verify your address, track and filter your own requests, cancel pending requests, and write or edit a review for an approved course. Edit your name, email or speciality and change your password. A changed email must be verified again. Start password recovery at `/student/password/forgot`. |
 | Trainer workspace | `/trainer/login`, `/trainer`, `/trainer/courses/{course}`, `/trainer/profile` | See assigned courses, view approved rosters, decide pending requests on your own courses, and edit your own profile or password. You can't view another trainer's roster, reverse a decision or moderate reviews. |
 | Admin dashboard | `/dashboard/login`, `/dashboard`, `/dashboard/cats`, `/dashboard/trainers`, `/dashboard/courses`, `/dashboard/students` | Manage catalogue records and students, use search and filters on the lists, view dashboard counts, archive courses or students, and manage your own profile at `/dashboard/profile`. |
-| Admin queues | `/dashboard/requests`, `/dashboard/reviews` | Answer enrolment requests and reverse answers when needed. Publish or reject student reviews. Search, narrow and page through the queues. |
+| Admin queues | `/dashboard/requests`, `/dashboard/reviews` | Answer enrolment requests and reverse answers when needed. Publish or reject student reviews. Search, narrow and page through the queues, and narrow the request queue to the requests nobody has paid for. |
+| Paying for a place | `/pay/{payment}` (signed link, sent by email) | See the fee, pay it through Paymob, and read what happened to it. See [Payments](#payments). |
 
 The Arabic/English switch changes the interface and layout direction. A course's **teaching language** is separate metadata: choosing Arabic on a course does not translate its title or description. Catalogue text is stored as entered. Blade renders the pages; form and list scripts add in-place updates where implemented. Admin, trainer and student access use separate session guards. The four admin management lists and both admin queues show 15 rows per page. The public category list is not paginated.
 
@@ -399,6 +400,37 @@ The Arabic/English switch changes the interface and layout direction. A course's
 
 Catalogue trainers aren't given a shared password. Confirm the trainer's email independently and find their ID in the admin trainers list. Run `php artisan academy:trainer-email TRAINER_ID trainer@example.com` with their actual details. The command won't replace an existing linked address and doesn't send email. The trainer requests their own password link at `/trainer/forgot-password`, then signs in at `/trainer/login`. This is separate from the local demo account.
 
+## Payments
+
+A place is paid for when it is asked for. Submitting a request writes the `pending` enrolment **and** a `payments` row for the course fee, and the confirmation email carries a signed pay link. The academy's approval is still what decides capacity and eligibility; it is not what decides whether the money was paid.
+
+- The amount comes from `courses.price` and is stored in the payment in piasters (minor units), which is what the gateway is asked for. No form or address can say what a place costs.
+- The pay link is a signed URL with an expiry, tied to one payment. It stops working when it expires, and it cannot be guessed from an id.
+- Paying goes through Paymob's Intention API: the page creates an intention and sends the student to Paymob's hosted checkout. Card details never reach this application.
+- **Only a verified callback marks a payment paid.** Paymob signs the transaction with the account's HMAC secret over twenty named fields; the callback is checked before anything in it is believed. Coming back to the success address proves nothing and changes nothing.
+- An unpaid request holds its place for `PAYMENT_SEAT_HOLD_HOURS` (default 48, `0` for no hold at all). When the window runs out the place goes back to the course and the payment reads "unpaid - place released"; the request itself stays, so nobody is quietly rejected. A confirmed student is never dropped by this, and a paid request never loses its place.
+- The admin request queue and the student's course list show the payment state beside the enrolment, and the queue can be narrowed to the unpaid ones.
+
+### Trying it locally
+
+Set `PAYMOB_MODE=test` and leave the keys empty: the pay page then says online payment is not set up, and the test button below the fee records the payment so the rest of the flow can be walked through. With test keys filled in, the Pay button asks Paymob for a real test intention and the browser lands on Paymob's test checkout (test cards are on Paymob's [test credentials](https://developers.paymob.com/paymob-docs/developers/test-credentials) page).
+
+The test button is registered only when `PAYMOB_MODE` is not `live`, and the controller refuses it again in live mode. A live site has no way to mark a payment paid except Paymob's own callback, so `APP_URL` must be a public HTTPS address that Paymob can reach, and the same address must be set as the integration's webhook in the Paymob dashboard.
+
+| Variable | What it is |
+| --- | --- |
+| `PAYMOB_MODE` | `test` or `live`. Decides which keys are in use and whether the test button exists. |
+| `PAYMOB_SECRET_KEY` | The account's Secret Key. The Intention API authenticates with `Authorization: Token <secret key>`, not with the older API key. |
+| `PAYMOB_PUBLIC_KEY` | The Public Key, used in the checkout address the browser is sent to. |
+| `PAYMOB_INTEGRATION_ID` | The integration id for the payment methods this account takes. Its test/live value must match the keys. |
+| `PAYMOB_HMAC_SECRET` | The HMAC secret the callbacks are signed with. Without it every callback is refused. |
+| `PAYMOB_BILLING_PHONE` | Optional. Paymob refuses an intention without a billing phone number and a student account has none, so the academy's number from the settings is used when this is empty. |
+| `PAYMENT_CURRENCY` | What a course fee is charged in. Default `EGP`. |
+| `PAYMENT_SEAT_HOLD_HOURS` | How long an unpaid request keeps its place. `0` means no hold at all. |
+| `PAYMENT_LINK_HOURS` | How long the pay link in the email works. Default 72. |
+
+`php artisan payments:release-expired` releases the places whose window has run out; the scheduler runs it every five minutes. Reading a page works out the same answer on its own, so a site without a running scheduler still shows a released place as released.
+
 ## Tests and maintenance
 
 ```sh
@@ -411,6 +443,7 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 | --- | --- |
 | `php artisan route:list` | List routes for the running checkout. |
 | `php artisan auth:clear-resets trainers` | Clear expired tokens from the trainer reset broker. |
+| `php artisan payments:release-expired` | Release the places held by unpaid requests whose window has run out. |
 
 ## Stack and deployment notes
 

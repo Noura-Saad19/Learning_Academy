@@ -14,6 +14,18 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/message/contact` | `front.message.contact` | None | `throttle:public-contact` |
 | `POST` | `/message/enroll` | `front.message.enroll` | None | `throttle:public-enroll` |
 
+## Payments
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/pay/{payment}` | `payments.show` | None | `signed`, `throttle:20,1` |
+| `POST` | `/pay/{payment}` | `payments.pay` | None | `signed`, `throttle:10,1` |
+| `POST` | `/pay/{payment}/simulate` | `payments.simulate` | None | `signed`, `throttle:10,1`; registered only when `PAYMOB_MODE` is not `live`, and the controller refuses it in live mode |
+| `GET` | `/pay/{payment}/return` | `payments.return` | None | None |
+| `POST` | `/payments/paymob/webhook` | `payments.webhook` | None | `throttle:120,1`; excluded from CSRF and authenticated by the HMAC on its query string |
+
+The pay routes carry no guard because the link itself is the credential: it is signed with the application key and expires, and it names one payment. The webhook is Paymob's, not a person's, so it has no session and no token; its signature is checked before any of its body is read.
+
 ## Student
 
 | Method | Path | Name | Guard | Additional middleware |

@@ -82,17 +82,49 @@ class Course extends Model
      * Whether one more student can enter the roster.
      *
      * Read this only while holding the course row's lock, in the same
-     * transaction that writes the enrolment: the count below and the write
-     * that follows it have to be one step, or two approvals can both find the
+     * transaction that writes the enrolment: the counts below and the write
+     * that follows them have to be one step, or two approvals can both find the
      * last place free and both take it.
+     *
+     * A place is taken by an approved student and by a request that is still
+     * holding one while it waits to be paid for, so both are counted. The
+     * request being approved right now is left out: it already holds the place
+     * it is asking for, and counting it twice would refuse its own approval.
      */
-    public function hasRoomForAnotherStudent(): bool
+    public function hasRoomForAnotherStudent(?int $exceptEnrollmentId = null): bool
     {
         if ($this->capacity === null) {
             return true;
         }
 
-        return $this->approvedStudentCount() < $this->capacity;
+        return $this->approvedStudentCount() + $this->heldPlaceCount($exceptEnrollmentId) < $this->capacity;
+    }
+
+    /**
+     * The places kept for requests that are waiting and still inside their
+     * payment window.
+     *
+     * A request with no payment row, or one whose hold has run out, or one the
+     * academy has already answered, keeps nothing: those rows are what this
+     * table looked like before payments existed, and they must go on working
+     * the way they did.
+     */
+    public function heldPlaceCount(?int $exceptEnrollmentId = null): int
+    {
+        $query = DB::table('course_student')
+            ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
+            ->where('course_student.course_id', $this->id)
+            ->where('course_student.status', 'pending')
+            ->where('payments.status', 'unpaid')
+            ->whereNull('payments.expired_at')
+            ->whereNotNull('payments.hold_expires_at')
+            ->where('payments.hold_expires_at', '>', now());
+
+        if ($exceptEnrollmentId !== null) {
+            $query->where('course_student.id', '!=', $exceptEnrollmentId);
+        }
+
+        return $query->count();
     }
 
     /**

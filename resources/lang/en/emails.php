@@ -45,6 +45,12 @@ return [
         'next' => 'Our team answers requests by hand, so you will get another email as soon as there is an answer. You can also follow the request from your account.',
         'fee' => 'Course fee: $:price',
         'fee_label' => 'Course fee:',
+        'pay_intro' => 'The fee is due now, and it is what holds your place:',
+        'pay_button' => 'Pay :amount',
+        'pay_amount' => 'Amount due: :amount',
+        'pay_lifetime' => 'The link works for :hours hours. Paying it does not approve the request on its own; the academy still answers it.',
+        'pay_note' => 'If the button does not work, copy this link into your browser:',
+        'pay_ignore' => 'If you have already paid, you can ignore this message.',
     ],
 
     'new_request' => [
@@ -55,6 +61,8 @@ return [
         'course' => 'Course: :name',
         'fee' => 'Course fee: $:price',
         'fee_label' => 'Course fee:',
+        'payment' => 'Payment: :state',
+        'payment_amount' => 'Amount due: :amount',
         'action' => 'Approve or reject it from the student page in the dashboard.',
     ],
 

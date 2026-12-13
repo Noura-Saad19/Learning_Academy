@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Mail\EnrollmentDecision;
 use App\Models\Course;
+use App\Models\Payment;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Services\Payments\RecordPayment;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -74,7 +76,7 @@ class DecideEnrollment
             // above is what keeps two approvals for the last place apart: the
             // count below and the update after it are one step nobody else can
             // slip into.
-            if ($status === 'approve' && ! $course->hasRoomForAnotherStudent()) {
+            if ($status === 'approve' && ! $course->hasRoomForAnotherStudent((int) $enrollment->id)) {
                 return self::FULL;
             }
 
@@ -139,19 +141,26 @@ class DecideEnrollment
      *
      * It writes the row the admin's queue reads: pending, one per student per
      * course, and it takes the course row lock so the "already there?" check and
-     * the insert are one step. Capacity is not checked here, because a request
-     * that is still waiting holds no place: the place is taken at the approval,
-     * which is where hasRoomForAnotherStudent() belongs.
+     * the insert are one step. The payment row is written in the same
+     * transaction, because the fee is due from the moment the place is asked
+     * for: the academy's answer is about capacity and eligibility, not money.
      *
-     * @return array{outcome: string, course: ?Course, status: ?string}
+     * A request holds a place for the payment window, so the room is counted
+     * here as well as at the approval. When the course has no free place the
+     * request is still taken - it waits in the queue, as it always did - but it
+     * holds nothing, and its payment carries no hold.
+     *
+     * @return array{outcome: string, course: ?Course, status: ?string, payment: ?Payment}
      */
-    public function request(int $courseId, int $studentId): array
+    public function request(int $courseId, int $studentId, ?RecordPayment $payments = null): array
     {
-        return DB::transaction(function () use ($courseId, $studentId) {
+        $payments = $payments ?: app(RecordPayment::class);
+
+        return DB::transaction(function () use ($courseId, $studentId, $payments) {
             $course = Course::whereKey($courseId)->lockForUpdate()->first();
 
             if ($course === null || $course->isArchived()) {
-                return ['outcome' => self::CLOSED, 'course' => $course, 'status' => null];
+                return ['outcome' => self::CLOSED, 'course' => $course, 'status' => null, 'payment' => null];
             }
 
             $existing = DB::table('course_student')
@@ -161,10 +170,12 @@ class DecideEnrollment
                 ->first();
 
             if ($existing !== null) {
-                return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status];
+                return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status, 'payment' => null];
             }
 
-            DB::table('course_student')->insert([
+            $holdsPlace = $course->hasRoomForAnotherStudent();
+
+            $enrollmentId = DB::table('course_student')->insertGetId([
                 'course_id' => $course->id,
                 'student_id' => $studentId,
                 'status' => 'pending',
@@ -172,7 +183,14 @@ class DecideEnrollment
                 'updated_at' => now(),
             ]);
 
-            return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending'];
+            $payment = $payments->forEnrolment((int) $enrollmentId, $course, $studentId, $holdsPlace);
+
+            return [
+                'outcome' => self::REQUESTED,
+                'course' => $course,
+                'status' => 'pending',
+                'payment' => $payment,
+            ];
         }, 3);
     }
 }

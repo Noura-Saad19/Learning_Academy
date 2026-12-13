@@ -86,6 +86,8 @@ return [
         'trainer' => 'المدرب',
         'requested' => 'تاريخ الطلب',
         'status' => 'الحالة',
+        'payment' => 'الدفع',
+        'pay_now' => 'ادفع الآن',
         'cancel' => 'إلغاء الطلب',
         'cancel_confirm' => 'هل تريد إلغاء هذا الطلب؟',
         'cancel_failed' => 'لم يُلغَ الطلب. حاول مرة أخرى.',

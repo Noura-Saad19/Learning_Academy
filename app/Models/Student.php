@@ -30,12 +30,22 @@ class Student extends Authenticatable implements MustVerifyEmail
 
     public function courses()
     {
-        return $this->belongsToMany('App\Models\Course')->withPivot('status', 'created_at');
+        // The pivot's own id is what a payment points at, so the enrolment
+        // lists can read the payment state of each row.
+        return $this->belongsToMany('App\Models\Course')->withPivot('id', 'status', 'created_at');
     }
 
     public function enrollmentRemovals()
     {
         return $this->hasMany('App\Models\EnrollmentRemoval');
+    }
+
+    /**
+     * What this student owes, or has paid, for the places they asked for.
+     */
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
     }
 
     /**

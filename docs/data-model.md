@@ -8,6 +8,9 @@ erDiagram
     TRAINERS ||--o{ COURSES : teaches
     COURSES ||--o{ COURSE_STUDENT : has
     STUDENTS ||--o{ COURSE_STUDENT : has
+    COURSE_STUDENT ||--o| PAYMENTS : "is paid by"
+    STUDENTS ||--o{ PAYMENTS : owes
+    COURSES ||--o{ PAYMENTS : priced
     COURSES ||--o{ REVIEWS : receives
     STUDENTS ||--o{ REVIEWS : writes
     COURSES |o..o{ ENROLLMENT_REMOVALS : references
@@ -52,6 +55,17 @@ erDiagram
         bigint student_id FK
         enum status
     }
+    PAYMENTS {
+        bigint id PK
+        bigint course_student_id FK
+        bigint student_id FK
+        bigint course_id FK
+        bigint amount
+        string currency
+        string status
+        timestamp hold_expires_at
+        timestamp expired_at
+    }
 ```
 
 The diagram shows foreign-key relationships. `trainer_password_resets.email` is tied to a trainer's email by the password broker, not a foreign key. `personal_access_tokens.tokenable_type` and `tokenable_id` form a polymorphic reference, also without a foreign key.
@@ -70,6 +84,7 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 | `course_student` | `id`, unsigned bigints `course_id`, `student_id`, enum `status` (`pending`, `approve`, `reject`; default `pending`), timestamps | FKs to `courses.id` and `students.id`; unique `(student_id, course_id)`; index `(course_id, status)`. |
 | `reviews` | `id`, unsigned bigints `student_id`, `course_id`, unsigned tiny integer `rating`, text `body`, enum `status` (`pending`, `published`, `rejected`; default `pending`), timestamps | FKs to student and course, both cascade on delete; unique `(student_id, course_id)`. The controller validates ratings from 1 to 5. |
 | `enrollment_removals` | `id`, unsigned bigints `student_id`, `course_id`, `admin_id` (all nullable), strings `student_name`, `student_email`, `course_name`, `removed_by_name` (all nullable), string `status_at_removal`, timestamp `removed_at`, timestamps, polymorphic `removed_by_type` and unsigned bigint `removed_by_id` (both nullable) | FKs to student, course and admin, each set null on delete; index `(student_id, removed_at)` and index `(removed_by_type, removed_by_id)`. Names and email are snapshots. `removed_by_type` names the `Admin` or `Trainer` model that ended the enrolment, and `removed_by_name` is that person's name as it was then, so the page prints it without loading the account. |
+| `payments` | `id`, unsigned bigints `course_student_id`, `student_id`, `course_id` (all nullable), unsigned bigint `amount`, string `currency` (3, default `EGP`), string `status` (20, default `unpaid`), strings `gateway` (30), `gateway_reference`, `gateway_order_id` (all nullable), timestamps `paid_at`, `hold_expires_at`, `expired_at`, `pay_link_expires_at` (all nullable), timestamps | FKs to the enrolment row, the student and the course, each set null on delete, so a payment stays readable after the enrolment is removed; unique `course_student_id` (one payment per request); index `status`, index `gateway_order_id`, index `(student_id, course_id)`. `amount` is in the currency's smallest unit, so 150000 is EGP 1,500.00. `status` is `unpaid`, `paid`, `refunded` or `failed`; a hold that ran out is recorded in `expired_at`, not as a status. |
 | `trainer_password_resets` | String `email` (191, primary key), string `token`, timestamp `created_at` (nullable) | None. The broker stores the token hash. |
 | `trainer_permissions` | `id`, unsigned bigint `trainer_id`, string `ability` (64), timestamps | FK to `trainers.id` that cascades on delete; unique `(trainer_id, ability)`. One row per capability the admin has granted; a trainer with no row for an ability does not have it, so the table starts empty. |
 | `testmonials` | `id`, strings `name`, `spec` (nullable), `img`, text `desc`, timestamps | Standalone homepage testimonials. The spelling is intentional here because it matches the code and table. |
@@ -83,6 +98,7 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 ## Relationships and integrity
 
 - `Category::courses()` and `Trainer::courses()` are one-to-many. `Course::Category()` and `Course::trainer()` are the inverse relationships.
+- `CourseStudent` (table `course_student`) is the enrolment row itself. It carries one payment, and the payment keeps `student_id` and `course_id` of its own so it survives the enrolment being removed. A request written before the table existed has no payment row and still reads normally.
 - `Student::courses()` and `Course::students()` are many-to-many. `Student::courses()` loads the pivot's `status` and `created_at` for the student enrolments view.
 - `course_student` and the course-to-category/trainer foreign keys do not cascade. `Review::student()` and `Review::course()` point to the review parents, and deleting either parent cascades to its reviews. Removal-log rows survive parent deletion: their relevant FK is cleared and snapshot columns remain. See [deletion and withdrawal](flows/deletion.md).
 - `Trainer::permissions()` is one-to-many and cascades: deleting a trainer takes their grants with them, so a later trainer cannot inherit an ability from the id they take.
