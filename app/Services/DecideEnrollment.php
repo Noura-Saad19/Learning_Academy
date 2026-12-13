@@ -45,6 +45,13 @@ class DecideEnrollment
     public const CLOSED = 'closed';
 
     /**
+     * The student is already in this course's waiting list, so they are in line
+     * for the place it promises. Asking for the place as well would be a second
+     * line for the same thing.
+     */
+    public const WAITING = 'waiting';
+
+    /**
      * A rejection has to say why, and nobody said. Nothing was recorded and
      * nothing was mailed: the request keeps its place in the queue.
      */
@@ -156,6 +163,13 @@ class DecideEnrollment
             return self::DELIVERY_FAILED;
         }
 
+        // A rejected request that was holding a place gives it back, so the
+        // place goes to the front of the course's waiting list. A request that
+        // was holding nothing leaves no free place behind and nothing happens.
+        if ($status === 'reject') {
+            app(\App\Services\WaitingList\WaitingList::class)->offerNextPlaces($course);
+        }
+
         return self::SENT;
     }
 
@@ -237,6 +251,16 @@ class DecideEnrollment
 
             if ($existing !== null) {
                 return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status, 'payment' => null];
+            }
+
+            $inQueue = DB::table('course_waiting_list')
+                ->where('course_id', $course->id)
+                ->where('student_id', $studentId)
+                ->whereIn('status', ['waiting', 'offered'])
+                ->exists();
+
+            if ($inQueue) {
+                return ['outcome' => self::WAITING, 'course' => $course, 'status' => null, 'payment' => null];
             }
 
             $holdsPlace = $course->hasRoomForAnotherStudent();

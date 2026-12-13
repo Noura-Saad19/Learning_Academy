@@ -49,6 +49,9 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` | None |
 | `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` | None |
 | `POST` | `/student/enrollments/{course_id}/request` | `student.enrollments.request` | `StudentAuth:student` | `StudentVerified`, `throttle:student-enrollment-request` |
+| `POST` | `/student/waiting-list/{course_id}` | `student.waiting-list.join` | `StudentAuth:student` | `StudentVerified`, `throttle:student-enrollment-request` |
+| `POST` | `/student/waiting-list/{course_id}/leave` | `student.waiting-list.leave` | `StudentAuth:student` | None |
+| `POST` | `/student/waiting-list/{course_id}/claim` | `student.waiting-list.claim` | `StudentAuth:student` | `StudentVerified`, `throttle:student-enrollment-request` |
 | `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` | None |
 | `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` | None |
 
@@ -119,6 +122,9 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/dashboard/coupons` | `admin.coupons.store` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/coupons/{id}/toggle` | `admin.coupons.toggle` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/coupons/{id}/delete` | `admin.coupons.delete` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/waiting-list` | `admin.waiting-list.index` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/waiting-list/{course_id}/offer` | `admin.waiting-list.offer` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/waiting-list/{entry_id}/remove` | `admin.waiting-list.remove` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/activity` | `admin.activity.index` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |

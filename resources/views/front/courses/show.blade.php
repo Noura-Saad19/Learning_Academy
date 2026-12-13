@@ -101,7 +101,10 @@
                                         {{-- no capacity set: the course takes everyone, so there is no number to show --}}
                                         <span class="text-muted">&mdash;</span>
                                     @else
-                                        @php($placesLeft = max(0, $course->capacity - $course->approved_count))
+                                        {{-- The count is the same question the page asks
+                                             before it offers the waiting list: a place held
+                                             for somebody is not a place left. --}}
+                                        @php($placesLeft = $course->placesLeft())
                                         <span>{{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}</span>
                                     @endif
                                 </a>
@@ -118,19 +121,60 @@
                              goes. The button is the ask itself: the system never
                              makes it on somebody's behalf. --}}
                         @guest('student')
-                            <p>{{ __('front.course.request_needs_account') }}</p>
-                            <a href="{{ route('student.register', ['course' => $course->id]) }}" class="button button-contactForm btn_1">{{ __('front.course.register_to_enroll') }}</a>
+                            @if($full)
+                                {{-- A full course has no place to ask for, so the offer
+                                     to a visitor is the waiting list. --}}
+                                <p>{{ __('waiting_list.course.guest_body') }}</p>
+                                <a href="{{ route('student.register', ['course' => $course->id]) }}" class="button button-contactForm btn_1">{{ __('waiting_list.course.join_guest') }}</a>
+                            @else
+                                <p>{{ __('front.course.request_needs_account') }}</p>
+                                <a href="{{ route('student.register', ['course' => $course->id]) }}" class="button button-contactForm btn_1">{{ __('front.course.register_to_enroll') }}</a>
+                            @endif
                             <p class="mt-4 pt-1 mb-0 small">
                                 <a href="{{ route('student.login') }}">{{ __('front.course.login_to_enroll') }}</a>
                             </p>
                         @endguest
 
                         @auth('student')
-                            @if($myRequest === null)
-                                <form method="post" action="{{ route('student.enrollments.request', $course->id) }}">
+                            @if($queueEntry !== null && $queueEntry->isLiveOffer())
+                                {{-- A place is being held for this student right now: the
+                                     one thing on this page that needs an answer, so it
+                                     comes before anything else the page could offer. --}}
+                                <p class="alert alert-success" role="status">
+                                    <strong>{{ __('waiting_list.course.offer_title') }}</strong>
+                                    {{ __('waiting_list.course.offer_body', ['deadline' => $queueEntry->offer_expires_at->translatedFormat('j F Y, H:i')]) }}
+                                </p>
+                                <form method="post" action="{{ route('student.waiting-list.claim', $course->id) }}">
                                     @csrf
-                                    <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.request_place') }}</button>
+                                    <button type="submit" class="button button-contactForm btn_1">{{ __('waiting_list.course.claim') }}</button>
                                 </form>
+                            @elseif($queueEntry !== null && $queueEntry->isInQueue())
+                                {{-- In the queue, no place yet: the page says where they
+                                     stand and offers the way out, and nothing else. --}}
+                                <p class="alert alert-info" role="status">
+                                    <strong>{{ __('waiting_list.course.in_queue_title') }}</strong>
+                                    {{ __('waiting_list.course.position', ['position' => $queuePosition]) }}
+                                    {{ __('waiting_list.course.joined_on', ['date' => $queueEntry->joined_at->translatedFormat('j F Y')]) }}
+                                </p>
+                                <form method="post" action="{{ route('student.waiting-list.leave', $course->id) }}">
+                                    @csrf
+                                    <button type="submit" class="btn_1">{{ __('waiting_list.course.leave') }}</button>
+                                </form>
+                            @elseif($myRequest === null)
+                                @if($full)
+                                    {{-- Full: the only way in is the queue, and joining it is
+                                         the ask. --}}
+                                    <p>{{ __('waiting_list.course.full_body') }}</p>
+                                    <form method="post" action="{{ route('student.waiting-list.join', $course->id) }}">
+                                        @csrf
+                                        <button type="submit" class="button button-contactForm btn_1">{{ __('waiting_list.course.join') }}</button>
+                                    </form>
+                                @else
+                                    <form method="post" action="{{ route('student.enrollments.request', $course->id) }}">
+                                        @csrf
+                                        <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.request_place') }}</button>
+                                    </form>
+                                @endif
                             @else
                                 {{-- One line for where this course stands, never two.
                                      A request the student has just sent and one
@@ -164,6 +208,9 @@
                             <p class="alert alert-success mt-3" role="status">{{session('status')}}</p>
                         @endif
                         @error('enrollment')
+                            <p class="alert alert-danger mt-3" role="alert">{{ $message }}</p>
+                        @enderror
+                        @error('waiting_list')
                             <p class="alert alert-danger mt-3" role="alert">{{ $message }}</p>
                         @enderror
                     </div>
