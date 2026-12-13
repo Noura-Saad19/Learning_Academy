@@ -131,7 +131,7 @@ class StudentProfileTest extends TestCase
         $this->assertNull($fresh->email_verified_at);
 
         // the link goes to the new address, not the old one
-        Mail::assertSent(StudentVerifyEmail::class, function ($mail) {
+        Mail::assertQueued(StudentVerifyEmail::class, function ($mail) {
             return $mail->hasTo('mona.new@example.com') && ! $mail->hasTo('mona@example.com');
         });
 

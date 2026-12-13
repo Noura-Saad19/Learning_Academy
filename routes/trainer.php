@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Trainer\AuthController;
 use App\Http\Controllers\Trainer\DashboardController;
+use App\Http\Controllers\Trainer\NotificationController;
 use App\Http\Controllers\Trainer\PasswordController;
 use App\Http\Controllers\Trainer\ProfileController;
 use App\Http\Middleware\TrainerAuth;
@@ -30,6 +31,11 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.email');
         Route::get('/courses/{course}/roster.csv', [DashboardController::class, 'exportRoster'])
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.export');
+        // The trainer's own notices: a request that arrived, a student taken off
+        // one of their courses. Opening the page marks what it shows as read.
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [ProfileController::class, 'changePassword'])

@@ -13,6 +13,8 @@ return [
         'new_request' => 'New enrollment request',
         'verify' => 'Verify your email address',
         'course_message' => 'A message from your trainer',
+        'removed' => 'Enrollment removed',
+        'review' => 'Your review',
     ],
 
     'subjects' => [
@@ -21,6 +23,10 @@ return [
         'submitted' => 'We received your enrollment request for :course',
         'new_request' => 'New enrollment request: :course',
         'verify' => 'Verify your email address',
+        'removed' => 'You were removed from :course',
+        'removed_from_roster' => 'A student left your roster: :course',
+        'review_published' => 'Your review of :course is published',
+        'review_rejected' => 'Your review of :course was not published',
     ],
 
     'greeting' => 'Hello :name,',
@@ -56,6 +62,24 @@ return [
         'fee' => 'Course fee: $:price',
         'fee_label' => 'Course fee:',
         'action' => 'Approve or reject it from the student page in the dashboard.',
+        'trainer_action' => 'Open the course in your workspace to approve or reject it.',
+    ],
+
+    'removal' => [
+        'student_intro' => 'Your enrollment on this course has ended:',
+        'trainer_intro' => ':student is no longer on the roster for :course.',
+        'by' => 'Ended by: :name',
+        'student_next' => 'The place is free for someone else now. If you did not expect this, reply to this email and the academy will look into it.',
+        'trainer_next' => 'The place is free again, so another student can be approved for it.',
+    ],
+
+    'review' => [
+        'published_before' => 'Your review of',
+        'published_after' => 'is published.',
+        'published_next' => 'It is on the course page now, under the other reviews.',
+        'rejected_before' => 'Your review of',
+        'rejected_after' => 'was not published this time.',
+        'rejected_next' => 'You can edit it and send it again from your enrollments page.',
     ],
 
     'verify' => [

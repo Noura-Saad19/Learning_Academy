@@ -52,7 +52,7 @@ class StudentPasswordResetTest extends TestCase
         $response->assertRedirect(route('student.password.request'));
         $response->assertSessionHas('status');
 
-        Mail::assertSent(StudentResetPassword::class, function ($mail) use ($student) {
+        Mail::assertQueued(StudentResetPassword::class, function ($mail) use ($student) {
             return $mail->hasTo('mona@example.com') && $mail->student->is($student);
         });
     }
@@ -74,7 +74,7 @@ class StudentPasswordResetTest extends TestCase
         );
 
         // and only the address that has an account got a link
-        Mail::assertSent(StudentResetPassword::class, 1);
+        Mail::assertQueued(StudentResetPassword::class, 1);
     }
 
     public function test_an_address_that_was_only_ever_used_to_enroll_gets_no_link(): void
@@ -235,7 +235,7 @@ class StudentPasswordResetTest extends TestCase
         );
 
         // three links went out, and the fourth ask sent nothing
-        Mail::assertSent(StudentResetPassword::class, 3);
+        Mail::assertQueued(StudentResetPassword::class, 3);
     }
 
     public function test_a_reset_signs_out_a_session_that_was_opened_with_the_old_password(): void

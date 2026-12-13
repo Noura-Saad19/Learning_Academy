@@ -168,7 +168,7 @@ class StudentVerificationTest extends TestCase
             'password' => 'secret-password',
         ])->assertSessionHasNoErrors();
 
-        Mail::assertSent(StudentVerifyEmail::class, 1);
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
     }
 
     public function test_no_new_link_is_sent_to_an_already_verified_account(): void

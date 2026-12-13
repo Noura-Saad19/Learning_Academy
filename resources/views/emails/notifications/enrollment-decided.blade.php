@@ -8,7 +8,7 @@
 <body style="font-family: Tahoma, Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.7;">
 <p>{{ __('emails.greeting', ['name' => $student->name]) }}</p>
 
-@if($status === 'approve')
+@if($approved)
     <p>{{ __('emails.decision.approved_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.approved_after') }}</p>
 @else
     <p>{{ __('emails.decision.rejected_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.rejected_after') }}</p>
