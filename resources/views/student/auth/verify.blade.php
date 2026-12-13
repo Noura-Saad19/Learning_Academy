@@ -2,7 +2,7 @@
 
 @section('title', 'Verify your email')
 
-@section('meta_description', 'Confirm the email address on your Learning Academy student account so you can log in and track your course requests.')
+@section('meta_description', __('student.meta.verify', ['academy' => \App\Support\Academy::name()]))
 
 @section('content')
 

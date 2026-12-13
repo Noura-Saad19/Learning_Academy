@@ -8,7 +8,9 @@
     ]);
 
     // The logo and the favicon are stored as a file name under public/uploads/settings.
-    $logoUrl = $settings->logo ? asset('/uploads/settings/'.$settings->logo) : null;
+    // The theme's shipped wordmark is not the academy's logo, so the page does
+    // not offer it as the current one either.
+    $logoUrl = $settings->hasOwnLogo() ? asset('/uploads/settings/'.$settings->logo) : null;
     $faviconUrl = $settings->favicon ? asset('/uploads/settings/'.$settings->favicon) : null;
 @endphp
 
