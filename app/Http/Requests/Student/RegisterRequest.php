@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Student;
 
+use App\Rules\EgyptianMobile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rules\Password;
 
@@ -30,6 +31,10 @@ class RegisterRequest extends FormRequest
         return [
             'name' => 'required|string|max:191',
             'email' => 'required|email|max:191',
+            // The number the academy can reach the student on, and the one the
+            // payment asks Paymob for. Required: a student who cannot be
+            // reached is a place that cannot be chased.
+            'phone' => ['bail', 'required', 'string', 'max:20', new EgyptianMobile()],
             'password' => [
                 'bail',
                 'required',

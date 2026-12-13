@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Payment;
 use App\Models\Student;
 use App\Support\EnrollmentRequests;
 use App\Support\ListFilters;
@@ -18,7 +19,9 @@ class EnrollmentRequestController extends Controller
      *
      * Approving and rejecting still go through the student routes that already
      * exist (admin.students.approveCourses / rejectCourses): they record the
-     * decision and email the student. This page only reads.
+     * decision and email the student. This page only reads, and what it reads
+     * now includes the money: a request is unpaid from the moment it is made,
+     * and the academy can narrow the queue to the ones nobody has paid for.
      */
     public function index(Request $request)
     {
@@ -42,9 +45,22 @@ class EnrollmentRequestController extends Controller
             ->all();
         $course = ListFilters::value($request, 'course', array_keys($courses));
 
+        // The money filter. "Unpaid" includes a request written before
+        // payments existed: nothing was ever recorded as paid for it either.
+        $payment = ListFilters::value($request, 'payment', [
+            'unpaid',
+            'paid',
+            'refunded',
+            'unpaid-expired',
+            'failed',
+        ]);
+
         $query = DB::table('course_student')
             ->join('students', 'students.id', '=', 'course_student.student_id')
             ->join('courses', 'courses.id', '=', 'course_student.course_id')
+            // One payment per request (unique on course_student_id), so the
+            // join cannot repeat a row.
+            ->leftJoin('payments', 'payments.course_student_id', '=', 'course_student.id')
             ->select(
                 'course_student.id',
                 'course_student.status',
@@ -91,10 +107,18 @@ class EnrollmentRequestController extends Controller
         }
 
         $query = ListFilters::equals($query, 'course_student.course_id', $course);
+        $query = $this->narrowToPayment($query, $payment);
 
         $data['requests'] = $query->paginate(ListPage::SIZE)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
+
+        // What each row owes, read once for the page rather than once per row.
+        // The rows without a payment row are the requests written before
+        // payments existed, and they read as "no payment recorded".
+        $data['payments'] = Payment::whereIn('course_student_id', $data['requests']->pluck('id'))
+            ->get()
+            ->keyBy('course_student_id');
 
         $data['filters'] = [
             [
@@ -104,15 +128,75 @@ class EnrollmentRequestController extends Controller
                 'value' => $course,
                 'options' => $courses,
             ],
+            [
+                'name' => 'payment',
+                'label' => __('admin.requests.payment_filter'),
+                'all' => __('admin.requests.payment_all'),
+                'value' => $payment,
+                'options' => [
+                    'unpaid' => __('payments.states.unpaid'),
+                    'unpaid-expired' => __('payments.states.unpaid_expired'),
+                    'paid' => __('payments.states.paid'),
+                    'refunded' => __('payments.states.refunded'),
+                    'failed' => __('payments.states.failed'),
+                ],
+            ],
         ];
 
-        // The tabs and the Clear button carry the search and the filter, so a
+        // The tabs and the Clear button carry the search and the filters, so a
         // tab switch narrows the same list instead of starting over.
-        $data['carried'] = array_filter(['q' => $search, 'course' => $course], fn ($value) => $value !== '');
+        $data['carried'] = array_filter([
+            'q' => $search,
+            'course' => $course,
+            'payment' => $payment,
+        ], fn ($value) => $value !== '');
 
         // The same counts the sidebar badge and the dashboard banner show.
         $data['counts'] = EnrollmentRequests::counts();
 
         return view('admin.requests.index')->with($data);
+    }
+
+    /**
+     * The money filter, as SQL.
+     *
+     * Unpaid means no money has been recorded: a payment row that is still
+     * unpaid, or no payment row at all. Unpaid-expired is the same money, with
+     * the place already given back.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $query
+     */
+    private function narrowToPayment($query, string $payment)
+    {
+        if ($payment === '') {
+            return $query;
+        }
+
+        if ($payment === 'unpaid') {
+            return $query->where(function ($money) {
+                $money->whereNull('payments.id')
+                    ->orWhere(function ($open) {
+                        $open->where('payments.status', Payment::UNPAID)
+                            ->whereNull('payments.expired_at')
+                            ->where(function ($holding) {
+                                $holding->whereNull('payments.hold_expires_at')
+                                    ->orWhere('payments.hold_expires_at', '>', now());
+                            });
+                    });
+            });
+        }
+
+        if ($payment === 'unpaid-expired') {
+            return $query->where('payments.status', Payment::UNPAID)
+                ->where(function ($released) {
+                    $released->whereNotNull('payments.expired_at')
+                        ->orWhere(function ($ranOut) {
+                            $ranOut->whereNotNull('payments.hold_expires_at')
+                                ->where('payments.hold_expires_at', '<=', now());
+                        });
+                });
+        }
+
+        return $query->where('payments.status', $payment);
     }
 }

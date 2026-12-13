@@ -19,6 +19,10 @@
         @endif
         <li style="margin: 0 0 6px;">{{ __('emails.new_request.course', ['name' => $course->name]) }}</li>
         <li style="margin: 0;">{{ __('emails.new_request.fee_label') }} <strong style="color: #0c2e60;">{{ $course->formatted_price }}</strong></li>
+        @if ($payment)
+            <li style="margin: 0 0 6px;">{{ __('emails.new_request.payment', ['state' => $payment->stateLabel()]) }}</li>
+            <li style="margin: 0;">{{ __('emails.new_request.payment_amount', ['amount' => $payment->formattedAmount()]) }}</li>
+        @endif
     </ul>
 
     {{-- The trainer answers from their own workspace, an admin from the request

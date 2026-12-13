@@ -158,10 +158,16 @@ class AuthController extends Controller
             $student = Student::create([
                 'name' => $data['name'],
                 'email' => $data['email'],
+                'phone' => $data['phone'],
                 'password' => Hash::make($data['password']),
             ]);
         } else {
-            $student->update(['password' => Hash::make($data['password'])]);
+            // An unproven row is picked up again, so the number the student
+            // just gave replaces whatever was there.
+            $student->update([
+                'phone' => $data['phone'],
+                'password' => Hash::make($data['password']),
+            ]);
         }
 
         $student->sendEmailVerificationNotification();

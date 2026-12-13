@@ -100,6 +100,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -127,6 +128,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -150,6 +152,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -167,6 +170,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => '',
             'email' => 'not-an-email',
+            'phone' => '01012345678',
             'password' => 'short',
             'password_confirmation' => 'different',
         ]);
@@ -184,6 +188,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'anothersecret1',
             'password_confirmation' => 'anothersecret1',
         ]);
@@ -230,6 +235,7 @@ class StudentAuthenticationTest extends TestCase
         $this->actingAs($student, 'student');
 
         $response = $this->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
             'password' => 'Another-Secret1',
@@ -291,6 +297,7 @@ class StudentAuthenticationTest extends TestCase
         $this->actingAs($student, 'student');
 
         $response = $this->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
             'password' => 'Another-Secret1',
@@ -355,6 +362,7 @@ class StudentAuthenticationTest extends TestCase
         $this->app['env'] = 'local';
 
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
             'password' => 'Another-Secret1',
@@ -530,6 +538,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => $password,
             'password_confirmation' => $password,
         ]);
@@ -550,6 +559,7 @@ class StudentAuthenticationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ])->assertRedirect(route('student.verification.notice'));
@@ -583,6 +593,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -604,6 +615,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -620,6 +632,7 @@ class StudentAuthenticationTest extends TestCase
         $this->trainerWithPassword();
 
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Rania Adel',
             'email' => 'trainer@learningacademy.test',
             'password' => 'Another-Secret1',
@@ -642,6 +655,7 @@ class StudentAuthenticationTest extends TestCase
         Admin::factory()->create(['email' => 'admin@learningacademy.test']);
 
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Rania Adel',
             'email' => 'admin@learningacademy.test',
             'password' => 'Another-Secret1',
@@ -663,6 +677,7 @@ class StudentAuthenticationTest extends TestCase
         Admin::factory()->create(['email' => 'admin@learningacademy.test']);
 
         $this->post(route('student.doRegister'), [
+            'phone' => '01012345678',
             'name' => 'Rania Adel',
             'email' => 'rania@example.com',
             'password' => 'Another-Secret1',

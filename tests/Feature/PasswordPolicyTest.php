@@ -77,6 +77,7 @@ class PasswordPolicyTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
         ])->assertSessionHasErrors(['password' => self::SHAPE_SENTENCE]);
@@ -167,6 +168,7 @@ class PasswordPolicyTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => self::ACCEPTED,
             'password_confirmation' => self::ACCEPTED,
         ])->assertRedirect(route('student.verification.notice'));
@@ -184,6 +186,7 @@ class PasswordPolicyTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => self::TOO_LONG,
             'password_confirmation' => self::TOO_LONG,
         ])->assertSessionHasErrors(['password' => self::BYTES_SENTENCE]);
@@ -198,6 +201,7 @@ class PasswordPolicyTest extends TestCase
         $this->withSession(['locale' => 'ar'])->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => self::TOO_SHORT,
             'password_confirmation' => self::TOO_SHORT,
         ])->assertSessionHasErrors([

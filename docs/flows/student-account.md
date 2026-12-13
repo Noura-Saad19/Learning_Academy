@@ -1,5 +1,7 @@
 # Student registration, verification and password reset
 
+Registration asks for a name, an email address, a mobile number and a password. The number is an Egyptian mobile (`App\Rules\EgyptianMobile`): 11 digits starting 010, 011, 012 or 015, with the international forms accepted and stored in the local form. It is what the payment hands Paymob as billing data and what the academy rings; an account made before the column existed can be filled in from the admin student page, and the payment falls back to the academy's own number until it is.
+
 ## Register and verify
 
 0. `/student/login` and `/student/register` are closed to a student who is already signed in: both the pages and their posts send that student to the enrolments page. A form left open in one tab is otherwise posted after another tab signs in, and its token belongs to the session that sign-in replaced. That post is refused and answered with the state the student is in: the enrolments page, the address they are signed in as, a line saying a second account needs a sign-out first, and the sign-out button the header already shows. Nothing from the form is saved, and the generic expired-session sentence is not used here.

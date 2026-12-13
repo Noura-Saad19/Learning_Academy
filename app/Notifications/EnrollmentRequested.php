@@ -45,7 +45,25 @@ class EnrollmentRequested extends AcademyNotification
                 'student' => $this->student,
                 'course' => $this->course,
                 'forTrainer' => $notifiable instanceof Trainer,
+                // The money side of the request: a reader answering it needs to
+                // know whether the fee is in, so the same notice carries it.
+                'payment' => $this->payment(),
             ]);
+    }
+
+    /**
+     * What is owed for the place, if a payment row was written for it.
+     */
+    private function payment()
+    {
+        $enrolmentId = \Illuminate\Support\Facades\DB::table('course_student')
+            ->where('course_id', $this->course->id)
+            ->where('student_id', $this->student->id)
+            ->value('id');
+
+        return $enrolmentId === null
+            ? null
+            : \App\Models\Payment::where('course_student_id', $enrolmentId)->first();
     }
 
     public function toArray($notifiable): array

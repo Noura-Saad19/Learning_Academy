@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\AssignCourseRequest;
 use App\Http\Requests\Admin\StudentRequest;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
+use App\Models\Payment;
 use App\Models\Student;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
@@ -218,6 +219,12 @@ class StudentController extends Controller
             ->when($status !== '', fn ($courses) => $courses->where('pivot.status', $status))
             ->values();
         $data['student_id'] = $id;
+
+        // What is owed on each of this student's places, in one query for the
+        // whole list.
+        $data['payments'] = Payment::whereIn('course_student_id', $data['courses']->pluck('pivot.id')->filter())
+            ->get()
+            ->keyBy('course_student_id');
         $data['filters'] = [
             [
                 'name' => 'status',

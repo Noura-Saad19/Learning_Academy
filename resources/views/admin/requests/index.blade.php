@@ -90,6 +90,7 @@
                         <th scope="col">{{ __('admin.requests.th_course') }}</th>
                         <th scope="col">{{ __('admin.requests.th_requested') }}</th>
                         <th scope="col">{{ __('admin.requests.th_status') }}</th>
+                        <th scope="col">{{ __('admin.requests.th_payment') }}</th>
                         <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
                     </tr>
                     </thead>
@@ -139,6 +140,19 @@
                             </td>
                             <td data-label="{{ __('admin.requests.th_status') }}">
                                 <span class="academy-status academy-status--{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
+                            </td>
+                            <td data-label="{{ __('admin.requests.th_payment') }}">
+                                @php($money = $payments[$enrollment->id] ?? null)
+                                @if ($money)
+                                    {{-- the money state sits beside the request state, so an
+                                         unpaid place is visible without opening the student --}}
+                                    {{-- the state only: the amount is on the student's own
+                                         course list, and the queue has five other columns to
+                                         fit on a laptop screen --}}
+                                    <span class="academy-status academy-status--{{ $money->state() }}" title="{{ $money->formattedAmount() }}">{{ $money->stateLabel() }}</span>
+                                @else
+                                    <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
+                                @endif
                             </td>
                             <td class="text-end actions-cell" data-label="{{ __('admin.requests.th_answer') }}">
                                 @if ($enrollment->reported_at)
