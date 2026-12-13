@@ -335,6 +335,6 @@ class ValidationMessagesTest extends TestCase
         $this->assertErrors([
             'q' => ['The search text must not be greater than 100 characters.'],
             'language' => ['The selected language is invalid.'],
-        ], $this->get(route('front.category', $category->id).'?q='.str_repeat('q', 101).'&language=xx'));
+        ], $this->get(route('front.courses.category', $category->id).'?q='.str_repeat('q', 101).'&language=xx'));
     }
 }

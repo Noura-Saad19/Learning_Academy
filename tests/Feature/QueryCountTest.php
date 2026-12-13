@@ -37,13 +37,13 @@ class QueryCountTest extends TestCase
         Course::factory()->count(2)->create(['category_id' => $category->id]);
 
         $withTwo = $this->queriesFor(function () use ($category) {
-            $this->get(route('front.category', $category->id))->assertOk();
+            $this->get(route('front.courses.category', $category->id))->assertOk();
         });
 
         Course::factory()->count(6)->create(['category_id' => $category->id]);
 
         $withEight = $this->queriesFor(function () use ($category) {
-            $this->get(route('front.category', $category->id))->assertOk();
+            $this->get(route('front.courses.category', $category->id))->assertOk();
         });
 
         $this->assertSame(

@@ -77,7 +77,7 @@
                          id="navbarSupportedContent">
                         @php
                             $currentRoute = Route::currentRouteName();
-                            $coursesRoutes = ['front.category', 'front.show'];
+                            $coursesRoutes = ['front.courses.category', 'front.show'];
                         @endphp
                         <ul class="navbar-nav align-items-center">
                             <li class="nav-item @if($currentRoute == 'front.homepage') active @endif">
@@ -90,7 +90,7 @@
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                     @foreach($Category as $cat)
-                                        <a class="dropdown-item" href="{{route('front.category',$cat->id)}}">{{$cat->name}}</a>
+                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->name}}</a>
                                     @endforeach
                                 </div>
                             </li>

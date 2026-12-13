@@ -173,7 +173,7 @@ class CourseLanguageTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('name="language"', false);
@@ -186,7 +186,7 @@ class CourseLanguageTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch', 'en');
         $this->courseIn($category, 'أساسيات لارافيل', 'ar');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'language' => 'ar']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'language' => 'ar']));
 
         $response->assertOk();
         $response->assertSee('أساسيات لارافيل');
@@ -199,7 +199,7 @@ class CourseLanguageTest extends TestCase
         $this->courseIn($category, 'Laravel Basics', 'en');
         $this->courseIn($category, 'Laravel Advanced', 'ar');
 
-        $response = $this->get(route('front.category', [
+        $response = $this->get(route('front.courses.category', [
             'id' => $category->id,
             'q' => 'laravel',
             'language' => 'en',
@@ -215,20 +215,20 @@ class CourseLanguageTest extends TestCase
         $programming = Category::factory()->create();
         $design = Category::factory()->create();
 
-        $response = $this->get(route('front.category', [
+        $response = $this->get(route('front.courses.category', [
             'id' => $programming->id,
             'category_id' => $design->id,
             'language' => 'ar',
         ]));
 
-        $response->assertRedirect(route('front.category', ['id' => $design->id, 'language' => 'ar']));
+        $response->assertRedirect(route('front.courses.category', ['id' => $design->id, 'language' => 'ar']));
     }
 
     public function test_a_language_the_site_does_not_teach_is_not_a_filter(): void
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'language' => 'fr']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'language' => 'fr']));
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('language');
