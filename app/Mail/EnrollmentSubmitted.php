@@ -5,10 +5,11 @@ namespace App\Mail;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
 
-class EnrollmentSubmitted extends Mailable
+class EnrollmentSubmitted extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 

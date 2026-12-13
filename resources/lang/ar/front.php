@@ -19,6 +19,7 @@ return [
         'contact' => 'تواصل معنا',
         'my_enrollments' => 'تسجيلاتي',
         'my_profile' => 'ملفي الشخصي',
+        'notifications' => 'الإشعارات',
         'student_login' => 'دخول الطالب',
         'toggle' => 'فتح القائمة',
         'main' => 'القائمة الرئيسية',

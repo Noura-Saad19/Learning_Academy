@@ -13,11 +13,13 @@ use App\Http\Controllers\Admin\CatController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
 use App\Http\Controllers\Admin\StudentController;
+use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
+use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
 use Illuminate\Support\Facades\Route;
@@ -99,6 +101,11 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [StudentProfileController::class, 'updatePassword'])->name('profile.password');
 
+        // What the academy has told this student, and the bell that points at
+        // it. Opening the page marks what it shows as read.
+        Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [StudentNotificationController::class, 'readAll'])->name('notifications.readAll');
+
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments');
         Route::post('/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
             ->name('enrollments.cancel');
@@ -131,6 +138,9 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
     Route::middleware('AdminAuth:admin')->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
         Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+        Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read', [AdminNotificationController::class, 'readAll'])->name('notifications.readAll');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');

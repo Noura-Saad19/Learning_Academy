@@ -19,6 +19,7 @@ return [
         'contact' => 'Contact',
         'my_enrollments' => 'My Enrollments',
         'my_profile' => 'My Profile',
+        'notifications' => 'Notifications',
         'student_login' => 'Student Login',
         'toggle' => 'Toggle navigation',
         'main' => 'Main menu',
