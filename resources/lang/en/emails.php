@@ -13,6 +13,7 @@ return [
         'new_request' => 'New enrollment request',
         'verify' => 'Verify your email address',
         'course_message' => 'A message from your trainer',
+        'trainer_reset' => 'Set your trainer password',
     ],
 
     'subjects' => [
@@ -21,6 +22,8 @@ return [
         'submitted' => 'We received your enrollment request for :course',
         'new_request' => 'New enrollment request: :course',
         'verify' => 'Verify your email address',
+        'reset_password' => 'Set a new password',
+        'trainer_reset' => 'Set your Learning Academy trainer password',
     ],
 
     'greeting' => 'Hello :name,',
@@ -32,11 +35,25 @@ return [
 
     'thanks' => 'Thanks,',
 
+    // Why this message reached its reader: the footer says it once, in one
+    // line, so nobody has to wonder whether it was meant for them.
+    'reason' => [
+        'verify' => 'You are getting this because this address was used to open a student account.',
+        'reset_password' => 'You are getting this because a new password was asked for on this student account.',
+        'submitted' => 'You are getting this because you asked for a place on a course.',
+        'decision' => 'You are getting this because the academy answered your request for a place on a course.',
+        'new_request' => 'You are getting this because a student asked for a place on a course.',
+        'course_message' => 'You are getting this because you are enrolled on this course.',
+        'trainer_reset' => 'You are getting this because a new password was asked for on your trainer account.',
+    ],
+
     'decision' => [
         'approved_before' => 'Good news: your enrollment in',
-        'approved_after' => 'is approved. We will be in touch with the schedule.',
+        // The leading space is the word space before the sentence goes on;
+        // Arabic carries its own comma instead.
+        'approved_after' => ' is approved. We will be in touch with the schedule.',
         'rejected_before' => 'We are sorry: your request to enroll in',
-        'rejected_after' => 'was not approved this time. You are welcome to ask about another course.',
+        'rejected_after' => ' was not approved this time. You are welcome to ask about another course.',
     ],
 
     'submitted' => [
@@ -61,7 +78,6 @@ return [
     'verify' => [
         'intro' => 'Confirm that this address belongs to you and your student account is ready.',
         'button' => 'Verify my email address',
-        'fallback' => 'If the button does not work, copy this link into your browser:',
         'lifetime' => 'The link works for :hours hours. If it has expired, ask for a new one from the verification page.',
         'ignore' => 'If you did not create this account, ignore this email and nothing will happen.',
     ],
@@ -71,9 +87,15 @@ return [
         'title' => 'Set a new password',
         'intro' => 'Someone asked to set a new password for the student account on this address. If that was you, choose one below.',
         'button' => 'Set a new password',
-        'fallback' => 'If the button does not work, copy this link into your browser:',
         'lifetime' => 'The link works once, and for :hours hour. If it has expired, ask for another one from the login page.',
         'ignore' => 'If this was not you, ignore this email: your password stays as it is.',
         'thanks' => 'Thanks,',
+    ],
+
+    'trainer_reset' => [
+        'intro' => 'A password link was requested for your trainer account.',
+        'button' => 'Set trainer password',
+        'lifetime' => 'This link expires in :minutes minutes and can be used once.',
+        'ignore' => 'If you did not expect this email, you can ignore it.',
     ],
 ];
