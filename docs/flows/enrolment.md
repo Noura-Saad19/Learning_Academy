@@ -5,13 +5,25 @@ The current state is `course_student.status`. A unique index allows one row per 
 | Event | Result |
 | --- | --- |
 | Visitor submits a new request | An existing student is found by email without rewriting their details; a new email creates a student row. The requested course gets a `pending` pivot row. |
-| Visitor asks for a course already on the student's list | No additional row. The form returns an error specific to `pending`, `approve` or `reject`. |
+| Visitor asks for a course already on the student's list | No additional row and no second email. The course page states where the request stands instead of adding a refusal on top of it. |
 | Verified student withdraws their pending request | The pivot row is deleted. There is no `cancelled` state. |
 | Assigned trainer answers a pending request | `pending` becomes `approve` or `reject`. The trainer cannot reverse an answer. |
 | Admin approves or rejects an existing row | The status changes to `approve` or `reject`; the admin can reverse a prior decision. Repeating the current status leaves it unchanged. |
 | An approval would go past the course capacity | Nothing is recorded and no email goes out. The request stays `pending` and the answer says the course is full. A course with no capacity set has no limit. |
 | Admin adds a course directly | With no prior row, inserts an `approve` row without mail. With an existing row, uses the shared decision service: a changed status sends the approval email, while a row already approved stays unchanged. Both paths respect the capacity. |
 | Admin removes an enrolment | Deletes the pivot row and logs its previous state. See [removal history](deletion.md#enrolment-removal). |
+
+## What the course page says
+
+[`front/courses/show.blade.php`](../../resources/views/front/courses/show.blade.php) carries one notice about the visitor's own row on that course, and offers the request form only while there is no row at all:
+
+| The page load | The one notice |
+| --- | --- |
+| The redirect that follows a saved request | The confirmation, in the success colour: "Your request for :course is in...", or the line that says the copy could not be emailed. It comes from the `enrollment_submitted` flash, which is `true` when the student's copy went out and `false` when it did not. |
+| Any later visit while the row is `pending` | "You already asked for :course. We will email you as soon as there is an answer." |
+| The row is `approve` or `reject` | The enrolled line, or the not-approved line. |
+
+[`EnrollmentController::request`](../../app/Http/Controllers/Student/EnrollmentController.php) flashes the outcome rather than a finished sentence, so the page folds the confirmation into the notice it already has instead of printing a second one, and the standing line never appears on the same load as the flash. The action under the notice opens the student's own list of requests.
 
 ## Where the request goes
 
