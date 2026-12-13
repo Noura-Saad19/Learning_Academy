@@ -73,19 +73,39 @@
                     <td style="padding: 22px 28px 24px; background-color: #f9f9ff; border-top: 1px solid #edeff2; font-family: Tahoma, Verdana, Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.6; color: #666666; text-align: {{ $align }};">
                         <p style="margin: 0 0 10px; font-size: 14px; font-weight: bold; color: #0c2e60;">{{ $brand }}</p>
 
-                        {{-- Each value is marked dir="auto": an English address or a
+                        {{-- Each row is two cells, a label and its value, rather than
+                             a label and a colon: a colon after an Arabic word sits on
+                             its left with a gap the width of the glyph's own bearing,
+                             which reads as a stray space, and no font can be relied on
+                             to draw it tight. The cells also put the label on the side
+                             the message reads from without any mirroring of our own.
+
+                             Each value is marked dir="auto": an English address or a
                              phone number inside an Arabic line would otherwise have its
                              own numbers and words reordered by the bidi rules. --}}
-                        @if($set->address)
-                            <p style="margin: 0 0 4px;">{{ __('front.footer.address') }} <span dir="auto" style="unicode-bidi: isolate;">{{ $set->address }}@if($set->city), {{ $set->city }}@endif</span></p>
-                        @endif
+                        @if($set->address || $set->phone || $set->email)
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="width: 100%; border-collapse: collapse;">
+                                @if($set->address)
+                                    <tr>
+                                        <td style="padding: 0 0 4px; color: #777777; white-space: nowrap; vertical-align: top;">{{ rtrim(__('front.footer.address'), ':') }}</td>
+                                        <td style="padding: 0 0 4px; padding-{{ $isRtl ? 'right' : 'left' }}: 8px; vertical-align: top;"><span dir="auto" style="unicode-bidi: isolate;">{{ $set->address }}@if($set->city), {{ $set->city }}@endif</span></td>
+                                    </tr>
+                                @endif
 
-                        @if($set->phone)
-                            <p style="margin: 0 0 4px;">{{ __('front.footer.phone') }} <a href="tel:{{ $set->phone }}" dir="auto" style="color: #666666; text-decoration: none; unicode-bidi: isolate;">{{ $set->phone }}</a></p>
-                        @endif
+                                @if($set->phone)
+                                    <tr>
+                                        <td style="padding: 0 0 4px; color: #777777; white-space: nowrap; vertical-align: top;">{{ rtrim(__('front.footer.phone'), ':') }}</td>
+                                        <td style="padding: 0 0 4px; padding-{{ $isRtl ? 'right' : 'left' }}: 8px; vertical-align: top;"><a href="tel:{{ $set->phone }}" dir="auto" style="color: #666666; text-decoration: none; unicode-bidi: isolate;">{{ $set->phone }}</a></td>
+                                    </tr>
+                                @endif
 
-                        @if($set->email)
-                            <p style="margin: 0 0 4px;">{{ __('front.footer.email') }} <a href="mailto:{{ $set->email }}" dir="auto" style="color: #0c2e60; text-decoration: underline; unicode-bidi: isolate;">{{ $set->email }}</a></p>
+                                @if($set->email)
+                                    <tr>
+                                        <td style="padding: 0 0 4px; color: #777777; white-space: nowrap; vertical-align: top;">{{ rtrim(__('front.footer.email'), ':') }}</td>
+                                        <td style="padding: 0 0 4px; padding-{{ $isRtl ? 'right' : 'left' }}: 8px; vertical-align: top;"><a href="mailto:{{ $set->email }}" dir="auto" style="color: #0c2e60; text-decoration: underline; unicode-bidi: isolate;">{{ $set->email }}</a></td>
+                                    </tr>
+                                @endif
+                            </table>
                         @endif
 
                         @hasSection('reason')
