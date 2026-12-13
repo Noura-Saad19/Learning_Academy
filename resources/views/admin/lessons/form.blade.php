@@ -14,7 +14,11 @@
 
     @include('admin.inc.errors')
 
-    <form method="post" action="{{ $action }}" enctype="multipart/form-data">
+    <form method="post" action="{{ $action }}" enctype="multipart/form-data"
+          data-upload-guard
+          data-upload-limit-video="{{ \App\Support\LessonLimits::videoKilobytes() * 1024 }}"
+          data-upload-limit-file="{{ \App\Support\LessonLimits::fileKilobytes() * 1024 }}"
+          data-upload-message="{{ __('trainer.lessons.errors.upload_too_large', ['size' => '{size}', 'limit' => '{limit}']) }}">
         @csrf
 
         <div class="mb-3">
@@ -109,6 +113,85 @@
             });
 
             show();
+        })();
+
+        // The same size guard as the trainer's form: a file above the academy's
+        // limit is stopped before it leaves the browser, and the server still
+        // refuses it when JavaScript is off.
+        (function () {
+            var form = document.querySelector('form[data-upload-guard]');
+
+            if (!form) {
+                return;
+            }
+
+            var limits = {
+                video: parseInt(form.getAttribute('data-upload-limit-video'), 10),
+                file: parseInt(form.getAttribute('data-upload-limit-file'), 10)
+            };
+            var template = form.getAttribute('data-upload-message') || '';
+
+            function human(bytes) {
+                if (bytes < 1024) {
+                    return bytes + ' B';
+                }
+
+                if (bytes < 1048576) {
+                    return Math.round(bytes / 1024) + ' KB';
+                }
+
+                var megabytes = bytes / 1048576;
+
+                return (Math.floor(megabytes) === megabytes ? megabytes : Math.round(megabytes * 10) / 10) + ' MB';
+            }
+
+            form.addEventListener('submit', function (event) {
+                var picked = document.querySelector('input[name="kind"]:checked');
+                var kind = picked ? picked.value : '';
+                var limit = limits[kind];
+
+                if (!limit) {
+                    return;
+                }
+
+                var input = form.querySelector('input[name="' + kind + '"]');
+
+                if (!input || !input.files || !input.files.length) {
+                    return;
+                }
+
+                var size = input.files[0].size;
+
+                if (size <= limit) {
+                    return;
+                }
+
+                event.preventDefault();
+
+                var note = input.parentNode.querySelector('[data-upload-error]');
+
+                if (!note) {
+                    note = document.createElement('div');
+                    note.className = 'invalid-feedback d-block';
+                    note.setAttribute('data-upload-error', '');
+                    input.parentNode.insertBefore(note, input.nextSibling);
+                }
+
+                note.textContent = template
+                    .replace('{size}', human(size))
+                    .replace('{limit}', human(limit));
+                input.focus();
+            });
+
+            Array.prototype.forEach.call(form.querySelectorAll('input[type="file"]'), function (input) {
+                input.addEventListener('change', function () {
+                    var existing = input.parentNode.querySelector('[data-upload-error]');
+
+                    if (existing) {
+                        existing.parentNode.removeChild(existing);
+                    }
+                });
+            });
         })();
     </script>
 @endsection

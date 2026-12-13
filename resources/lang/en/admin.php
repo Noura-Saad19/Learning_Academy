@@ -162,6 +162,8 @@ return [
         'lesson_extensions_hint' => 'Comma separated, without the dot. The site can store: :known.',
         'lesson_size_invalid' => 'A lesson size is a whole number of megabytes, from 1 to 2048.',
         'lesson_extensions_invalid' => 'Use only the file types the site stores: :known.',
+        'lesson_server_limit' => 'The server accepts uploads up to :ceiling.',
+        'lesson_server_limit_warning' => 'The server accepts uploads up to :ceiling, so anything above that is refused before it reaches the site. Raise upload_max_filesize and post_max_size in php.ini to accept larger files.',
         'logo_invalid' => 'The logo must be a PNG or JPEG image.',
         'favicon_invalid' => 'The favicon must be a PNG, JPEG or ICO image.',
         'save' => 'Save settings',
