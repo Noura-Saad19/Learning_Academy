@@ -101,6 +101,47 @@ class StudentPasswordResetTest extends TestCase
             ->assertSee('mona@example.com');
     }
 
+    public function test_the_reset_form_uses_the_confirm_password_label_in_both_languages_and_one_toggle_per_field(): void
+    {
+        $student = $this->student();
+        $url = $this->resetUrl($student);
+
+        // Both words the page used to carry, in both languages: the label and
+        // the placeholder of the confirmation field.
+        foreach ([
+            'en' => [
+                'label' => 'Confirm password',
+                'gone' => ['Type it again', 'Type the password again'],
+            ],
+            'ar' => [
+                'label' => 'تأكيد كلمة المرور',
+                'gone' => ['اكتبها مرة أخرى', 'اكتب كلمة المرور مرة أخرى'],
+            ],
+        ] as $locale => $expected) {
+            $response = $this->withSession(['locale' => $locale])
+                ->get($url)
+                ->assertOk()
+                ->assertSee($expected['label']);
+
+            foreach ($expected['gone'] as $gone) {
+                $response->assertDontSee($gone);
+            }
+
+            $html = $response->getContent();
+
+            preg_match_all(
+                '/<button\b(?=[^>]*\bclass="[^"]*\bpassword-toggle\b[^"]*")(?=[^>]*\bdata-target="([^"]+)")[^>]*>/s',
+                $html,
+                $toggleButtons
+            );
+
+            $togglesByField = array_count_values($toggleButtons[1] ?? []);
+            $this->assertSame(1, $togglesByField['password'] ?? 0, 'The new-password field must have exactly one show-password toggle.');
+            $this->assertSame(1, $togglesByField['password_confirmation'] ?? 0, 'The confirmation field must have exactly one show-password toggle.');
+            $this->assertCount(2, $toggleButtons[0], 'The reset page must render exactly one toggle for each password field.');
+        }
+    }
+
     public function test_a_new_password_is_saved_and_the_student_is_signed_in(): void
     {
         $this->fakeBreachService();

@@ -146,7 +146,7 @@ return [
         'body' => 'Setting it for :email. The link works once.',
         'all_fields' => 'All fields are required.',
         'new_password' => 'New password',
-        'type_again' => 'Type it again',
+        'confirm_password' => 'Confirm password',
         'password_help' => 'At least twelve characters, with an upper and a lower case letter, a number and a symbol.',
         'save' => 'Save the new password',
         'back_to_login' => 'Back to login',
