@@ -103,6 +103,22 @@ class EnrollmentRequestQueueTest extends TestCase
         $byCourse->assertDontSee('Mona Adel');
     }
 
+    public function test_a_search_that_matches_nothing_says_so_in_words(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = Student::factory()->create(['name' => 'Mona Adel']);
+        $this->enroll($student, $course);
+
+        // The empty state names what was searched for; without the key the page
+        // printed "admin.requests.empty_search" at the admin instead.
+        $this->get(route('admin.requests.index', ['q' => 'nothing-matches-this']))
+            ->assertOk()
+            ->assertSee('No requests match "nothing-matches-this".')
+            ->assertDontSee('admin.requests.empty_search');
+    }
+
     public function test_the_status_tabs_show_the_decided_requests(): void
     {
         $this->signInAsAdmin();

@@ -95,6 +95,7 @@ return [
         'count' => 'Requests: :count',
         'empty_title' => 'No requests',
         'clear_search' => 'Clear the search',
+        'empty_search' => 'No requests match ":search".',
         'empty_pending' => 'Every request has an answer. :all',
         'see_all' => 'See all requests',
         'empty_status' => 'Nothing with this status yet.',

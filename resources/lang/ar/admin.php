@@ -95,6 +95,7 @@ return [
         'count' => 'الطلبات: :count',
         'empty_title' => 'لا توجد طلبات',
         'clear_search' => 'امسح البحث',
+        'empty_search' => 'لا يوجد طلب يطابق ":search".',
         'empty_pending' => 'كل الطلبات تم الرد عليها. :all',
         'see_all' => 'اطّلع على جميع الطلبات',
         'empty_status' => 'لا توجد طلبات بهذه الحالة بعد.',
