@@ -32,7 +32,6 @@ class EnrollmentController extends Controller
         $status = ListFilters::value($request, 'status', ['pending', 'approve', 'reject']);
         $search = ListSearch::term($request);
 
-        $data['student'] = $student;
         $courses = $student->courses()
             // The row prints the category and the trainer, so both come with the
             // list instead of one query per request.
