@@ -21,9 +21,12 @@ use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
+use App\Http\Controllers\Student\LessonController as StudentLessonController;
 use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
+use App\Http\Controllers\LessonController;
+use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
@@ -173,6 +176,21 @@ Route::prefix('student')->name('student.')->group(function () {
             ->name('reviews.edit');
         Route::post('/enrollments/{course_id}/review', [StudentReviewController::class, 'store'])
             ->name('reviews.store');
+
+        // The lessons of a course this student was approved for, and the
+        // lessons themselves. Both are behind the enrolment check the
+        // controller asks (App\Support\LessonAccess), and neither exists for
+        // anybody else.
+        Route::get('/courses/{course}', [StudentLessonController::class, 'course'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
+        Route::get('/lessons/{lesson}', [StudentLessonController::class, 'show'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.show');
+
+        // The bytes. A video is a file like any other, so it is served by one
+        // route that checks the enrolment and then streams it with the headers
+        // a browser needs to play and to scrub.
+        Route::get('/lessons/{lesson}/content', [LessonFileController::class, 'student'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
     });
 });
 
@@ -241,6 +259,33 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // enrolments, so it is a POST like every other change of state.
         Route::post('/courses/{id}/archive', [CourseController::class, 'archive'])->name('courses.archive');
         Route::post('/courses/{id}/unarchive', [CourseController::class, 'unarchive'])->name('courses.unarchive');
+
+        // The lessons of a course. The dashboard writes them for any course,
+        // the trainer workspace for its own; both go through the same
+        // controller, and LessonPolicy answers for both roles.
+        Route::get('/courses/{course}/lessons', [LessonController::class, 'index'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.index');
+        Route::get('/courses/{course}/lessons/create', [LessonController::class, 'create'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.create');
+        Route::post('/courses/{course}/lessons', [LessonController::class, 'store'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.store');
+        Route::get('/courses/{course}/lessons/{lesson}/edit', [LessonController::class, 'edit'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.edit');
+        Route::post('/courses/{course}/lessons/{lesson}', [LessonController::class, 'update'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.update');
+        Route::post('/courses/{course}/lessons/{lesson}/delete', [LessonController::class, 'delete'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.delete');
+        Route::post('/courses/{course}/lessons/{lesson}/move', [LessonController::class, 'move'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.move');
+        Route::post('/courses/{course}/lessons/{lesson}/publish', [LessonController::class, 'publish'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.publish');
+        Route::post('/courses/{course}/lessons/{lesson}/unpublish', [LessonController::class, 'unpublish'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.unpublish');
+
+        // The admin's own look at a lesson's file, behind the same policy the
+        // edit page uses.
+        Route::get('/lessons/{lesson}/content', [LessonFileController::class, 'staff'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
 
         Route::get('/requests', [EnrollmentRequestController::class, 'index'])->name('requests.index');
 

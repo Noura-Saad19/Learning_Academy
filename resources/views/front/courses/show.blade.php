@@ -43,6 +43,27 @@
                     <div class="content_wrapper pt-5">
                        {!!  $course->desc !!}
                     </div>
+
+                    {{-- What the course covers. The count is the number of lessons
+                         a student on the course sees; the only titles printed are
+                         the ones the trainer marked as a taster, and the content
+                         behind them stays behind the enrolment check. --}}
+                    <div class="content_wrapper pt-4">
+                        <h4>{{ __('front.course.lessons_heading') }}</h4>
+                        @if($lessonCount > 0)
+                            <p class="mb-2">{{ trans_choice('front.course.lessons_count', $lessonCount, ['count' => $lessonCount]) }}</p>
+                            @if($previewLessons->isNotEmpty())
+                                <p class="mb-1">{{ __('front.course.lessons_preview_note') }}</p>
+                                <ul class="mb-0">
+                                    @foreach($previewLessons as $title)
+                                        <li><bdi>{{ $title }}</bdi></li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                        @else
+                            <p class="mb-0">{{ __('front.course.lessons_none') }}</p>
+                        @endif
+                    </div>
                 </div>
 
 

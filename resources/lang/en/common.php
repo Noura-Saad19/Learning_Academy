@@ -84,6 +84,20 @@ return [
     // Counted nouns. The plural forms are what trans_choice() reads.
     'requests' => 'request|requests',
     'students' => 'student|students',
+    // What a lesson carries, and who can see it. One set of words for the
+    // trainer workspace and the dashboard, so the same lesson is called the
+    // same thing wherever it is listed.
+    'lesson_kind' => [
+        'video' => 'Video',
+        'file' => 'File',
+        'text' => 'Notes',
+        'external' => 'Video link',
+    ],
+    'lesson_visibility' => [
+        'draft' => 'Draft',
+        'preview' => 'Preview',
+        'published' => 'Published',
+    ],
     'days' => 'day|days',
 
 

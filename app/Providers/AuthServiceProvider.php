@@ -5,12 +5,14 @@ namespace App\Providers;
 use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Lesson;
 use App\Models\Review;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Policies\AdminPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\CoursePolicy;
+use App\Policies\LessonPolicy;
 use App\Policies\ReviewPolicy;
 use App\Policies\StudentPolicy;
 use App\Policies\TrainerPolicy;
@@ -32,6 +34,7 @@ class AuthServiceProvider extends ServiceProvider
         Admin::class => AdminPolicy::class,
         Category::class => CategoryPolicy::class,
         Course::class => CoursePolicy::class,
+        Lesson::class => LessonPolicy::class,
         Review::class => ReviewPolicy::class,
         Student::class => StudentPolicy::class,
         Trainer::class => TrainerPolicy::class,
