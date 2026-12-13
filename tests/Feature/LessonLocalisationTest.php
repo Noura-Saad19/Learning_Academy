@@ -68,6 +68,68 @@ class LessonLocalisationTest extends TestCase
             ->assertDontSee('Who can see it');
     }
 
+    public function test_the_progress_pages_read_in_arabic(): void
+    {
+        $trainer = Trainer::factory()->create();
+        $trainer->email = 'trainer'.$trainer->id.'@example.test';
+        $trainer->password = Hash::make(self::PASSWORD);
+        $trainer->save();
+
+        $course = Course::factory()->for($trainer)->create();
+        $lesson = Lesson::factory()->for($course)->create(['title' => 'درس تجريبي', 'position' => 1]);
+
+        $student = Student::factory()->create([
+            'name' => 'أمينة صلاح',
+            'password' => Hash::make('secret-password'),
+            'email_verified_at' => now(),
+        ]);
+        DB::table('course_student')->insert([
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+            'status' => 'approve',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        Auth::forgetGuards();
+        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::PASSWORD]);
+
+        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/progress')
+            ->assertOk()
+            ->assertSee('تقدُّم الدورة')
+            ->assertSee('الطلاب')
+            ->assertSee('اعرض')
+            ->assertSee('لم يبدأ')
+            ->assertSee('الدروس')
+            ->assertDontSee('Course progress')
+            ->assertDontSee('Students')
+            ->assertDontSee('Not started');
+
+        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/lessons/'.$lesson->id.'/progress')
+            ->assertOk()
+            ->assertSee('تقدُّم الدرس')
+            ->assertSee('لم يُفتح')
+            ->assertSee('لم يكتمل')
+            ->assertDontSee('Lesson progress')
+            ->assertDontSee('Not opened');
+
+        // And the student's own side: the progress block, and the button that
+        // is the one fact a certificate will rest on.
+        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get('/student/courses/'.$course->id)
+            ->assertOk()
+            ->assertSee('تقدُّمك')
+            ->assertSee('أكملت')
+            ->assertDontSee('Your progress');
+
+        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get('/student/lessons/'.$lesson->id)
+            ->assertOk()
+            ->assertSee('تعليم الدرس كمكتمل')
+            ->assertSee('ستُبنى شهادتك على هذا')
+            ->assertDontSee('Mark as finished');
+    }
+
     public function test_the_students_course_page_and_lesson_read_in_arabic(): void
     {
         $course = Course::factory()->create();

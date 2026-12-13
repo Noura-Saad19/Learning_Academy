@@ -80,4 +80,25 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | When a student counts as stalled
+    |--------------------------------------------------------------------------
+    |
+    | A student who opened a lesson and has not come back for this many days is
+    | the one a trainer can still help, so it is the number the progress page
+    | sorts people by. Seven days is a week of a weekly course; a course that
+    | runs differently sets LESSON_STALLED_AFTER_DAYS.
+    |
+    | `near_end_share` is how much of a video counts as watched to the end. A
+    | player that stops on the last second never reports the very end, and the
+    | last tenth of a lesson is where the sign-off is.
+    |
+    */
+
+    'progress' => [
+        'stalled_after_days' => (int) env('LESSON_STALLED_AFTER_DAYS', 7),
+        'near_end_share' => 0.9,
+    ],
+
 ];

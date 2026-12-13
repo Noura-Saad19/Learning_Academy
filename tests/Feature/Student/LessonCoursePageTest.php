@@ -53,21 +53,25 @@ class LessonCoursePageTest extends TestCase
         $this->actingAs($student, 'student')
             ->get('/student/courses/'.$course->id)
             ->assertOk()
-            ->assertSee(trans_choice('student.lessons.unopened', 2, ['count' => 2]));
+            ->assertSee(__('student.lessons.new'))
+            // Nothing is finished yet, and opening a lesson will not change
+            // that: the count is the student's own mark, not their visits.
+            ->assertSee(__('student.lessons.progress_done', ['done' => 0]));
 
         $this->actingAs($student, 'student')->get('/student/lessons/'.$first->id)->assertOk();
 
         $this->actingAs($student, 'student')
             ->get('/student/courses/'.$course->id)
             ->assertOk()
-            ->assertSee(trans_choice('student.lessons.unopened', 1, ['count' => 1]))
-            ->assertSee(__('student.lessons.opened'));
+            ->assertSee(__('student.lessons.opened'))
+            ->assertSee(__('student.lessons.new'))
+            ->assertSee(__('student.lessons.progress_done', ['done' => 0]));
 
         // Opening the same lesson twice is one record, not two.
         $this->actingAs($student, 'student')->get('/student/lessons/'.$first->id)->assertOk();
         $this->actingAs($student, 'student')->get('/student/lessons/'.$first->id)->assertOk();
-        $this->assertSame(1, DB::table('lesson_opens')->where('lesson_id', $first->id)->count());
-        $this->assertSame(0, DB::table('lesson_opens')->where('lesson_id', $second->id)->count());
+        $this->assertSame(1, DB::table('lesson_progress')->where('lesson_id', $first->id)->count());
+        $this->assertSame(0, DB::table('lesson_progress')->where('lesson_id', $second->id)->count());
     }
 
     public function test_a_course_with_no_lessons_says_so_instead_of_showing_an_empty_table(): void
