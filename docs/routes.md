@@ -7,7 +7,7 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | Method | Path | Name | Guard | Additional middleware |
 | --- | --- | --- | --- | --- |
 | `GET` | `/` | `front.homepage` | None | None |
-| `GET` | `/category/{id}` | `front.category` | None | None |
+| `GET` | `/category/{id}` | `front.courses.category` | None | None |
 | `GET` | `/category/{id}/course/{c_id}` | `front.show` | None | None |
 | `GET` | `/contact` | `front.contact` | None | None |
 | `POST` | `/message/newsletter` | `front.message.newsletter` | None | `throttle:public-newsletter` |

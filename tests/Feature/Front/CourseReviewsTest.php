@@ -159,7 +159,7 @@ class CourseReviewsTest extends TestCase
         $this->reviewed($first, 'Mona Ibrahim', 5, 'Straight to the point.');
         $this->reviewed($second, 'Hala Fathy', 4, 'Good pace.');
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('PHP Basics');
@@ -221,7 +221,7 @@ class CourseReviewsTest extends TestCase
         $course = Course::factory()->create(['category_id' => $category->id, 'name' => 'PHP Basics']);
         $this->reviewed($course, 'Mona Ibrahim', 4, 'Good pace.');
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee(route('front.show', [$category->id, $course->id]).'#reviews', false);
@@ -238,7 +238,7 @@ class CourseReviewsTest extends TestCase
         $this->reviewed($course, 'Hala Fathy', 5, 'Just as good.');
         Review::factory()->create(['course_id' => $course->id, 'rating' => 1, 'body' => 'Waiting for a decision.']);
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('5.0');
@@ -251,7 +251,7 @@ class CourseReviewsTest extends TestCase
         $category = Category::factory()->create();
         $course = Course::factory()->create(['category_id' => $category->id]);
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         // the card still opens the course, but it does not point at a reviews
