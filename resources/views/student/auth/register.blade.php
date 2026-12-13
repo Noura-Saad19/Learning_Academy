@@ -52,6 +52,13 @@
                                    maxlength="191" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">
+                            <label for="phone">{{ __('student.register.phone') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input class="form-control" id="phone" name="phone" type="tel" value="{{old('phone')}}"
+                                   maxlength="20" autocomplete="tel" inputmode="tel" aria-required="true" required
+                                   placeholder="{{ __('placeholders.phone') }}" aria-describedby="phone-help">
+                            <small id="phone-help" class="form-text text-muted">{{ __('student.register.phone_help') }}</small>
+                        </div>
+                        <div class="form-group">
                             <label for="password">{{ __('student.register.password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
                                 <input class="form-control" id="password" name="password" placeholder="{{ __('placeholders.pw_min12') }}" type="password"

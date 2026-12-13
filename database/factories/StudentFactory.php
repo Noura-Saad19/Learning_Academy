@@ -26,7 +26,8 @@ class StudentFactory extends Factory
     {
         return [
             'name' => $this->faker->name,
-            'email' => $this->faker->email
+            'email' => $this->faker->email,
+            'phone' => '010'.str_pad((string) $this->faker->numberBetween(0, 99999999), 8, '0', STR_PAD_LEFT),
         ];
     }
 }

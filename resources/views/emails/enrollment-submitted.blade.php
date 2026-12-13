@@ -19,5 +19,31 @@
         </tr>
     </table>
 
+    @if ($payment)
+        {{-- The fee is due from the moment the place is asked for, so the student
+             copy carries the amount and the signed link that pays it. --}}
+        <p style="margin: 0 0 16px;">{{ __('emails.submitted.pay_amount', ['amount' => $payment->formattedAmount()]) }}</p>
+
+        @if ($payment->canBePaid())
+            <p style="margin: 0 0 12px;">{{ __('emails.submitted.pay_intro') }}</p>
+
+            <p style="margin: 0 0 16px;">
+                <a href="{{ $payment->payUrl() }}"
+                   style="display: inline-block; padding: 10px 18px; border-radius: 6px; background: #0c2e60; color: #fff; text-decoration: none; font-weight: bold;">
+                    {{ __('emails.submitted.pay_button', ['amount' => $payment->formattedAmount()]) }}
+                </a>
+            </p>
+
+            <p style="margin: 0 0 12px;">{{ __('emails.submitted.pay_lifetime', ['hours' => (int) config('services.payments.link_hours')]) }}</p>
+
+            <p style="margin: 0 0 12px; font-size: 13px; color: #555555;">
+                {{ __('emails.submitted.pay_note') }}<br>
+                <a href="{{ $payment->payUrl() }}">{{ $payment->payUrl() }}</a>
+            </p>
+
+            <p style="margin: 0 0 16px; font-size: 13px; color: #555555;">{{ __('emails.submitted.pay_ignore') }}</p>
+        @endif
+    @endif
+
     <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ config('mail.from.name') }}</p>
 @endsection

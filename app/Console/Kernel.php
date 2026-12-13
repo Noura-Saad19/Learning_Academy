@@ -15,6 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
+        // A request holds its place until the payment window runs out. The
+        // window is checked here as well as when a page is read, so the place
+        // goes back on its own even when nobody is looking at the request.
+        $schedule->command('payments:release-expired')->everyFiveMinutes()->withoutOverlapping();
         // Both times are in the application's timezone, which is UTC in
         // config/app.php: 02:00 and 02:30 UTC are 04:00 and 04:30 in Cairo.
         //

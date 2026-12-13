@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\EgyptianMobile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -29,6 +30,10 @@ class StudentRequest extends FormRequest
                 ? ['required', 'string', 'email', 'max:50', Rule::unique('students')->ignore($this->id)]
                 : 'required|string|email|max:50|unique:students',
             'speciality' => 'nullable|string|max:20',
+            // Optional here: an account made before the column existed is
+            // filled in from the student's page, and a blank field leaves the
+            // number it already has.
+            'phone' => ['nullable', 'string', 'max:20', new EgyptianMobile()],
         ];
     }
 }

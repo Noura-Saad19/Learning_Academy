@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Payment;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Services\DecideEnrollment;
@@ -49,6 +50,12 @@ class EnrollmentController extends Controller
         // Whether there is anything to show without the filters, so an empty
         // list can tell "you have no requests" from "nothing matches this".
         $data['hasAny'] = $courses->isNotEmpty();
+
+        // What is owed on each of these requests, read in one query for the
+        // whole list rather than one per row.
+        $data['payments'] = Payment::whereIn('course_student_id', $courses->pluck('pivot.id')->filter())
+            ->get()
+            ->keyBy('course_student_id');
 
         if ($status !== '') {
             $courses = $courses->where('pivot.status', $status);

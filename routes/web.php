@@ -23,6 +23,7 @@ use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
+use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -53,6 +54,44 @@ Route::post('/message/newsletter', [MessageController::class, 'newsletter'])
 Route::post('/message/contact', [MessageController::class, 'contact'])
     ->middleware('throttle:public-contact')
     ->name('front.message.contact');
+
+
+// Paying for a place.
+//
+// The link in the email is signed and expires, so a guessable id is not a way
+// in and a forwarded message stops working. Every state change is a POST with
+// the token, like the rest of the site.
+Route::get('/pay/{payment}', [PaymentController::class, 'show'])
+    ->where('payment', '[1-9][0-9]{0,17}')
+    ->middleware(['signed', 'throttle:20,1'])
+    ->name('payments.show');
+
+Route::post('/pay/{payment}', [PaymentController::class, 'pay'])
+    ->where('payment', '[1-9][0-9]{0,17}')
+    ->middleware(['signed', 'throttle:10,1'])
+    ->name('payments.pay');
+
+// Test mode only: a stand-in for the gateway's callback, for a laptop with no
+// address Paymob can reach. It is not registered in live mode, and the
+// controller refuses it again there.
+if (config('services.paymob.mode') !== 'live') {
+    Route::post('/pay/{payment}/simulate', [PaymentController::class, 'simulate'])
+        ->where('payment', '[1-9][0-9]{0,17}')
+        ->middleware(['signed', 'throttle:10,1'])
+        ->name('payments.simulate');
+}
+
+// Where Paymob sends the browser back to. Read-only: it never marks anything
+// paid, because a redirect proves nothing.
+Route::get('/pay/{payment}/return', [PaymentController::class, 'returned'])
+    ->where('payment', '[1-9][0-9]{0,17}')
+    ->name('payments.return');
+
+// Paymob's transaction callback. No session and no CSRF token: it is verified
+// by the HMAC on its query string.
+Route::post('/payments/paymob/webhook', [PaymentController::class, 'webhook'])
+    ->middleware('throttle:120,1')
+    ->name('payments.webhook');
 
 
 // The student area. Every address starts with /student and every route name

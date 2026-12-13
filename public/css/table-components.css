@@ -37,6 +37,13 @@
 .academy-status--reject,
 .academy-status--rejected { --status-bg: #fcebee; --status-ink: #952b3d; }
 
+/* The state of the money, beside the state of the request. */
+.academy-status--paid { --status-bg: #e4f5eb; --status-ink: #165d3b; }
+.academy-status--unpaid { --status-bg: #fff3d6; --status-ink: #784900; }
+.academy-status--unpaid-expired { --status-bg: #fcebee; --status-ink: #952b3d; }
+.academy-status--refunded { --status-bg: #eef2f7; --status-ink: #40516a; }
+.academy-status--failed { --status-bg: #fcebee; --status-ink: #952b3d; }
+
 .academy-table-action {
     --action-ink: #0c2e60;
     --action-bg: #edf3fc;
