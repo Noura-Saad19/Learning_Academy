@@ -8,6 +8,17 @@
  * whoever opens it next.
  */
 return [
+    'report_title' => 'Report to admin',
+    'report_note' => 'Note for the admin',
+    'report_private' => 'Only the administration sees this report. It does not change the request status.',
+    'report_other' => 'If you chose Another reason, write it here',
+    'send_report' => 'Send report',
+    'report_received' => 'Reported to admin',
+    'trainer_report' => 'Trainer report',
+    'report_invalid' => 'Choose an available reason or write one under "Another reason".',
+    'report_answered' => 'The administration has already answered this request.',
+    'report_already_sent' => 'This request has already been reported.',
+    'report_sent' => 'Report sent to the administration.',
     'title' => 'Rejection reason',
     'subtitle' => 'The student reads this on their enrollments page and in the email that tells them the decision.',
     'label' => 'Reason',
@@ -15,18 +26,10 @@ return [
     'other' => 'Another reason',
     'other_label' => 'Write the reason',
     'other_placeholder' => 'A short sentence the student will read',
-    'add_reason' => 'Add a reason',
-    'trainer_toggle' => 'Reason for rejecting',
     'student_sees' => 'The student will read',
     'confirm' => 'Reject the request',
     'required' => 'Pick a reason before rejecting this request, or write one under "Another reason".',
     'keep_waiting' => 'Keep it waiting',
-
-    'reasons' => [
-        'payment_window' => 'The payment was not made within the given time',
-        'incomplete_details' => 'The request details are incomplete',
-        'course_full' => 'The course is full',
-    ],
 
     // The student's own side: the button beside the badge, and the box it opens.
     'why' => 'Why?',

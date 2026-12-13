@@ -10,7 +10,6 @@ use App\Models\Trainer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Tests\TestCase;
@@ -28,8 +27,6 @@ class CourseCapacityTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const PASSWORD = 'midnight-academy-472';
-
     private const FULL = 'Laravel Basics is full, so no place was taken. A request that is still waiting keeps its place in the queue until a seat frees up.';
 
     private const FULL_ARABIC = 'دورة Laravel Basics مكتملة العدد، لذلك لم يُشغل أي مقعد. يبقى أي طلب قيد الانتظار في القائمة حتى يخلو مقعد.';
@@ -44,15 +41,14 @@ class CourseCapacityTest extends TestCase
     public function test_a_course_with_no_capacity_takes_every_student_who_is_approved(): void
     {
         Mail::fake();
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics']);
+        $course = Course::factory()->create(['name' => 'Laravel Basics']);
         $first = $this->request($course, 'First Student');
         $second = $this->request($course, 'Second Student');
-        $this->signIn($trainer);
+        $this->signInAsAdmin();
 
         foreach ([$first, $second] as $student) {
-            $this->post($this->decisionUrl($course, $student), ['decision' => 'approve'])
-                ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            $this->post($this->decisionUrl($course, $student))
+                ->assertSessionHas('status', 'Request approved and the student has been emailed.');
         }
 
         $this->assertSame(2, $this->approved($course));
@@ -62,16 +58,15 @@ class CourseCapacityTest extends TestCase
     public function test_the_last_place_goes_to_one_approval_and_the_other_request_keeps_waiting(): void
     {
         Mail::fake();
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 1]);
+        $course = Course::factory()->create(['name' => 'Laravel Basics', 'capacity' => 1]);
         $first = $this->request($course, 'First Student');
         $second = $this->request($course, 'Second Student');
-        $this->signIn($trainer);
+        $this->signInAsAdmin();
 
-        $this->post($this->decisionUrl($course, $first), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+        $this->post($this->decisionUrl($course, $first))
+            ->assertSessionHas('status', 'Request approved and the student has been emailed.');
 
-        $this->post($this->decisionUrl($course, $second), ['decision' => 'approve'])
+        $this->post($this->decisionUrl($course, $second))
             ->assertSessionHas('status', self::FULL);
 
         // One place, one student. The approval that lost took nothing, mailed
@@ -85,16 +80,15 @@ class CourseCapacityTest extends TestCase
     public function test_the_refusal_is_in_arabic_for_a_reader_using_the_arabic_interface(): void
     {
         Mail::fake();
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 1]);
+        $course = Course::factory()->create(['name' => 'Laravel Basics', 'capacity' => 1]);
         $first = $this->request($course, 'First Student');
         $second = $this->request($course, 'Second Student');
-        $this->signIn($trainer);
+        $this->signInAsAdmin();
 
-        $this->post($this->decisionUrl($course, $first), ['decision' => 'approve']);
+        $this->post($this->decisionUrl($course, $first));
 
         $this->withSession(['locale' => 'ar'])
-            ->post($this->decisionUrl($course, $second), ['decision' => 'approve'])
+            ->post($this->decisionUrl($course, $second))
             ->assertSessionHas('status', self::FULL_ARABIC);
     }
 
@@ -118,21 +112,20 @@ class CourseCapacityTest extends TestCase
     public function test_a_waiting_or_rejected_request_holds_no_place(): void
     {
         Mail::fake();
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 2]);
+        $course = Course::factory()->create(['name' => 'Laravel Basics', 'capacity' => 2]);
         $this->request($course, 'Enrolled Student', 'approve');
         $this->request($course, 'Rejected Student', 'reject');
         $waiting = $this->request($course, 'Waiting Student');
         $last = $this->request($course, 'Last Student');
-        $this->signIn($trainer);
+        $this->signInAsAdmin();
 
         // One of the two places is taken, so the second is still free even
         // though three students are on the list.
-        $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+        $this->post($this->decisionUrl($course, $waiting))
+            ->assertSessionHas('status', 'Request approved and the student has been emailed.');
         $this->assertSame(2, $this->approved($course));
 
-        $this->post($this->decisionUrl($course, $last), ['decision' => 'approve'])
+        $this->post($this->decisionUrl($course, $last))
             ->assertSessionHas('status', self::FULL);
         $this->assertSame(2, $this->approved($course));
     }
@@ -189,18 +182,17 @@ class CourseCapacityTest extends TestCase
     public function test_the_seats_are_counted_inside_the_transaction_that_holds_the_course_row(): void
     {
         Mail::fake();
-        $trainer = $this->trainer();
-        $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 1]);
+        $course = Course::factory()->create(['name' => 'Laravel Basics', 'capacity' => 1]);
         $waiting = $this->request($course, 'Waiting Student');
-        $this->signIn($trainer);
+        $this->signInAsAdmin();
 
         $statements = [];
         DB::listen(function ($query) use (&$statements) {
             $statements[] = ['sql' => $query->sql, 'in_transaction' => DB::transactionLevel() > 0];
         });
 
-        $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+        $this->post($this->decisionUrl($course, $waiting))
+            ->assertSessionHas('status', 'Request approved and the student has been emailed.');
 
         $inside = array_values(array_filter($statements, fn ($statement) => $statement['in_transaction']));
         $this->assertNotEmpty($inside, 'The approval wrote nothing inside a transaction.');
@@ -259,22 +251,6 @@ class CourseCapacityTest extends TestCase
         $this->assertSame(2, Course::count());
     }
 
-    private function trainer(): Trainer
-    {
-        $trainer = Trainer::factory()->create();
-        $trainer->email = 'trainer'.$trainer->id.'@example.test';
-        $trainer->password = Hash::make(self::PASSWORD);
-        $trainer->save();
-
-        return $trainer;
-    }
-
-    private function signIn(Trainer $trainer): void
-    {
-        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::PASSWORD])
-            ->assertRedirect('/trainer');
-    }
-
     private function request(Course $course, string $name, string $status = 'pending'): Student
     {
         $student = Student::factory()->create(['name' => $name]);
@@ -292,7 +268,7 @@ class CourseCapacityTest extends TestCase
 
     private function decisionUrl(Course $course, Student $student): string
     {
-        return '/trainer/courses/'.$course->id.'/requests/'.$student->id;
+        return route('admin.students.approveCourses', [$student->id, $course->id]);
     }
 
     private function approved(Course $course): int

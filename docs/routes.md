@@ -48,7 +48,7 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/trainer/reset-password` | `trainer.password.update` | None | `throttle:10,1,trainer-reset-submit:` |
 | `GET` | `/trainer` | `trainer.dashboard` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/courses/{course}` | `trainer.courses.show` | `TrainerAuth` (`trainer` guard) | None |
-| `POST` | `/trainer/courses/{course}/requests/{student}` | `trainer.requests.decide` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/courses/{course}/requests/{student}/report` | `trainer.requests.report` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/courses/{course}/students/{student}/remove` | `trainer.courses.remove` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/courses/{course}/email` | `trainer.courses.email` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/courses/{course}/roster.csv` | `trainer.courses.export` | `TrainerAuth` (`trainer` guard) | None |
@@ -88,6 +88,12 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/dashboard/courses/update` | `admin.courses.update` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/{id}/archive` | `admin.courses.archive` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/{id}/unarchive` | `admin.courses.unarchive` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/settings/rejection-reasons` | `admin.reasons.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/settings/rejection-reasons/{id}/edit` | `admin.reasons.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons` | `admin.reasons.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/update` | `admin.reasons.update` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/delete` | `admin.reasons.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/move` | `admin.reasons.move` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |

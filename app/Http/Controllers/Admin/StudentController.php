@@ -13,7 +13,6 @@ use App\Support\ListSearch;
 use App\Support\ListPage;
 use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
-use App\Support\RejectionReason;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -318,8 +317,7 @@ class StudentController extends Controller
 
     /**
      * Record the decision on a request and tell the student about it. The
-     * decision itself is DecideEnrollment's, which the trainer workspace uses
-     * too, so both routes answer a request the same way.
+     * decision itself is recorded through DecideEnrollment.
      */
     private function decide(Request $request, DecideEnrollment $decisions, $studentId, $courseId, string $status)
     {
@@ -331,14 +329,15 @@ class StudentController extends Controller
 
         // The reject button opens a box that asks why. The reason is read only
         // for a rejection, so nothing an approval sends can be stored on it.
-        $reason = $status === 'reject'
-            ? RejectionReason::fromInput($request->input('rejection_reason'), $request->input('rejection_reason_other'))
-            : null;
+        $result = $decisions->handle(
+            (int) $courseId,
+            (int) $studentId,
+            $status,
+            $status === 'reject' ? $request->input('rejection_reason') : null,
+            $status === 'reject' ? $request->input('rejection_reason_other') : null
+        );
 
-        $result = $decisions->handle((int) $courseId, (int) $studentId, $status, null, $reason);
-
-        // A rejection nobody gave a reason for is refused before it is
-        // recorded: the request stays waiting and the box says why.
+        // Missing or unavailable reasons leave the enrollment unchanged.
         if ($result === DecideEnrollment::NO_REASON) {
             return back()->withErrors(['rejection_reason' => __('rejection.required')]);
         }

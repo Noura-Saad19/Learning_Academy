@@ -35,43 +35,44 @@
                             <h3><bdi>{{ $enrollment->student_name }}</bdi></h3>
                             <p><bdi>{{ $enrollment->course_name }}</bdi> <span class="row-dot" aria-hidden="true">·</span> <bdi>{{ $enrollment->created_at ? \Illuminate\Support\Carbon::parse($enrollment->created_at)->translatedFormat('d M Y') : __('trainer.dashboard.date_unavailable') }}</bdi></p>
                         </div>
-                        <form method="post" action="{{ route('trainer.requests.decide', [$enrollment->course_id, $enrollment->student_id]) }}" class="decision-actions" aria-label="{{ __('trainer.dashboard.decision_label', ['student' => $enrollment->student_name, 'course' => $enrollment->course_name]) }}">
-                            @csrf
-                            {{-- Answering a request returns to this page, not the first one. --}}
-                            @if($requests->currentPage() > 1)
-                                <input type="hidden" name="request_page" value="{{ $requests->currentPage() }}">
-                            @endif
-                            @if($filters[0]['value'] !== '')
-                                <input type="hidden" name="course" value="{{ $filters[0]['value'] }}">
-                            @endif
-                            @if($search !== '')
-                                <input type="hidden" name="q" value="{{ $search }}">
-                            @endif
-                            {{-- The reason travels with a rejection; an approval ignores
-                                 it, so the picker stays folded on every row. --}}
-                            <details class="reason-picker">
-                                <summary>{{ __('rejection.trainer_toggle') }}</summary>
-                                <div class="reason-picker-body">
-                                    <label for="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}">{{ __('rejection.label') }}</label>
-                                    <select id="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}" name="rejection_reason">
-                                        <option value="">{{ __('rejection.choose') }}</option>
-                                        @foreach(\App\Support\RejectionReason::options() as $reasonKey => $reasonLabel)
-                                            <option value="{{ $reasonKey }}">{{ $reasonLabel }}</option>
-                                        @endforeach
-                                        <option value="{{ \App\Support\RejectionReason::OTHER }}">{{ __('rejection.other') }}</option>
-                                    </select>
-                                    <label for="reason-note-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}">{{ __('rejection.other_label') }}</label>
-                                    <input type="text" id="reason-note-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}"
-                                           name="rejection_reason_other" maxlength="{{ \App\Support\RejectionReason::MAX_LENGTH }}"
-                                           placeholder="{{ __('rejection.other_placeholder') }}">
-                                    {{-- A rejection has to say why; the reject button
-                                         below refuses to post until this is answered. --}}
-                                    <p class="reason-error" data-reason-error hidden>{{ __('rejection.required') }}</p>
-                                </div>
+                        @if($enrollment->reported_at)
+                            <span class="pill pill-pending">{{ __('rejection.report_received') }}</span>
+                        @else
+                            @php($retryReport = $errors->any() && (string) old('report_target') === (string) $enrollment->id)
+                            <details class="reason-picker trainer-report" @if($retryReport) open @endif>
+                                <summary>{{ __('rejection.report_title') }}</summary>
+                                <form method="post" action="{{ route('trainer.requests.report', [$enrollment->course_id, $enrollment->student_id]) }}" class="decision-actions" aria-label="{{ __('rejection.report_title') }}: {{ $enrollment->student_name }}">
+                                    @csrf
+                                    <input type="hidden" name="report_target" value="{{ $enrollment->id }}">
+                                    {{-- Reporting a request returns to this page, not the first one. --}}
+                                    @if($requests->currentPage() > 1)
+                                        <input type="hidden" name="request_page" value="{{ $requests->currentPage() }}">
+                                    @endif
+                                    @if($filters[0]['value'] !== '')
+                                        <input type="hidden" name="course" value="{{ $filters[0]['value'] }}">
+                                    @endif
+                                    @if($search !== '')
+                                        <input type="hidden" name="q" value="{{ $search }}">
+                                    @endif
+                                    <div class="reason-picker-body">
+                                        <p>{{ __('rejection.report_private') }}</p>
+                                        <label for="reason-{{ $enrollment->id }}">{{ __('rejection.label') }} *</label>
+                                        <select id="reason-{{ $enrollment->id }}" name="rejection_reason" required>
+                                            <option value="">{{ __('rejection.choose') }}</option>
+                                            @foreach($reportReasons as $id => $label)
+                                                <option value="{{ $id }}" @if($retryReport && (string) old('rejection_reason') === (string) $id) selected @endif>{{ $label }}</option>
+                                            @endforeach
+                                            <option value="other" @if($retryReport && old('rejection_reason') === 'other') selected @endif>{{ __('rejection.other') }}</option>
+                                        </select>
+                                        <label for="reason-other-{{ $enrollment->id }}">{{ __('rejection.report_other') }}</label>
+                                        <input name="rejection_reason_other" id="reason-other-{{ $enrollment->id }}" maxlength="255" value="{{ $retryReport && is_string(old('rejection_reason_other')) ? old('rejection_reason_other') : '' }}">
+                                        <label for="report-note-{{ $enrollment->id }}">{{ __('rejection.report_note') }} *</label>
+                                        <textarea id="report-note-{{ $enrollment->id }}" name="report_note" rows="3" maxlength="500" required>{{ $retryReport && is_string(old('report_note')) ? old('report_note') : '' }}</textarea>
+                                        <button class="button button-primary" type="submit">{{ __('rejection.send_report') }}</button>
+                                    </div>
+                                </form>
                             </details>
-                            <button class="button button-outline" type="submit" name="decision" value="reject">{{ __('trainer.action.reject') }}</button>
-                            <button class="button button-primary" type="submit" name="decision" value="approve">{{ __('trainer.action.approve') }}</button>
-                        </form>
+                        @endif
                     </article>
                 @empty
                     @if(\App\Support\ListFilters::any($filters))
@@ -118,7 +119,3 @@
         </section>
     </div>
 @endsection
-
-@push('scripts')
-    <script src="{{ asset('js/trainer-reason.js') }}" defer></script>
-@endpush

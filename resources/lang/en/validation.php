@@ -165,6 +165,10 @@ return [
     */
 
     'attributes' => [
+        'text_en' => 'English text',
+        'text_ar' => 'Arabic text',
+        'report_note' => 'report note',
+        'direction' => 'direction',
         'name' => 'name',
         'username' => 'name',
         'email' => 'email address',

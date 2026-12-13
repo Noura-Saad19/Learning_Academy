@@ -39,6 +39,5 @@
     @yield('content')
 </main>
 <footer class="shell footer">Learning Academy <span>{{ __('trainer.layout.title') }}</span></footer>
-@stack('scripts')
 </body>
 </html>

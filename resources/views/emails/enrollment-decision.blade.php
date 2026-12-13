@@ -12,9 +12,10 @@
     <p>{{ __('emails.decision.approved_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.approved_after') }}</p>
 @else
     <p>{{ __('emails.decision.rejected_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.rejected_after') }}</p>
-    @if($reason)
+    @php($reasonLabel = \App\Models\RejectionReason::labelFor($reasonEn, $reasonAr, $reason))
+    @if($reasonLabel !== null)
         {{-- The reason the admin or the trainer gave, in the reader's language. --}}
-        <p>{{ __('emails.decision.reason', ['reason' => \App\Support\RejectionReason::label($reason)]) }}</p>
+        <p>{{ __('emails.decision.reason', ['reason' => $reasonLabel]) }}</p>
     @endif
 @endif
 

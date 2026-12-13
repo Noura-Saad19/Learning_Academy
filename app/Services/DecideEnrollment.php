@@ -5,8 +5,7 @@ namespace App\Services;
 use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\Student;
-use App\Models\Trainer;
-use App\Support\RejectionReason;
+use App\Models\RejectionReason;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -45,10 +44,7 @@ class DecideEnrollment
      */
     public const NO_REASON = 'no_reason';
 
-    /**
-     * @param  string|null  $reason  why the request was rejected; ignored on an approval
-     */
-    public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null, ?string $reason = null): string
+    public function handle(int $courseId, int $studentId, string $status, $reasonChoice = null, $writtenReason = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
             throw new InvalidArgumentException('Unknown enrollment decision.');
@@ -57,30 +53,20 @@ class DecideEnrollment
         // A rejection carries the reason it was given. An approval carries none,
         // so reversing a rejection clears the reason it had: an approved row is
         // never left holding why it was once refused.
-        $reason = $status === 'reject' ? RejectionReason::normalise($reason) : null;
-
-        $details = DB::transaction(function () use ($courseId, $studentId, $status, $trainer, $reason) {
-            // Hold course ownership steady through the decision, even if an
-            // administrator is assigning the course to another trainer.
-            $courses = $trainer ? $trainer->courses() : Course::query();
-            $course = $courses->lockForUpdate()->find($courseId);
+        $details = DB::transaction(function () use ($courseId, $studentId, $status, $reasonChoice, $writtenReason) {
+            $course = Course::lockForUpdate()->find($courseId);
             if (! $course) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
             $enrollments = DB::table('course_student')->where('course_id', $course->id)->where('student_id', $studentId);
             $enrollment = $enrollments->lockForUpdate()->first();
             if (! $enrollment) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
-            // Trainers can answer pending requests only. Admins keep their
-            // existing ability to reverse a decision. Replays never mail twice.
-            if ($enrollment->status === $status || ($trainer && $enrollment->status !== 'pending')) {
+            // Replaying a decision never sends another email.
+            if ($enrollment->status === $status) {
                 return null;
             }
 
@@ -88,6 +74,7 @@ class DecideEnrollment
             // transaction that would record the decision, so a caller cannot
             // skip the rule and an already-answered request is still reported
             // as answered rather than as missing a reason.
+            $reason = $status === 'reject' ? RejectionReason::resolve($reasonChoice, $writtenReason) : null;
             if ($status === 'reject' && $reason === null) {
                 return self::NO_REASON;
             }
@@ -104,11 +91,14 @@ class DecideEnrollment
             $student = Student::findOrFail($enrollment->student_id);
             $enrollments->update([
                 'status' => $status,
-                'rejection_reason' => $reason,
+                'rejection_reason' => $reason['text'] ?? null,
+                'rejection_reason_id' => $reason['id'] ?? null,
+                'rejection_reason_en' => $reason['en'] ?? null,
+                'rejection_reason_ar' => $reason['ar'] ?? null,
                 'updated_at' => now(),
             ]);
 
-            return [$student, $course];
+            return [$student, $course, $reason];
         }, 3);
 
         if ($details === self::FULL || $details === self::NO_REASON) {
@@ -120,11 +110,11 @@ class DecideEnrollment
         }
 
         // Mail runs after the database transaction, never during a lock or retry.
-        [$student, $course] = $details;
+        [$student, $course, $reason] = $details;
         try {
             Mail::to($student->email)
                 ->locale($student->locale ?: config('app.locale'))
-                ->send(new EnrollmentDecision($student, $course, $status, $reason));
+                ->send(new EnrollmentDecision($student, $course, $status, $reason['text'] ?? null, $reason['en'] ?? null, $reason['ar'] ?? null));
         } catch (Throwable $exception) {
             report($exception);
 

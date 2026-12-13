@@ -11,7 +11,7 @@ use App\Models\TrainerPermission;
  * Courses, in both areas that guard them.
  *
  * The admin manages the whole catalog. A trainer reads the courses assigned to
- * them and answers requests on those, and no others; that ownership rule used
+ * them and reports requests on those, and no others; that ownership rule used
  * to live only in the queries the trainer workspace ran, and it is stated here
  * so the admin and trainer areas ask the same question.
  */
@@ -57,7 +57,7 @@ class CoursePolicy
      */
     public function decide($user, Course $course): bool
     {
-        return $this->manages($user, $course);
+        return $user instanceof Admin;
     }
 
     /**

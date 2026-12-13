@@ -140,6 +140,10 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'text_en' => 'النص بالإنجليزية',
+        'text_ar' => 'النص بالعربية',
+        'report_note' => 'ملاحظة البلاغ',
+        'direction' => 'الاتجاه',
         'name' => 'الاسم',
         'username' => 'الاسم',
         'email' => 'البريد الإلكتروني',

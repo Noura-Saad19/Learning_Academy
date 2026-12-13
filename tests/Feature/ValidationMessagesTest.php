@@ -263,8 +263,8 @@ class ValidationMessagesTest extends TestCase
         ], $this->post(route('trainer.profile.password'), ['current_password' => '', 'password' => 'short']));
 
         $this->assertErrors(
-            ['decision' => ['The selected decision is invalid.']],
-            $this->post(route('trainer.requests.decide', ['course' => $course->id, 'student' => $student->id]), ['decision' => 'maybe'])
+            ['report_note' => ['The report note field is required.']],
+            $this->post(route('trainer.requests.report', ['course' => $course->id, 'student' => $student->id]), ['rejection_reason' => '1'])
         );
 
         $this->assertErrors([

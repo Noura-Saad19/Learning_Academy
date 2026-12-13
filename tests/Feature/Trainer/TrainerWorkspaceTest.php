@@ -3,7 +3,6 @@
 namespace Tests\Feature\Trainer;
 
 use App\Http\Middleware\VerifyCsrfToken;
-use App\Mail\EnrollmentDecision;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
@@ -120,32 +119,28 @@ class TrainerWorkspaceTest extends TestCase
         $student = $this->enroll($other, 'Other request', 'pending');
         $this->signIn($trainer);
 
-        $this->post($this->decisionUrl($other, $student), ['decision' => 'approve'])->assertNotFound();
-        $this->post($this->decisionUrl($own, $student), ['decision' => 'reject'])->assertNotFound();
+        $this->post($this->decisionUrl($other, $student).'/report', ['rejection_reason' => '1', 'report_note' => 'Check the request'])->assertNotFound();
+        $this->post($this->decisionUrl($own, $student).'/report', ['rejection_reason' => '1', 'report_note' => 'Check the request'])->assertNotFound();
         $this->assertDatabaseHas('course_student', ['course_id' => $other->id, 'student_id' => $student->id, 'status' => 'pending']);
         Mail::assertNothingSent();
     }
 
-    public function test_a_trainer_can_approve_and_reject_own_requests_but_cannot_reverse_or_email_twice(): void
+    public function test_a_trainer_has_no_approval_or_rejection_endpoint(): void
     {
         Mail::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create();
-        $approve = $this->enroll($course, 'Approve student', 'pending');
-        $reject = $this->enroll($course, 'Reject student', 'pending');
+        $student = $this->enroll($course, 'Waiting student', 'pending');
         $this->signIn($trainer);
 
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'later'])->assertSessionHasErrors('decision');
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertRedirect('/trainer#requests');
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertSessionHas('status', 'That request has already been answered.');
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'reject'])->assertSessionHas('status', 'That request has already been answered.');
-        $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject', 'rejection_reason' => 'payment_window'])->assertRedirect('/trainer#requests');
-        $this->assertDatabaseHas('course_student', ['student_id' => $approve->id, 'course_id' => $course->id, 'status' => 'approve']);
-        $this->assertDatabaseHas('course_student', ['student_id' => $reject->id, 'course_id' => $course->id, 'status' => 'reject']);
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'approve' && $mail->hasTo($approve->email));
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'reject' && $mail->hasTo($reject->email));
-        Mail::assertSent(EnrollmentDecision::class, 2);
-        $this->get('/trainer')->assertViewHas('enrolledCount', 1)->assertViewHas('requests', fn ($requests) => $requests->total() === 0);
+        $this->get('/trainer')->assertOk()->assertDontSee('name="decision"', false);
+        foreach (['approve', 'reject'] as $decision) {
+            $this->post($this->decisionUrl($course, $student), ['decision' => $decision])->assertNotFound();
+            $this->post(route('admin.students.'.$decision.'Courses', [$student->id, $course->id]))
+                ->assertRedirect(route('admin.login'));
+        }
+        $this->assertDatabaseHas('course_student', ['student_id' => $student->id, 'course_id' => $course->id, 'status' => 'pending']);
+        Mail::assertNothingSent();
     }
 
     public function test_profile_uses_the_signed_in_identity_and_reencodes_a_safe_photo(): void
@@ -286,7 +281,7 @@ class TrainerWorkspaceTest extends TestCase
         });
 
         $this->post('/trainer/logout')->assertStatus(302);
-        $this->post('/trainer/courses/1/requests/1', ['decision' => 'approve'])->assertStatus(302);
+        $this->post('/trainer/courses/1/requests/1/report', ['rejection_reason' => '1', 'report_note' => 'Check the request'])->assertStatus(302);
         $this->patch('/trainer/profile', ['name' => 'Not saved'])->assertStatus(302);
         $this->post('/trainer/profile/password', $this->passwordFields())->assertStatus(302);
 
