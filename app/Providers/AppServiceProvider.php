@@ -49,6 +49,16 @@ class AppServiceProvider extends ServiceProvider
         // the framework with no controller behind them, so they get the same
         // data here: a page that cannot find what was asked for should still
         // look like the site, with its logo and its menu.
+        // Every message the application sends wears the same shell, and that
+        // shell carries the academy's logo and contact details: the same rows
+        // the site footer reads. A message must still draw when the settings
+        // were never filled in, so an empty row stands in for a missing one.
+        View::composer('emails.layout', function ($view) {
+            if (! array_key_exists('set', $view->getData())) {
+                $view->with('set', Setting::first() ?: new Setting());
+            }
+        });
+
         View::composer(['front.inc.header', 'front.inc.footer', 'errors.404'], function ($view) {
             $data = $view->getData();
 
