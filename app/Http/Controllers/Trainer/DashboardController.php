@@ -151,7 +151,7 @@ class DashboardController extends Controller
             ->exists();
 
         $removed = $onRoster
-            ? $removals->handle($ownCourse, $studentModel, null, $this->trainer($request))
+            ? $removals->handle($ownCourse, $studentModel, $this->trainer($request))
             : null;
 
         // A roster opened in another tab can name a student who has already
