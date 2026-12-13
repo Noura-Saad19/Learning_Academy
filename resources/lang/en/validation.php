@@ -183,6 +183,8 @@ return [
         'trainer_id' => 'trainer',
         'course_id' => 'course',
         'q' => 'search text',
+        'rejection_reason' => 'rejection reason',
+        'rejection_reason_other' => 'written rejection reason',
     ],
 
 ];

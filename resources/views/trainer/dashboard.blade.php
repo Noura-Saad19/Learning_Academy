@@ -54,7 +54,7 @@
                                 <div class="reason-picker-body">
                                     <label for="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}">{{ __('rejection.label') }}</label>
                                     <select id="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}" name="rejection_reason">
-                                        <option value="">{{ __('rejection.none') }}</option>
+                                        <option value="">{{ __('rejection.choose') }}</option>
                                         @foreach(\App\Support\RejectionReason::options() as $reasonKey => $reasonLabel)
                                             <option value="{{ $reasonKey }}">{{ $reasonLabel }}</option>
                                         @endforeach
@@ -64,6 +64,9 @@
                                     <input type="text" id="reason-note-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}"
                                            name="rejection_reason_other" maxlength="{{ \App\Support\RejectionReason::MAX_LENGTH }}"
                                            placeholder="{{ __('rejection.other_placeholder') }}">
+                                    {{-- A rejection has to say why; the reject button
+                                         below refuses to post until this is answered. --}}
+                                    <p class="reason-error" data-reason-error hidden>{{ __('rejection.required') }}</p>
                                 </div>
                             </details>
                             <button class="button button-outline" type="submit" name="decision" value="reject">{{ __('trainer.action.reject') }}</button>
@@ -115,3 +118,7 @@
         </section>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="{{ asset('js/trainer-reason.js') }}" defer></script>
+@endpush

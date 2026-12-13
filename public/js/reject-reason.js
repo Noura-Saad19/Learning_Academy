@@ -22,12 +22,15 @@
     var preview = modalElement.querySelector('[data-reject-preview]');
     var confirm = modalElement.querySelector('[data-reject-confirm]');
 
-    var defaultChoice = choice ? choice.value : '';
     var instance = null;
     var form = null;
     var trigger = null;
 
     function previewText() {
+        if (choice.value === '') {
+            return '';
+        }
+
         if (choice.value === 'other') {
             return other.value.trim();
         }
@@ -41,11 +44,26 @@
         var isOther = choice.value === 'other';
 
         otherWrap.hidden = !isOther;
-        preview.textContent = previewText();
+        syncConfirm();
 
         if (isOther) {
             other.focus();
         }
+    }
+
+    // A rejection has to say why, so the button stays shut until it does:
+    // a reason from the list, or a sentence written under "another reason".
+    function syncConfirm() {
+        var text = previewText();
+        var wrap = preview.parentNode;
+
+        preview.textContent = text;
+
+        if (wrap) {
+            wrap.hidden = text === '';
+        }
+
+        confirm.disabled = text === '';
     }
 
     function open(button) {
@@ -53,7 +71,7 @@
         trigger = button;
 
         summary.textContent = form.getAttribute('data-reject-summary') || '';
-        choice.value = defaultChoice;
+        choice.value = '';
         other.value = '';
         toggleOther();
 
@@ -76,12 +94,10 @@
     });
 
     choice.addEventListener('change', toggleOther);
-    other.addEventListener('input', function () {
-        preview.textContent = previewText();
-    });
+    other.addEventListener('input', syncConfirm);
 
     confirm.addEventListener('click', function () {
-        if (!form) {
+        if (!form || confirm.disabled) {
             return;
         }
 

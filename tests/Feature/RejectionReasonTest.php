@@ -79,7 +79,7 @@ class RejectionReasonTest extends TestCase
             ->assertSee('The applicant asked us to move them to the March group.');
     }
 
-    public function test_a_rejection_nobody_gave_a_reason_for_stores_nothing_and_says_so(): void
+    public function test_a_rejection_without_a_reason_is_refused_and_nothing_is_recorded(): void
     {
         Mail::fake();
         $this->signInAsAdmin();
@@ -88,17 +88,38 @@ class RejectionReasonTest extends TestCase
         $student = Student::factory()->create(['email_verified_at' => now()]);
         $this->enrol($course, $student, 'pending');
 
-        // "other" with an empty box is still no reason at all.
-        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]), [
-            'rejection_reason' => 'other',
-            'rejection_reason_other' => '   ',
-        ])->assertRedirect();
+        // No reason at all.
+        $this->from(route('admin.requests.index'))
+            ->post(route('admin.students.rejectCourses', [$student->id, $course->id]))
+            ->assertRedirect(route('admin.requests.index'))
+            ->assertSessionHasErrors('rejection_reason');
 
+        // "another reason" with an empty box is still no reason at all.
+        $this->from(route('admin.requests.index'))
+            ->post(route('admin.students.rejectCourses', [$student->id, $course->id]), [
+                'rejection_reason' => 'other',
+                'rejection_reason_other' => '   ',
+            ])
+            ->assertRedirect(route('admin.requests.index'))
+            ->assertSessionHasErrors('rejection_reason');
+
+        $this->assertSame('pending', $this->storedStatus($course, $student));
         $this->assertNull($this->storedReason($course, $student));
+        Mail::assertNothingSent();
+    }
 
+    public function test_a_rejection_recorded_before_the_reason_was_asked_for_still_renders(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create(['email_verified_at' => now()]);
+        $this->enrol($course, $student, 'reject');
+
+        // Rows refused before this column existed carry no reason; the page
+        // says so plainly instead of showing an empty box.
         $this->actingAs($student, 'student')
             ->get(route('student.enrollments'))
             ->assertOk()
+            ->assertSee(__('rejection.why'))
             ->assertSee(__('rejection.no_reason'));
     }
 
@@ -147,30 +168,21 @@ class RejectionReasonTest extends TestCase
         $this->assertNull($this->storedReason($course, $student));
     }
 
-    public function test_the_decision_email_carries_the_reason_and_stays_plain_without_one(): void
+    public function test_the_decision_email_carries_the_reason(): void
     {
         Mail::fake();
         $this->signInAsAdmin();
 
         $course = Course::factory()->create(['name' => 'Advanced PHP']);
-        $withReason = Student::factory()->create(['email' => 'mona@example.com']);
-        $this->enrol($course, $withReason, 'pending');
+        $student = Student::factory()->create(['email' => 'mona@example.com']);
+        $this->enrol($course, $student, 'pending');
 
-        $this->post(route('admin.students.rejectCourses', [$withReason->id, $course->id]), [
+        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]), [
             'rejection_reason' => 'course_full',
         ]);
 
         Mail::assertSent(EnrollmentDecision::class, function (EnrollmentDecision $mail) {
             return $mail->hasTo('mona@example.com') && $mail->reason === 'course_full';
-        });
-
-        $withoutReason = Student::factory()->create(['email' => 'sami@example.com']);
-        $this->enrol($course, $withoutReason, 'pending');
-
-        $this->post(route('admin.students.rejectCourses', [$withoutReason->id, $course->id]));
-
-        Mail::assertSent(EnrollmentDecision::class, function (EnrollmentDecision $mail) {
-            return $mail->hasTo('sami@example.com') && $mail->reason === null;
         });
     }
 
@@ -236,6 +248,24 @@ class RejectionReasonTest extends TestCase
         $this->assertSame('The group is full for this intake.', $this->storedReason($course, $student));
     }
 
+    public function test_a_trainer_rejection_without_a_reason_is_refused(): void
+    {
+        Mail::fake();
+        $trainer = $this->trainer();
+        $course = Course::factory()->for($trainer)->create();
+        $student = Student::factory()->create();
+        $this->enrol($course, $student, 'pending');
+        $this->signInAsTrainer($trainer);
+
+        $this->post(route('trainer.requests.decide', ['course' => $course->id, 'student' => $student->id]), [
+            'decision' => 'reject',
+        ])->assertRedirect('/trainer#requests')->assertSessionHasErrors('rejection_reason');
+
+        $this->assertSame('pending', $this->storedStatus($course, $student));
+        $this->assertNull($this->storedReason($course, $student));
+        Mail::assertNothingSent();
+    }
+
     public function test_a_long_written_reason_is_cut_to_what_the_column_holds(): void
     {
         Mail::fake();
@@ -265,6 +295,14 @@ class RejectionReasonTest extends TestCase
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+    }
+
+    private function storedStatus(Course $course, Student $student): ?string
+    {
+        return DB::table('course_student')
+            ->where('course_id', $course->id)
+            ->where('student_id', $student->id)
+            ->value('status');
     }
 
     private function storedReason(Course $course, Student $student): ?string

@@ -271,7 +271,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $this->from(route('admin.students.showCourses', $student->id))
-            ->post(route('admin.students.rejectCourses', [$student->id, $course->id]))
+            ->post(route('admin.students.rejectCourses', [$student->id, $course->id]), ['rejection_reason' => 'payment_window'])
             ->assertRedirect(route('admin.students.showCourses', $student->id));
 
         $this->assertSame('reject', $this->status($student->id, $course->id));
