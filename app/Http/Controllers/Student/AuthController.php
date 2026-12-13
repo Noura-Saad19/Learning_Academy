@@ -11,10 +11,13 @@ use App\Http\Requests\Student\RegisterRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Setting;
+use App\Models\Admin;
 use App\Models\Student;
+use App\Models\Trainer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -45,6 +48,21 @@ class AuthController extends Controller
             return back()
                 ->withInput($request->only('email'))
                 ->withErrors(['email' => $this->loginLockoutMessage(self::THROTTLE_PREFIX, $email, $ip)]);
+        }
+
+        // A trainer or an admin who typed their own address here is not a
+        // student, and telling them to confirm an address that was never a
+        // student's would be wrong. The door is named only once the password
+        // has been proved against that row, so this form cannot be used to
+        // find out which addresses have accounts: a wrong password gets the
+        // same answer an unknown address gets.
+        $door = $this->staffDoor($email);
+
+        if ($door !== null && $this->staffPasswordMatches($door, $email, $data['password'])) {
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => __('messages.student.'.$door.'_account')])
+                ->with('staff_door', $door);
         }
 
         $credentials = [
@@ -112,6 +130,17 @@ class AuthController extends Controller
     {
         $data = $request->validated();
 
+        // A trainer or an admin already signs in with this address through
+        // another door. A student row for it would be a second way in for the
+        // same address, so the form says which door it belongs to and stops.
+        $door = $this->staffDoor($data['email']);
+
+        if ($door !== null) {
+            return back()
+                ->withInput($request->only('email', 'name'))
+                ->withErrors(['email' => __('messages.student.'.$door.'_account')]);
+        }
+
         $student = Student::where('email', $data['email'])->first();
 
         // A verified account belongs to whoever proved that address, so it
@@ -137,6 +166,10 @@ class AuthController extends Controller
 
         $student->sendEmailVerificationNotification();
 
+        // The confirmation page names the address the link went to, and the
+        // visitor is not signed in yet, so it is kept in the session.
+        $request->session()->put(StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
+
         // The course the visitor came from waits in the session for the
         // verification link, which sends them back to it. A session that is
         // lost only means they land on their own requests page instead.
@@ -155,6 +188,41 @@ class AuthController extends Controller
         $this->endSession($request, 'student');
 
         return redirect(route('student.login'));
+    }
+
+    /**
+     * Which staff door an address belongs to, if any: "trainer", "admin" or
+     * null for an address that is nobody's yet. Compared without case, because
+     * the three forms do not have to agree on it to mean the same address.
+     */
+    private function staffDoor(string $email): ?string
+    {
+        $address = Str::lower(trim($email));
+
+        if (Trainer::whereRaw('lower(email) = ?', [$address])->exists()) {
+            return 'trainer';
+        }
+
+        if (Admin::whereRaw('lower(email) = ?', [$address])->exists()) {
+            return 'admin';
+        }
+
+        return null;
+    }
+
+    /**
+     * Whether the password is the one that door signs in with. A row without a
+     * password yet (a trainer the admin has not given one to) matches nothing.
+     */
+    private function staffPasswordMatches(string $door, string $email, string $password): bool
+    {
+        $model = $door === 'trainer' ? Trainer::class : Admin::class;
+
+        $row = $model::whereRaw('lower(email) = ?', [Str::lower(trim($email))])->first();
+
+        return $row !== null
+            && $row->password !== null
+            && Hash::check($password, $row->password);
     }
 
     /**

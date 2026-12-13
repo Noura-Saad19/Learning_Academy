@@ -17,9 +17,15 @@ class VerificationController extends Controller
     public function notice(Request $request)
     {
         $student = auth()->guard('student')->user();
+
+        // The address the link went to. Someone who has just registered, or
+        // just asked for a new link, is not signed in yet, so the guard is
+        // empty and the session is the only place that knows the address. A
+        // signed-in student is the fallback, for a page opened directly.
+        $remembered = $request->session()->get(StudentAuth::SESSION_VERIFY_EMAIL);
+
         $data['student'] = $student;
-        $data['verifyEmail'] = $request->session()->get(StudentAuth::SESSION_VERIFY_EMAIL)
-            ?? ($student !== null ? $student->email : '');
+        $data['verifyEmail'] = $remembered ?? ($student !== null ? $student->email : '');
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();
@@ -48,6 +54,9 @@ class VerificationController extends Controller
         $request->session()->regenerate();
         auth()->guard('student')->login($student);
         $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->getAuthPassword());
+
+        // The address has been proven, so the page that names it is behind us.
+        $request->session()->forget(StudentAuth::SESSION_VERIFY_EMAIL);
 
         // Back to the course they were looking at when they registered, so the
         // request they came to make is one click away. The remembered course is
@@ -79,6 +88,10 @@ class VerificationController extends Controller
             && ! $student->hasVerifiedEmail()
             && Hash::check($data['password'], $student->password)) {
             $student->sendEmailVerificationNotification();
+
+            // The page the visitor lands back on names this address, and they
+            // are not signed in, so it is kept where that page can read it.
+            $request->session()->put(StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
         }
 
         return back()->with('status', __('messages.student.verification_resent'));
