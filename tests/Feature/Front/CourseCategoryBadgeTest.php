@@ -40,8 +40,8 @@ class CourseCategoryBadgeTest extends TestCase
             'email_verified_at' => now(),
         ]);
 
-        $lists = [route('front.homepage'), route('front.category', $category->id)];
-        $anchor = '<a href="'.route('front.category', $category->id).'" class="btn_4">';
+        $lists = [route('front.homepage'), route('front.courses.category', $category->id)];
+        $anchor = '<a href="'.route('front.courses.category', $category->id).'" class="btn_4">';
 
         foreach ($lists as $url) {
             $this->get($url)
