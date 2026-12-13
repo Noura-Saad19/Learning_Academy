@@ -110,6 +110,7 @@ return [
     // The byte guard the trainer forms used to keep to themselves: bcrypt cuts
     // a password after 72 bytes, so a longer one would be silently shortened.
     'password_bytes' => 'Use no more than 72 bytes and no null characters.',
+    'egyptian_mobile' => 'The :attribute must be an Egyptian mobile number, like 01012345678.',
 
     'present' => 'The :attribute field must be present.',
     'prohibited' => 'The :attribute field is prohibited.',

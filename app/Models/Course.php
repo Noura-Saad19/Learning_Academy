@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -51,12 +52,14 @@ class Course extends Model
     ];
 
     /**
-     * The fee as a page shows it: dollars and thousands separators, so a four
-     * figure fee reads as $1,500 and never as a bare string.
+     * The fee as a page shows it: thousands separators and the currency the
+     * site charges in, so a four figure fee reads as "4,299 EGP" and never as a
+     * bare string or as somebody else's currency. App\Support\Money is the one
+     * place that decides both.
      */
     public function getFormattedPriceAttribute(): string
     {
-        return '$'.number_format((int) $this->price);
+        return Money::whole($this->price);
     }
 
     /**

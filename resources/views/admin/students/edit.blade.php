@@ -1,6 +1,6 @@
 @extends('admin.layout')
 @section('content')
-@php view()->share('inlineErrors', ['name','email','speciality']); @endphp
+@php view()->share('inlineErrors', ['name','email','speciality','phone']); @endphp
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.students.edit_title', ['name' => $students->name]) }}</h6>
     </div>
@@ -29,6 +29,15 @@
                        value="{{old('email', $students->email)}}" maxlength="50" autocomplete="email"
                        aria-required="true" required aria-describedby="email-error">
                 <div class="invalid-feedback" id="email-error">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="phone">{{ __('admin.students.phone') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                <input type="tel" name="phone" id="phone" placeholder="{{ __('placeholders.phone') }}" class="form-control @error('phone') is-invalid @enderror"
+                       value="{{old('phone', $students->phone)}}" maxlength="20" autocomplete="tel" inputmode="tel"
+                       aria-describedby="phone-help phone-error">
+                <small class="form-text text-muted" id="phone-help">{{ __('admin.students.phone_help') }}</small>
+                <div class="invalid-feedback" id="phone-error">@error('phone'){{ implode(' ', $errors->get('phone')) }}@enderror</div>
             </div>
 
             <div class="mb-3">

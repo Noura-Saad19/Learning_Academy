@@ -248,9 +248,9 @@ class PaymobGateway
     /**
      * What Paymob calls billing data.
      *
-     * Paymob refuses an intention without a phone number, and a student account
-     * has never had one: the academy's own number from the settings is what
-     * goes in, and PAYMOB_BILLING_PHONE overrides it.
+     * Paymob refuses an intention without a phone number. The student's own
+     * number is what goes in; an account without one falls back to
+     * PAYMOB_BILLING_PHONE, and then to the academy's number in the settings.
      */
     private function billingData(Payment $payment): array
     {
@@ -260,7 +260,14 @@ class PaymobGateway
         $first = $parts[0] ?? '';
         $last = count($parts) > 1 ? implode(' ', array_slice($parts, 1)) : $first;
 
-        $phone = config('services.paymob.billing_phone');
+        // The student's own number first, then the configured one, then the
+        // academy's: an account made before the phone column existed still has
+        // to be able to pay.
+        $phone = optional($student)->phone;
+
+        if (blank($phone)) {
+            $phone = config('services.paymob.billing_phone');
+        }
 
         if (blank($phone)) {
             $phone = optional(Setting::first())->phone;

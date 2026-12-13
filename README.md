@@ -380,7 +380,7 @@ echo 'Demo trainer '.$trainer->email.': '
 | --- | --- | --- |
 | Public catalogue | `/`, `/category/{id}`, `/category/{id}/course/{c_id}` | Browse active courses by category; filter by course name, trainer or teaching language; read the description, price and published ratings; request enrolment. The homepage also shows academy information and testimonials. |
 | Contact and newsletter | `/contact` and the site footer | Send a contact message or subscribe. Messages are stored in `messages`; there is no inbox screen. A normalized subscription email is stored once. |
-| Student account | `/student/register`, `/student/login`, `/student/enrollments`, `/student/profile` | Verify your address, track and filter your own requests, cancel pending requests, and write or edit a review for an approved course. Edit your name, email or speciality and change your password. A changed email must be verified again. Start password recovery at `/student/password/forgot`. |
+| Student account | `/student/register`, `/student/login`, `/student/enrollments`, `/student/profile` | Register with a name, an email and an Egyptian mobile number, verify your address, track and filter your own requests, cancel pending requests, and write or edit a review for an approved course. Edit your name, email or speciality and change your password. A changed email must be verified again. Start password recovery at `/student/password/forgot`. |
 | Trainer workspace | `/trainer/login`, `/trainer`, `/trainer/courses/{course}`, `/trainer/profile` | See assigned courses, view approved rosters, decide pending requests on your own courses, and edit your own profile or password. You can't view another trainer's roster, reverse a decision or moderate reviews. |
 | Admin dashboard | `/dashboard/login`, `/dashboard`, `/dashboard/cats`, `/dashboard/trainers`, `/dashboard/courses`, `/dashboard/students` | Manage catalogue records and students, use search and filters on the lists, view dashboard counts, archive courses or students, and manage your own profile at `/dashboard/profile`. |
 | Admin queues | `/dashboard/requests`, `/dashboard/reviews` | Answer enrolment requests and reverse answers when needed. Publish or reject student reviews. Search, narrow and page through the queues, and narrow the request queue to the requests nobody has paid for. |
@@ -405,6 +405,7 @@ Catalogue trainers aren't given a shared password. Confirm the trainer's email i
 A place is paid for when it is asked for. Submitting a request writes the `pending` enrolment **and** a `payments` row for the course fee, and the confirmation email carries a signed pay link. The academy's approval is still what decides capacity and eligibility; it is not what decides whether the money was paid.
 
 - The amount comes from `courses.price` and is stored in the payment in piasters (minor units), which is what the gateway is asked for. No form or address can say what a place costs.
+- Every amount on the site is written by `App\Support\Money`, in the currency `PAYMENT_CURRENCY` names: "4,299 EGP" on the catalogue, the course page, the admin list and the emails, "4,299.00 EGP" on the payment page and the pay button, and "ج.م" for an Arabic reader. That class is the one place that decides it.
 - The pay link is a signed URL with an expiry, tied to one payment. It stops working when it expires, and it cannot be guessed from an id.
 - Paying goes through Paymob's Intention API: the page creates an intention and sends the student to Paymob's hosted checkout. Card details never reach this application.
 - **Only a verified callback marks a payment paid.** Paymob signs the transaction with the account's HMAC secret over twenty named fields; the callback is checked before anything in it is believed. Coming back to the success address proves nothing and changes nothing.
@@ -424,7 +425,7 @@ The test button is registered only when `PAYMOB_MODE` is not `live`, and the con
 | `PAYMOB_PUBLIC_KEY` | The Public Key, used in the checkout address the browser is sent to. |
 | `PAYMOB_INTEGRATION_ID` | The integration id for the payment methods this account takes. Its test/live value must match the keys. |
 | `PAYMOB_HMAC_SECRET` | The HMAC secret the callbacks are signed with. Without it every callback is refused. |
-| `PAYMOB_BILLING_PHONE` | Optional. Paymob refuses an intention without a billing phone number and a student account has none, so the academy's number from the settings is used when this is empty. |
+| `PAYMOB_BILLING_PHONE` | Optional. Paymob refuses an intention without a billing phone number. The student's own mobile number is used first, then this, then the academy's number from the settings. |
 | `PAYMENT_CURRENCY` | What a course fee is charged in. Default `EGP`. |
 | `PAYMENT_SEAT_HOLD_HOURS` | How long an unpaid request keeps its place. `0` means no hold at all. |
 | `PAYMENT_LINK_HOURS` | How long the pay link in the email works. Default 72. |

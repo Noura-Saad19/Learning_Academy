@@ -215,6 +215,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
             'course' => $course->id,

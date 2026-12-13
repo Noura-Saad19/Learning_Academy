@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Mail\StudentVerifyEmail;
+use App\Rules\EgyptianMobile;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -27,6 +28,19 @@ class Student extends Authenticatable implements MustVerifyEmail
     protected $casts = [
         'archived_at' => 'datetime',
     ];
+
+    /**
+     * The mobile number in its one stored shape: the local eleven digits,
+     * whether it was typed as 01012345678 or +20 101 234 5678.
+     *
+     * @param  mixed  $value
+     */
+    public function setPhoneAttribute($value): void
+    {
+        $normalised = EgyptianMobile::normalise($value);
+
+        $this->attributes['phone'] = $normalised ?? (blank($value) ? null : trim((string) $value));
+    }
 
     public function courses()
     {

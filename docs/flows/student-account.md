@@ -1,5 +1,7 @@
 # Student registration, verification and password reset
 
+Registration asks for a name, an email address, a mobile number and a password. The number is an Egyptian mobile (`App\Rules\EgyptianMobile`): 11 digits starting 010, 011, 012 or 015, with the international forms accepted and stored in the local form. It is what the payment hands Paymob as billing data and what the academy rings; an account made before the column existed can be filled in from the admin student page, and the payment falls back to the academy's own number until it is.
+
 ## Register and verify
 
 1. `student.doRegister` creates a `Student` or sets a password on an existing unverified student record. This preserves details already on the record, including enrolments submitted before registration. An already verified address cannot be registered again.

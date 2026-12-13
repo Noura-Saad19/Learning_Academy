@@ -98,6 +98,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -125,6 +126,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -148,6 +150,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -165,6 +168,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => '',
             'email' => 'not-an-email',
+            'phone' => '01012345678',
             'password' => 'short',
             'password_confirmation' => 'different',
         ]);
@@ -182,6 +186,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'anothersecret1',
             'password_confirmation' => 'anothersecret1',
         ]);
@@ -344,6 +349,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => $password,
             'password_confirmation' => $password,
         ]);
@@ -364,6 +370,7 @@ class StudentAuthenticationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ])->assertRedirect(route('student.verification.notice'));
@@ -397,6 +404,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
@@ -418,6 +426,7 @@ class StudentAuthenticationTest extends TestCase
         $response = $this->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ]);
