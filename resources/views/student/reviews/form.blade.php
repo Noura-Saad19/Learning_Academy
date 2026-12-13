@@ -94,7 +94,7 @@
                                 <button type="submit" class="btn_1">
                                     {{ $review ? __('reviews.save_review') : __('reviews.send_review') }}
                                 </button>
-                                <a class="ml-4" href="{{ route('student.enrollments') }}">{{ __('reviews.back_to_enrollments') }}</a>
+                                <a class="review_form_back" href="{{ route('student.enrollments') }}">{{ __('reviews.back_to_enrollments') }}</a>
                             </div>
                         </form>
                     </div>
