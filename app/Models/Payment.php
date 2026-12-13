@@ -46,6 +46,7 @@ class Payment extends Model
         'hold_expires_at' => 'datetime',
         'expired_at' => 'datetime',
         'pay_link_expires_at' => 'datetime',
+        'link_expiry_notice_sent_at' => 'datetime',
     ];
 
     public function enrollment()

@@ -25,6 +25,8 @@ php -d memory_limit=512M vendor/bin/phpunit tests/Feature/Trainer/TrainerWorkspa
 | [`tests/Feature/Front`](../tests/Feature/Front) | Public pages, course search, contact and newsletter, enrolment, form responses, request limits and public course ratings |
 | [`tests/Feature/Student`](../tests/Feature/Student) | Authentication, verification, password reset, student enrolments and course review eligibility |
 | [`tests/Feature/Trainer`](../tests/Feature/Trainer) | Trainer login, setup and reset, course scope, decisions and profile |
+| [`tests/Feature/Notifications`](../tests/Feature/Notifications) | Who is told what for each event, the rows the bell reads, the page and its read marking, and the scheduled cleanup |
+| [`tests/Feature/Payments`](../tests/Feature/Payments) | Pay links, the Paymob callback and its signature, seat holds, payment rules, the test-mode button and the payment notices |
 | [`tests/Feature/Admin`](../tests/Feature/Admin) | Dashboard and guard, profiles, lists and CRUD, enrolment queue, state-changing methods, upload paths, review moderation, archiving and removal history |
 | [`tests/Feature`](../tests/Feature) | Cross-area decision mail, course language, branding, seeder idempotency and duplicate cleanup |
 
