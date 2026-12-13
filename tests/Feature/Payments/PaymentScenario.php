@@ -34,9 +34,18 @@ abstract class PaymentScenario extends TestCase
 
         $this->seedSiteWideContent();
 
+        // A test says what the gateway is, so the suite answers the same on a
+        // laptop with test keys in .env and on a fresh clone with none: the
+        // empty .env is what a checkout looks like before anybody configures
+        // Paymob, and a test that quietly needs keys is red there and green
+        // here for no reason a reader can see.
         config([
             'services.paymob.mode' => 'test',
             'services.paymob.hmac_secret' => self::HMAC_SECRET,
+            'services.paymob.secret_key' => 'sk_test_scenario',
+            'services.paymob.public_key' => 'pk_test_scenario',
+            'services.paymob.integration_id' => '1234',
+            'services.paymob.billing_phone' => null,
         ]);
     }
 

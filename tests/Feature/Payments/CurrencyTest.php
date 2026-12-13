@@ -61,6 +61,29 @@ class CurrencyTest extends PaymentScenario
             ->assertSee('Pay 4,299.00 EGP');
     }
 
+    public function test_without_gateway_keys_the_amount_is_still_shown_and_no_button_is_offered(): void
+    {
+        Mail::fake();
+
+        // a fresh checkout: .env from .env.example, so no Paymob keys at all
+        config([
+            'services.paymob.secret_key' => null,
+            'services.paymob.public_key' => null,
+            'services.paymob.integration_id' => null,
+        ]);
+
+        $payment = $this->requestPlace($this->student(), $this->course(['price' => 4299]));
+
+        $this->get($this->payUrl($payment))
+            ->assertOk()
+            // the fee is still readable, in pounds
+            ->assertSee('4,299.00 EGP')
+            // and the page says why it cannot take a payment, instead of
+            // offering a button that would go nowhere
+            ->assertSee('Online payment is not set up on this site yet')
+            ->assertDontSee('Pay 4,299.00 EGP');
+    }
+
     public function test_an_arabic_reader_reads_the_amount_in_arabic(): void
     {
         Mail::fake();
