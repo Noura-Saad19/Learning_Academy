@@ -219,7 +219,7 @@ class TrainerWorkspaceTest extends TestCase
         Notification::assertNothingSent();
         $this->post('/trainer/forgot-password', ['email' => strtoupper($trainer->email)])->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
         $notification = Notification::sent($trainer, TrainerResetPassword::class)->sole();
-        $link = $notification->toMail($trainer)->actionUrl;
+        $link = $notification->toMail($trainer)->url;
         $this->assertStringStartsWith('https://academy.example.test/trainer/reset-password/', $link);
         $path = substr($link, strlen('https://academy.example.test'));
         $this->get($path)->assertHeader('Referrer-Policy', 'no-referrer')->assertRedirect('/trainer/reset-password');
