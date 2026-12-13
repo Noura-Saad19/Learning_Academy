@@ -2,12 +2,16 @@
 
 namespace App\Services;
 
-use App\Mail\EnrollmentDecision;
+use App\Mail\EnrollmentSubmitted;
+use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Payment;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Services\Payments\RecordPayment;
+use App\Models\RejectionReason;
+use App\Notifications\EnrollmentDecided;
+use App\Notifications\EnrollmentRequested;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -40,35 +44,45 @@ class DecideEnrollment
      */
     public const CLOSED = 'closed';
 
-    public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null): string
+    /**
+     * A rejection has to say why, and nobody said. Nothing was recorded and
+     * nothing was mailed: the request keeps its place in the queue.
+     */
+    public const NO_REASON = 'no_reason';
+
+    public function handle(int $courseId, int $studentId, string $status, $reasonChoice = null, $writtenReason = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
             throw new InvalidArgumentException('Unknown enrollment decision.');
         }
 
-        $details = DB::transaction(function () use ($courseId, $studentId, $status, $trainer) {
-            // Hold course ownership steady through the decision, even if an
-            // administrator is assigning the course to another trainer.
-            $courses = $trainer ? $trainer->courses() : Course::query();
-            $course = $courses->lockForUpdate()->find($courseId);
+        // A rejection carries the reason it was given. An approval carries none,
+        // so reversing a rejection clears the reason it had: an approved row is
+        // never left holding why it was once refused.
+        $details = DB::transaction(function () use ($courseId, $studentId, $status, $reasonChoice, $writtenReason) {
+            $course = Course::lockForUpdate()->find($courseId);
             if (! $course) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
             $enrollments = DB::table('course_student')->where('course_id', $course->id)->where('student_id', $studentId);
             $enrollment = $enrollments->lockForUpdate()->first();
             if (! $enrollment) {
-                abort_if($trainer !== null, 404);
-
                 return null;
             }
 
-            // Trainers can answer pending requests only. Admins keep their
-            // existing ability to reverse a decision. Replays never mail twice.
-            if ($enrollment->status === $status || ($trainer && $enrollment->status !== 'pending')) {
+            // Replaying a decision never sends another email.
+            if ($enrollment->status === $status) {
                 return null;
+            }
+
+            // A rejection has to say why. It is checked here, inside the same
+            // transaction that would record the decision, so a caller cannot
+            // skip the rule and an already-answered request is still reported
+            // as answered rather than as missing a reason.
+            $reason = $status === 'reject' ? RejectionReason::resolve($reasonChoice, $writtenReason) : null;
+            if ($status === 'reject' && $reason === null) {
+                return self::NO_REASON;
             }
 
             // A place is taken when a student enters the roster, so only an
@@ -81,26 +95,46 @@ class DecideEnrollment
             }
 
             $student = Student::findOrFail($enrollment->student_id);
-            $enrollments->update(['status' => $status, 'updated_at' => now()]);
+            $enrollments->update([
+                'status' => $status,
+                'rejection_reason' => $reason['text'] ?? null,
+                'rejection_reason_id' => $reason['id'] ?? null,
+                'rejection_reason_en' => $reason['en'] ?? null,
+                'rejection_reason_ar' => $reason['ar'] ?? null,
+                'updated_at' => now(),
+            ]);
 
-            return [$student, $course];
+            return [$student, $course, $reason];
         }, 3);
 
-        if ($details === self::FULL) {
-            return self::FULL;
+        if ($details === self::FULL || $details === self::NO_REASON) {
+            return $details;
         }
 
         if (! $details) {
             return self::UNCHANGED;
         }
 
-        // Mail runs after the database transaction, never during a lock or retry.
-        [$student, $course] = $details;
+        [$student, $course, $reason] = $details;
+
+        // What the student reads: the snapshot taken when the decision was made,
+        // in the reader's language, never a live lookup of a reason that may
+        // since have been edited or deleted.
+        $reasonLabel = \App\Models\RejectionReason::labelFor(
+            $reason['en'] ?? null,
+            $reason['ar'] ?? null,
+            $reason['text'] ?? null
+        );
+
         try {
-            Mail::to($student->email)
-                ->locale($student->locale ?: config('app.locale'))
-                ->send(new EnrollmentDecision($student, $course, $status));
+            $student->notify(
+                (new EnrollmentDecided($student, $course, $status, $reasonLabel))
+                    ->locale($student->locale ?: config('app.locale'))
+            );
         } catch (Throwable $exception) {
+            // Only reachable when the queue runs inside the request (the sync
+            // connection). The decision stands, the row is already written, and
+            // the caller is told the mail did not go out.
             report($exception);
 
             return self::DELIVERY_FAILED;
@@ -156,7 +190,7 @@ class DecideEnrollment
     {
         $payments = $payments ?: app(RecordPayment::class);
 
-        return DB::transaction(function () use ($courseId, $studentId, $payments) {
+        $result = DB::transaction(function () use ($courseId, $studentId, $payments) {
             $course = Course::whereKey($courseId)->lockForUpdate()->first();
 
             if ($course === null || $course->isArchived()) {
@@ -192,5 +226,70 @@ class DecideEnrollment
                 'payment' => $payment,
             ];
         }, 3);
+
+        // A saved request is the event. What the student and the academy are
+        // told about it is dispatched here, after the row is committed, so the
+        // notice cannot describe a request that was rolled back.
+        if ($result['outcome'] === self::REQUESTED) {
+            $result['copy_sent'] = $this->announce($result['course'], $studentId);
+        }
+
+        return $result;
+    }
+
+    /**
+     * Tell the three people a new request concerns: the student (a copy of
+     * what they asked for), the trainer who teaches the course, and every
+     * admin. The trainer and the admins get the same event through the same
+     * notification class; each reader's own language and own landing page come
+     * from that reader.
+     *
+     * This used to live in the student controller. It moved here because a
+     * request is a domain event: the admin's queue, the trainer's roster and
+     * this path all write the same row through this class, so all three have to
+     * announce it the same way.
+     */
+    private function announce(Course $course, int $studentId): bool
+    {
+        $student = Student::find($studentId);
+        $copySent = false;
+
+        // The student's copy goes out now, not through the queue: the page that
+        // follows this request tells them whether it left, and a queued message
+        // cannot be asked. A mail server that is down is reported here and does
+        // not touch the request, which is already saved.
+        if ($student !== null) {
+            try {
+                Mail::to($student->email)
+                    ->locale($student->locale ?: config('app.locale'))
+                    ->send(new EnrollmentSubmitted($student, $course));
+                $copySent = true;
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        // The course's own trainer, never a trainer at large: a trainer who does
+        // not teach this course has nothing to answer and is not told.
+        $recipients = array_filter([$course->trainer]);
+
+        foreach (Admin::query()->get(['id', 'email', 'locale']) as $admin) {
+            $recipients[] = $admin;
+        }
+
+        foreach ($recipients as $recipient) {
+            try {
+                $recipient->notify(
+                    (new EnrollmentRequested($student, $course))
+                        ->locale($recipient->locale ?: config('app.locale'))
+                );
+            } catch (Throwable $exception) {
+                // One reader that cannot be reached must not cost the others
+                // their notice, and must not fail the saved request.
+                report($exception);
+            }
+        }
+
+        return $copySent;
     }
 }

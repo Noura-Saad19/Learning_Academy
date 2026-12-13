@@ -70,13 +70,45 @@ h3 { font-size: 1rem; }
 .pill-light { background: var(--white); color: var(--navy); }
 .request-row, .course-row, .empty { padding: 15px 18px; }
 .request-row + .request-row, .course-row + .course-row { border-top: 1px solid var(--line); }
-.request-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
+/* The row wraps rather than squeezing the student's name: an opened reason
+   picker is wider than the two buttons it sits beside. */
+.request-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; min-width: 0; }
 .request-row p { margin-top: 4px; font-size: .83rem; }
 /* A date is one phrase: it moves to the next line whole rather than leaving
    "2026" on a line of its own. */
 .request-row time { white-space: nowrap; }
 .row-dot { padding-inline: 3px; }
-.decision-actions { display: flex; flex-wrap: wrap; gap: 7px; flex-shrink: 0; }
+.decision-actions { display: flex; flex-wrap: wrap; gap: 7px; flex-shrink: 0; max-inline-size: 100%; }
+/* The reason a rejection carries. Folded away, because most answers need
+   nothing more than a click, and opened when the trainer has something to say
+   about why the request was refused. */
+.reason-picker { flex-basis: 100%; min-inline-size: 0; }
+.reason-picker summary {
+    display: inline-block;
+    cursor: pointer;
+    color: #2f6fd0;
+    font-size: .82rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.reason-picker[open] summary { margin-bottom: 8px; }
+.reason-picker-body { display: grid; gap: 6px; max-inline-size: min(420px, 100%); }
+.reason-picker-body label { font-size: .82rem; font-weight: 700; }
+.trainer-report { flex-basis: auto; max-inline-size: 100%; }
+.trainer-report[open] { flex-basis: 100%; }
+.reason-picker-body select,
+.reason-picker-body input,
+.reason-picker-body textarea {
+    width: 100%;
+    min-height: 40px;
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 8px 11px;
+    font: inherit;
+}
 .course-row h3 a { display: flex; justify-content: space-between; align-items: start; gap: 10px; color: var(--ink); text-decoration: none; }
 .course-row h3 a:hover { color: var(--blue); text-decoration: underline; }
 .course-row h3 a span { color: var(--blue); }

@@ -179,7 +179,7 @@ class NoReloadFormsTest extends TestCase
         ]);
     }
 
-    public function test_the_cancel_button_still_confirms_without_javascript(): void
+    public function test_the_cancel_button_still_posts_and_takes_its_row_away(): void
     {
         $student = $this->student();
         $course = Course::factory()->create();
@@ -188,10 +188,32 @@ class NoReloadFormsTest extends TestCase
         $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
 
         $response->assertOk();
-        $response->assertSee("onsubmit=\"return confirm('Cancel this request?');\"", false);
         $response->assertSee('data-ajax-remove="tr"', false);
         $response->assertSee('id="enrollment-notice"', false);
         $response->assertSee('id="enrollments-empty"', false);
+    }
+
+    public function test_the_cancel_button_asks_in_the_page_not_in_a_browser_box(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+
+        // the browser's own confirm() box is what she asked to be rid of
+        $response->assertDontSee('confirm(', false);
+        $response->assertDontSee('alert(', false);
+
+        // the question is the page's own modal, and the script that asks it
+        $response->assertSee('id="cancel-request-modal"', false);
+        $response->assertSee('role="dialog"', false);
+        $response->assertSee('aria-labelledby="cancel-request-title"', false);
+        $response->assertSee('data-cancel-confirm', false);
+        $response->assertSee('data-confirm-cancel', false);
+        $response->assertSee('front/js/confirm-cancel.js', false);
     }
 
     public function test_the_contact_form_labels_every_field_and_marks_the_required_ones(): void

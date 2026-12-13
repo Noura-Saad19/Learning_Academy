@@ -45,8 +45,17 @@ class Student extends Authenticatable implements MustVerifyEmail
     public function courses()
     {
         // The pivot's own id is what a payment points at, so the enrolment
-        // lists can read the payment state of each row.
-        return $this->belongsToMany('App\Models\Course')->withPivot('id', 'status', 'created_at');
+        // lists can read the payment state of each row; the reason columns are
+        // the snapshot the student reads when a request is refused.
+        return $this->belongsToMany('App\Models\Course')->withPivot(
+            'id',
+            'status',
+            'created_at',
+            'updated_at',
+            'rejection_reason',
+            'rejection_reason_en',
+            'rejection_reason_ar'
+        );
     }
 
     public function enrollmentRemovals()

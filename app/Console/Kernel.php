@@ -19,6 +19,18 @@ class Kernel extends ConsoleKernel
         // window is checked here as well as when a page is read, so the place
         // goes back on its own even when nobody is looking at the request.
         $schedule->command('payments:release-expired')->everyFiveMinutes()->withoutOverlapping();
+        // Both times are in the application's timezone, which is UTC in
+        // config/app.php: 02:00 and 02:30 UTC are 04:00 and 04:30 in Cairo.
+        //
+        // Read notices are history; the bell only needs the recent ones, and a
+        // row nobody has read is never touched because it is still somebody's
+        // work. Ninety days is a term.
+        $schedule->command('academy:prune-notifications --days=90')->dailyAt('02:00');
+
+        // An account that never confirmed its address cannot be signed in to.
+        // Thirty days is generous next to a confirmation link that lasts a day,
+        // and anything holding a request, a review or a removal is left alone.
+        $schedule->command('academy:prune-unverified-students --days=30')->dailyAt('02:30');
     }
 
     /**
