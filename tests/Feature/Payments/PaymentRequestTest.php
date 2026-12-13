@@ -3,7 +3,7 @@
 namespace Tests\Feature\Payments;
 
 use App\Mail\EnrollmentSubmitted;
-use App\Mail\NewEnrollmentRequest;
+use App\Notifications\EnrollmentRequested;
 use App\Models\Admin;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Mail;
@@ -117,7 +117,7 @@ class PaymentRequestTest extends PaymentScenario
         $student = $this->student();
         $payment = $this->requestPlace($student, $course);
 
-        $body = (new NewEnrollmentRequest($student, $course, $payment))->render();
+        $body = (new EnrollmentRequested($student, $course))->toMail($student)->render();
 
         $this->assertStringContainsString('Payment: Unpaid', $body);
         $this->assertStringContainsString('1,500.00 EGP', $body);

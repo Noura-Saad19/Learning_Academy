@@ -99,6 +99,21 @@
 .enrollment-table .enrollment-action { margin: 0; }
 .enrollment-filters { gap: .5rem; }
 
+/* One control per line on a phone: the field, the status select, then Search
+   and Clear side by side. A select squeezed to its minimum beside the buttons
+   is harder to read than a line of its own. Logical properties throughout, so
+   the bar mirrors in Arabic without a rule of its own. */
+@media (max-width: 640px) {
+    .enrollment-filters .filter-search,
+    .enrollment-filters .filter-select,
+    .enrollment-filters .filter-actions {
+        flex: 1 1 100%;
+        max-inline-size: 100%;
+    }
+
+    .enrollment-filters .filter-actions > .filter-control { flex: 1 1 auto; }
+}
+
 /* Between the stacked phone layout and a full desktop, the eight-column student
    table is tight: the status column and the action buttons now keep their words
    on one line, so give the cells a little less side padding instead of letting

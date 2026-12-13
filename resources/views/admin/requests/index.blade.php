@@ -155,6 +155,14 @@
                                 @endif
                             </td>
                             <td class="text-end actions-cell" data-label="{{ __('admin.requests.th_answer') }}">
+                                @if ($enrollment->reported_at)
+                                    <div class="text-start mb-2 text-break">
+                                        <strong>{{ __('rejection.trainer_report') }}</strong><br>
+                                        <small><bdi>{{ $enrollment->reported_by_trainer_name }}</bdi> · {{ \Illuminate\Support\Carbon::parse($enrollment->reported_at)->translatedFormat('d M Y, H:i') }}</small><br>
+                                        <bdi>{{ \App\Models\RejectionReason::labelFor($enrollment->report_reason_en, $enrollment->report_reason_ar, $enrollment->report_reason_text) }}</bdi><br>
+                                        <bdi>{{ $enrollment->report_note }}</bdi>
+                                    </div>
+                                @endif
                                 @if ($enrollment->status === 'pending')
                                     <div class="action-group">
                                         <form method="POST"
@@ -162,11 +170,17 @@
                                             @csrf
                                             <button type="submit" class="academy-table-action">{{ __('admin.requests.approve') }}</button>
                                         </form>
+                                        {{-- the box asks why before this posts
+                                             (js/reject-reason.js); with JavaScript off it
+                                             posts with no reason recorded --}}
                                         <form method="POST"
                                               action="{{ route('admin.students.rejectCourses', [$enrollment->student_id, $enrollment->course_id]) }}"
+                                              data-reject-summary="{{ $enrollment->student_name }} · {{ $enrollment->course_name }}"
                                               onsubmit="return confirm('{{ __('admin.requests.reject_confirm') }}');">
                                             @csrf
-                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('admin.requests.reject') }}</button>
+                                            <input type="hidden" name="rejection_reason" value="" data-reject-reason>
+                                            <input type="hidden" name="rejection_reason_other" value="" data-reject-reason-other>
+                                            <button type="submit" class="academy-table-action academy-table-action--danger" data-reject-open>{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
                                 @else
@@ -185,6 +199,8 @@
     </section>
 
     </div>
+
+    @include('admin.inc.reject-reason-modal')
 @endsection
 
 @push('scripts')

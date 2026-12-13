@@ -7,7 +7,9 @@ use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Notifications\EnrollmentRemoved;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Take one student off one course.
@@ -56,7 +58,7 @@ class RemoveEnrollment
      */
     public function handle(Course $course, Student $student, $removedBy = null): ?string
     {
-        return DB::transaction(function () use ($course, $student, $removedBy) {
+        $status = DB::transaction(function () use ($course, $student, $removedBy) {
             $enrollment = $this->lock($course, $student);
 
             if ($enrollment === null) {
@@ -67,6 +69,47 @@ class RemoveEnrollment
 
             return $enrollment->status;
         });
+
+        if ($status === null) {
+            return null;
+        }
+
+        // The removal is committed before anybody is told about it. A student
+        // whose place is gone hears it from the bell and by mail; the trainer
+        // hears it too, unless they are the one who did it.
+        $this->tell($course, $student, $removedBy);
+
+        return $status;
+    }
+
+    /**
+     * Tell the student, and the course's trainer, that the enrolment ended.
+     *
+     * A trainer who removed the student themselves is left out: a notice for
+     * your own action is noise. A failure to reach one reader is reported and
+     * does not undo the removal or silence the other reader.
+     *
+     * @param  Admin|Trainer|null  $removedBy
+     */
+    private function tell(Course $course, Student $student, $removedBy): void
+    {
+        $recipients = [$student];
+
+        $trainer = $course->trainer;
+        if ($trainer !== null && ! ($removedBy instanceof Trainer && $removedBy->getKey() === $trainer->getKey())) {
+            $recipients[] = $trainer;
+        }
+
+        foreach ($recipients as $recipient) {
+            try {
+                $recipient->notify(
+                    (new EnrollmentRemoved($student, $course, $this->nameOf($removedBy)))
+                        ->locale($recipient->locale ?: config('app.locale'))
+                );
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
     }
 
     /**

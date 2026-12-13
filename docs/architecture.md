@@ -16,7 +16,7 @@ Learning Academy is a Laravel 8 application. The public catalog, student pages, 
 
 | Code | Where it fits |
 | --- | --- |
-| [`DecideEnrollment`](../app/Services/DecideEnrollment.php) | Admin and trainer approve/reject through one service. It checks the current pivot state in a transaction, maintains trainer ownership scope, and sends mail after committing. |
+| [`DecideEnrollment`](../app/Services/DecideEnrollment.php) | Only the admin decides. The decision service checks the pivot and saves its decision and reason in one transaction, then sends mail. The trainer’s report route checks course ownership and never changes the decision. |
 | [`EnrollmentRequests`](../app/Support/EnrollmentRequests.php) | Supplies counts per enrolment state to the admin queue, dashboard and sidebar. |
 | [`ListSearch`](../app/Support/ListSearch.php) | Trims list searches to 100 characters and escapes `LIKE` wildcards for the controller-selected columns. The public catalog and admin request queue use their own search code. |
 | [`ReviewQueue`](../app/Support/ReviewQueue.php) | Supplies moderation counts to the reviews queue and admin sidebar. |

@@ -2,6 +2,8 @@
 
 Use `php artisan route:list` to check the router in a running checkout. The table lists explicit application routes from [web.php](../routes/web.php), [trainer.php](../routes/trainer.php) and [api.php](../routes/api.php). Laravel also accepts `HEAD` on `GET` routes. All public, student, trainer and admin routes use the `web` group (including session and CSRF middleware). Guard `None` means no sign-in middleware, not an exemption from validation, CSRF or rate limits. The `AdminAuth:admin` and `TrainerAuth` entries name the middleware that authenticates the area; what the signed-in admin or trainer may then do is decided by the policies described in [roles and permissions](roles-and-permissions.md).
 
+`signedIn:<guard>,<route>` is the opposite direction: a visitor who already holds that guard's session is sent to that guard's own area instead of being shown a form. The sign-in and register forms are the pages it covers, because the token in a form left open in one tab is stale as soon as another tab signs in. When a signed-in student does post that stale form, the answer is who they are signed in as and where the sign-out is, not the expired-session sentence; every other form keeps that sentence. See [the student account flow](flows/student-account.md).
+
 ## Public site
 
 | Method | Path | Name | Guard | Additional middleware |
@@ -30,10 +32,10 @@ The pay routes carry no guard because the link itself is the credential: it is s
 
 | Method | Path | Name | Guard | Additional middleware |
 | --- | --- | --- | --- | --- |
-| `GET` | `/student/login` | `student.login` | None | None |
-| `POST` | `/student/do-login` | `student.doLogin` | None | None |
-| `GET` | `/student/register` | `student.register` | None | None |
-| `POST` | `/student/register` | `student.doRegister` | None | None |
+| `GET` | `/student/login` | `student.login` | None | `signedIn:student,student.enrollments` |
+| `POST` | `/student/do-login` | `student.doLogin` | None | `signedIn:student,student.enrollments` |
+| `GET` | `/student/register` | `student.register` | None | `signedIn:student,student.enrollments` |
+| `POST` | `/student/register` | `student.doRegister` | None | `signedIn:student,student.enrollments` |
 | `GET` | `/student/password/forgot` | `student.password.request` | None | None |
 | `POST` | `/student/password/email` | `student.password.email` | None | `throttle:student-password-email` |
 | `GET` | `/student/password/reset/{id}/{hash}` | `student.password.reset` | None | `signed`, `throttle:6,1` |
@@ -42,17 +44,18 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `GET` | `/student/email/verify/{id}/{hash}` | `student.verification.verify` | None | `signed`, `throttle:6,1` |
 | `POST` | `/student/email/verification-notification` | `student.verification.send` | None | `throttle:6,1` |
 | `POST` | `/student/logout` | `student.logout` | `StudentAuth:student` | None |
-| `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` + `StudentVerified` | None |
-| `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` + `StudentVerified` | None |
-| `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` + `StudentVerified` | None |
-| `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` + `StudentVerified` | None |
+| `GET` | `/student/enrollments` | `student.enrollments` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/cancel` | `student.enrollments.cancel` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/request` | `student.enrollments.request` | `StudentAuth:student` | `StudentVerified`, `throttle:student-enrollment-request` |
+| `GET` | `/student/enrollments/{course_id}/review` | `student.reviews.edit` | `StudentAuth:student` | None |
+| `POST` | `/student/enrollments/{course_id}/review` | `student.reviews.store` | `StudentAuth:student` | None |
 
 ## Trainer
 
 | Method | Path | Name | Guard | Additional middleware |
 | --- | --- | --- | --- | --- |
-| `GET` | `/trainer/login` | `trainer.login` | None | None |
-| `POST` | `/trainer/login` | `trainer.login.store` | None | `throttle:25,1,trainer-login-ip:` |
+| `GET` | `/trainer/login` | `trainer.login` | None | `signedIn:trainer,trainer.dashboard` |
+| `POST` | `/trainer/login` | `trainer.login.store` | None | `signedIn:trainer,trainer.dashboard`, `throttle:25,1,trainer-login-ip:` |
 | `GET` | `/trainer/forgot-password` | `trainer.password.request` | None | None |
 | `POST` | `/trainer/forgot-password` | `trainer.password.email` | None | `throttle:6,1,trainer-reset-request:` |
 | `GET` | `/trainer/reset-password/{token}` | `trainer.password.reset` | None | `throttle:15,1,trainer-reset-link:` |
@@ -60,7 +63,7 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/trainer/reset-password` | `trainer.password.update` | None | `throttle:10,1,trainer-reset-submit:` |
 | `GET` | `/trainer` | `trainer.dashboard` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/courses/{course}` | `trainer.courses.show` | `TrainerAuth` (`trainer` guard) | None |
-| `POST` | `/trainer/courses/{course}/requests/{student}` | `trainer.requests.decide` | `TrainerAuth` (`trainer` guard) | None |
+| `POST` | `/trainer/courses/{course}/requests/{student}/report` | `trainer.requests.report` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/courses/{course}/students/{student}/remove` | `trainer.courses.remove` | `TrainerAuth` (`trainer` guard) | None |
 | `POST` | `/trainer/courses/{course}/email` | `trainer.courses.email` | `TrainerAuth` (`trainer` guard) | None |
 | `GET` | `/trainer/courses/{course}/roster.csv` | `trainer.courses.export` | `TrainerAuth` (`trainer` guard) | None |
@@ -73,8 +76,8 @@ The pay routes carry no guard because the link itself is the credential: it is s
 
 | Method | Path | Name | Guard | Additional middleware |
 | --- | --- | --- | --- | --- |
-| `GET` | `/dashboard/login` | `admin.login` | None | None |
-| `POST` | `/dashboard/do-login` | `admin.doLogin` | None | None |
+| `GET` | `/dashboard/login` | `admin.login` | None | `signedIn:admin,admin.home` |
+| `POST` | `/dashboard/do-login` | `admin.doLogin` | None | `signedIn:admin,admin.home` |
 | `GET` | `/dashboard` | `admin.home` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/logout` | `admin.logout` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/profile` | `admin.profile.edit` | `AdminAuth:admin` | None |
@@ -100,6 +103,12 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/dashboard/courses/update` | `admin.courses.update` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/{id}/archive` | `admin.courses.archive` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/courses/{id}/unarchive` | `admin.courses.unarchive` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/settings/rejection-reasons` | `admin.reasons.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/settings/rejection-reasons/{id}/edit` | `admin.reasons.edit` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons` | `admin.reasons.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/update` | `admin.reasons.update` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/delete` | `admin.reasons.delete` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/settings/rejection-reasons/{id}/move` | `admin.reasons.move` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |

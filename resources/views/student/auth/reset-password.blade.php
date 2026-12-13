@@ -1,4 +1,13 @@
 @extends('front.layout')
+@section('styles')
+    <style>
+        /* Keep Edge's built-in reveal control from duplicating the shared toggle. */
+        input[type="password"]::-ms-reveal {
+            display: none;
+        }
+    </style>
+@endsection
+
 @section('content')
 
     @include('front.inc.breadcrumb', [
@@ -41,9 +50,9 @@
                             </small>
                         </div>
                         <div class="form-group">
-                            <label for="password_confirmation">{{ __('student.reset.type_again') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label for="password_confirmation">{{ __('student.reset.confirm_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <div class="input-group">
-                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('placeholders.pw_again') }}" type="password"
+                                <input class="form-control" id="password_confirmation" name="password_confirmation" placeholder="{{ __('student.reset.confirm_password') }}" type="password"
                                        autocomplete="new-password" aria-required="true" required>
                                 @include('student.auth.partials.password-toggle', ['target' => 'password_confirmation'])
                             </div>

@@ -7,8 +7,10 @@
         'admin.trainers' => __('admin.nav.trainers'),
         'admin.courses' => __('admin.nav.courses'),
         'admin.students' => __('admin.nav.students'),
+        'admin.reasons' => __('admin.reasons.title'),
         'admin.requests' => __('admin.nav.requests'),
         'admin.reviews' => __('admin.nav.reviews'),
+        'admin.notifications' => __('admin.nav.notifications'),
         'admin.profile' => __('admin.nav.profile'),
     ];
 
@@ -63,6 +65,9 @@
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    {{-- The bell in the top bar and the notifications page, shared with the
+         other two signed-in areas. --}}
+    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
     @stack('styles')
 </head>
 
@@ -127,6 +132,12 @@
                 @endif
             </a>
 
+            <span class="admin-nav-label">{{ __('admin.reasons.settings') }}</span>
+            <a class="{{ request()->routeIs('admin.reasons.*') ? 'active' : '' }}" href="{{ route('admin.reasons.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                {{ __('admin.reasons.title') }}
+            </a>
+
             <span class="admin-nav-label">{{ __('admin.nav.account') }}</span>
 
             <a class="{{ request()->routeIs('admin.profile.*') ? 'active' : '' }}" href="{{ route('admin.profile.edit') }}">
@@ -157,6 +168,10 @@
             </div>
 
             <div class="topbar-user">
+                {{-- What the academy has told this admin, and how much of it is
+                     still unread. --}}
+                @include('partials.notification-bell', ['guard' => 'admin', 'route' => 'admin.notifications.index'])
+
                 @include('partials.language-switcher')
 
                 <a class="d-inline-flex align-items-center gap-2 text-decoration-none"

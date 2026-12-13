@@ -141,6 +141,10 @@ return [
     'custom' => [],
 
     'attributes' => [
+        'text_en' => 'النص بالإنجليزية',
+        'text_ar' => 'النص بالعربية',
+        'report_note' => 'ملاحظة البلاغ',
+        'direction' => 'الاتجاه',
         'name' => 'الاسم',
         'username' => 'الاسم',
         'email' => 'البريد الإلكتروني',
@@ -159,6 +163,8 @@ return [
         'trainer_id' => 'المدرب',
         'course_id' => 'الدورة',
         'q' => 'نص البحث',
+        'rejection_reason' => 'سبب الرفض',
+        'rejection_reason_other' => 'سبب الرفض المكتوب',
     ],
 
 ];
