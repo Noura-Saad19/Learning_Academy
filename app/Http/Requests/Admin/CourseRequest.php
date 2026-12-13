@@ -34,7 +34,11 @@ class CourseRequest extends FormRequest
             'category_id' => 'required|exists:categories,id',
             'trainer_id' => 'required|exists:trainers,id',
             'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
-            'img' => ($this->routeIs('admin.courses.update') ? 'nullable' : 'required').'|image|mimes:jpg,jpeg,png',
+            // The content decides what the file is and what it is stored as:
+            // the MIME type is read from the bytes, never from the name the
+            // browser sent, and PhotoUpload names the file from that same
+            // reading.
+            'img' => ($this->routeIs('admin.courses.update') ? 'nullable' : 'required').'|image|mimetypes:image/jpeg,image/png',
         ];
     }
 
