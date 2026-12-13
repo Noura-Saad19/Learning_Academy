@@ -145,11 +145,12 @@
                                     @if($course->pivot->status === 'pending')
                                         <td data-label="" class="actions-cell">
                                             {{-- posted without leaving the page
-                                                 (public/front/js/form-ajax.js); the confirm stays
-                                                 for a browser without JavaScript --}}
+                                                 (public/front/js/form-ajax.js); the question
+                                                 before it is the page's own modal
+                                                 (public/front/js/confirm-cancel.js) --}}
                                             <form method="post" class="enrollment-action"
                                                   action="{{route('student.enrollments.cancel', $course->id)}}"
-                                                  onsubmit="return confirm('{{ __('student.enrollments.cancel_confirm') }}');"
+                                                  data-confirm-cancel data-course="{{ $course->name }}"
                                                   data-ajax-form data-ajax-notice="enrollment-notice"
                                                   data-ajax-remove="tr"
                                                   data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
@@ -170,10 +171,41 @@
                 @endif
             </div>
         </div>
+
+        {{-- The question before a request is cancelled. It sits outside the
+             block a search replaces, so it is never thrown away and redrawn. --}}
+        <div class="modal fade" id="cancel-request-modal" tabindex="-1" role="dialog"
+             aria-labelledby="cancel-request-title" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="cancel-request-title">
+                            {{ __('student.enrollments.cancel_title') }} <bdi data-cancel-course></bdi>
+                        </h5>
+                        <button type="button" class="close" data-dismiss="modal"
+                                aria-label="{{ __('student.enrollments.cancel_modal_close') }}">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0">{{ __('student.enrollments.cancel_body') }}</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">
+                            {{ __('student.enrollments.cancel_modal_keep') }}
+                        </button>
+                        <button type="button" class="btn btn-danger" data-cancel-confirm>
+                            {{ __('student.enrollments.cancel_modal_confirm') }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 
 @endsection
 
 @section('scripts')
     <script src="{{asset('js/list-search.js')}}"></script>
+    <script src="{{asset('front/js/confirm-cancel.js')}}"></script>
 @endsection
