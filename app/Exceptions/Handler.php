@@ -120,6 +120,23 @@ class Handler extends ExceptionHandler
         $seconds = (int) ($e->getHeaders()['Retry-After'] ?? 60);
         $seconds = max(1, $seconds);
 
+        // A signed-in student asking for a place is not a stranger on the site,
+        // and the sentence about their connection is not one that makes sense to
+        // them. Their refusal goes back to the course page under the field that
+        // page already prints errors in.
+        if ($request->user('student') !== null && $request->is('student/enrollments/*')) {
+            $message = __(
+                $seconds === 1 ? 'messages.enrollments.throttled_one' : 'messages.enrollments.throttled',
+                ['seconds' => $seconds]
+            );
+
+            if ($request->expectsJson()) {
+                return response()->json(['ok' => false, 'message' => $message], 429, ['Retry-After' => $seconds]);
+            }
+
+            return redirect()->back(302, [], route('front.homepage'))->withErrors(['enrollment' => $message]);
+        }
+
         $message = 'Too many requests from your connection. Please wait '
             .$seconds.' second'.($seconds === 1 ? '' : 's').' and try again.';
 

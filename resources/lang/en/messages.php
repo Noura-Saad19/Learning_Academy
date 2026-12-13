@@ -36,6 +36,7 @@ return [
         'already_enrolled' => 'You are already enrolled in :course.',
         'already_rejected' => 'Your earlier request for :course was not approved. Please contact the academy if you would like to ask again.',
         'already_pending' => 'You already asked for :course. We will email you as soon as there is an answer.',
+        'course_closed' => 'That course is no longer open for enrolment. Please pick another one.',
     ],
 
     'enrollments' => [
@@ -43,6 +44,9 @@ return [
         'course_full' => ':course is full, so no place was taken. A request that is still waiting keeps its place in the queue until a seat frees up.',
         'cancelled' => 'Your request was cancelled.',
         'cancelled_course' => 'Your request for :course was cancelled.',
+        'account_closed' => 'This account has been closed by the academy, so it cannot ask for a new place. Please contact the academy.',
+        'throttled' => 'You have asked for a place a few times already. Please wait :seconds seconds and try again.',
+        'throttled_one' => 'You have asked for a place a few times already. Please wait a second and try again.',
     ],
 
     'profile' => [
