@@ -3,7 +3,12 @@
 
 @section('title', $course->name)
 
-@section('meta_description', $course->name.' with '.$course->Trainer->name.' at Learning Academy. '.\Illuminate\Support\Str::limit((string) $course->small_desc, 140))
+@section('meta_description', __('front.meta.course', [
+    'course' => $course->name,
+    'trainer' => $course->Trainer->name,
+    'academy' => \App\Support\Academy::name(),
+    'summary' => \Illuminate\Support\Str::limit((string) $course->small_desc, 140),
+]))
 
 @section('styles')
     <style>

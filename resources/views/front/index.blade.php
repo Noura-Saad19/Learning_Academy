@@ -2,7 +2,7 @@
 
 @section('title', 'Courses and trainers')
 
-@section('meta_description', 'Learning Academy in Giza, Egypt: browse our courses by category, meet the trainer behind each one, and request a place on the course you want. The academy answers every request by email.')
+@section('meta_description', __('front.meta.home', ['academy' => \App\Support\Academy::name()]))
 
 {{--@section('styles')--}}
 {{--@endsection--}}

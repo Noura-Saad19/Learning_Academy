@@ -14,7 +14,8 @@ return [
         'ar' => 'Arabic',
     ],
 
-    'brand' => 'Etrain',
+    // The academy's name is not here: it is the settings row's, so it can be
+    // changed on the dashboard instead of in two language files.
     'brand_tagline' => 'ONLINE EDUCATION',
 
     // The asterisk is passed in already marked up, so the same sentence works

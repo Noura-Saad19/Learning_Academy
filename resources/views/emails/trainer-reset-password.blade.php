@@ -1,7 +1,7 @@
 @extends('emails.layout')
 
-@section('title'){{ __('emails.titles.trainer_reset') }}@endsection
-@section('heading'){{ __('emails.titles.trainer_reset') }}@endsection
+@section('title'){{ __('emails.titles.trainer_reset', ['academy' => \App\Support\Academy::mailFromName()]) }}@endsection
+@section('heading'){{ __('emails.titles.trainer_reset', ['academy' => \App\Support\Academy::mailFromName()]) }}@endsection
 @section('reason'){{ __('emails.reason.trainer_reset') }}@endsection
 
 @section('content')

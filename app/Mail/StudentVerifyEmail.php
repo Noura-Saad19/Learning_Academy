@@ -38,10 +38,11 @@ class StudentVerifyEmail extends Mailable implements ShouldQueue
         );
 
         return $this->from(
-                // MAIL_FROM_ADDRESS wins when it is set; the fallback only
-                // exists so a fresh clone can send with no mail configuration.
+                // The address is MAIL_FROM_ADDRESS when it is set, and the name
+                // is the academy's own, with MAIL_FROM_NAME behind it. The
+                // fallbacks only exist so a fresh clone can still send.
                 config('mail.from.address') ?: 'no-reply@learningacademy.test',
-                config('mail.from.name') ?: 'Learning Academy'
+                \App\Support\Academy::mailFromName()
             )
             ->subject(__('emails.subjects.verify'))
             ->view('emails.student-verify', ['url' => $url]);

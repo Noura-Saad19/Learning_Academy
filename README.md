@@ -114,7 +114,7 @@ With `MAIL_MAILER=log`, open `storage/logs/laravel.log` after a registration or 
 | Seeder | What it creates on a fresh local database |
 | --- | --- |
 | `AdminSeeder` | The demo admin account |
-| `SettingSeeder` | Site logo, favicon, contact information, map and social links |
+| `SettingSeeder` | The academy's row: its name, logo, favicon, contact information, map and social links. Runs only when that row is missing, so a name edited on the dashboard survives a reseed |
 | `CategorySeeder` | Programming, Medical and English |
 | `TrainerSeeder` | Five catalogue trainers with photos and no sign-in credentials |
 | `CourseSeeder` | Six English-language courses per category, with sample descriptions and prices |
@@ -384,6 +384,7 @@ echo 'Demo trainer '.$trainer->email.': '
 | Trainer workspace | `/trainer/login`, `/trainer`, `/trainer/courses/{course}`, `/trainer/profile` | See assigned courses, view approved rosters, report concerns about pending requests on your own courses, and edit your own profile or password. You can't view another trainer's roster, decide a request or moderate reviews. |
 | Admin dashboard | `/dashboard/login`, `/dashboard`, `/dashboard/cats`, `/dashboard/trainers`, `/dashboard/courses`, `/dashboard/students` | Manage catalogue records and students, use search and filters on the lists, view dashboard counts, archive courses or students, and manage your own profile at `/dashboard/profile`. |
 | Admin queues | `/dashboard/requests`, `/dashboard/reviews` | Answer enrolment requests and reverse answers when needed. Publish or reject student reviews. Search, narrow and page through the queues. |
+| Academy settings | `/dashboard/settings/academy` | Edit the academy's name, logo, favicon, contact details, social links and the rules its payments follow. The name here is the only one the site uses. |
 | Rejection reason settings | `/dashboard/settings/rejection-reasons` | Manage and order reasons in English and Arabic. |
 | Paying for a place | `/pay/{payment}` (signed link, sent by email) | See the fee, pay it through Paymob, and read what happened to it. See [Payments](#payments). |
 
@@ -406,11 +407,11 @@ Catalogue trainers aren't given a shared password. Confirm the trainer's email i
 A place is paid for when it is asked for. Submitting a request writes the `pending` enrolment **and** a `payments` row for the course fee, and the confirmation email carries a signed pay link. The academy's approval is still what decides capacity and eligibility; it is not what decides whether the money was paid.
 
 - The amount comes from `courses.price` and is stored in the payment in piasters (minor units), which is what the gateway is asked for. No form or address can say what a place costs.
-- Every amount on the site is written by `App\Support\Money`, in the currency `PAYMENT_CURRENCY` names: "4,299 EGP" on the catalogue, the course page, the admin list and the emails, "4,299.00 EGP" on the payment page and the pay button, and "ج.م" for an Arabic reader. That class is the one place that decides it.
+- Every amount on the site is written by `App\Support\Money`, in the currency the academy charges in: "4,299 EGP" on the catalogue, the course page, the admin list and the emails, "4,299.00 EGP" on the payment page and the pay button, and "ج.م" for an Arabic reader. That class is the one place that decides it, and `App\Support\PaymentRules` is the one place that decides the code: the academy settings page writes it to the settings row, and `PAYMENT_CURRENCY` is what a site that never saved one uses.
 - The pay link is a signed URL with an expiry, tied to one payment. It stops working when it expires, and it cannot be guessed from an id.
 - Paying goes through Paymob's Intention API: the page creates an intention and sends the student to Paymob's hosted checkout. Card details never reach this application.
 - **Only a verified callback marks a payment paid.** Paymob signs the transaction with the account's HMAC secret over twenty named fields; the callback is checked before anything in it is believed. Coming back to the success address proves nothing and changes nothing.
-- An unpaid request holds its place for `PAYMENT_SEAT_HOLD_HOURS` (default 48, `0` for no hold at all). When the window runs out the place goes back to the course and the payment reads "unpaid - place released"; the request itself stays, so nobody is quietly rejected. A confirmed student is never dropped by this, and a paid request never loses its place.
+- An unpaid request holds its place for the seat hold set on the academy settings page (`PAYMENT_SEAT_HOLD_HOURS` until somebody saves one, default 48, `0` for no hold at all), and the pay link works for the pay-link window set beside it. When the window runs out the place goes back to the course and the payment reads "unpaid - place released"; the request itself stays, so nobody is quietly rejected. A confirmed student is never dropped by this, and a paid request never loses its place.
 - The admin request queue and the student's course list show the payment state beside the enrolment, and the queue can be narrowed to the unpaid ones.
 
 ### Trying it locally
@@ -427,9 +428,9 @@ The test button is registered only when `PAYMOB_MODE` is not `live`, and the con
 | `PAYMOB_INTEGRATION_ID` | The integration id for the payment methods this account takes. Its test/live value must match the keys. |
 | `PAYMOB_HMAC_SECRET` | The HMAC secret the callbacks are signed with. Without it every callback is refused. |
 | `PAYMOB_BILLING_PHONE` | Optional. Paymob refuses an intention without a billing phone number. The student's own mobile number is used first, then this, then the academy's number from the settings. |
-| `PAYMENT_CURRENCY` | What a course fee is charged in. Default `EGP`. |
-| `PAYMENT_SEAT_HOLD_HOURS` | How long an unpaid request keeps its place. `0` means no hold at all. |
-| `PAYMENT_LINK_HOURS` | How long the pay link in the email works. Default 72. |
+| `PAYMENT_CURRENCY` | The fallback currency, used until one is saved on `/dashboard/settings/academy`. Default `EGP`. |
+| `PAYMENT_SEAT_HOLD_HOURS` | The fallback seat hold, used until one is saved on the settings page. `0` means no hold at all. |
+| `PAYMENT_LINK_HOURS` | The fallback pay-link window, used until one is saved on the settings page. Default 72. |
 
 `php artisan payments:release-expired` releases the places whose window has run out; the scheduler runs it every five minutes. Reading a page works out the same answer on its own, so a site without a running scheduler still shows a released place as released.
 

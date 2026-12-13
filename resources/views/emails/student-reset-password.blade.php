@@ -18,5 +18,5 @@
 
     <p style="margin: 0 0 16px;">{{ __('emails.reset_password.ignore') }}</p>
 
-    <p style="margin: 24px 0 0;">{{ __('emails.reset_password.thanks') }}<br>{{ config('mail.from.name') ?: __('front.brand_academy') }}</p>
+    <p style="margin: 24px 0 0;">{{ __('emails.reset_password.thanks') }}<br>{{ \App\Support\Academy::mailFromName() }}</p>
 @endsection

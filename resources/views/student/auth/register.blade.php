@@ -2,7 +2,7 @@
 
 @section('title', 'Create a student account')
 
-@section('meta_description', 'Create your Learning Academy student account with the email you enrolled with, then track your course requests.')
+@section('meta_description', __('student.meta.register', ['academy' => \App\Support\Academy::name()]))
 
 @section('content')
 

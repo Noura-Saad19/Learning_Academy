@@ -28,7 +28,7 @@ return [
         'review_published' => 'تم نشر مراجعتك على :course',
         'review_rejected' => 'لم تُنشر مراجعتك على :course',
         'reset_password' => 'تعيين كلمة مرور جديدة',
-        'trainer_reset' => 'تعيين كلمة مرور حساب المدرّب',
+        'trainer_reset' => 'تعيين كلمة مرور حساب المدرّب في :academy',
     ],
 
     'greeting' => 'مرحبًا :name،',

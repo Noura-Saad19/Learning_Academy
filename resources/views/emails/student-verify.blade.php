@@ -18,5 +18,5 @@
 
     <p style="margin: 0 0 16px;">{{ __('emails.verify.ignore') }}</p>
 
-    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ config('mail.from.name') ?: 'Learning Academy' }}</p>
+    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ \App\Support\Academy::mailFromName() }}</p>
 @endsection

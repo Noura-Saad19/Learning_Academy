@@ -66,10 +66,11 @@ class AppServiceProvider extends ServiceProvider
                 $view->with('Category', Category::select('id', 'name')->get());
             }
 
-            if (! array_key_exists('set', $data)) {
+            if (($data['set'] ?? null) === null) {
                 // An empty row rather than null: the header reads its columns
-                // directly, and an error page must not fail to draw because the
-                // site settings were never filled in.
+                // directly, and a page must not fail to draw because the site
+                // settings were never filled in. A controller that found no row
+                // hands over null, which is the case this covers as well.
                 $view->with('set', Setting::first() ?: new Setting());
             }
         });

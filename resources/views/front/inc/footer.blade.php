@@ -6,8 +6,15 @@
         <div class="row justify-content-between">
             <div class="col-sm-6 col-md-4 col-xl-3">
                 <div class="single-footer-widget footer_1">
-                    <a href="{{route('front.homepage')}}"> <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ __('common.brand') }}"> </a>
-                    <p>{{ __('front.footer.about') }}</p>
+                    <a class="footer-brand" href="{{route('front.homepage')}}">
+                        @if ($set->hasOwnLogo())
+                            <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ \App\Support\Academy::name() }}">
+                        @else
+                            <span class="brand-monogram" aria-hidden="true">{{ \App\Support\Academy::initials(1) }}</span>
+                            <span class="footer-brand-name">{{ \App\Support\Academy::name() }}</span>
+                        @endif
+                    </a>
+                    <p>{{ __('front.footer.about', ['academy' => \App\Support\Academy::name()]) }}</p>
                     <p>{{$set->work_hours}}</p>
                 </div>
             </div>

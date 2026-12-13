@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\Course;
 use App\Models\Payment;
+use App\Support\PaymentRules;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,8 +28,11 @@ class RecordPayment
     {
         $now = Carbon::now();
 
-        $holdHours = (int) config('services.payments.seat_hold_hours');
-        $linkHours = max(1, (int) config('services.payments.link_hours'));
+        // The academy's own rules when it has set them, the configured ones
+        // otherwise: App\Support\PaymentRules is the one place that decides.
+        $rules = PaymentRules::all();
+        $holdHours = $rules['seat_hold_hours'];
+        $linkHours = $rules['link_hours'];
 
         return Payment::create([
             'course_student_id' => $courseStudentId,
@@ -37,7 +41,7 @@ class RecordPayment
             // The course fee is stored whole, in the currency's units, so the
             // smallest unit the gateway is asked for is a hundred of them.
             'amount' => (int) $course->price * 100,
-            'currency' => (string) config('services.payments.currency', 'EGP'),
+            'currency' => $rules['currency'],
             'status' => Payment::UNPAID,
             'gateway' => Payment::GATEWAY_PAYMOB,
             'hold_expires_at' => $holdsPlace && $holdHours > 0 ? $now->copy()->addHours($holdHours) : null,

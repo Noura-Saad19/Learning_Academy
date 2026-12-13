@@ -8,12 +8,16 @@
     @php
         // The academy's name is what a visitor reads in the tab and in a search
         // result, so it carries the title; the theme's name does not appear.
+        // The name itself is the one the dashboard edits, not a string here.
+        $academyName = \App\Support\Academy::name();
         $pageName = trim($__env->yieldContent('title'));
         $pageDescription = trim($__env->yieldContent('meta_description'));
     @endphp
-    <title>{{ $pageName !== '' ? $pageName.' · '.__('front.brand_academy') : __('front.brand_academy') }}</title>
-    <meta name="description" content="{{ $pageDescription !== '' ? $pageDescription : __('front.meta_description') }}">
-    <link rel="icon"  href="{{asset('/uploads/settings/'.$set->favicon)}}">
+    <title>{{ $pageName !== '' ? $pageName.' · '.$academyName : $academyName }}</title>
+    <meta name="description" content="{{ $pageDescription !== '' ? $pageDescription : __('front.meta.home', ['academy' => $academyName]) }}">
+    @if ($set->favicon)
+        <link rel="icon" href="{{asset('/uploads/settings/'.$set->favicon)}}">
+    @endif
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{{asset('front/css/bootstrap.min.css')}}">
     <!-- animate CSS -->
@@ -70,11 +74,16 @@
         <div class="row align-items-center">
             <div class="col-lg-12">
                 <nav class="navbar navbar-expand-lg navbar-light" aria-label="{{ __('front.nav.main') }}">
-                    {{-- the uploaded image is Etrain's mark; the academy's name
-                         sits beside it so the two read as one brand --}}
+                    {{-- The academy's own mark once one has been uploaded, and
+                         until then the name itself stands as the mark: the
+                         theme's wordmark is never shown as the academy's. --}}
                     <a class="navbar-brand" href="{{route('front.homepage')}}">
-                        <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ __('common.brand') }}">
-                        <span class="brand-academy">{{ __('front.brand_academy') }}</span>
+                        @if ($set->hasOwnLogo())
+                            <img src="{{asset('/uploads/settings/'.$set->logo)}}" alt="{{ $academyName }}">
+                        @else
+                            <span class="brand-monogram" aria-hidden="true">{{ \App\Support\Academy::initials(1) }}</span>
+                        @endif
+                        <span class="brand-academy">{{ $academyName }}</span>
                     </a>
                     <button class="navbar-toggler" type="button" data-toggle="collapse"
                             data-target="#navbarSupportedContent" aria-controls="navbarSupportedContent"

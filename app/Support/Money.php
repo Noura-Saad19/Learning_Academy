@@ -12,9 +12,10 @@ use Illuminate\Support\Facades\Lang;
  * here, so a price cannot be a dollar on the catalogue and a pound on the page
  * that takes the money.
  *
- * The currency itself is PAYMENT_CURRENCY (config services.payments.currency);
- * the language files say how each currency is written for a reader, which is
- * how "EGP" becomes "ج.م" on an Arabic page.
+ * The currency itself is the academy's own, set on the dashboard and read
+ * through App\Support\PaymentRules, with the configured PAYMENT_CURRENCY
+ * behind it. The language files say how each currency is written for a reader,
+ * which is how "EGP" becomes "ج.م" on an Arabic page.
  */
 class Money
 {
@@ -23,7 +24,7 @@ class Money
      */
     public static function code(): string
     {
-        return (string) config('services.payments.currency', 'EGP');
+        return PaymentRules::currency();
     }
 
     /**

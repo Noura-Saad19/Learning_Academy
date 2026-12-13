@@ -8,7 +8,7 @@
             <p class="eyebrow">{{ __('trainer.login.eyebrow') }}</p>
             <h1>{{ __('trainer.login.hero_title') }}<br>{{ __('trainer.login.hero_lead') }}</h1>
             <p>{{ __('trainer.login.hero_body') }}</p>
-            <div class="intro-label"><span aria-hidden="true"></span> {{ __('trainer.login.audience') }}</div>
+            <div class="intro-label"><span aria-hidden="true"></span> {{ __('trainer.login.audience', ['academy' => \App\Support\Academy::name()]) }}</div>
         </section>
         <section class="card auth-card" aria-labelledby="login-heading">
             <h2 id="login-heading">{{ __('trainer.login.title') }}</h2>

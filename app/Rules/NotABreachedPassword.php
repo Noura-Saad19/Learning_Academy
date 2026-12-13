@@ -5,6 +5,7 @@ namespace App\Rules;
 use GuzzleHttp\Exception\TransferException;
 use Illuminate\Contracts\Validation\Rule;
 use Illuminate\Http\Client\ConnectionException;
+use App\Support\Academy;
 use Illuminate\Support\Facades\Http;
 
 /**
@@ -93,7 +94,7 @@ class NotABreachedPassword implements Rule
                     // Adds fake entries with a zero count, so the reply cannot
                     // be used to work out which password was asked about.
                     'Add-Padding' => 'true',
-                    'User-Agent' => config('app.name', 'Etrain').' password check',
+                    'User-Agent' => Academy::name().' password check',
                 ])
                 ->get(self::RANGE_URL.$prefix);
         } catch (ConnectionException | TransferException $e) {

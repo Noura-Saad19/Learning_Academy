@@ -7,12 +7,14 @@
     // on for logical properties, so "start" and "end" are decided here.
     $align = $isRtl ? 'right' : 'left';
 
-    $brand = config('mail.from.name') ?: __('front.brand_academy');
+    $brand = \App\Support\Academy::mailFromName();
 
     // Absolute, and built from the configured origin: a mail client has no page
     // to resolve a relative path against, and asset() would answer with
     // whatever host the request that sent the message happened to arrive on.
-    $logoUrl = $set->logo
+    // The academy's own mark, never the one the theme ships with: until a logo
+    // is uploaded the masthead carries the name instead.
+    $logoUrl = $set->hasOwnLogo()
         ? rtrim(config('app.url'), '/').'/uploads/settings/'.$set->logo
         : null;
 @endphp
@@ -47,7 +49,7 @@
                         @if($logoUrl)
                             <img src="{{ $logoUrl }}" alt="{{ $brand }}" width="165" height="47" style="display: block; width: 165px; height: 47px; border: 0; outline: none; text-decoration: none;">
                         @else
-                            {{-- No logo uploaded yet: the name still carries the identity. --}}
+                            {{-- No logo of the academy's own yet: the name carries the identity. --}}
                             <span style="font-size: 20px; font-weight: bold; color: #0c2e60;">{{ $brand }}</span>
                         @endif
                     </td>

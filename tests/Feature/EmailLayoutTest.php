@@ -63,11 +63,13 @@ class EmailLayoutTest extends TestCase
             foreach ($this->messages($locale) as $name => $message) {
                 $html = $message['mailable']->render();
 
-                // The logo, by absolute URL built from the configured origin.
-                $this->assertStringContainsString(
-                    'src="'.rtrim(config('app.url'), '/').'/uploads/settings/'.$settings->logo.'"',
+                // No logo of the academy's own has been uploaded, so the
+                // masthead carries its name instead of the theme's wordmark.
+                $this->assertStringContainsString($settings->name, $html, $name.' should carry the academy name');
+                $this->assertStringNotContainsString(
+                    '/uploads/settings/'.Setting::SHIPPED_LOGO,
                     $html,
-                    $name.' should show the academy logo'
+                    $name.' should not print the mark the theme ships with'
                 );
 
                 // The same contact details the site footer shows.
@@ -78,6 +80,21 @@ class EmailLayoutTest extends TestCase
                 // And one line saying why it arrived.
                 $this->assertStringContainsString(__($message['reason']), $html, $name.' should say why it was sent');
             }
+        }
+    }
+
+    public function test_an_uploaded_logo_is_printed_by_its_absolute_url(): void
+    {
+        Setting::first()->update(['logo' => 'an-uploaded-logo.png']);
+
+        foreach ($this->messages('en') as $name => $message) {
+            $html = $message['mailable']->render();
+
+            $this->assertStringContainsString(
+                'src="'.rtrim(config('app.url'), '/').'/uploads/settings/an-uploaded-logo.png"',
+                $html,
+                $name.' should show the logo the academy uploaded'
+            );
         }
     }
 
@@ -138,6 +155,10 @@ class EmailLayoutTest extends TestCase
 
     public function test_the_logo_is_the_only_image_so_nothing_else_breaks_when_images_are_blocked(): void
     {
+        // A logo the academy uploaded: without one the masthead carries the
+        // name and the message has no images at all.
+        Setting::first()->update(['logo' => 'an-uploaded-logo.png']);
+
         foreach (['en', 'ar'] as $locale) {
             foreach ($this->messages($locale) as $name => $message) {
                 $html = $message['mailable']->render();
