@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AdminAuth;
 use App\Http\Requests\Admin\LoginRequest;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
@@ -53,15 +55,28 @@ class AuthController extends Controller
         // whoever is signing in.
         RateLimiter::clear($throttleKey);
 
+        // A new session id on sign-in, and the fingerprint of the password this
+        // session was opened with: a password changed on another device changes
+        // the row, and AdminAuth signs this session out on its next request.
+        $request->session()->regenerate();
+        $request->session()->put(
+            AdminAuth::SESSION_PASSWORD,
+            AdminAuth::fingerprint((string) auth()->guard('admin')->user()->getAuthPassword())
+        );
+
         return redirect(route('admin.home'));
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
+        auth()->guard('admin')->logout();
 
-         auth()->guard('admin')->logout();
+        // The session id and the CSRF token go with the sign-in, so a session
+        // planted before it cannot be picked up again afterwards.
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
-         return redirect(route('admin.login'));
+        return redirect(route('admin.login'));
     }
 
     /**
