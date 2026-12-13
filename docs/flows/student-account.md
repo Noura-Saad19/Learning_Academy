@@ -2,6 +2,8 @@
 
 ## Register and verify
 
+0. `/student/login` and `/student/register` are closed to a student who is already signed in: both the pages and their posts send that student to the enrolments page. A form left open in one tab is otherwise posted after another tab signs in, and its token belongs to the session that sign-in replaced. That post is refused and answered with the state the student is in: the enrolments page, the address they are signed in as, a line saying a second account needs a sign-out first, and the sign-out button the header already shows. Nothing from the form is saved, and the generic expired-session sentence is not used here.
+
 1. `student.doRegister` creates a `Student` or sets a password on an existing unverified student record. This preserves details already on the record, including enrolments submitted before registration. An already verified address cannot be registered again.
 2. [`StudentVerifyEmail`](../../app/Mail/StudentVerifyEmail.php) sends a signed link valid for 24 hours. The link is tied to the current email address. Opening it marks `email_verified_at` if needed, establishes a student session, and redirects to the intended page or the enrolments page.
 3. `student.verification.send` only resends the verification mail to an unverified student with a matching password. The normal response is generic. Normal sign-in refuses unverified addresses.

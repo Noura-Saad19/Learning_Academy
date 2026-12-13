@@ -74,6 +74,15 @@ class Handler extends ExceptionHandler
         }
 
         if ($e instanceof TokenMismatchException) {
+            // A student who signed in from another tab, then sent a form that was
+            // drawn before that sign-in. The token is stale, but the session is
+            // not gone: the request carries the session the sign-in opened. The
+            // sentence about reloading the page would send them back to a form
+            // that cannot work, so they are told the state they are in instead.
+            if ($this->signedInStudentPostingASignInForm($request)) {
+                return $this->alreadySignedInAsStudent($request, $request->user('student'));
+            }
+
             return $this->sessionExpired($request);
         }
 
@@ -108,6 +117,51 @@ class Handler extends ExceptionHandler
         }
 
         return $this->backToSignIn($request, $message);
+    }
+
+    /**
+     * Whether this is one of the two posts that open a student session, sent by
+     * a student who already has one. A session is one identity: requests,
+     * reviews and mail are all keyed to the signed-in student, so a second
+     * account opened inside the same session is how somebody ends up asking for
+     * a course from the wrong account. The answer is the state they are in, not
+     * a second attempt.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return bool
+     */
+    private function signedInStudentPostingASignInForm($request): bool
+    {
+        return $request->isMethod('post')
+            && $request->routeIs('student.doLogin', 'student.doRegister')
+            && $request->hasSession()
+            && $request->user('student') !== null;
+    }
+
+    /**
+     * Who the visitor is already signed in as, and where the sign-out is. The
+     * page it lands on carries both: the address at the top, and the sign-out
+     * button the student header shows to a signed-in student. Nothing from the
+     * form that was sent is used.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Student  $student
+     * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
+     */
+    private function alreadySignedInAsStudent($request, $student)
+    {
+        $message = __('messages.student.already_signed_in', ['email' => $student->email]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => $message,
+                'signed_in_as' => $student->email,
+                'sign_out_url' => route('student.logout'),
+            ], 422);
+        }
+
+        return redirect(route('student.enrollments'))->withErrors(['account' => $message]);
     }
 
     /**
