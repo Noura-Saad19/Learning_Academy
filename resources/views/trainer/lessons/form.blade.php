@@ -57,7 +57,7 @@
                 <span class="field-hint">{{ __('trainer.lessons.field.current_file', ['name' => $lesson->content_name]) }}</span>
             @endif
             <input id="video" name="video" type="file" @error('video') aria-invalid="true" @enderror>
-            <span class="field-hint">{{ __('trainer.lessons.field.video_hint', ['max' => intdiv((int) config('lessons.max.video'), 1024)]) }}</span>
+            <span class="field-hint">{{ __('trainer.lessons.field.video_hint', ['max' => \App\Support\LessonLimits::videoMegabytes()]) }}</span>
             @error('video')<span class="field-error">{{ implode(' ', $errors->get('video')) }}</span>@enderror
         </div>
 
@@ -67,7 +67,7 @@
                 <span class="field-hint">{{ __('trainer.lessons.field.current_file', ['name' => $lesson->content_name]) }}</span>
             @endif
             <input id="file" name="file" type="file" @error('file') aria-invalid="true" @enderror>
-            <span class="field-hint">{{ __('trainer.lessons.field.file_hint', ['max' => intdiv((int) config('lessons.max.file'), 1024)]) }}</span>
+            <span class="field-hint">{{ __('trainer.lessons.field.file_hint', ['max' => \App\Support\LessonLimits::fileMegabytes(), 'extensions' => \App\Support\LessonLimits::extensionList()]) }}</span>
             @error('file')<span class="field-error">{{ implode(' ', $errors->get('file')) }}</span>@enderror
         </div>
 

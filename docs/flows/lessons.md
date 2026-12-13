@@ -52,7 +52,7 @@ Uploads live on the `lessons` disk: `storage/app/lessons`, outside `public/`. `A
 - the type is read from the file's bytes (`getMimeType`), never from its name;
 - the extension stored is the one that reading gives, so a PDF renamed `.mp4` is still a PDF;
 - a `.docx`, `.xlsx` or `.pptx` arrives as `application/zip`, so the archive is opened and its manifest read to tell the three apart;
-- the size cap comes from `config/lessons.php`, which reads `LESSON_VIDEO_MAX_MB` and `LESSON_FILE_MAX_MB`;
+- the size cap and the accepted file types are the academy's settings, edited on `/dashboard/settings/academy` and read through `App\Support\LessonLimits`, so changing them changes what the form accepts with no file edited; `config/lessons.php` is only the fallback for a site that has never saved one;
 - a replaced file is deleted once the row has stopped pointing at it, and a deleted course takes its `courses/{id}` directory with it.
 
 `LessonFileController` serves the file with its sniffed type, `Content-Disposition` carrying the original name, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, and byte ranges, so a video can be scrubbed. A PDF streams inline; everything else is a download.
