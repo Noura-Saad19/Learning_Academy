@@ -154,7 +154,7 @@ class FrontPageFixesTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('No courses are published in this category yet.');
