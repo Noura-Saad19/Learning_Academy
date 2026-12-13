@@ -16,6 +16,11 @@ return [
         'removed' => 'Enrollment removed',
         'review' => 'Your review',
         'trainer_reset' => 'Set your trainer password',
+        'review_awaiting' => 'A review is waiting for moderation',
+        'payment_received' => 'Payment received',
+        'payment_received_admin' => 'A payment came in',
+        'payment_failed' => 'Payment not completed',
+        'payment_link_expired' => 'Payment link expired',
     ],
 
     'subjects' => [
@@ -30,6 +35,11 @@ return [
         'review_rejected' => 'Your review of :course was not published',
         'reset_password' => 'Set a new password',
         'trainer_reset' => 'Set your :academy trainer password',
+        'review_awaiting' => 'A review of :course is waiting for moderation',
+        'payment_received' => 'Your payment for :course went through',
+        'payment_received_admin' => 'A payment came in for :course',
+        'payment_failed' => 'Your payment for :course did not go through',
+        'payment_link_expired' => 'Your payment link for :course has expired',
     ],
 
     'greeting' => 'Hello :name,',
@@ -51,6 +61,11 @@ return [
         'new_request' => 'You are getting this because a student asked for a place on a course.',
         'course_message' => 'You are getting this because you are enrolled on this course.',
         'trainer_reset' => 'You are getting this because a new password was asked for on your trainer account.',
+        'review_awaiting' => 'You are getting this because you moderate the reviews students write.',
+        'payment_received' => 'You are getting this because a payment was made for a place on a course.',
+        'payment_received_admin' => 'You are getting this because you administer the academy.',
+        'payment_failed' => 'You are getting this because a payment for a place on a course did not go through.',
+        'payment_link_expired' => 'You are getting this because the payment link we emailed has expired.',
     ],
 
     'decision' => [
@@ -124,6 +139,39 @@ return [
         'lifetime' => 'The link works once, and for :hours hour. If it has expired, ask for another one from the login page.',
         'ignore' => 'If this was not you, ignore this email: your password stays as it is.',
         'thanks' => 'Thanks,',
+    ],
+
+    'review_awaiting' => [
+        'intro' => 'A student wrote a review of this course, and it is waiting for an admin to read it.',
+        'student' => 'Student: :name',
+        'email' => 'Email: :email',
+        'course' => 'Course: :name',
+        'rating' => 'Rating: :rating out of 5',
+        'body' => 'The review:',
+        'action' => 'Publish or reject it from the reviews queue in the dashboard.',
+    ],
+
+    'payment_received' => [
+        'student_intro' => 'Your payment went through.',
+        'student_next' => 'Nothing more is needed from you. The academy still answers the request itself, and that answer is about the place, not about the money.',
+        'admin_intro' => 'A payment came in for a place on this course.',
+        'admin_next' => 'The fee is recorded on the request, so answer it from the request queue in the dashboard.',
+        'student' => 'Student: :name',
+        'course' => 'Course: :name',
+        'amount' => 'Amount: :amount',
+        'paid_at' => 'Paid at: :date',
+    ],
+
+    'payment_failed' => [
+        'intro' => 'The payment for your place on this course did not go through, so nothing was taken.',
+        'next' => 'Open your enrollments to see the request and try the link again, or contact the academy if it keeps failing.',
+        'amount' => 'Amount that was attempted: :amount',
+    ],
+
+    'payment_link_expired' => [
+        'intro' => 'The payment link we emailed you for this course has expired, so it cannot be used any more.',
+        'next' => 'Open your enrollments to see the request, or contact the academy for a new link.',
+        'amount' => 'Amount due: :amount',
     ],
 
     'trainer_reset' => [

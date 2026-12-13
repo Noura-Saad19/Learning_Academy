@@ -56,4 +56,31 @@ return [
         'body' => 'You can edit it and send it again from your enrollments.',
     ],
 
+    'review_awaiting_moderation' => [
+        'title' => 'A review of :course is waiting for moderation',
+        'body' => ':student wrote a review of :course. It is in the moderation queue.',
+    ],
+
+    'payment_received' => [
+        'student_title' => 'Your payment for :course went through',
+        'student_body' => 'We received :amount. The academy can see it on your request.',
+        'admin_title' => 'A payment came in for :course',
+        'admin_body' => ':student paid :amount for :course.',
+    ],
+
+    'payment_failed' => [
+        'title' => 'Your payment for :course did not go through',
+        'body' => 'Nothing was taken. You can open your enrollments and try again.',
+    ],
+
+    'payment_link_expired' => [
+        'title' => 'The payment link for :course has expired',
+        'body' => 'That link no longer works. Open your enrollments to ask the academy for a new one.',
+    ],
+
+    'trainer_reset' => [
+        'title' => 'A new password was asked for on your account',
+        'body' => 'If this was you, use the link in the email we sent. If not, you can ignore this notice.',
+    ],
+
 ];
