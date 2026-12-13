@@ -58,16 +58,18 @@ class LessonFiles
      */
     public static function mimeList(string $kind): string
     {
-        return implode(',', array_keys((array) config('lessons.types.'.$kind, [])));
+        return LessonLimits::mimeList($kind);
     }
 
     /**
-     * The largest upload of this kind, in kilobytes, from config so the machine
-     * that runs the site decides it.
+     * The largest upload of this kind, in kilobytes. The limit is the academy's
+     * and is read through LessonLimits, so the settings page decides it.
      */
     public static function maxKilobytes(string $kind): int
     {
-        return (int) config('lessons.max.'.$kind, 0);
+        return $kind === Lesson::KIND_VIDEO
+            ? LessonLimits::videoKilobytes()
+            : LessonLimits::fileKilobytes();
     }
 
     /**
@@ -111,7 +113,7 @@ class LessonFiles
             $mime = self::officeInside($file) ?? $mime;
         }
 
-        $types = (array) config('lessons.types.'.$kind, []);
+        $types = LessonLimits::uploadTypes($kind);
 
         if (! isset($types[$mime])) {
             throw new RuntimeException('This file is not one the site stores for a '.$kind.' lesson.');

@@ -54,6 +54,9 @@ class AcademySettingsTest extends TestCase
             'currency' => 'EGP',
             'seat_hold_hours' => 48,
             'link_hours' => 72,
+            'lesson_video_max_mb' => 64,
+            'lesson_file_max_mb' => 16,
+            'lesson_file_extensions' => 'pdf, docx, xlsx, pptx, zip, txt, csv',
         ], $overrides);
     }
 

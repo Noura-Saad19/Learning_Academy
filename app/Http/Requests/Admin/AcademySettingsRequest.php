@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ExtensionList;
+use App\Support\LessonLimits;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -9,9 +11,10 @@ use Illuminate\Support\Str;
  * The academy's settings, as the dashboard form posts them.
  *
  * The two marks are held to what their bytes say they are, not to the name the
- * browser put on the file, and the payment rules are held to values that can
+ * browser put on the file; the payment rules are held to values that can
  * actually be used: a currency code the gateway accepts and windows a person
- * can wait out.
+ * can wait out; and the lesson limits are held to sizes a host can hold and to
+ * the file types the site actually knows how to store.
  */
 class AcademySettingsRequest extends FormRequest
 {
@@ -34,6 +37,25 @@ class AcademySettingsRequest extends FormRequest
         // accepted in any case and stored in one.
         if (is_string($this->input('currency'))) {
             $this->merge(['currency' => Str::upper(trim($this->input('currency')))]);
+        }
+
+        // Extensions are stored lower case and without the dot, in one
+        // comma-separated list, whichever way they were typed: "PDF, .Docx"
+        // and "pdf,docx" are the same list. What is not a type the site knows
+        // is left for the rule to refuse, so the admin is told rather than
+        // quietly losing a choice they made.
+        if (is_string($this->input('lesson_file_extensions'))) {
+            $extensions = [];
+
+            foreach (preg_split('/[\s,]+/', strtolower((string) $this->input('lesson_file_extensions'))) ?: [] as $extension) {
+                $extension = ltrim(trim($extension), '.');
+
+                if ($extension !== '' && ! in_array($extension, $extensions, true)) {
+                    $extensions[] = $extension;
+                }
+            }
+
+            $this->merge(['lesson_file_extensions' => implode(', ', $extensions)]);
         }
     }
 
@@ -62,6 +84,10 @@ class AcademySettingsRequest extends FormRequest
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],
             'link_hours' => ['required', 'integer', 'min:1', 'max:8760'],
+
+            'lesson_video_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
+            'lesson_file_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
+            'lesson_file_extensions' => ['required', 'string', 'max:255', new ExtensionList()],
         ];
     }
 
@@ -77,6 +103,13 @@ class AcademySettingsRequest extends FormRequest
             'logo.image' => __('admin.academy.logo_invalid'),
             'logo.mimetypes' => __('admin.academy.logo_invalid'),
             'favicon.mimetypes' => __('admin.academy.favicon_invalid'),
+            'lesson_video_max_mb.min' => __('admin.academy.lesson_size_invalid'),
+            'lesson_video_max_mb.max' => __('admin.academy.lesson_size_invalid'),
+            'lesson_file_max_mb.min' => __('admin.academy.lesson_size_invalid'),
+            'lesson_file_max_mb.max' => __('admin.academy.lesson_size_invalid'),
+            'lesson_file_extensions.required' => __('admin.academy.lesson_extensions_invalid', [
+                'known' => implode(', ', LessonLimits::knownExtensions()),
+            ]),
         ];
     }
 }

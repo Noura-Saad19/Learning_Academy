@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AcademySettingsRequest;
 use App\Models\Setting;
 use App\Support\Academy;
+use App\Support\LessonLimits;
 use App\Support\PaymentRules;
 use App\Support\PhotoUpload;
 
@@ -29,6 +30,13 @@ class AcademySettingsController extends Controller
         return view('admin.settings.academy', [
             'settings' => Academy::settings(),
             'paymentRules' => PaymentRules::all(),
+            'lessonLimits' => [
+                'video_mb' => LessonLimits::videoMegabytes(),
+                'file_mb' => LessonLimits::fileMegabytes(),
+                'extensions' => LessonLimits::extensionList(),
+                'known' => implode(', ', LessonLimits::knownExtensions()),
+                'max_mb' => LessonLimits::MAX_MB,
+            ],
         ]);
     }
 
@@ -71,6 +79,9 @@ class AcademySettingsController extends Controller
             'currency' => $data['currency'],
             'seat_hold_hours' => (int) $data['seat_hold_hours'],
             'link_hours' => (int) $data['link_hours'],
+            'lesson_video_max_mb' => (int) $data['lesson_video_max_mb'],
+            'lesson_file_max_mb' => (int) $data['lesson_file_max_mb'],
+            'lesson_file_extensions' => $data['lesson_file_extensions'],
         ]);
 
         $settings->save();
