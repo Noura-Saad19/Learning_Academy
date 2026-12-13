@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Middleware\AdminAuth;
 use App\Http\Requests\Admin\UpdatePasswordRequest;
 use App\Http\Requests\Admin\UpdateProfileRequest;
 use App\Models\Category;
@@ -65,6 +66,15 @@ class ProfileController extends Controller
         }
 
         $admin->update(['password' => Hash::make($request->input('password'))]);
+
+        // Keep only this session: rotate its identifier and record the password
+        // it now stands for. Every other session for this account still holds
+        // the old fingerprint, so AdminAuth signs it out on its next request.
+        $request->session()->regenerate(true);
+        $request->session()->put(
+            AdminAuth::SESSION_PASSWORD,
+            AdminAuth::fingerprint((string) $admin->getAuthPassword())
+        );
 
         return redirect()
             ->route('admin.profile.edit')
