@@ -23,6 +23,95 @@
         ],
     ])
 
+    @if($waitingList->isNotEmpty())
+        {{-- A place in a queue is not an enrolment, so it is not in the list
+             below: the courses this student is waiting for are shown first,
+             with where they stand in each queue. --}}
+        <section class="section_padding pb-0">
+            <div class="container">
+                <h3>{{ __('waiting_list.student.heading') }}</h3>
+                <p>{{ __('waiting_list.student.intro') }}</p>
+
+                <div class="table-responsive">
+                    <table class="table table-stack enrollment-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">{{ __('student.enrollments.course') }}</th>
+                            <th scope="col">{{ __('waiting_list.student.th_place') }}</th>
+                            <th scope="col">{{ __('waiting_list.student.th_state') }}</th>
+                            <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach($waitingList as $entry)
+                            @php
+                                $queueCourse = $entry->course;
+                                $position = $queuePositions[$entry->id] ?? null;
+                                $size = $queueSizes[$entry->course_id] ?? null;
+                            @endphp
+                            <tr>
+                                <td>{{ $loop->iteration }}</td>
+                                <td data-label="{{ __('student.enrollments.course') }}">
+                                    @if($queueCourse !== null && ! $queueCourse->archived_at)
+                                        <a href="{{ route('front.show', [$queueCourse->category_id, $queueCourse->id]) }}">{{ optional($queueCourse)->name }}</a>
+                                    @else
+                                        {{ optional($queueCourse)->name }}
+                                        <span class="academy-status">{{ __('student.enrollments.no_longer_offered') }}</span>
+                                    @endif
+                                </td>
+                                <td data-label="{{ __('waiting_list.student.th_place') }}">
+                                    @if($position !== null && $size !== null)
+                                        {{ __('waiting_list.student.position', ['position' => $position, 'total' => $size]) }}
+                                    @else
+                                        {{ \App\Support\EmptyValue::DASH }}
+                                    @endif
+                                    <span class="cell-muted">{{ __('waiting_list.student.joined', ['date' => $entry->joined_at->translatedFormat('d M Y')]) }}</span>
+                                </td>
+                                <td data-label="{{ __('waiting_list.student.th_state') }}">
+                                    <span class="academy-status academy-status--{{ $entry->status }}">{{ __('waiting_list.states.'.$entry->status) }}</span>
+                                    @if($entry->isLiveOffer())
+                                        <span class="waiting">{{ __('waiting_list.student.held_until', ['deadline' => $entry->offer_expires_at->translatedFormat('d M Y, H:i')]) }}</span>
+                                    @elseif($entry->ended_at)
+                                        <span class="cell-muted">{{ __('waiting_list.student.ended_on', ['date' => $entry->ended_at->translatedFormat('d M Y')]) }}</span>
+                                    @endif
+                                </td>
+                                <td class="text-end actions-cell" data-label="{{ __('common.actions') }}">
+                                    <div class="action-group">
+                                        @if($entry->isLiveOffer())
+                                            <form method="post" action="{{ route('student.waiting-list.claim', $entry->course_id) }}">
+                                                @csrf
+                                                <button type="submit" class="academy-table-action">{{ __('waiting_list.student.claim') }}</button>
+                                            </form>
+                                        @endif
+
+                                        @if($entry->isInQueue())
+                                            <form method="post" action="{{ route('student.waiting-list.leave', $entry->course_id) }}">
+                                                @csrf
+                                                <button type="submit" class="academy-table-action">{{ __('waiting_list.student.leave') }}</button>
+                                            </form>
+                                        @elseif($queueCourse !== null && ! $queueCourse->archived_at)
+                                            <form method="post" action="{{ route('student.waiting-list.join', $entry->course_id) }}">
+                                                @csrf
+                                                <input type="hidden" name="from" value="{{ \App\Models\WaitingListEntry::SOURCE_ENROLLMENTS }}">
+                                                <button type="submit" class="academy-table-action">{{ __('waiting_list.student.join_again') }}</button>
+                                            </form>
+                                        @endif
+
+                                        @if($queueCourse !== null && ! $queueCourse->archived_at)
+                                            <a class="academy-table-action" href="{{ route('front.show', [$queueCourse->category_id, $queueCourse->id]) }}">{{ __('waiting_list.student.open_course') }}</a>
+                                        @endif
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    @endif
+
     {{-- The list answers a search or a filter in place. The form below is an
          ordinary GET form and still submits without JavaScript; when the
          script is there (public/js/list-search.js) it swaps the results block

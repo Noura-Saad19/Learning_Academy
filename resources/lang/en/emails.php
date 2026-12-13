@@ -21,6 +21,8 @@ return [
         'payment_received_admin' => 'A payment came in',
         'payment_failed' => 'Payment not completed',
         'payment_link_expired' => 'Payment link expired',
+        'place_offered' => 'A place opened',
+        'waiting_list_ended' => 'Waiting list update',
     ],
 
     'subjects' => [
@@ -40,6 +42,8 @@ return [
         'payment_received_admin' => 'A payment came in for :course',
         'payment_failed' => 'Your payment for :course did not go through',
         'payment_link_expired' => 'Your payment link for :course has expired',
+        'place_offered' => 'A place opened on :course',
+        'waiting_list_ended' => 'Your place in the waiting list for :course ended',
     ],
 
     'greeting' => 'Hello :name,',
@@ -66,6 +70,8 @@ return [
         'payment_received_admin' => 'You are getting this because you administer the academy.',
         'payment_failed' => 'You are getting this because a payment for a place on a course did not go through.',
         'payment_link_expired' => 'You are getting this because the payment link we emailed has expired.',
+        'place_offered' => 'You are getting this because you asked to be told when a place opens on this course.',
+        'waiting_list_ended' => 'You are getting this because you joined the waiting list for this course.',
     ],
 
     'decision' => [
@@ -179,5 +185,27 @@ return [
         'button' => 'Set trainer password',
         'lifetime' => 'This link expires in :minutes minutes and can be used once.',
         'ignore' => 'If you did not expect this email, you can ignore it.',
+    ],
+
+    // A place that opened on a course the student was waiting for.
+    'place_offered' => [
+        'intro_before' => 'A place has opened on',
+        'intro_after' => '.',
+        'deadline_label' => 'Held for you until',
+        'next' => 'Open your enrollments and take the place. Paying the fee is what keeps it.',
+        'button' => 'Open my enrollments',
+        'lifetime' => 'The place is held for :hours hours, and then it goes to the next person in the queue.',
+    ],
+
+    // The end of a place in a queue: the offer ran out, or the academy took the
+    // student off the list.
+    'waiting_list_ended' => [
+        'lapsed_before' => 'The place that opened on',
+        'lapsed_after' => ' was held for you until the deadline and then went to the next person in the queue.',
+        'lapsed_next' => 'You can join the waiting list again from the course page.',
+        'removed_before' => 'The academy took you off the waiting list for',
+        'removed_after' => '.',
+        'removed_next' => 'You can join it again from the course page.',
+        'button' => 'Open the course page',
     ],
 ];

@@ -33,6 +33,8 @@ use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
+use App\Http\Controllers\Student\WaitingListController;
+use App\Http\Controllers\Admin\WaitingListController as AdminWaitingListController;
 use App\Http\Controllers\PaymentController;
 use Illuminate\Support\Facades\Route;
 
@@ -202,6 +204,19 @@ Route::prefix('student')->name('student.')->group(function () {
             ->middleware(['StudentVerified', 'throttle:student-enrollment-request'])
             ->name('enrollments.request');
 
+        // The queue in front of a full course: joining it, leaving it, and
+        // taking a place that was offered. Each is a POST, so a link on another
+        // site cannot put a student in a queue or take a place for them. Joining
+        // and taking a place both end in mail, so both are counted per student.
+        Route::post('/waiting-list/{course_id}', [WaitingListController::class, 'store'])
+            ->middleware(['StudentVerified', 'throttle:student-enrollment-request'])
+            ->name('waiting-list.join');
+        Route::post('/waiting-list/{course_id}/leave', [WaitingListController::class, 'destroy'])
+            ->name('waiting-list.leave');
+        Route::post('/waiting-list/{course_id}/claim', [WaitingListController::class, 'claim'])
+            ->middleware(['StudentVerified', 'throttle:student-enrollment-request'])
+            ->name('waiting-list.claim');
+
         // One page per course the student was approved for: the review they wrote,
         // or the form to write it.
         Route::get('/enrollments/{course_id}/review', [StudentReviewController::class, 'edit'])
@@ -364,6 +379,13 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::post('/{id}/toggle', [CouponController::class, 'toggle'])->whereNumber('id')->name('toggle');
             Route::post('/{id}/delete', [CouponController::class, 'delete'])->whereNumber('id')->name('delete');
         });
+        // The queues in front of the full courses: who is waiting, in what
+        // order, and the two things an admin does there by hand.
+        Route::get('/waiting-list', [AdminWaitingListController::class, 'index'])->name('waiting-list.index');
+        Route::post('/waiting-list/{course_id}/offer', [AdminWaitingListController::class, 'offer'])
+            ->whereNumber('course_id')->name('waiting-list.offer');
+        Route::post('/waiting-list/{entry_id}/remove', [AdminWaitingListController::class, 'remove'])
+            ->whereNumber('entry_id')->name('waiting-list.remove');
 
         Route::get('/reviews', [AdminReviewController::class, 'index'])->name('reviews.index');
         Route::post('/reviews/{id}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');

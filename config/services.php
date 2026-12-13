@@ -72,4 +72,10 @@ return [
         'link_hours' => (int) env('PAYMENT_LINK_HOURS', 72),
     ],
 
+    // How long the person at the front of a waiting list keeps the place that
+    // opened for them before it goes to the next person in the queue.
+    'waiting_list' => [
+        'offer_hours' => (int) env('WAITING_LIST_OFFER_HOURS', 48),
+    ],
+
 ];
