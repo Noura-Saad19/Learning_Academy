@@ -56,10 +56,18 @@ Route::post('/message/contact', [MessageController::class, 'contact'])
 // with "student.", so a route inside the group names only what comes after
 // that: ->name('login') is student.login, and '/login' is /student/login.
 Route::prefix('student')->name('student.')->group(function () {
-    Route::get('/login', [StudentAuthController::class, 'login'])->name('login');
-    Route::post('/do-login', [StudentAuthController::class, 'doLogin'])->name('doLogin');
-    Route::get('/register', [StudentAuthController::class, 'register'])->name('register');
-    Route::post('/register', [StudentAuthController::class, 'store'])->name('doRegister');
+    // The forms a visitor fills in to get a session, and the two posts that
+    // open one. A student who already has a session is sent to their own area
+    // instead of being shown them: the token in a form left open in another tab
+    // belongs to the session that tab has since replaced, so that form could
+    // only come back as "your session expired". The signed-in student is the
+    // student guard's answer rather than the default guard's, so it is named.
+    Route::middleware('signedIn:student,student.enrollments')->group(function () {
+        Route::get('/login', [StudentAuthController::class, 'login'])->name('login');
+        Route::post('/do-login', [StudentAuthController::class, 'doLogin'])->name('doLogin');
+        Route::get('/register', [StudentAuthController::class, 'register'])->name('register');
+        Route::post('/register', [StudentAuthController::class, 'store'])->name('doRegister');
+    });
 
     // Setting a new password from a link we email. The link is signed and expires
     // like the verification link, and it carries the hash of the password on the
@@ -124,8 +132,12 @@ Route::prefix('student')->name('student.')->group(function () {
 // The dashboard. The same shape: /dashboard on every address, "admin." on
 // every route name, and the names inside the group carry only the rest.
 Route::prefix('dashboard')->name('admin.')->group(function () {
-    Route::get('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/do-login', [AuthController::class, 'doLogin'])->name('doLogin');
+    // The same rule as the student forms: an admin who is already signed in
+    // goes to the dashboard rather than to a form whose session has moved on.
+    Route::middleware('signedIn:admin,admin.home')->group(function () {
+        Route::get('/login', [AuthController::class, 'login'])->name('login');
+        Route::post('/do-login', [AuthController::class, 'doLogin'])->name('doLogin');
+    });
 
 
     Route::middleware('AdminAuth:admin')->group(function () {

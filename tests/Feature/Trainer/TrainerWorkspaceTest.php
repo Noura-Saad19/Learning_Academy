@@ -42,6 +42,18 @@ class TrainerWorkspaceTest extends TestCase
         $this->get('/trainer')->assertOk()->assertHeader('Cache-Control', 'no-store, private')->assertSee($trainer->name);
     }
 
+    public function test_a_signed_in_trainer_is_sent_to_the_workspace_instead_of_the_sign_in_form(): void
+    {
+        $trainer = $this->trainer();
+        $this->signIn($trainer);
+
+        $this->get('/trainer/login')->assertRedirect('/trainer');
+        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => 'not-correct'])
+            ->assertRedirect('/trainer');
+
+        $this->assertAuthenticatedAs($trainer, 'trainer');
+    }
+
     public function test_no_public_registration_and_no_sign_in_for_a_legacy_or_unactivated_trainer(): void
     {
         $trainer = Trainer::factory()->create();
