@@ -9,6 +9,7 @@ use App\Support\Academy;
 use App\Support\LessonLimits;
 use App\Support\PaymentRules;
 use App\Support\PhotoUpload;
+use App\Support\ServerUploadLimits;
 
 /**
  * The academy's own details, its marks, and the rules its payments follow.
@@ -36,6 +37,13 @@ class AcademySettingsController extends Controller
                 'extensions' => LessonLimits::extensionList(),
                 'known' => implode(', ', LessonLimits::knownExtensions()),
                 'max_mb' => LessonLimits::MAX_MB,
+                // What the machine itself will take. A limit above it can never
+                // be reached, so the page says so rather than letting somebody
+                // save a number the server will refuse.
+                'server_ceiling' => ServerUploadLimits::ceilingLabel(),
+                'above_server_ceiling' => ServerUploadLimits::ceilingKilobytes() > 0
+                    && (LessonLimits::videoKilobytes() > ServerUploadLimits::ceilingKilobytes()
+                        || LessonLimits::fileKilobytes() > ServerUploadLimits::ceilingKilobytes()),
             ],
         ]);
     }

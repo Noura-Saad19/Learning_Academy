@@ -154,6 +154,12 @@
             <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
             <p class="form-hint mb-3">{{ __('admin.academy.lessons_hint') }}</p>
 
+            @if ($lessonLimits['above_server_ceiling'])
+                <div class="alert alert-warning" role="alert">
+                    {{ __('admin.academy.lesson_server_limit_warning', ['ceiling' => $lessonLimits['server_ceiling']]) }}
+                </div>
+            @endif
+
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label" for="lesson_video_max_mb">{{ __('admin.academy.lesson_video_max') }} <span class="text-danger" aria-hidden="true">*</span></label>

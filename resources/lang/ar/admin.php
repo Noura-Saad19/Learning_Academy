@@ -161,6 +161,8 @@ return [
         'lesson_extensions_hint' => 'مفصولة بفواصل، بدون نقطة. الصيغ التي يستطيع الموقع تخزينها: :known.',
         'lesson_size_invalid' => 'حجم الدرس عدد صحيح من الميجابايت، من ١ إلى ٢٠٤٨.',
         'lesson_extensions_invalid' => 'استخدم فقط الصيغ التي يخزّنها الموقع: :known.',
+        'lesson_server_limit' => 'الخادم يقبل ملفات حتى :ceiling.',
+        'lesson_server_limit_warning' => 'الخادم يقبل ملفات حتى :ceiling، لذا سيُرفض أي ملف أكبر قبل أن يصل إلى الموقع. ارفع upload_max_filesize و post_max_size في php.ini لقبول ملفات أكبر.',
         'logo_invalid' => 'يجب أن يكون الشعار صورة PNG أو JPEG.',
         'favicon_invalid' => 'يجب أن تكون الأيقونة صورة PNG أو JPEG أو ICO.',
         'save' => 'حفظ الإعدادات',

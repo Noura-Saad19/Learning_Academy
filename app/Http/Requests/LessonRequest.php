@@ -6,6 +6,7 @@ use App\Models\Lesson;
 use App\Rules\VideoAddress;
 use App\Support\LessonFiles;
 use App\Support\LessonLimits;
+use App\Support\ServerUploadLimits;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
@@ -88,6 +89,15 @@ class LessonRequest extends FormRequest
                 return;
             }
 
+            // PHP refused the file before the application ever saw its bytes:
+            // `upload_max_filesize` is smaller than the file. The trainer chose
+            // a file, so telling them one is missing would be a lie.
+            if (in_array($value->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                $fail($this->serverLimitMessage($kind));
+
+                return;
+            }
+
             $limit = LessonLimits::maxKilobytesFor($kind);
             $size = (int) $value->getSize();
 
@@ -126,6 +136,20 @@ class LessonRequest extends FormRequest
         $validator->after(function (Validator $validator) {
             $kind = (string) $this->input('kind');
 
+            // A request the server emptied: PHP drops the whole body when it is
+            // larger than `post_max_size`, so nothing of the form arrives, not
+            // even the kind. A trainer who did choose a file is told that the
+            // server refused it for its size, not that they forgot it - and the
+            // field the sentence lands under is the one the form opens on.
+            if ($this->emptiedByServer()) {
+                $field = $kind === Lesson::KIND_FILE ? 'file' : 'video';
+                $limitKind = $kind === Lesson::KIND_FILE ? Lesson::KIND_FILE : Lesson::KIND_VIDEO;
+
+                $validator->errors()->add($field, $this->serverLimitMessage($limitKind));
+
+                return;
+            }
+
             if (! in_array($kind, Lesson::UPLOAD_KINDS, true)) {
                 return;
             }
@@ -161,6 +185,38 @@ class LessonRequest extends FormRequest
             'video' => 'video',
             'file' => 'file',
         ];
+    }
+
+    /**
+     * Whether the server dropped this request's body before the application saw
+     * it: nothing arrived, but the browser said how much it was sending.
+     */
+    private function emptiedByServer(): bool
+    {
+        $length = (int) $this->server('CONTENT_LENGTH', 0);
+
+        if ($length <= 0) {
+            return false;
+        }
+
+        if (ServerUploadLimits::exceedsPostMax($length)) {
+            return true;
+        }
+
+        // Nothing at all arrived, not even the CSRF token the form always
+        // carries, so the body was taken rather than left empty.
+        return $this->all() === [];
+    }
+
+    /**
+     * The sentence for a file the server refused for its size.
+     */
+    private function serverLimitMessage(string $kind): string
+    {
+        return __('trainer.lessons.errors.upload_over_server_limit', [
+            'ceiling' => ServerUploadLimits::ceilingLabel() ?: __('trainer.lessons.errors.upload_ceiling_unknown'),
+            'limit' => LessonLimits::megabytes(LessonLimits::maxKilobytesFor($kind)),
+        ]);
     }
 
     /**

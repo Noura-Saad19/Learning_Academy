@@ -4,6 +4,7 @@ namespace App\Exceptions;
 
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -90,6 +91,14 @@ class Handler extends ExceptionHandler
             return $this->tooManyRequests($request, $e);
         }
 
+        // A form with a file larger than PHP's own post_max_size is refused by
+        // the framework before any page or session exists, so the trainer would
+        // get a bare "413 Payload Too Large" and no way back. The site says it
+        // in words instead, with the size the server accepts.
+        if ($e instanceof PostTooLargeException) {
+            return $this->uploadRefusedByServer($request);
+        }
+
         // The public 404 is a page of the site (resources/views/errors/404).
         // Inside the dashboard that page would take the sidebar away from
         // whoever is working, so that area keeps a page of its own.
@@ -99,6 +108,31 @@ class Handler extends ExceptionHandler
         }
 
         return parent::render($request, $e);
+    }
+
+    /**
+     * A request PHP refused for its size, answered in the site's own words.
+     *
+     * There is no session at this point - the body was dropped before the web
+     * group ran - so this is a page rather than a flash message.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse|\Symfony\Component\HttpFoundation\Response
+     */
+    private function uploadRefusedByServer($request)
+    {
+        $ceiling = \App\Support\ServerUploadLimits::ceilingLabel();
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => false,
+                'message' => __('errors.upload_too_large.body', [
+                    'ceiling' => $ceiling ?: __('errors.upload_too_large.unknown'),
+                ]),
+            ], 413);
+        }
+
+        return response()->view('errors.413', ['ceiling' => $ceiling], 413);
     }
 
     /**

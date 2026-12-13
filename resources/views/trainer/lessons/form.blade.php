@@ -23,7 +23,11 @@
     </section>
     {{-- enctype, because two of the four kinds carry a file. Every state change
          on this page is a POST with the CSRF token, like the rest of the site. --}}
-    <form class="card settings form-stack" method="post" action="{{ $action }}" enctype="multipart/form-data">
+    <form class="card settings form-stack" method="post" action="{{ $action }}" enctype="multipart/form-data"
+          data-upload-guard
+          data-upload-limit-video="{{ \App\Support\LessonLimits::videoKilobytes() * 1024 }}"
+          data-upload-limit-file="{{ \App\Support\LessonLimits::fileKilobytes() * 1024 }}"
+          data-upload-message="{{ __('trainer.lessons.errors.upload_too_large', ['size' => '{size}', 'limit' => '{limit}']) }}">
         @csrf
 
         <label for="title">{{ __('trainer.lessons.field.title') }} *</label>
@@ -122,6 +126,90 @@
             });
 
             show();
+        })();
+
+        // A file larger than the academy's limit stops here, before it is sent,
+        // so a trainer on a slow connection does not wait for an upload that
+        // can only come back as an error. This is a guard and not the rule: with
+        // JavaScript off the form still submits, and the server refuses it with
+        // the same sentence.
+        (function () {
+            var form = document.querySelector('form[data-upload-guard]');
+
+            if (!form) {
+                return;
+            }
+
+            var limits = {
+                video: parseInt(form.getAttribute('data-upload-limit-video'), 10),
+                file: parseInt(form.getAttribute('data-upload-limit-file'), 10)
+            };
+            var template = form.getAttribute('data-upload-message') || '';
+
+            function human(bytes) {
+                if (bytes < 1024) {
+                    return bytes + ' B';
+                }
+
+                if (bytes < 1048576) {
+                    return Math.round(bytes / 1024) + ' KB';
+                }
+
+                var megabytes = bytes / 1048576;
+
+                return (Math.floor(megabytes) === megabytes ? megabytes : Math.round(megabytes * 10) / 10) + ' MB';
+            }
+
+            function note(input) {
+                var existing = input.parentNode.querySelector('[data-upload-error]');
+
+                if (!existing) {
+                    existing = document.createElement('span');
+                    existing.className = 'field-error';
+                    existing.setAttribute('data-upload-error', '');
+                    input.parentNode.insertBefore(existing, input.nextSibling);
+                }
+
+                return existing;
+            }
+
+            form.addEventListener('submit', function (event) {
+                var picked = document.querySelector('input[name="kind"]:checked');
+                var kind = picked ? picked.value : '';
+                var limit = limits[kind];
+
+                if (!limit) {
+                    return;
+                }
+
+                var input = form.querySelector('input[name="' + kind + '"]');
+
+                if (!input || !input.files || !input.files.length) {
+                    return;
+                }
+
+                var size = input.files[0].size;
+
+                if (size <= limit) {
+                    return;
+                }
+
+                event.preventDefault();
+                note(input).textContent = template
+                    .replace('{size}', human(size))
+                    .replace('{limit}', human(limit));
+                input.focus();
+            });
+
+            Array.prototype.forEach.call(form.querySelectorAll('input[type="file"]'), function (input) {
+                input.addEventListener('change', function () {
+                    var existing = input.parentNode.querySelector('[data-upload-error]');
+
+                    if (existing) {
+                        existing.parentNode.removeChild(existing);
+                    }
+                });
+            });
         })();
     </script>
 @endsection
