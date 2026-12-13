@@ -115,10 +115,11 @@ class EnrollmentController extends Controller
             return back()->withErrors(['enrollment' => __('messages.front.course_closed')]);
         }
 
+        // The row is already there, so the course page says where it stands.
+        // Answering with a second sentence here would print the same fact twice
+        // on one page, which is what a resubmitted form used to do.
         if ($result['outcome'] === DecideEnrollment::ALREADY) {
-            return back()->withErrors([
-                'enrollment' => $this->alreadyAsked($result['status'], $result['course']),
-            ]);
+            return back();
         }
 
         // The row is saved, so the request stands. The mail goes out afterwards
@@ -126,9 +127,11 @@ class EnrollmentController extends Controller
         // error page: the student would think it failed and ask again.
         $copy_sent = $this->announce($student, $result['course']);
 
-        return back()->with('status', $copy_sent
-            ? __('messages.front.enroll_thanks')
-            : __('messages.front.enroll_thanks_no_copy'));
+        // The course page has one notice for this course, and the page load that
+        // follows this redirect is the one that says the request has just been
+        // sent. It needs the outcome rather than a finished sentence, so the
+        // confirmation and the standing line can never be printed together.
+        return back()->with('enrollment_submitted', $copy_sent);
     }
 
     /**
@@ -167,24 +170,6 @@ class EnrollmentController extends Controller
         }
 
         return $copy_sent;
-    }
-
-    /**
-     * What to tell a student who already holds a row for this course.
-     */
-    private function alreadyAsked(?string $status, ?Course $course): string
-    {
-        $name = $course === null ? __('messages.front.this_course') : $course->name;
-
-        if ($status === 'approve') {
-            return __('messages.front.already_enrolled', ['course' => $name]);
-        }
-
-        if ($status === 'reject') {
-            return __('messages.front.already_rejected', ['course' => $name]);
-        }
-
-        return __('messages.front.already_pending', ['course' => $name]);
     }
 
     /**
