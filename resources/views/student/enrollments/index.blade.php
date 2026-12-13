@@ -181,7 +181,13 @@
                                             </form>
                                         </td>
                                     @else
-                                        <td data-label="" class="actions-cell"></td>
+                                        <td data-label="" class="actions-cell">
+                                            {{-- The lessons are for a place that is confirmed,
+                                                 and for a course that is still on the site. --}}
+                                            @if($course->pivot->status === 'approve' && ! $course->archived_at)
+                                                <a class="academy-table-action" href="{{ route('student.courses.show', $course->id) }}">{{ __('student.lessons.heading') }}</a>
+                                            @endif
+                                        </td>
                                     @endif
                                 </tr>
                             @endforeach

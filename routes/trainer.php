@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Trainer\AuthController;
+use App\Http\Controllers\LessonController;
+use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\Trainer\DashboardController;
 use App\Http\Controllers\Trainer\NotificationController;
 use App\Http\Controllers\Trainer\PasswordController;
@@ -36,6 +38,30 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.email');
         Route::get('/courses/{course}/roster.csv', [DashboardController::class, 'exportRoster'])
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.export');
+        // The lessons of one of this trainer's courses. Every one of these
+        // answers 404 for a course that is not theirs, and the tests name each
+        // route rather than trusting the page to hide a link.
+        Route::get('/courses/{course}/lessons', [LessonController::class, 'index'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.index');
+        Route::get('/courses/{course}/lessons/create', [LessonController::class, 'create'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.create');
+        Route::post('/courses/{course}/lessons', [LessonController::class, 'store'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('lessons.store');
+        Route::get('/courses/{course}/lessons/{lesson}/edit', [LessonController::class, 'edit'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.edit');
+        Route::post('/courses/{course}/lessons/{lesson}', [LessonController::class, 'update'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.update');
+        Route::post('/courses/{course}/lessons/{lesson}/delete', [LessonController::class, 'delete'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.delete');
+        Route::post('/courses/{course}/lessons/{lesson}/move', [LessonController::class, 'move'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.move');
+        Route::post('/courses/{course}/lessons/{lesson}/publish', [LessonController::class, 'publish'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.publish');
+        Route::post('/courses/{course}/lessons/{lesson}/unpublish', [LessonController::class, 'unpublish'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.unpublish');
+        Route::get('/lessons/{lesson}/content', [LessonFileController::class, 'staff'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
+
         // The trainer's own notices: a request that arrived, a student taken off
         // one of their courses. Opening the page marks what it shows as read.
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');

@@ -8,6 +8,16 @@
     </section>
     {{-- One heading, and beside it the work this course still has waiting, so
          the page can send the trainer straight to it. --}}
+    {{-- The course's lessons are their own page: a trainer writes them far less
+         often than they read the roster, and mixing the two put a form in the
+         middle of a list. --}}
+    <div class="section-heading">
+        <div><h2 id="lessons-heading">{{ __('trainer.lessons.heading') }}</h2></div>
+        <div class="roster-tools">
+            <a class="button button-primary" href="{{ route('trainer.lessons.index', $course) }}">{{ __('trainer.lessons.heading') }}</a>
+        </div>
+    </div>
+    <p class="roster-note">{{ __('trainer.lessons.intro') }}</p>
     <div class="section-heading">
         <div><h2 id="students-heading">{{ __('trainer.course.students') }}</h2></div>
         <div class="roster-tools">
