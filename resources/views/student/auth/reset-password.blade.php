@@ -21,7 +21,7 @@
                     </div>
                     <p class="text-center mb-4">{{ __('student.reset.body', ['email' => $student->email]) }}</p>
 
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     {{-- posted back to the signed address it came from, so the
                          signature and the expiry are checked again --}}

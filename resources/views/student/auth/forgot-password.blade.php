@@ -21,18 +21,18 @@
                     </div>
                     <p class="text-center mb-4">{{ __('student.forgot.body') }}</p>
 
-                    @if(session('status'))
-                        <div class="alert alert-success">{{session('status')}}</div>
+                    @if(session('student_status'))
+                        <div class="alert alert-success">{{session('student_status')}}</div>
                     @endif
 
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     <form method="post" action="{{route('student.password.email')}}">
                         @csrf
                         <div class="form-group">
                             <label for="email">{{ __('student.login.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
-                                   value="{{old('email')}}" maxlength="191"
+                                   value="{{form_old('student', 'email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>
                         <button type="submit" class="btn_1 mt-3">{{ __('student.forgot.submit') }}</button>

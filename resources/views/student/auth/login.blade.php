@@ -25,7 +25,7 @@
                     </div>
                     <p class="text-center mb-4">{{ __('student.login.subtitle') }}</p>
 
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     <form method="post" action="{{route('student.doLogin')}}">
                         @csrf
@@ -33,7 +33,7 @@
                         <div class="form-group">
                             <label for="email">{{ __('student.login.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
-                                   value="{{old('email')}}" maxlength="191"
+                                   value="{{form_old('student', 'email')}}" maxlength="191"
                                    autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">

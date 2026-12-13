@@ -50,7 +50,7 @@ class StudentPasswordResetTest extends TestCase
             ->post(route('student.password.email'), ['email' => 'mona@example.com']);
 
         $response->assertRedirect(route('student.password.request'));
-        $response->assertSessionHas('status');
+        $response->assertSessionHas('student_status');
 
         Mail::assertSent(StudentResetPassword::class, function ($mail) use ($student) {
             return $mail->hasTo('mona@example.com') && $mail->student->is($student);
@@ -86,7 +86,7 @@ class StudentPasswordResetTest extends TestCase
 
         $this->from(route('student.password.request'))
             ->post(route('student.password.email'), ['email' => 'mona@example.com'])
-            ->assertSessionHas('status');
+            ->assertSessionHas('student_status');
 
         Mail::assertNothingSent();
     }
@@ -139,7 +139,7 @@ class StudentPasswordResetTest extends TestCase
         $this->from(route('student.login'))->post(route('student.doLogin'), [
             'email' => 'mona@example.com',
             'password' => 'secret-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('student', 'email');
 
         $this->assertGuest('student');
     }
@@ -210,7 +210,7 @@ class StudentPasswordResetTest extends TestCase
             'password_confirmation' => 'short',
         ]);
 
-        $response->assertSessionHasErrors('password');
+        $response->assertSessionHasErrorsIn('student', 'password');
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
 
@@ -228,10 +228,10 @@ class StudentPasswordResetTest extends TestCase
         $response = $this->from(route('student.password.request'))
             ->post(route('student.password.email'), ['email' => 'mona@example.com']);
 
-        $response->assertSessionHasErrors('form');
+        $response->assertSessionHasErrorsIn('student', 'form');
         $this->assertStringContainsString(
             'Too many requests',
-            session('errors')->first('form')
+            session('errors')->getBag('student')->first('form')
         );
 
         // three links went out, and the fourth ask sent nothing

@@ -103,7 +103,7 @@ class EnrollmentController extends Controller
         // An account the academy has closed can still sign in and read its own
         // history, but it cannot ask for anything new.
         if ($student->isArchived()) {
-            return back()->withErrors(['enrollment' => __('messages.enrollments.account_closed')]);
+            return back()->withErrors(['enrollment' => __('messages.enrollments.account_closed')], 'student');
         }
 
         if (! ctype_digit((string) $course_id)) {
@@ -113,13 +113,13 @@ class EnrollmentController extends Controller
         $result = $decisions->request((int) $course_id, (int) $student->id);
 
         if ($result['outcome'] === DecideEnrollment::CLOSED) {
-            return back()->withErrors(['enrollment' => __('messages.front.course_closed')]);
+            return back()->withErrors(['enrollment' => __('messages.front.course_closed')], 'student');
         }
 
         if ($result['outcome'] === DecideEnrollment::ALREADY) {
             return back()->withErrors([
                 'enrollment' => $this->alreadyAsked($result['status'], $result['course']),
-            ]);
+            ], 'student');
         }
 
         // The row is saved, so the request stands. The mail goes out afterwards
@@ -127,7 +127,7 @@ class EnrollmentController extends Controller
         // error page: the student would think it failed and ask again.
         $copy_sent = $this->announce($student, $result['course']);
 
-        return back()->with('status', $copy_sent
+        return back()->with('student_status', $copy_sent
             ? __('messages.front.enroll_thanks')
             : __('messages.front.enroll_thanks_no_copy'));
     }
@@ -215,7 +215,7 @@ class EnrollmentController extends Controller
                 return response()->json(['ok' => false, 'message' => $message], 422);
             }
 
-            return back()->withErrors(['enrollment' => $message]);
+            return back()->withErrors(['enrollment' => $message], 'student');
         }
 
         $message = __('messages.enrollments.cancelled_course', ['course' => $course->name]);
@@ -224,6 +224,6 @@ class EnrollmentController extends Controller
             return response()->json(['ok' => true, 'message' => $message]);
         }
 
-        return back()->with('status', $message);
+        return back()->with('student_status', $message);
     }
 }

@@ -33,11 +33,11 @@
                 </div>
             </div>
 
-            @if(session('status'))
-                <div class="alert alert-success">{{session('status')}}</div>
+            @if(session('student_status'))
+                <div class="alert alert-success">{{session('student_status')}}</div>
             @endif
 
-            @include('front.inc.errors')
+            @include('front.inc.errors', ['area' => 'student'])
 
             @if($hasAny)
                 {{-- Narrow the student's own list: the state of each request, and a

@@ -27,11 +27,11 @@
                         {{ __('student.verify.sent_to', ['email' => '']) }}<strong>{{$student->email ?? __('student.verify.unknown_email')}}</strong>{{ __('student.verify.link_lifetime', ['hours' => intdiv(\App\Mail\StudentVerifyEmail::LINK_LIFETIME_MINUTES, 60)]) }}
                     </p>
 
-                    @if(session('status'))
-                        <div class="alert alert-success">{{session('status')}}</div>
+                    @if(session('student_status'))
+                        <div class="alert alert-success">{{session('student_status')}}</div>
                     @endif
 
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     <p class="text-center">{{ __('student.verify.until_confirmed') }}</p>
 
@@ -42,7 +42,7 @@
                         <div class="form-group">
                             <label for="email">{{ __('student.verify.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
-                                   value="{{old('email', $student->email ?? '')}}"
+                                   value="{{form_old('student', 'email', $student->email ?? '')}}"
                                    maxlength="191" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">

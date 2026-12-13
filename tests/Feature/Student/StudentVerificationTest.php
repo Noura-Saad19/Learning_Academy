@@ -81,7 +81,7 @@ class StudentVerificationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
         $this->assertGuest('student');
     }
 

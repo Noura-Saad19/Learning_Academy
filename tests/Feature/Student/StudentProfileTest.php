@@ -105,7 +105,7 @@ class StudentProfileTest extends TestCase
         ]);
 
         $response->assertRedirect(route('student.profile.edit'));
-        $response->assertSessionHas('profile_status');
+        $response->assertSessionHas('student_profile_status');
 
         $fresh = $student->fresh();
         $this->assertSame('Mona I. Ibrahim', $fresh->name);
@@ -149,7 +149,7 @@ class StudentProfileTest extends TestCase
         $this->actingAs($student, 'student')->post(route('student.profile.update'), [
             'name' => 'Mona Ibrahim',
             'email' => 'taken@example.com',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('student', 'email');
 
         $this->assertSame('mine@example.com', $student->fresh()->email);
     }
@@ -173,7 +173,7 @@ class StudentProfileTest extends TestCase
         $this->actingAs($student, 'student')->post(route('student.profile.update'), [
             'name' => '',
             'email' => 'not-an-email',
-        ])->assertSessionHasErrors(['name', 'email']);
+        ])->assertSessionHasErrorsIn('student', ['name', 'email']);
 
         $this->assertSame('Mona Ibrahim', $student->fresh()->name);
     }
@@ -190,7 +190,7 @@ class StudentProfileTest extends TestCase
                 'email' => 'taken@example.com',
             ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
 
         $this->actingAs($student, 'student')
             ->get(route('student.profile.edit'))
@@ -211,7 +211,7 @@ class StudentProfileTest extends TestCase
             ]);
 
         $response->assertRedirect(route('student.profile.edit'));
-        $response->assertSessionHas('password_status');
+        $response->assertSessionHas('student_password_status');
         $response->assertSessionHasNoErrors();
 
         $this->assertTrue(Hash::check('Str0ng!Pass1', $student->fresh()->password));
@@ -247,7 +247,7 @@ class StudentProfileTest extends TestCase
             'password_confirmation' => 'Str0ng!Pass1',
         ]);
 
-        $response->assertSessionHasErrors('current_password');
+        $response->assertSessionHasErrorsIn('student', 'current_password');
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
 
@@ -259,7 +259,7 @@ class StudentProfileTest extends TestCase
             'current_password' => 'secret-password',
             'password' => 'alllowercase',
             'password_confirmation' => 'alllowercase',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('student', 'password');
 
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
@@ -272,7 +272,7 @@ class StudentProfileTest extends TestCase
             'current_password' => 'secret-password',
             'password' => 'Str0ng!Pass1',
             'password_confirmation' => 'Str0ng!Pass2',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('student', 'password');
 
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
@@ -285,7 +285,7 @@ class StudentProfileTest extends TestCase
             'current_password' => 'secret-password',
             'password' => 'alllowercase',
             'password_confirmation' => 'alllowercase',
-        ])->assertSessionHasErrors('password');
+        ])->assertSessionHasErrorsIn('student', 'password');
 
         $this->actingAs($student->fresh(), 'student')
             ->get(route('student.profile.edit'))

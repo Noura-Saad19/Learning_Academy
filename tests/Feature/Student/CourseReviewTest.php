@@ -131,7 +131,7 @@ class CourseReviewTest extends TestCase
             ]);
 
         $response->assertRedirect(route('student.enrollments'));
-        $response->assertSessionHas('status', 'Thanks. Your review of Advanced PHP is waiting for the academy to publish it.');
+        $response->assertSessionHas('student_status', 'Thanks. Your review of Advanced PHP is waiting for the academy to publish it.');
 
         $this->assertDatabaseHas('reviews', [
             'student_id' => $student->id,
@@ -194,7 +194,7 @@ class CourseReviewTest extends TestCase
                 'body' => 'The course was worth the time.',
             ]);
 
-        $response->assertSessionHasErrors('rating');
+        $response->assertSessionHasErrorsIn('student', 'rating');
         $this->assertSame(0, Review::count());
     }
 
@@ -221,7 +221,7 @@ class CourseReviewTest extends TestCase
         $this->actingAs($student, 'student')
             ->from(route('student.reviews.edit', $course->id))
             ->post(route('student.reviews.store', $course->id), ['rating' => 4])
-            ->assertSessionHasErrors('body');
+            ->assertSessionHasErrorsIn('student', 'body');
 
         $this->assertSame(0, Review::count());
     }
@@ -238,7 +238,7 @@ class CourseReviewTest extends TestCase
                 'rating' => 4,
                 'body' => str_repeat('a', 2001),
             ])
-            ->assertSessionHasErrors('body');
+            ->assertSessionHasErrorsIn('student', 'body');
 
         $this->assertSame(0, Review::count());
     }

@@ -35,17 +35,17 @@
             <div class="row justify-content-center">
                 <div class="col-lg-8">
 
-                    @if (session('profile_status'))
-                        <div class="alert alert-success" role="status">{{ session('profile_status') }}</div>
+                    @if (session('student_profile_status'))
+                        <div class="alert alert-success" role="status">{{ session('student_profile_status') }}</div>
                     @endif
 
-                    @if (session('password_status'))
-                        <div class="alert alert-success" role="status">{{ session('password_status') }}</div>
+                    @if (session('student_password_status'))
+                        <div class="alert alert-success" role="status">{{ session('student_password_status') }}</div>
                     @endif
 
                     {{-- A field that shows its own message is left out of the box
                          on top, so nothing is said twice. --}}
-                    @include('front.inc.errors', ['inline' => ['name', 'email', 'speciality', 'current_password', 'password']])
+                    @include('front.inc.errors', ['area' => 'student', 'inline' => ['name', 'email', 'speciality', 'current_password', 'password']])
 
                     <section class="profile_card profile_identity_card">
                         <span class="profile_avatar" aria-hidden="true">{{ $initials }}</span>
@@ -76,36 +76,36 @@
 
                             <div class="form-group">
                                 <label for="name">{{ __('student.profile.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                <input class="form-control @error('name') is-invalid @enderror" id="name" name="name" type="text"
-                                       value="{{ old('name', $student->name) }}" maxlength="191" autocomplete="name"
+                                <input class="form-control @error('name', 'student') is-invalid @enderror" id="name" name="name" type="text"
+                                       value="{{ form_old('student', 'name', $student->name) }}" maxlength="191" autocomplete="name"
                                        placeholder="{{ __('placeholders.person_name') }}" aria-required="true"
-                                       @error('name') aria-invalid="true" @enderror required>
-                                @error('name')
-                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('name')) }}</div>
+                                       @error('name', 'student') aria-invalid="true" @enderror required>
+                                @error('name', 'student')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->getBag('student')->get('name')) }}</div>
                                 @enderror
                                 <p class="form-hint">{{ __('student.profile.name_hint') }}</p>
                             </div>
 
                             <div class="form-group">
                                 <label for="email">{{ __('student.profile.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                <input class="form-control @error('email') is-invalid @enderror" id="email" name="email" type="email"
-                                       value="{{ old('email', $student->email) }}" maxlength="191" autocomplete="email"
+                                <input class="form-control @error('email', 'student') is-invalid @enderror" id="email" name="email" type="email"
+                                       value="{{ form_old('student', 'email', $student->email) }}" maxlength="191" autocomplete="email"
                                        placeholder="{{ __('placeholders.email') }}" aria-required="true"
-                                       @error('email') aria-invalid="true" @enderror required>
-                                @error('email')
-                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('email')) }}</div>
+                                       @error('email', 'student') aria-invalid="true" @enderror required>
+                                @error('email', 'student')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->getBag('student')->get('email')) }}</div>
                                 @enderror
                                 <p class="form-hint">{{ __('student.profile.email_hint') }}</p>
                             </div>
 
                             <div class="form-group">
                                 <label for="speciality">{{ __('student.profile.speciality') }}</label>
-                                <input class="form-control @error('speciality') is-invalid @enderror" id="speciality" name="speciality" type="text"
-                                       value="{{ old('speciality', $student->speciality) }}" maxlength="191"
+                                <input class="form-control @error('speciality', 'student') is-invalid @enderror" id="speciality" name="speciality" type="text"
+                                       value="{{ form_old('student', 'speciality', $student->speciality) }}" maxlength="191"
                                        placeholder="{{ __('placeholders.speciality_student') }}"
-                                       @error('speciality') aria-invalid="true" @enderror>
-                                @error('speciality')
-                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('speciality')) }}</div>
+                                       @error('speciality', 'student') aria-invalid="true" @enderror>
+                                @error('speciality', 'student')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->getBag('student')->get('speciality')) }}</div>
                                 @enderror
                                 <p class="form-hint">{{ __('student.profile.speciality_hint') }}</p>
                             </div>
@@ -124,29 +124,29 @@
                             <div class="form-group">
                                 <label for="current_password">{{ __('student.profile.current_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                 <div class="input-group">
-                                    <input class="form-control @error('current_password') is-invalid @enderror" id="current_password"
+                                    <input class="form-control @error('current_password', 'student') is-invalid @enderror" id="current_password"
                                            name="current_password" type="password" autocomplete="current-password"
                                            placeholder="{{ __('placeholders.current_password') }}" aria-required="true"
-                                           @error('current_password') aria-invalid="true" @enderror required>
+                                           @error('current_password', 'student') aria-invalid="true" @enderror required>
                                     @include('student.auth.partials.password-toggle', ['target' => 'current_password'])
                                 </div>
-                                @error('current_password')
-                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('current_password')) }}</div>
+                                @error('current_password', 'student')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->getBag('student')->get('current_password')) }}</div>
                                 @enderror
                             </div>
 
                             <div class="form-group">
                                 <label for="password">{{ __('student.profile.new_password') }} <span class="text-danger" aria-hidden="true">*</span></label>
                                 <div class="input-group">
-                                    <input class="form-control @error('password') is-invalid @enderror" id="password" name="password"
+                                    <input class="form-control @error('password', 'student') is-invalid @enderror" id="password" name="password"
                                            type="password" minlength="12" autocomplete="new-password"
                                            placeholder="{{ __('placeholders.pw_min12') }}" aria-required="true"
                                            aria-describedby="password-help"
-                                           @error('password') aria-invalid="true" @enderror required>
+                                           @error('password', 'student') aria-invalid="true" @enderror required>
                                     @include('student.auth.partials.password-toggle', ['target' => 'password'])
                                 </div>
-                                @error('password')
-                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('password')) }}</div>
+                                @error('password', 'student')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->getBag('student')->get('password')) }}</div>
                                 @enderror
                                 <p class="form-hint" id="password-help">{{ __('student.profile.password_help') }}</p>
                             </div>
