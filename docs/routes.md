@@ -128,6 +128,19 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `GET` | `/dashboard/students/{id}/addCourse` | `admin.students.addCourse` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/students/{id}/addCourse` | `admin.students.storeCourse` | `AdminAuth:admin` | None |
 
+## Certificates
+
+| Method | Path | Name | Guard | Additional middleware |
+| --- | --- | --- | --- | --- |
+| `GET` | `/verify` | `certificates.verify` | None | `throttle:30,1` |
+| `GET` | `/verify/{code}` | `certificates.verify.code` | None | `throttle:30,1` |
+| `GET` | `/student/certificates` | `student.certificates.index` | `StudentAuth:student` | None |
+| `GET` | `/student/certificates/{certificate}` | `student.certificates.show` | `StudentAuth:student` | None |
+| `GET` | `/student/certificates/{certificate}/download` | `student.certificates.download` | `StudentAuth:student` | `throttle:20,1` |
+| `GET` | `/trainer/courses/{course}/certificates` | `trainer.courses.certificates` | `TrainerAuth` | None |
+
+The two verification routes are the only ones on the site that answer a stranger without a session. The student routes answer 404 for a certificate that names somebody else, and the trainer route answers 404 for a course that is not theirs. See [certificates](flows/certificates.md).
+
 ## API
 
 | Method | Path | Name | Guard | Additional middleware |

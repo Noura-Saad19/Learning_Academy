@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Certificates;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -39,6 +40,40 @@ class LessonProgress extends Model
         'last_opened_at' => 'datetime',
         'completed_at' => 'datetime',
     ];
+
+    /**
+     * Completion is the fact a certificate rests on, so the certificate follows
+     * it from here rather than from the controller that writes it.
+     *
+     * The student's own action is the only thing that sets `completed_at` today,
+     * but it is not the only thing that could: a seeder, a test, or the next
+     * feature to touch completion would otherwise leave a certificate behind that
+     * says something the rows no longer say. A hook on the model cannot be
+     * forgotten by a screen that has not been written yet.
+     */
+    protected static function booted()
+    {
+        static::saved(function (self $progress) {
+            // A page view writes this row too, every time a lesson is opened or a
+            // player reports its position. Only a change to completion can move
+            // a certificate, so only that change pays for the check.
+            if (! $progress->wasRecentlyCreated && ! $progress->wasChanged('completed_at')) {
+                return;
+            }
+
+            if ($progress->completed_at === null && ! $progress->wasChanged('completed_at')) {
+                return;
+            }
+
+            $lesson = $progress->lesson;
+
+            if ($lesson === null || $progress->student === null) {
+                return;
+            }
+
+            Certificates::sync($progress->student, $lesson->course);
+        });
+    }
 
     public function lesson()
     {
