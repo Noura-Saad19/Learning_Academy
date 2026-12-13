@@ -205,6 +205,12 @@
 
 @endsection
 
+@section('styles')
+    {{-- the header of the cancel question: the title never runs into the close
+         button, in either direction --}}
+    <link rel="stylesheet" href="{{ asset('css/confirm-modal.css') }}">
+@endsection
+
 @section('scripts')
     <script src="{{asset('js/list-search.js')}}"></script>
     <script src="{{asset('front/js/confirm-cancel.js')}}"></script>
