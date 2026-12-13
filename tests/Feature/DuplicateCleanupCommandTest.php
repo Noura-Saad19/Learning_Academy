@@ -66,6 +66,13 @@ class DuplicateCleanupCommandTest extends TestCase
 
     public function test_two_students_with_one_email_become_one_and_keep_their_enrolments(): void
     {
+        // the unique index on students.email is in place now, so an older
+        // database that still holds both rows has to be imitated the same way
+        // the enrolment duplicates above are
+        Schema::table('students', function (Blueprint $table) {
+            $table->dropUnique(['email']);
+        });
+
         $course = Course::factory()->create();
         $keep = Student::factory()->create(['email' => 'mona@example.test']);
         $extra = Student::factory()->create(['email' => 'mona@example.test']);
