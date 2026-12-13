@@ -91,13 +91,11 @@ class NoReloadFormsTest extends TestCase
 
     public function test_every_form_that_posts_hands_itself_to_the_script(): void
     {
-        $category = Category::factory()->create();
-        $course = Course::factory()->create(['category_id' => $category->id]);
-
+        // the course page is not in this list any more: a place is asked for
+        // from a student account, so the page carries a button, not a form
         $pages = [
             route('front.homepage') => 'newsletter-notice',
             route('front.contact') => 'contact-notice',
-            route('front.show', [$course->category_id, $course->id]) => 'enroll-notice',
         ];
 
         foreach ($pages as $page => $notice) {
@@ -142,23 +140,6 @@ class NoReloadFormsTest extends TestCase
         $response->assertStatus(422);
         $response->assertJsonValidationErrors('email');
         $this->assertDatabaseCount('newsletters', 0);
-    }
-
-    public function test_an_enrolment_asked_for_with_json_answers_with_json(): void
-    {
-        $course = Course::factory()->create();
-
-        $response = $this->postJson(route('front.message.enroll'), [
-            'form_token' => $this->enrolFormToken(),
-            'name' => 'Mona Ibrahim',
-            'email' => 'mona@example.com',
-            'speciality' => 'Backend',
-            'course_id' => $course->id,
-        ]);
-
-        $response->assertOk();
-        $response->assertJson(['ok' => true]);
-        $this->assertDatabaseHas('course_student', ['course_id' => $course->id]);
     }
 
     public function test_cancelling_a_request_asked_for_with_json_answers_with_json(): void

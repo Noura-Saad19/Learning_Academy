@@ -15,6 +15,12 @@ class StudentAuth
     public const SESSION_PASSWORD = 'student_password';
 
     /**
+     * The course a visitor was looking at when they registered, kept until the
+     * verification link brings them back to it.
+     */
+    public const INTENDED_COURSE = 'intended_course';
+
+    /**
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request

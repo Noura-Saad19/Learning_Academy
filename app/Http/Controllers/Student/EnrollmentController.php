@@ -3,15 +3,22 @@
 namespace App\Http\Controllers\Student;
 
 use App\Http\Controllers\Controller;
+use App\Mail\EnrollmentSubmitted;
+use App\Mail\NewEnrollmentRequest;
+use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class EnrollmentController extends Controller
 {
@@ -74,6 +81,108 @@ class EnrollmentController extends Controller
         $data['set'] = Setting::first();
 
         return view('student.enrollments.index')->with($data);
+    }
+
+    /**
+     * Ask for a place on a course from inside the account.
+     *
+     * A visitor cannot create a request: they register, prove the address and
+     * come back to the course, so the row is tied to a student id and never to
+     * a name and an address typed into a public form. The row is written by
+     * DecideEnrollment, the class the admin's queue and the trainer's roster
+     * write through, so a request made here and one made by the academy are the
+     * same row in the same place.
+     */
+    public function request(Request $request, $course_id, DecideEnrollment $decisions)
+    {
+        $student = auth()->guard('student')->user();
+
+        // An account the academy has closed can still sign in and read its own
+        // history, but it cannot ask for anything new.
+        if ($student->isArchived()) {
+            return back()->withErrors(['enrollment' => __('messages.enrollments.account_closed')]);
+        }
+
+        if (! ctype_digit((string) $course_id)) {
+            abort(404);
+        }
+
+        $result = $decisions->request((int) $course_id, (int) $student->id);
+
+        if ($result['outcome'] === DecideEnrollment::CLOSED) {
+            return back()->withErrors(['enrollment' => __('messages.front.course_closed')]);
+        }
+
+        if ($result['outcome'] === DecideEnrollment::ALREADY) {
+            return back()->withErrors([
+                'enrollment' => $this->alreadyAsked($result['status'], $result['course']),
+            ]);
+        }
+
+        // The row is saved, so the request stands. The mail goes out afterwards
+        // and a mail server that is down must not turn a saved request into an
+        // error page: the student would think it failed and ask again.
+        $copy_sent = $this->announce($student, $result['course']);
+
+        return back()->with('status', $copy_sent
+            ? __('messages.front.enroll_thanks')
+            : __('messages.front.enroll_thanks_no_copy'));
+    }
+
+    /**
+     * The student's copy and every admin's copy of a request that was just
+     * saved. Each admin gets their own, so nobody sees the other addresses, and
+     * one address failing does not stop the rest.
+     */
+    private function announce($student, Course $course): bool
+    {
+        $copy_sent = true;
+
+        try {
+            Mail::to($student->email)
+                ->locale($student->locale ?: config('app.locale'))
+                ->send(new EnrollmentSubmitted($student, $course));
+        } catch (Throwable $exception) {
+            $copy_sent = false;
+            Log::error('Enrolment request saved, but the student copy did not go out', [
+                'student_id' => $student->id,
+                'course_id' => $course->id,
+                'error' => $exception->getMessage(),
+            ]);
+        }
+
+        foreach (Admin::query()->get(['email', 'locale']) as $admin) {
+            try {
+                Mail::to($admin->email)
+                    ->locale($admin->locale ?: config('app.locale'))
+                    ->send(new NewEnrollmentRequest($student, $course));
+            } catch (Throwable $exception) {
+                Log::error('Enrolment request saved, but an admin copy did not go out', [
+                    'course_id' => $course->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
+        }
+
+        return $copy_sent;
+    }
+
+    /**
+     * What to tell a student who already holds a row for this course.
+     */
+    private function alreadyAsked(?string $status, ?Course $course): string
+    {
+        $name = $course === null ? __('messages.front.this_course') : $course->name;
+
+        if ($status === 'approve') {
+            return __('messages.front.already_enrolled', ['course' => $name]);
+        }
+
+        if ($status === 'reject') {
+            return __('messages.front.already_rejected', ['course' => $name]);
+        }
+
+        return __('messages.front.already_pending', ['course' => $name]);
     }
 
     /**

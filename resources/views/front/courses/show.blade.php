@@ -87,67 +87,46 @@
 
                     <div class="my-5">
 
-                        {{-- posted without leaving the page (public/front/js/form-ajax.js);
-                             without JavaScript the same form posts and comes back with each
-                             error under its own field --}}
-                        <form class="form-contact pt-5 contact_form" action="{{route('front.message.enroll')}}" method="post" id="contactForm" novalidate="novalidate"
-                              data-ajax-form data-ajax-notice="enroll-notice" data-ajax-reset
-                              data-msg-failed="{{ __('front.course.request_failed') }}">
-                            @csrf
-                            {{-- the time this page was rendered, sealed: the form is
-                                 refused when it comes back too soon, or without one
-                                 (see App\Support\FormFillTime) --}}
-                            <input type="hidden" name="form_token" value="{{$form_token}}">
-                            {{-- a field no visitor can see. A person leaves it empty;
-                                 a script that fills it is answered, and nothing is
-                                 saved. --}}
-                            <div class="d-none" aria-hidden="true">
-                                <label for="website">Website</label>
-                                <input type="text" name="website" id="website" tabindex="-1"
-                                       autocomplete="off" value="">
-                            </div>
-                            <p class="small text-muted">{!! __('common.required_note', ['mark' => '<span class="text-danger" aria-hidden="true">*</span>']) !!}</p>
-                            <div class="row">
-                                <input type="hidden" name="course_id" value="{{ $course->id}}">
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label for="name">{{ __('front.course.your_name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input class="form-control @error('name') is-invalid @enderror" name="name" id="name" placeholder="{{ __('placeholders.person_name') }}" type="text"
-                                               value="{{old('name')}}" maxlength="191" autocomplete="name"
-                                               aria-required="true" required aria-describedby="name-error">
-                                        <div class="invalid-feedback d-block" id="name-error" data-error-for="name">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label for="email">{{ __('front.course.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input class="form-control @error('email') is-invalid @enderror" name="email" id="email" placeholder="{{ __('placeholders.email') }}" type="email"
-                                               value="{{old('email')}}" maxlength="191" autocomplete="email"
-                                               aria-required="true" required aria-describedby="email-error">
-                                        <div class="invalid-feedback d-block" id="email-error" data-error-for="email">@error('email'){{ implode(' ', $errors->get('email')) }}@enderror</div>
-                                    </div>
-                                </div>
-                                <div class="col-12">
-                                    <div class="form-group">
-                                        <label for="speciality">{{ __('front.course.speciality') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
-                                        <input class="form-control @error('speciality') is-invalid @enderror" name="speciality" id="speciality" placeholder="{{ __('placeholders.speciality_student') }}" type="text"
-                                               value="{{old('speciality')}}" maxlength="191" aria-describedby="speciality-error">
-                                        <div class="invalid-feedback d-block" id="speciality-error" data-error-for="speciality">@error('speciality'){{ implode(' ', $errors->get('speciality')) }}@enderror</div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="form-group mt-3">
-                                <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.enroll') }}</button>
-                            </div>
-                        </form>
-                        <p id="enroll-notice" class="mb-0" role="status" aria-live="polite"></p>
+                        {{-- A place is asked for from a student account, so the
+                             academy knows who is asking and where the answer
+                             goes. The button is the ask itself: the system never
+                             makes it on somebody's behalf. --}}
+                        @guest('student')
+                            <p>{{ __('front.course.request_needs_account') }}</p>
+                            <a href="{{ route('student.register', ['course' => $course->id]) }}" class="button button-contactForm btn_1">{{ __('front.course.register_to_enroll') }}</a>
+                            <p class="mt-4 pt-1 mb-0 small">
+                                <a href="{{ route('student.login') }}">{{ __('front.course.login_to_enroll') }}</a>
+                            </p>
+                        @endguest
 
-                        {{-- without JavaScript the form comes back as a page, so the
-                             answer has to be on the page --}}
+                        @auth('student')
+                            @if($myRequest === null)
+                                <form method="post" action="{{ route('student.enrollments.request', $course->id) }}">
+                                    @csrf
+                                    <button type="submit" class="button button-contactForm btn_1">{{ __('front.course.request_place') }}</button>
+                                </form>
+                            @else
+                                <p class="alert alert-info" role="status">
+                                    @if($myRequest === 'approve')
+                                        {{ __('messages.front.already_enrolled', ['course' => $course->name]) }}
+                                    @elseif($myRequest === 'reject')
+                                        {{ __('messages.front.already_rejected', ['course' => $course->name]) }}
+                                    @else
+                                        {{ __('messages.front.already_pending', ['course' => $course->name]) }}
+                                    @endif
+                                </p>
+                                <a href="{{ route('student.enrollments') }}" class="btn_1">{{ __('front.course.my_requests') }}</a>
+                            @endif
+                        @endauth
+
+                        {{-- without JavaScript the request comes back as a page, so
+                             the answer has to be on the page --}}
                         @if(session('status'))
                             <p class="alert alert-success mt-3" role="status">{{session('status')}}</p>
                         @endif
-                        @include('front.inc.errors', ['inline' => ['name','email','speciality']])
+                        @error('enrollment')
+                            <p class="alert alert-danger mt-3" role="alert">{{ $message }}</p>
+                        @enderror
                     </div>
                 </div>
             </div>

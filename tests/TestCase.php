@@ -48,16 +48,6 @@ abstract class TestCase extends BaseTestCase
         ]);
     }
 
-    /**
-     * A form token as the course page would have rendered it a moment ago.
-     *
-     * The enrolment form is refused when it comes back too soon after the page
-     * was rendered, so a test that posts it has to carry one of these.
-     */
-    protected function enrolFormToken(int $secondsAgo = 10): string
-    {
-        return \App\Support\FormFillTime::issue(now()->subSeconds($secondsAgo));
-    }
 
     /**
      * Sign in to the dashboard with an admin account.

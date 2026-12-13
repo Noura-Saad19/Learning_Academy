@@ -41,7 +41,7 @@ Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('l
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');
-// Anyone can post to these three, so each is counted per connection; the
+// Anyone can post to these two, so each is counted per connection; the
 // limits themselves live in RouteServiceProvider, and the answer to a visitor
 // who has used them up is in App\Exceptions\Handler.
 Route::post('/message/newsletter', [MessageController::class, 'newsletter'])
@@ -50,9 +50,6 @@ Route::post('/message/newsletter', [MessageController::class, 'newsletter'])
 Route::post('/message/contact', [MessageController::class, 'contact'])
     ->middleware('throttle:public-contact')
     ->name('front.message.contact');
-Route::post('/message/enroll', [MessageController::class, 'enroll'])
-    ->middleware('throttle:public-enroll')
-    ->name('front.message.enroll');
 
 
 // The student area. Every address starts with /student and every route name
@@ -105,6 +102,14 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments');
         Route::post('/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
             ->name('enrollments.cancel');
+
+        // A place is asked for from inside the account. The student is signed
+        // in and their address is proven, so the request is tied to a student
+        // id and never to a name and an email typed by a stranger. Asking
+        // sends mail to the academy, so it is counted per student.
+        Route::post('/enrollments/{course_id}/request', [EnrollmentController::class, 'request'])
+            ->middleware('throttle:student-enrollment-request')
+            ->name('enrollments.request');
 
         // One page per course the student was approved for: the review they wrote,
         // or the form to write it.
