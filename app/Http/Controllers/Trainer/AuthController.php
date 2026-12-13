@@ -32,14 +32,14 @@ class AuthController extends Controller
         if ($this->tooManyLoginAttempts(self::THROTTLE_PREFIX, $email, $ip)) {
             return back()->withInput(['email' => $email])->withErrors([
                 'email' => $this->loginLockoutMessage(self::THROTTLE_PREFIX, $email, $ip),
-            ]);
+            ], 'trainer');
         }
 
         $guard = Auth::guard('trainer');
         if (! LocalTrainerDemo::canSignIn($email) || ! $guard->attempt($credentials)) {
             return back()->withInput(['email' => $email])->withErrors([
                 'email' => $this->recordFailedLogin(self::THROTTLE_PREFIX, $email, $ip),
-            ]);
+            ], 'trainer');
         }
 
         $this->clearFailedLogins(self::THROTTLE_PREFIX, $email, $ip);

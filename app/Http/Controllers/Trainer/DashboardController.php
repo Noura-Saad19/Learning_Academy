@@ -158,11 +158,11 @@ class DashboardController extends Controller
         // been taken off the course: say so instead of claiming a removal.
         if ($removed === null) {
             return redirect()->to($this->rosterUrl($ownCourse, $request))
-                ->with('status', __('trainer.course.remove_missing'));
+                ->with('trainer_status', __('trainer.course.remove_missing'));
         }
 
         return redirect()->to($this->rosterUrl($ownCourse, $request))
-            ->with('status', __('trainer.course.removed', [
+            ->with('trainer_status', __('trainer.course.removed', [
                 'student' => $studentModel->name,
                 'course' => $ownCourse->name,
             ]));
@@ -189,7 +189,7 @@ class DashboardController extends Controller
             $status = __('trainer.course.email_partial', ['count' => $result['sent'], 'failed' => $result['failed']]);
         }
 
-        return redirect()->to(route('trainer.courses.show', $ownCourse->id))->with('status', $status);
+        return redirect()->to(route('trainer.courses.show', $ownCourse->id))->with('trainer_status', $status);
     }
 
     /**
@@ -277,7 +277,7 @@ class DashboardController extends Controller
             DecideEnrollment::DELIVERY_FAILED => __('trainer.decisions.delivery_failed'),
         ][$result];
 
-        return redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests')->with('status', $message);
+        return redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests')->with('trainer_status', $message);
     }
 
     /**

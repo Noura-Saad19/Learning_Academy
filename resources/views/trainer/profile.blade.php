@@ -10,11 +10,11 @@
                 @csrf
                 @method('PATCH')
                 <label for="name">{{ __('trainer.profile.name') }}</label>
-                <input id="name" name="name" value="{{ old('name', $trainer->name) }}" maxlength="50" autocomplete="name" required @error('name') aria-invalid="true" @enderror placeholder="{{ __('placeholders.person_name') }}">
+                <input id="name" name="name" value="{{ form_old('trainer', 'name', $trainer->name) }}" maxlength="50" autocomplete="name" required @error('name', 'trainer') aria-invalid="true" @enderror placeholder="{{ __('placeholders.person_name') }}">
                 <label for="speciality">{{ __('trainer.profile.speciality') }}</label>
-                <input id="speciality" name="speciality" value="{{ old('speciality', $trainer->speciality) }}" maxlength="50" required @error('speciality') aria-invalid="true" @enderror placeholder="{{ __('placeholders.category_name_lower') }}">
+                <input id="speciality" name="speciality" value="{{ form_old('trainer', 'speciality', $trainer->speciality) }}" maxlength="50" required @error('speciality', 'trainer') aria-invalid="true" @enderror placeholder="{{ __('placeholders.category_name_lower') }}">
                 <label for="phone">{{ __('trainer.profile.phone') }}</label>
-                <input id="phone" name="phone" type="tel" value="{{ old('phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone') aria-invalid="true" @enderror placeholder="{{ __('placeholders.phone') }}">
+                <input id="phone" name="phone" type="tel" value="{{ form_old('trainer', 'phone', $trainer->phone) }}" maxlength="20" autocomplete="tel" @error('phone', 'trainer') aria-invalid="true" @enderror placeholder="{{ __('placeholders.phone') }}">
                 <label for="photo">{{ __('trainer.profile.photo') }}</label>
                 @include('shared.photo', [
                     'photo' => $trainer->img,
@@ -23,7 +23,7 @@
                     'width' => 76,
                     'height' => 76,
                 ])
-                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-hint" @error('photo') aria-invalid="true" @enderror>
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png" aria-describedby="photo-hint" @error('photo', 'trainer') aria-invalid="true" @enderror>
                 <span class="field-hint" id="photo-hint">{{ __('trainer.profile.photo_hint') }}</span>
                 <button type="submit" class="button button-primary">{{ __('trainer.profile.save') }}</button>
             </form>
@@ -34,7 +34,7 @@
             <form method="post" action="{{ route('trainer.profile.password') }}" class="form-stack">
                 @csrf
                 <label for="current_password">{{ __('trainer.profile.current_password') }}</label>
-                <input id="current_password" name="current_password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password') aria-invalid="true" @enderror placeholder="{{ __('placeholders.current_password') }}">
+                <input id="current_password" name="current_password" type="password" maxlength="72" autocomplete="current-password" required @error('current_password', 'trainer') aria-invalid="true" @enderror placeholder="{{ __('placeholders.current_password') }}">
                 @include('trainer.partials.new-password')
                 <button type="submit" class="button button-primary">{{ __('trainer.profile.change_password') }}</button>
             </form>

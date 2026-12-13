@@ -99,7 +99,7 @@ class DemoTrainerSeederTest extends TestCase
         $this->get('/trainer')->assertRedirect('/trainer/login');
         $this->assertGuest('trainer');
         Auth::forgetGuards();
-        $this->post('/trainer/login', $this->credentials() + ['_token' => session()->token()])->assertSessionHasErrors('email');
+        $this->post('/trainer/login', $this->credentials() + ['_token' => session()->token()])->assertSessionHasErrorsIn('trainer', 'email');
         $this->assertGuest('trainer');
     }
 
@@ -122,7 +122,7 @@ class DemoTrainerSeederTest extends TestCase
         $this->get('/trainer/reset-password/'.$token.'?email='.$demo->email)->assertRedirect('/trainer/reset-password');
         $this->post('/trainer/reset-password', [
             'password' => 'Unexpected-Password-Update1', 'password_confirmation' => 'Unexpected-Password-Update1', '_token' => session()->token(),
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('trainer', 'email');
         $this->assertSame($demo->password, $demo->fresh()->password);
     }
 

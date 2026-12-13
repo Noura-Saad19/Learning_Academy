@@ -90,9 +90,9 @@
             <form class="form-stack compose-form" method="post" action="{{ route('trainer.courses.email', $course) }}">
                 @csrf
                 <label for="subject">{{ __('trainer.course.email_subject') }}</label>
-                <input id="subject" name="subject" value="{{ old('subject') }}" maxlength="150" required @error('subject') aria-invalid="true" @enderror>
+                <input id="subject" name="subject" value="{{ form_old('trainer', 'subject') }}" maxlength="150" required @error('subject', 'trainer') aria-invalid="true" @enderror>
                 <label for="message">{{ __('trainer.course.email_message') }}</label>
-                <textarea id="message" name="message" rows="6" maxlength="2000" required @error('message') aria-invalid="true" @enderror>{{ old('message') }}</textarea>
+                <textarea id="message" name="message" rows="6" maxlength="2000" required @error('message', 'trainer') aria-invalid="true" @enderror>{{ form_old('trainer', 'message') }}</textarea>
                 <button class="button button-primary" type="submit">{{ __('trainer.course.email_send') }}</button>
             </form>
         </section>

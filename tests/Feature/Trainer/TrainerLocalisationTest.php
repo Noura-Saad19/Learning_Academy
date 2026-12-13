@@ -105,7 +105,7 @@ class TrainerLocalisationTest extends TestCase
 
         $this->withSession(['locale' => 'ar'])
             ->post('/trainer/courses/'.$course->id.'/requests/'.$student->id, ['decision' => 'approve'])
-            ->assertSessionHas('status', 'تمت الموافقة على الطلب وأُرسل بريد إلى الطالب.');
+            ->assertSessionHas('trainer_status', 'تمت الموافقة على الطلب وأُرسل بريد إلى الطالب.');
     }
 
     public function test_no_trainer_page_shows_english_words_in_arabic(): void

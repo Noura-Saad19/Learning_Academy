@@ -48,10 +48,10 @@ class TrainerWorkspaceTest extends TestCase
         $this->get('/trainer/register')->assertNotFound();
         $this->get('/trainer')->assertRedirect('/trainer/login');
         $this->getJson('/trainer')->assertUnauthorized();
-        $this->post('/trainer/login', ['email' => 'new@example.test', 'password' => self::ORIGINAL])->assertSessionHasErrors('email');
+        $this->post('/trainer/login', ['email' => 'new@example.test', 'password' => self::ORIGINAL])->assertSessionHasErrorsIn('trainer', 'email');
         $trainer->email = 'new@example.test';
         $trainer->save();
-        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::ORIGINAL])->assertSessionHasErrors('email');
+        $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::ORIGINAL])->assertSessionHasErrorsIn('trainer', 'email');
         $this->assertGuest('trainer');
     }
 
@@ -59,10 +59,10 @@ class TrainerWorkspaceTest extends TestCase
     {
         $trainer = $this->trainer('coach@example.test');
         for ($i = 0; $i < 5; $i++) {
-            $this->from('/trainer/login')->post('/trainer/login', ['email' => $trainer->email, 'password' => 'not-correct'])->assertSessionHasErrors('email');
+            $this->from('/trainer/login')->post('/trainer/login', ['email' => $trainer->email, 'password' => 'not-correct'])->assertSessionHasErrorsIn('trainer', 'email');
         }
         $this->post('/trainer/login', ['email' => strtoupper($trainer->email), 'password' => self::ORIGINAL])
-            ->assertSessionHasErrors(['email' => 'Too many failed sign-in attempts. Please wait 15 minutes and try again.']);
+            ->assertSessionHasErrorsIn('trainer', ['email' => 'Too many failed sign-in attempts. Please wait 15 minutes and try again.']);
         $this->assertGuest('trainer');
         $this->travel(16)->minutes();
         $this->signIn($trainer);
@@ -135,10 +135,10 @@ class TrainerWorkspaceTest extends TestCase
         $reject = $this->enroll($course, 'Reject student', 'pending');
         $this->signIn($trainer);
 
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'later'])->assertSessionHasErrors('decision');
+        $this->post($this->decisionUrl($course, $approve), ['decision' => 'later'])->assertSessionHasErrorsIn('trainer', 'decision');
         $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertRedirect('/trainer#requests');
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertSessionHas('status', 'That request has already been answered.');
-        $this->post($this->decisionUrl($course, $approve), ['decision' => 'reject'])->assertSessionHas('status', 'That request has already been answered.');
+        $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertSessionHas('trainer_status', 'That request has already been answered.');
+        $this->post($this->decisionUrl($course, $approve), ['decision' => 'reject'])->assertSessionHas('trainer_status', 'That request has already been answered.');
         $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject'])->assertRedirect('/trainer#requests');
         $this->assertDatabaseHas('course_student', ['student_id' => $approve->id, 'course_id' => $course->id, 'status' => 'approve']);
         $this->assertDatabaseHas('course_student', ['student_id' => $reject->id, 'course_id' => $course->id, 'status' => 'reject']);
@@ -158,9 +158,9 @@ class TrainerWorkspaceTest extends TestCase
         $this->get('/trainer/profile/'.$foreign->id)->assertNotFound();
         $this->patch('/trainer/profile/'.$foreign->id, $details)->assertNotFound();
         $this->patch('/trainer/profile', $details + ['id' => $foreign->id, 'email' => $foreign->email, 'password' => self::CHANGED])
-            ->assertSessionHasErrors(['id', 'email', 'password']);
+            ->assertSessionHasErrorsIn('trainer', ['id', 'email', 'password']);
         $this->patch('/trainer/profile', $details + ['photo' => UploadedFile::fake()->create('fake.jpg', 20, 'text/plain')])
-            ->assertSessionHasErrors('photo');
+            ->assertSessionHasErrorsIn('trainer', 'photo');
         $photoBefore = $trainer->img;
         $this->assertSame($photoBefore, $trainer->fresh()->img);
         Storage::disk('uploads')->put('trainers/'.$photoBefore, 'legacy shared asset');
@@ -184,7 +184,7 @@ class TrainerWorkspaceTest extends TestCase
         $oldFingerprint = session()->get('trainer.password_fingerprint');
         $oldSession = session()->getId();
         $this->from('/trainer/profile')->post('/trainer/profile/password', $this->passwordFields() + ['current_password' => 'wrong'])
-            ->assertSessionHasErrors('current_password');
+            ->assertSessionHasErrorsIn('trainer', 'current_password');
         $this->assertTrue(Hash::check(self::ORIGINAL, $trainer->fresh()->password));
 
         $this->post('/trainer/profile/password', $this->passwordFields() + ['current_password' => self::ORIGINAL])
@@ -203,9 +203,9 @@ class TrainerWorkspaceTest extends TestCase
         Notification::fake();
         config(['app.url' => 'https://academy.example.test']);
         $trainer = $this->trainer('reset@example.test');
-        $this->post('/trainer/forgot-password', ['email' => 'absent@example.test'])->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
+        $this->post('/trainer/forgot-password', ['email' => 'absent@example.test'])->assertSessionHas('trainer_status', 'If that trainer address is registered, a password link will be sent.');
         Notification::assertNothingSent();
-        $this->post('/trainer/forgot-password', ['email' => strtoupper($trainer->email)])->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
+        $this->post('/trainer/forgot-password', ['email' => strtoupper($trainer->email)])->assertSessionHas('trainer_status', 'If that trainer address is registered, a password link will be sent.');
         $notification = Notification::sent($trainer, TrainerResetPassword::class)->sole();
         $link = $notification->toMail($trainer)->actionUrl;
         $this->assertStringStartsWith('https://academy.example.test/trainer/reset-password/', $link);
@@ -216,7 +216,7 @@ class TrainerWorkspaceTest extends TestCase
         $this->assertTrue(Hash::check(self::CHANGED, $trainer->fresh()->password));
         $this->assertGuest('trainer');
         $this->get($path)->assertRedirect('/trainer/reset-password');
-        $this->post('/trainer/reset-password', $this->passwordFields('Another-Academy-Password1'))->assertSessionHasErrors('email');
+        $this->post('/trainer/reset-password', $this->passwordFields('Another-Academy-Password1'))->assertSessionHasErrorsIn('trainer', 'email');
         $this->assertTrue(Hash::check(self::CHANGED, $trainer->fresh()->password));
         $this->assertDatabaseCount('trainer_password_resets', 0);
     }
@@ -227,10 +227,10 @@ class TrainerWorkspaceTest extends TestCase
         $other = $this->trainer();
         $token = Password::broker('trainers')->createToken($trainer);
         $this->get('/trainer/reset-password/'.$token.'?email='.$other->email)->assertRedirect('/trainer/reset-password');
-        $this->post('/trainer/reset-password', $this->passwordFields())->assertSessionHasErrors('email');
+        $this->post('/trainer/reset-password', $this->passwordFields())->assertSessionHasErrorsIn('trainer', 'email');
         $this->travel(31)->minutes();
         $this->get('/trainer/reset-password/'.$token.'?email='.$trainer->email)->assertRedirect('/trainer/reset-password');
-        $this->post('/trainer/reset-password', $this->passwordFields())->assertSessionHasErrors('email');
+        $this->post('/trainer/reset-password', $this->passwordFields())->assertSessionHasErrorsIn('trainer', 'email');
         $this->assertTrue(Hash::check(self::ORIGINAL, $trainer->fresh()->password));
         $this->assertTrue(Hash::check(self::ORIGINAL, $other->fresh()->password));
     }

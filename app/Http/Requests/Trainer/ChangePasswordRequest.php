@@ -15,6 +15,11 @@ use Illuminate\Validation\Rules\Password;
  */
 class ChangePasswordRequest extends FormRequest
 {
+    /**
+     * The trainer area's own bag, so a form here never reads another area's errors.
+     */
+    protected $errorBag = 'trainer';
+
     public function authorize(): bool
     {
         return true;
