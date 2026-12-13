@@ -1,0 +1,181 @@
+/*
+ * The bell and the notifications page, shared by the three signed-in areas.
+ *
+ * Written in logical properties (inline-start / inline-end) like the language
+ * switcher, so Arabic mirrors the bell and the rows without a second sheet.
+ * Everything takes its colour from the header it sits in, except the unread
+ * number, which has to stand out from all three headers.
+ */
+
+.notification-bell {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 0.15s ease;
+}
+
+.notification-bell:hover,
+.notification-bell:focus-visible {
+  background-color: rgba(127, 127, 127, 0.16);
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-bell svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  /* The public theme styles its own links, so the icon states its own display
+     rather than inheriting one that hides it. */
+  display: block;
+}
+
+.notification-bell__count {
+  position: absolute;
+  inset-block-start: -0.15rem;
+  inset-inline-end: -0.15rem;
+  min-width: 1.15rem;
+  height: 1.15rem;
+  padding: 0 0.28rem;
+  border-radius: 999px;
+  background-color: #c92a2a;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  line-height: 1.15rem;
+  text-align: center;
+}
+
+.notification-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-block-end: 1rem;
+}
+
+.notification-actions__note {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.notification-actions__button {
+  padding: 0.35rem 0.85rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.notification-actions__button:hover,
+.notification-actions__button:focus-visible {
+  background-color: rgba(127, 127, 127, 0.14);
+}
+
+.notification-empty {
+  padding-block: 1.5rem;
+  opacity: 0.75;
+}
+
+.notification-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notification-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding: 0.8rem 0.95rem;
+  margin-block-end: 0.6rem;
+  border: 1px solid rgba(127, 127, 127, 0.28);
+  border-radius: 0.6rem;
+}
+
+.notification-item.is-new {
+  border-color: #c92a2a;
+  background-color: rgba(201, 42, 42, 0.05);
+}
+
+.notification-item__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-item__link:hover .notification-item__title,
+.notification-item__link:focus-visible .notification-item__title {
+  text-decoration: underline;
+}
+
+.notification-item__title {
+  display: block;
+  font-weight: 600;
+}
+
+.notification-item__body {
+  display: block;
+  font-size: 0.92rem;
+  opacity: 0.85;
+}
+
+.notification-item__time {
+  display: block;
+  margin-block-start: 0.3rem;
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+.notification-item__new {
+  flex: none;
+  padding: 0.05rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: #c92a2a;
+  font-size: 0.7rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.notification-pager {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-block-start: 1rem;
+  font-size: 0.85rem;
+}
+
+.notification-pager__link {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-pager__link.is-disabled {
+  opacity: 0.4;
+}
+
+.notification-pager__page {
+  opacity: 0.7;
+}
+
+/* The public header draws its links white over the photo, and the bell sits in
+   that nav, so it follows them instead of inheriting the page's dark text. */
+.main_menu .notification-bell {
+  color: #fff;
+}

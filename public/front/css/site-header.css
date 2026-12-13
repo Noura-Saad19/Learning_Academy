@@ -149,3 +149,26 @@
     font-size: 15px;
   }
 }
+
+/*
+ * The bell is one more item in a header that was already full.
+ *
+ * The labels keep their line and the gaps between them give way instead, so no
+ * nav label wraps at 1280 or at 1440, in Arabic or in English. The active
+ * underline is drawn to the label, so it takes the same inset as the text.
+ */
+@media (min-width: 992px) {
+  .main_menu .main-menu-item ul li .nav-link {
+    white-space: nowrap;
+    padding: 0 14px;
+  }
+
+  .main_menu .main-menu-item ul li.nav-item.active > .nav-link::before {
+    left: 14px;
+    right: 14px;
+  }
+
+  .main_menu .main-menu-item ul li .notification-bell {
+    margin-inline-start: 0.15rem;
+  }
+}

@@ -13,6 +13,8 @@
     @endif
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    {{-- The bell in the top bar and the notifications page. --}}
+    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
 </head>
 <body>
 <a class="skip-link" href="#main">{{ __('trainer.layout.skip') }}</a>
@@ -25,7 +27,9 @@
         @isset($trainer)
             <nav aria-label="{{ __('trainer.layout.title') }}">
                 <a href="{{ route('trainer.dashboard') }}" @if(request()->routeIs('trainer.dashboard', 'trainer.courses.*')) aria-current="page" @endif>{{ __('trainer.nav.overview') }}</a>
+                <a href="{{ route('trainer.notifications.index') }}" @if(request()->routeIs('trainer.notifications.*')) aria-current="page" @endif>{{ __('trainer.nav.notifications') }}</a>
                 <a href="{{ route('trainer.profile.edit') }}" @if(request()->routeIs('trainer.profile.*')) aria-current="page" @endif>{{ __('trainer.nav.profile') }}</a>
+                @include('partials.notification-bell', ['guard' => 'trainer', 'route' => 'trainer.notifications.index'])
                 <form method="post" action="{{ route('trainer.logout') }}">
                     @csrf
                     <button class="button button-quiet" type="submit">{{ __('trainer.nav.sign_out') }}</button>

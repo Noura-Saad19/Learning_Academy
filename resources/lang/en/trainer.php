@@ -7,6 +7,7 @@ return [
     ],
     'nav' => [
         'overview' => 'Overview',
+        'notifications' => 'Notifications',
         'profile' => 'Profile',
         'sign_out' => 'Sign out',
     ],
@@ -62,8 +63,8 @@ return [
     ],
     // The line that confirms one decision, shown after the page comes back.
     'decisions' => [
-        'approved' => 'Request approved. The student was emailed.',
-        'rejected' => 'Request rejected. The student was emailed.',
+        'approved' => 'Request approved. The student will be notified.',
+        'rejected' => 'Request rejected. The student will be notified.',
         'unchanged' => 'That request has already been answered.',
         'delivery_failed' => 'The decision was saved, but the confirmation email could not be sent. Contact the academy to follow up.',
     ],

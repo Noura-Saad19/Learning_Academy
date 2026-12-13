@@ -87,7 +87,7 @@ class StudentVerificationTest extends TestCase
         $response->assertSessionHas('status', __('messages.student.verification_login_sent'));
         $response->assertSessionHas(\App\Http\Middleware\StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
         $this->assertAuthenticatedAs($student, 'student');
-        Mail::assertSent(StudentVerifyEmail::class, function ($mail) use ($student) {
+        Mail::assertQueued(StudentVerifyEmail::class, function ($mail) use ($student) {
             return $mail->hasTo($student->email);
         });
 
@@ -130,7 +130,7 @@ class StudentVerificationTest extends TestCase
             ->assertOk()
             ->assertSee($student->email);
 
-        Mail::assertSent(StudentVerifyEmail::class, 1);
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
         $this->assertTrue(Cache::has('student-verification-login:'.$student->id));
 
         $now = Carbon::now();
@@ -142,7 +142,7 @@ class StudentVerificationTest extends TestCase
             'email' => $student->email,
             'password' => 'secret-password',
         ])->assertRedirect(route('student.enrollments'));
-        Mail::assertSent(StudentVerifyEmail::class, 2);
+        Mail::assertQueued(StudentVerifyEmail::class, 2);
         Carbon::setTestNow($now);
 
         $this->assertAuthenticatedAs($student, 'student');
@@ -254,7 +254,7 @@ class StudentVerificationTest extends TestCase
             'password' => 'secret-password',
         ])->assertSessionHasNoErrors();
 
-        Mail::assertSent(StudentVerifyEmail::class, 1);
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
     }
 
     public function test_no_new_link_is_sent_to_an_already_verified_account(): void

@@ -2,16 +2,17 @@
 
 namespace Tests\Feature;
 
-use App\Mail\EnrollmentDecision;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Notifications\EnrollmentDecided;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -44,6 +45,7 @@ class CourseCapacityTest extends TestCase
     public function test_a_course_with_no_capacity_takes_every_student_who_is_approved(): void
     {
         Mail::fake();
+        Notification::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics']);
         $first = $this->request($course, 'First Student');
@@ -52,16 +54,18 @@ class CourseCapacityTest extends TestCase
 
         foreach ([$first, $second] as $student) {
             $this->post($this->decisionUrl($course, $student), ['decision' => 'approve'])
-                ->assertSessionHas('status', 'Request approved. The student was emailed.');
+                ->assertSessionHas('status', 'Request approved. The student will be notified.');
         }
 
         $this->assertSame(2, $this->approved($course));
-        Mail::assertSent(EnrollmentDecision::class, 2);
+        Notification::assertSentTo($first, EnrollmentDecided::class);
+        Notification::assertSentTo($second, EnrollmentDecided::class);
     }
 
     public function test_the_last_place_goes_to_one_approval_and_the_other_request_keeps_waiting(): void
     {
         Mail::fake();
+        Notification::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create(['name' => 'Laravel Basics', 'capacity' => 1]);
         $first = $this->request($course, 'First Student');
@@ -69,7 +73,7 @@ class CourseCapacityTest extends TestCase
         $this->signIn($trainer);
 
         $this->post($this->decisionUrl($course, $first), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('status', 'Request approved. The student will be notified.');
 
         $this->post($this->decisionUrl($course, $second), ['decision' => 'approve'])
             ->assertSessionHas('status', self::FULL);
@@ -79,7 +83,8 @@ class CourseCapacityTest extends TestCase
         $this->assertSame(1, $this->approved($course));
         $this->assertSame('approve', $this->statusOf($course, $first));
         $this->assertSame('pending', $this->statusOf($course, $second));
-        Mail::assertSent(EnrollmentDecision::class, 1);
+        Notification::assertSentToTimes($first, EnrollmentDecided::class, 1);
+        Notification::assertNotSentTo($second, EnrollmentDecided::class);
     }
 
     public function test_the_refusal_is_in_arabic_for_a_reader_using_the_arabic_interface(): void
@@ -129,7 +134,7 @@ class CourseCapacityTest extends TestCase
         // One of the two places is taken, so the second is still free even
         // though three students are on the list.
         $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('status', 'Request approved. The student will be notified.');
         $this->assertSame(2, $this->approved($course));
 
         $this->post($this->decisionUrl($course, $last), ['decision' => 'approve'])
@@ -152,7 +157,7 @@ class CourseCapacityTest extends TestCase
             ->assertRedirect();
 
         $this->post(route('admin.students.approveCourses', [$waiting->id, $course->id]))
-            ->assertSessionHas('status', 'Request approved and the student has been emailed.');
+            ->assertSessionHas('status', 'Request approved. The student will be notified.');
         $this->assertSame(1, $this->approved($course));
         $this->assertSame('approve', $this->statusOf($course, $waiting));
     }
@@ -200,7 +205,7 @@ class CourseCapacityTest extends TestCase
         });
 
         $this->post($this->decisionUrl($course, $waiting), ['decision' => 'approve'])
-            ->assertSessionHas('status', 'Request approved. The student was emailed.');
+            ->assertSessionHas('status', 'Request approved. The student will be notified.');
 
         $inside = array_values(array_filter($statements, fn ($statement) => $statement['in_transaction']));
         $this->assertNotEmpty($inside, 'The approval wrote nothing inside a transaction.');

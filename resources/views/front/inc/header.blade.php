@@ -49,6 +49,8 @@
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    {{-- The student's bell and the notifications page. --}}
+    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
 
     @yield('styles')
 
@@ -126,6 +128,12 @@
                             <li class="nav-item">
                                 @include('partials.language-switcher')
                             </li>
+
+                            @if(auth()->guard('student')->check())
+                                <li class="nav-item d-flex align-items-center">
+                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index'])
+                                </li>
+                            @endif
 
                         </ul>
                     </div>

@@ -3,10 +3,10 @@
 namespace Tests\Feature\Student;
 
 use App\Mail\EnrollmentSubmitted;
-use App\Mail\NewEnrollmentRequest;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
+use App\Models\Trainer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -260,11 +260,24 @@ class StudentEnrollmentRequestTest extends TestCase
         $response->assertDontSee(route('student.enrollments.request', $course->id), false);
     }
 
-    public function test_a_mail_outage_keeps_the_request_and_says_so(): void
+    public function test_a_mail_server_that_is_down_costs_the_email_and_nothing_else(): void
     {
-        Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp is down'));
+        // A mail server that refuses every connection: this is what "SMTP is
+        // down" looks like from inside the request. It is only reachable here
+        // because the test queue runs inside the request; in production the
+        // worker meets the broken server, not the student.
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => '127.0.0.1',
+            'mail.mailers.smtp.port' => 1,
+            'mail.mailers.smtp.username' => null,
+            'mail.mailers.smtp.password' => null,
+            'mail.mailers.smtp.encryption' => null,
+        ]);
 
-        $course = Course::factory()->create();
+        Admin::factory()->create();
+        $trainer = Trainer::factory()->create();
+        $course = Course::factory()->for($trainer)->create();
         $student = $this->student();
 
         $response = $this->actingAs($student, 'student')
@@ -279,7 +292,9 @@ class StudentEnrollmentRequestTest extends TestCase
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
+            'status' => 'pending',
         ]);
+        $this->assertSame(2, DB::table('notifications')->count());
     }
 
     public function test_the_request_is_counted_per_student(): void

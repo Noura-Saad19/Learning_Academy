@@ -3,11 +3,11 @@
 namespace Tests\Feature\Trainer;
 
 use App\Http\Middleware\VerifyCsrfToken;
-use App\Mail\EnrollmentDecision;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Notifications\EnrollmentDecided;
 use App\Notifications\TrainerResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -141,6 +141,7 @@ class TrainerWorkspaceTest extends TestCase
     public function test_a_trainer_can_approve_and_reject_own_requests_but_cannot_reverse_or_email_twice(): void
     {
         Mail::fake();
+        Notification::fake();
         $trainer = $this->trainer();
         $course = Course::factory()->for($trainer)->create();
         $approve = $this->enroll($course, 'Approve student', 'pending');
@@ -154,9 +155,9 @@ class TrainerWorkspaceTest extends TestCase
         $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject'])->assertRedirect('/trainer#requests');
         $this->assertDatabaseHas('course_student', ['student_id' => $approve->id, 'course_id' => $course->id, 'status' => 'approve']);
         $this->assertDatabaseHas('course_student', ['student_id' => $reject->id, 'course_id' => $course->id, 'status' => 'reject']);
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'approve' && $mail->hasTo($approve->email));
-        Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'reject' && $mail->hasTo($reject->email));
-        Mail::assertSent(EnrollmentDecision::class, 2);
+        Notification::assertSentTo($approve, EnrollmentDecided::class, fn ($notification) => $notification->status === 'approve');
+        Notification::assertSentTo($reject, EnrollmentDecided::class, fn ($notification) => $notification->status === 'reject');
+        Notification::assertSentToTimes($approve, EnrollmentDecided::class, 1);
         $this->get('/trainer')->assertViewHas('enrolledCount', 1)->assertViewHas('requests', fn ($requests) => $requests->total() === 0);
     }
 
