@@ -17,4 +17,5 @@ Start with the [project README](../README.md) for the website overview. Use thes
 - [Enrolment requests and decisions](flows/enrolment.md)
 - [Student registration, verification and password reset](flows/student-account.md)
 - [Course reviews and moderation](flows/reviews.md)
+- [Lessons and the student's view of them](flows/lessons.md)
 - [Archiving, deletion and enrolment removal](flows/deletion.md)
