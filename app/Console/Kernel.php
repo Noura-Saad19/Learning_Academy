@@ -15,7 +15,10 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule)
     {
-        // $schedule->command('inspire')->hourly();
+        // A request holds its place until the payment window runs out. The
+        // window is checked here as well as when a page is read, so the place
+        // goes back on its own even when nobody is looking at the request.
+        $schedule->command('payments:release-expired')->everyFiveMinutes()->withoutOverlapping();
     }
 
     /**

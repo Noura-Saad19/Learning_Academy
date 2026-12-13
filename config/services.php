@@ -30,4 +30,46 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Paymob
+    |--------------------------------------------------------------------------
+    |
+    | The Intention API authenticates with the account's Secret Key, not with
+    | the older API key: the header is "Authorization: Token <secret key>".
+    | Test and live use the same addresses - the keys and the integration id
+    | are what decide which one a payment lands in - so PAYMOB_MODE is here to
+    | say which set of them this installation holds, and to keep the test-only
+    | button out of a live site.
+    |
+    */
+
+    'paymob' => [
+        'mode' => env('PAYMOB_MODE', 'test'),
+        'base_url' => env('PAYMOB_BASE_URL', 'https://accept.paymob.com'),
+        'checkout_url' => env('PAYMOB_CHECKOUT_URL', 'https://eg.checkout.paymob.com/'),
+        'secret_key' => env('PAYMOB_SECRET_KEY'),
+        'public_key' => env('PAYMOB_PUBLIC_KEY'),
+        'integration_id' => env('PAYMOB_INTEGRATION_ID'),
+        'hmac_secret' => env('PAYMOB_HMAC_SECRET'),
+        // Paymob refuses an intention without a billing phone number, and a
+        // student account has never had one. Left empty, the academy's own
+        // number from the settings is used.
+        'billing_phone' => env('PAYMOB_BILLING_PHONE'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment rules that are ours, not the gateway's
+    |--------------------------------------------------------------------------
+    */
+
+    'payments' => [
+        'currency' => env('PAYMENT_CURRENCY', 'EGP'),
+        // How long an unpaid request keeps its place. 0 means no hold at all.
+        'seat_hold_hours' => (int) env('PAYMENT_SEAT_HOLD_HOURS', 48),
+        // How long the link we email keeps working.
+        'link_hours' => (int) env('PAYMENT_LINK_HOURS', 72),
+    ],
+
 ];

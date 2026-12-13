@@ -8,6 +8,7 @@ use App\Mail\NewEnrollmentRequest;
 use App\Models\Admin;
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Payment;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Services\DecideEnrollment;
@@ -51,6 +52,12 @@ class EnrollmentController extends Controller
         // Whether there is anything to show without the filters, so an empty
         // list can tell "you have no requests" from "nothing matches this".
         $data['hasAny'] = $courses->isNotEmpty();
+
+        // What is owed on each of these requests, read in one query for the
+        // whole list rather than one per row.
+        $data['payments'] = Payment::whereIn('course_student_id', $courses->pluck('pivot.id')->filter())
+            ->get()
+            ->keyBy('course_student_id');
 
         if ($status !== '') {
             $courses = $courses->where('pivot.status', $status);
@@ -125,7 +132,7 @@ class EnrollmentController extends Controller
         // The row is saved, so the request stands. The mail goes out afterwards
         // and a mail server that is down must not turn a saved request into an
         // error page: the student would think it failed and ask again.
-        $copy_sent = $this->announce($student, $result['course']);
+        $copy_sent = $this->announce($student, $result['course'], $result['payment'] ?? null);
 
         return back()->with('status', $copy_sent
             ? __('messages.front.enroll_thanks')
@@ -137,14 +144,14 @@ class EnrollmentController extends Controller
      * saved. Each admin gets their own, so nobody sees the other addresses, and
      * one address failing does not stop the rest.
      */
-    private function announce($student, Course $course): bool
+    private function announce($student, Course $course, ?Payment $payment = null): bool
     {
         $copy_sent = true;
 
         try {
             Mail::to($student->email)
                 ->locale($student->locale ?: config('app.locale'))
-                ->send(new EnrollmentSubmitted($student, $course));
+                ->send(new EnrollmentSubmitted($student, $course, $payment));
         } catch (Throwable $exception) {
             $copy_sent = false;
             Log::error('Enrolment request saved, but the student copy did not go out', [
@@ -158,7 +165,7 @@ class EnrollmentController extends Controller
             try {
                 Mail::to($admin->email)
                     ->locale($admin->locale ?: config('app.locale'))
-                    ->send(new NewEnrollmentRequest($student, $course));
+                    ->send(new NewEnrollmentRequest($student, $course, $payment));
             } catch (Throwable $exception) {
                 Log::error('Enrolment request saved, but an admin copy did not go out', [
                     'course_id' => $course->id,

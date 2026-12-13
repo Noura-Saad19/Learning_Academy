@@ -45,6 +45,7 @@
             <th scope="col">#</th>
             <th scope="col">{{ __('admin.students.name') }}</th>
             <th scope="col">{{ __('common.status_label') }}</th>
+            <th scope="col">{{ __('admin.requests.th_payment') }}</th>
             <th scope="col" class="text-end">{{ __('admin.students.actions') }}</th>
         </tr>
         </thead>
@@ -61,6 +62,17 @@
                 </td>
                 <td data-label="{{ __('common.status_label') }}">
                     <span class="academy-status academy-status--{{ $course->pivot->status }}">{{ $statusLabels[$course->pivot->status] ?? ucfirst($course->pivot->status) }}</span>
+                </td>
+                <td data-label="{{ __('admin.requests.th_payment') }}">
+                    @php($money = $payments[$course->pivot->id] ?? null)
+                    @if ($money)
+                        {{-- the money is the academy's to see here too: a student can be
+                             approved and still owe the fee --}}
+                        <span class="academy-status academy-status--{{ $money->state() }}">{{ $money->stateLabel() }}</span>
+                        <span class="cell-muted">{{ $money->formattedAmount() }}</span>
+                    @else
+                        <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
+                    @endif
                 </td>
                 <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
                     <div class="action-group">

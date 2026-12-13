@@ -15,6 +15,12 @@
     @endif
     <li>{{ __('emails.new_request.course', ['name' => $course->name]) }}</li>
     <li>{{ __('emails.new_request.fee_label') }} {{$course->formatted_price}}</li>
+    @if ($payment)
+        {{-- What the money side of this request looks like right now: the academy
+             reads it beside the request, without opening the student's page. --}}
+        <li>{{ __('emails.new_request.payment', ['state' => $payment->stateLabel()]) }}</li>
+        <li>{{ __('emails.new_request.payment_amount', ['amount' => $payment->formattedAmount()]) }}</li>
+    @endif
 </ul>
 
 <p>{{ __('emails.new_request.action') }}</p>

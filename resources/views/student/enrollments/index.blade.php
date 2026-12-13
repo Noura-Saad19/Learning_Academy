@@ -89,6 +89,7 @@
                             <th scope="col">{{ __('student.enrollments.trainer') }}</th>
                             <th scope="col">{{ __('student.enrollments.requested') }}</th>
                             <th scope="col">{{ __('student.enrollments.status') }}</th>
+                            <th scope="col">{{ __('student.enrollments.payment') }}</th>
                             <th scope="col">{{ __('reviews.column_heading') }}</th>
                             <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
                         </tr>
@@ -114,6 +115,17 @@
                                     <span class="academy-status academy-status--{{ $course->pivot->status }}">
                                         {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                     </span>
+                                </td>
+                                <td data-label="{{ __('student.enrollments.payment') }}">
+                                    @php($money = $payments[$course->pivot->id] ?? null)
+                                    @if ($money)
+                                        <span class="academy-status academy-status--{{ $money->state() }}">{{ $money->stateLabel() }}</span>
+                                        @if ($money->canBePaid())
+                                            <a class="academy-table-action" href="{{ $money->payUrl() }}">{{ __('student.enrollments.pay_now') }}</a>
+                                        @endif
+                                    @else
+                                        <span class="text-muted">&mdash;</span>
+                                    @endif
                                 </td>
                                 <td data-label="{{ __('reviews.column_heading') }}">
                                     @php($ownReview = $reviews[$course->id] ?? null)

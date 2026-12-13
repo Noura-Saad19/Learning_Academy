@@ -1,0 +1,194 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\URL;
+
+/**
+ * What a student owes for one enrolment request, and what happened to it.
+ *
+ * The payment is created with the request and starts unpaid. Only a verified
+ * answer from the gateway marks it paid: a student coming back to a "thank
+ * you" address has proved nothing, because that address is only a redirect the
+ * browser follows.
+ */
+class Payment extends Model
+{
+    /** Nothing has been taken yet. */
+    public const UNPAID = 'unpaid';
+
+    /** The gateway confirmed the money. */
+    public const PAID = 'paid';
+
+    /** The academy gave the money back. */
+    public const REFUNDED = 'refunded';
+
+    /** The gateway answered and refused, or the attempt did not go through. */
+    public const FAILED = 'failed';
+
+    /** The gateway this application talks to. */
+    public const GATEWAY_PAYMOB = 'paymob';
+
+    /**
+     * The states a page can print. Unpaid-expired is not a stored status: it
+     * is an unpaid payment whose place was given back.
+     */
+    public const EXPIRED_LABEL = 'unpaid-expired';
+
+    protected $guarded = ['id'];
+
+    protected $casts = [
+        'amount' => 'integer',
+        'paid_at' => 'datetime',
+        'hold_expires_at' => 'datetime',
+        'expired_at' => 'datetime',
+        'pay_link_expires_at' => 'datetime',
+    ];
+
+    public function enrollment()
+    {
+        return $this->belongsTo(CourseStudent::class, 'course_student_id');
+    }
+
+    public function student()
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function scopeUnpaid($query)
+    {
+        return $query->where('status', self::UNPAID);
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->status === self::PAID;
+    }
+
+    public function isRefunded(): bool
+    {
+        return $this->status === self::REFUNDED;
+    }
+
+    /**
+     * Money that has been settled one way or the other, so there is nothing
+     * left to pay and the pay link has nothing to do.
+     */
+    public function isSettled(): bool
+    {
+        return in_array($this->status, [self::PAID, self::REFUNDED], true);
+    }
+
+    /**
+     * Whether the place this payment holds is still kept for the student.
+     *
+     * A payment with no hold holds nothing: the hold window is switched off, or
+     * the course had no free place when the request was made.
+     */
+    public function holdIsActive(): bool
+    {
+        return $this->status === self::UNPAID
+            && $this->expired_at === null
+            && $this->hold_expires_at !== null
+            && $this->hold_expires_at->isFuture();
+    }
+
+    /**
+     * An unpaid payment whose hold has run out, whether or not the command has
+     * written expired_at yet: the page has to read the same either way.
+     */
+    public function hasExpired(): bool
+    {
+        if ($this->status !== self::UNPAID) {
+            return false;
+        }
+
+        if ($this->expired_at !== null) {
+            return true;
+        }
+
+        return $this->hold_expires_at !== null && $this->hold_expires_at->isPast();
+    }
+
+    /**
+     * The state a page prints, as one of the keys in the payments lang file.
+     */
+    public function state(): string
+    {
+        if ($this->hasExpired()) {
+            return self::EXPIRED_LABEL;
+        }
+
+        return $this->status;
+    }
+
+    public function stateLabel(): string
+    {
+        return __('payments.states.'.str_replace('-', '_', $this->state()));
+    }
+
+    /**
+     * The amount as the gateway wants it: minor units, no decimals.
+     */
+    public function amountInMinorUnits(): int
+    {
+        return (int) $this->amount;
+    }
+
+    /**
+     * The amount as a person reads it, with the currency beside it.
+     */
+    public function formattedAmount(): string
+    {
+        return number_format($this->amount / 100, 2).' '.__('payments.currency');
+    }
+
+    /**
+     * The link we email: signed, so it cannot be guessed or edited, and expiring,
+     * so an old message is not a way in for ever.
+     */
+    public function payUrl(): ?string
+    {
+        if ($this->pay_link_expires_at === null) {
+            return null;
+        }
+
+        return URL::temporarySignedRoute('payments.show', $this->pay_link_expires_at, ['payment' => $this->id]);
+    }
+
+    /**
+     * Whether the pay page still has something to offer: a link that works and
+     * money that is still owed.
+     */
+    public function canBePaid(): bool
+    {
+        return ! $this->isSettled() && $this->pay_link_expires_at !== null && $this->pay_link_expires_at->isFuture();
+    }
+
+    public function courseName(): string
+    {
+        return (string) optional($this->course)->name;
+    }
+
+    public function studentName(): string
+    {
+        return (string) optional($this->student)->name;
+    }
+
+    public function studentEmail(): ?string
+    {
+        return optional($this->student)->email;
+    }
+
+    public function paidAtLabel(): ?string
+    {
+        return $this->paid_at ? Carbon::parse($this->paid_at)->translatedFormat('d M Y, H:i') : null;
+    }
+}
