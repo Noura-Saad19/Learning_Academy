@@ -20,6 +20,7 @@ return [
         'account' => 'Account',
         'profile' => 'Profile',
         'reviews' => 'Reviews',
+        'notifications' => 'Notifications',
         'view_site' => 'View the site',
         'signed_in_as' => 'Signed in as :name',
         'logout' => 'Logout',
@@ -182,13 +183,13 @@ return [
 
     // The line that confirms one decision, shown after the page comes back.
     'decisions' => [
-        'approved' => 'Request approved and the student has been emailed.',
-        'rejected' => 'Request rejected and the student has been emailed.',
+        'approved' => 'Request approved. The student will be notified.',
+        'rejected' => 'Request rejected. The student will be notified.',
         'already_approved' => 'That request was already approved, so nothing changed.',
         'already_rejected' => 'That request was already rejected, so nothing changed.',
         'delivery_failed' => 'The decision was saved, but the confirmation email could not be sent.',
         'course_assigned' => 'Course assigned. The student now has it.',
-        'course_approved' => 'Course approved and the student has been emailed.',
+        'course_approved' => 'Course approved. The student will be notified.',
         'course_already' => 'The student already has this course, so nothing changed.',
         'course_email_failed' => 'Course approved, but the confirmation email could not be sent.',
     ],

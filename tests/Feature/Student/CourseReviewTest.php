@@ -335,6 +335,71 @@ class CourseReviewTest extends TestCase
         $this->assertContains(VerifyCsrfToken::class, $middleware);
     }
 
+    public function test_the_rating_is_a_row_of_five_stars_with_one_radio_behind_each(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $response = $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('class="review_rating" role="radiogroup"', false);
+        $response->assertSee('class="review_rating-glyph" aria-hidden="true">★</span>', false);
+
+        // five radios, the same name and the same 1..5 values as before
+        $this->assertSame(5, substr_count($response->getContent(), 'type="radio" name="rating"'));
+
+        foreach (range(1, 5) as $rating) {
+            $response->assertSee('id="rating-'.$rating.'" value="'.$rating.'" required', false);
+            // and each one carries its number, which is what a screen reader reads
+            $response->assertSee('class="sr-only">'.$rating.' out of 5</span>', false);
+        }
+
+        // the five labelled buttons are gone
+        $response->assertDontSee('class="form-check-input"', false);
+        $response->assertDontSee('review_choice', false);
+    }
+
+    public function test_the_star_of_the_rating_the_student_already_gave_is_the_one_checked(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        Review::factory()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'rating' => 3,
+        ]);
+
+        $response = $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id));
+
+        $response->assertOk();
+        $this->assertMatchesRegularExpression('/id="rating-3"[^>]*checked/', $response->getContent());
+        $this->assertDoesNotMatchRegularExpression('/id="rating-2"[^>]*checked/', $response->getContent());
+        $this->assertDoesNotMatchRegularExpression('/id="rating-4"[^>]*checked/', $response->getContent());
+    }
+
+    public function test_the_stars_speak_arabic_on_a_right_to_left_page(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $response = $this->actingAs($student, 'student')
+            ->withSession(['locale' => 'ar'])
+            ->get(route('student.reviews.edit', $course->id));
+
+        $response->assertOk();
+        $response->assertSee('dir="rtl"', false);
+        $response->assertSee('تقييمك');
+        $response->assertSee('class="sr-only">3 من 5</span>', false);
+        $this->assertSame(5, substr_count($response->getContent(), 'type="radio" name="rating"'));
+    }
+
     private function student(string $name = 'Mona Ibrahim', string $email = 'mona@example.com'): Student
     {
         return Student::create([

@@ -3,10 +3,10 @@
 namespace Tests\Feature\Student;
 
 use App\Mail\EnrollmentSubmitted;
-use App\Mail\NewEnrollmentRequest;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Student;
+use App\Models\Trainer;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -67,6 +67,19 @@ class StudentEnrollmentRequestTest extends TestCase
         ]);
     }
 
+    public function test_an_unverified_student_is_redirected_before_requesting_a_place(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create(['email_verified_at' => null]);
+
+        $response = $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
+
+        $response->assertRedirect(route('student.verification.notice'));
+        $response->assertSessionHas('status', __('messages.student.verify_to_request'));
+        $this->assertDatabaseCount('course_student', 0);
+    }
+
     public function test_asking_twice_keeps_one_row_and_says_where_it_stands(): void
     {
         Mail::fake();
@@ -76,18 +89,105 @@ class StudentEnrollmentRequestTest extends TestCase
 
         $this->actingAs($student, 'student')->post(route('student.enrollments.request', $course->id));
 
+        // The second ask is not an error: the row the first one wrote is the
+        // answer, so the page it comes back to says where the request stands and
+        // does not print a second copy of the same sentence.
         $response = $this->actingAs($student, 'student')
+            ->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors([
-            'enrollment' => 'You already asked for Laravel From Scratch. We will email you as soon as there is an answer.',
-        ]);
+        $response->assertRedirect(route('front.show', [$course->category_id, $course->id]));
+        $response->assertSessionHasNoErrors();
 
         $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
         $this->assertSame('pending', $this->status($student->id, $course->id));
 
         // the second ask is refused before it reaches the mail
         Mail::assertSent(EnrollmentSubmitted::class, 1);
+
+        $this->actingAs($student, 'student')
+            ->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertOk()
+            ->assertSee('You already asked for Laravel From Scratch. We will email you as soon as there is an answer.');
+    }
+
+    public function test_the_page_load_after_a_request_shows_the_confirmation_instead_of_the_standing_line(): void
+    {
+        Mail::fake();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = $this->student();
+
+        $response = $this->actingAs($student, 'student')
+            ->from(route('front.show', [$course->category_id, $course->id]))
+            ->followingRedirects()
+            ->post(route('student.enrollments.request', $course->id));
+
+        $response->assertOk();
+
+        $page = $response->getContent();
+
+        // one notice, saying the request has just been sent
+        $this->assertStringContainsString(
+            'Your request for Laravel From Scratch is in. We emailed you a copy, and the academy will answer it.',
+            $page
+        );
+        $this->assertSame(1, substr_count($page, 'Your request for Laravel From Scratch is in.'));
+
+        // and not the line that belongs to a later visit
+        $this->assertStringNotContainsString('You already asked for Laravel From Scratch.', $page);
+        $this->assertSame(1, substr_count($page, 'class="alert alert-success"'));
+
+        // the action leads to the request, and no second request can be made
+        $response->assertSee(route('student.enrollments'), false);
+        $response->assertDontSee(route('student.enrollments.request', $course->id), false);
+    }
+
+    public function test_the_standing_line_comes_back_on_the_next_visit(): void
+    {
+        Mail::fake();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = $this->student();
+
+        $this->actingAs($student, 'student')
+            ->from(route('front.show', [$course->category_id, $course->id]))
+            ->followingRedirects()
+            ->post(route('student.enrollments.request', $course->id))
+            ->assertOk();
+
+        // the flash is spent, so the same page now says where the request stands
+        $later = $this->actingAs($student, 'student')
+            ->get(route('front.show', [$course->category_id, $course->id]));
+
+        $later->assertOk();
+
+        $page = $later->getContent();
+        $this->assertStringContainsString('You already asked for Laravel From Scratch.', $page);
+        $this->assertStringNotContainsString('is in. We emailed you a copy', $page);
+        $later->assertSee(route('student.enrollments'), false);
+        $later->assertDontSee(route('student.enrollments.request', $course->id), false);
+    }
+
+    public function test_the_arabic_page_says_the_request_is_in_once(): void
+    {
+        Mail::fake();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = $this->student(['locale' => 'ar']);
+
+        $response = $this->actingAs($student, 'student')
+            ->withSession(['locale' => 'ar'])
+            ->from(route('front.show', [$course->category_id, $course->id]))
+            ->followingRedirects()
+            ->post(route('student.enrollments.request', $course->id));
+
+        $response->assertOk();
+
+        $page = $response->getContent();
+        $this->assertStringContainsString('تم استلام طلبك للالتحاق بدورة Laravel From Scratch', $page);
+        $this->assertStringNotContainsString('سبق أن طلبت الالتحاق بدورة', $page);
+        $this->assertSame(1, substr_count($page, 'تم استلام طلبك'));
     }
 
     public function test_a_course_already_approved_is_not_asked_for_again(): void
@@ -99,9 +199,18 @@ class StudentEnrollmentRequestTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'approve']);
 
         $response = $this->actingAs($student, 'student')
+            ->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors(['enrollment' => 'You are already enrolled in Laravel From Scratch.']);
+        // The answer is the state of the course, which the page already carries,
+        // so a second sentence is not added on top of it.
+        $response->assertRedirect(route('front.show', [$course->category_id, $course->id]));
+        $response->assertSessionHasNoErrors();
+
+        $this->actingAs($student, 'student')
+            ->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertOk()
+            ->assertSee('You are already enrolled in Laravel From Scratch.');
 
         $this->assertSame('approve', $this->status($student->id, $course->id));
         $this->assertDatabaseCount('course_student', 1);
@@ -151,22 +260,41 @@ class StudentEnrollmentRequestTest extends TestCase
         $response->assertDontSee(route('student.enrollments.request', $course->id), false);
     }
 
-    public function test_a_mail_outage_keeps_the_request_and_says_so(): void
+    public function test_a_mail_server_that_is_down_costs_the_email_and_nothing_else(): void
     {
-        Mail::shouldReceive('to')->andThrow(new \RuntimeException('smtp is down'));
+        // A mail server that refuses every connection: this is what "SMTP is
+        // down" looks like from inside the request. It is only reachable here
+        // because the test queue runs inside the request; in production the
+        // worker meets the broken server, not the student.
+        config([
+            'mail.default' => 'smtp',
+            'mail.mailers.smtp.host' => '127.0.0.1',
+            'mail.mailers.smtp.port' => 1,
+            'mail.mailers.smtp.username' => null,
+            'mail.mailers.smtp.password' => null,
+            'mail.mailers.smtp.encryption' => null,
+        ]);
 
-        $course = Course::factory()->create();
+        Admin::factory()->create();
+        $trainer = Trainer::factory()->create();
+        $course = Course::factory()->for($trainer)->create();
         $student = $this->student();
 
         $response = $this->actingAs($student, 'student')
             ->from(route('front.show', [$course->category_id, $course->id]))
+            ->followingRedirects()
             ->post(route('student.enrollments.request', $course->id));
 
-        $this->assertStringContainsString('could not email you a copy', session('status'));
+        // the request stands, and the one notice says the copy did not go out
+        $response->assertOk();
+        $response->assertSee('could not email you a copy');
+
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
+            'status' => 'pending',
         ]);
+        $this->assertSame(2, DB::table('notifications')->count());
     }
 
     public function test_the_request_is_counted_per_student(): void

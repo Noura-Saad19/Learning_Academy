@@ -7,6 +7,7 @@ return [
     ],
     'nav' => [
         'overview' => 'Overview',
+        'notifications' => 'Notifications',
         'profile' => 'Profile',
         'sign_out' => 'Sign out',
     ],

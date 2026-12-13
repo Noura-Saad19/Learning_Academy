@@ -24,7 +24,11 @@
                         <h2>{{ __('student.verify.title') }}</h2>
                     </div>
                     <p class="text-center mb-4">
-                        {{ __('student.verify.sent_to', ['email' => '']) }}<strong>{{$student->email ?? __('student.verify.unknown_email')}}</strong>{{ __('student.verify.link_lifetime', ['hours' => intdiv(\App\Mail\StudentVerifyEmail::LINK_LIFETIME_MINUTES, 60)]) }}
+                        {{-- One sentence, one string: the address goes into it where it belongs, so nothing can come out with a gap in it or with two full stops. --}}
+                        {!! __('student.verify.sent_to', [
+                            'email' => '<strong>'.e($verifyEmail !== '' ? $verifyEmail : __('student.verify.unknown_email')).'</strong>',
+                            'hours' => intdiv(\App\Mail\StudentVerifyEmail::LINK_LIFETIME_MINUTES, 60),
+                        ]) !!}
                     </p>
 
                     @if(session('status'))
@@ -39,10 +43,11 @@
                     <form method="post" action="{{route('student.verification.send')}}">
                         @csrf
                         <p class="small text-muted">{{ __('common.all_fields_required') }}</p>
+                        {{-- Filled from the address this page is about, never from old(): the last form the visitor submitted may have been another one, and its address would show up here. --}}
                         <div class="form-group">
                             <label for="email">{{ __('student.verify.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email"
-                                   value="{{old('email', $student->email ?? '')}}"
+                                   value="{{ $verifyEmail }}"
                                    maxlength="191" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">

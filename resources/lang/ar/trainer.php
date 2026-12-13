@@ -7,6 +7,7 @@ return [
     ],
     'nav' => [
         'overview' => 'نظرة عامة',
+        'notifications' => 'الإشعارات',
         'profile' => 'الملف الشخصي',
         'sign_out' => 'تسجيل الخروج',
     ],

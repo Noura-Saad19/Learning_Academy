@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\EndsTheSession;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\AdminAuth;
 use App\Http\Requests\Admin\LoginRequest;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
+    use EndsTheSession;
+
     /**
      * Failed attempts allowed for one email address from one IP before the pair
      * is locked. Counting the email with the IP means one visitor cannot lock
@@ -69,12 +72,9 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        auth()->guard('admin')->logout();
-
         // The session id and the CSRF token go with the sign-in, so a session
         // planted before it cannot be picked up again afterwards.
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $this->endSession($request, 'admin');
 
         return redirect(route('admin.login'));
     }
