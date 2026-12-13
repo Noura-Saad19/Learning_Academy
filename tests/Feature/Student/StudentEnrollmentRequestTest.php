@@ -79,7 +79,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors([
+        $response->assertSessionHasErrorsIn('student', [
             'enrollment' => 'You already asked for Laravel From Scratch. We will email you as soon as there is an answer.',
         ]);
 
@@ -101,7 +101,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors(['enrollment' => 'You are already enrolled in Laravel From Scratch.']);
+        $response->assertSessionHasErrorsIn('student', ['enrollment' => 'You are already enrolled in Laravel From Scratch.']);
 
         $this->assertSame('approve', $this->status($student->id, $course->id));
         $this->assertDatabaseCount('course_student', 1);
@@ -118,7 +118,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors('enrollment');
+        $response->assertSessionHasErrorsIn('student', 'enrollment');
         $this->assertDatabaseCount('course_student', 0);
     }
 
@@ -133,7 +133,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $response = $this->actingAs($student, 'student')
             ->post(route('student.enrollments.request', $course->id));
 
-        $response->assertSessionHasErrors('enrollment');
+        $response->assertSessionHasErrorsIn('student', 'enrollment');
         $this->assertDatabaseCount('course_student', 0);
     }
 
@@ -162,7 +162,7 @@ class StudentEnrollmentRequestTest extends TestCase
             ->from(route('front.show', [$course->category_id, $course->id]))
             ->post(route('student.enrollments.request', $course->id));
 
-        $this->assertStringContainsString('could not email you a copy', session('status'));
+        $this->assertStringContainsString('could not email you a copy', session('student_status'));
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
@@ -188,7 +188,7 @@ class StudentEnrollmentRequestTest extends TestCase
             ->post(route('student.enrollments.request', $course->id))
             ->assertRedirect(route('front.show', [$course->category_id, $course->id]));
 
-        $errors = session('errors');
+        $errors = session('errors')->getBag('student');
         $this->assertTrue($errors->has('enrollment'), 'the refusal is shown beside the request');
         $this->assertStringStartsWith(
             'You have asked for a place a few times already.',

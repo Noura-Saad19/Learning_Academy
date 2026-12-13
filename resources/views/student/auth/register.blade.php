@@ -31,7 +31,7 @@
                         </p>
                     @endif
 
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     <form method="post" action="{{route('student.doRegister')}}">
                         @csrf
@@ -43,12 +43,12 @@
                         <p class="small text-muted">{{ __('common.all_fields_required') }}</p>
                         <div class="form-group">
                             <label for="name">{{ __('student.register.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="name" name="name" type="text" value="{{old('name')}}"
+                            <input class="form-control" id="name" name="name" type="text" value="{{form_old('student', 'name')}}"
                                    maxlength="191" autocomplete="name" aria-required="true" required placeholder="{{ __('placeholders.person_name') }}">
                         </div>
                         <div class="form-group">
                             <label for="email">{{ __('student.register.email') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                            <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email" value="{{old('email')}}"
+                            <input class="form-control" id="email" placeholder="{{ __('placeholders.email') }}" name="email" type="email" value="{{form_old('student', 'email')}}"
                                    maxlength="191" autocomplete="email" aria-required="true" required>
                         </div>
                         <div class="form-group">

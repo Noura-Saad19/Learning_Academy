@@ -116,7 +116,7 @@ class StudentEnrollmentsTest extends TestCase
             ->post(route('student.enrollments.cancel', $course->id));
 
         $response->assertRedirect(route('student.enrollments'));
-        $response->assertSessionHas('status', 'Your request for Laravel From Scratch was cancelled.');
+        $response->assertSessionHas('student_status', 'Your request for Laravel From Scratch was cancelled.');
         $this->assertDatabaseMissing('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
@@ -137,7 +137,7 @@ class StudentEnrollmentsTest extends TestCase
                 ->post(route('student.enrollments.cancel', $course->id));
 
             $response->assertRedirect(route('student.enrollments'));
-            $response->assertSessionHasErrors('enrollment');
+            $response->assertSessionHasErrorsIn('student', 'enrollment');
             $this->assertDatabaseHas('course_student', [
                 'student_id' => $student->id,
                 'course_id' => $course->id,

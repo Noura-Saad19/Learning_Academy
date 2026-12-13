@@ -44,7 +44,7 @@ class StudentAuth
             $request->session()->regenerateToken();
 
             return redirect(route('student.login'))
-                ->withErrors(['email' => __('messages.student.password_changed_session')]);
+                ->withErrors(['email' => __('messages.student.password_changed_session')], 'student');
         }
 
         return $next($request);

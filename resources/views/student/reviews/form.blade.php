@@ -44,7 +44,7 @@
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-8">
-                    @include('front.inc.errors')
+                    @include('front.inc.errors', ['area' => 'student'])
 
                     <div class="mb-4">
                         <h3 class="mb-1">{{ $course->name }}</h3>
@@ -84,7 +84,7 @@
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="rating"
                                                    id="rating-{{ $rating }}" value="{{ $rating }}" required
-                                                   @if ((string) old('rating', $review->rating ?? '') === (string) $rating) checked @endif>
+                                                   @if ((string) form_old('student', 'rating', $review->rating ?? '') === (string) $rating) checked @endif>
                                             <label class="form-check-label" for="rating-{{ $rating }}">
                                                 {{ __('reviews.rating_choice', ['rating' => $rating]) }}
                                             </label>
@@ -95,9 +95,9 @@
 
                             <div class="form-group mt-4">
                                 <label for="body" class="mb-2">{{ __('reviews.your_review') }}</label>
-                                <textarea class="form-control @error('body') is-invalid @enderror" name="body" placeholder="{{ __('placeholders.review') }}" id="body"
+                                <textarea class="form-control @error('body', 'student') is-invalid @enderror" name="body" placeholder="{{ __('placeholders.review') }}" id="body"
                                           rows="6" maxlength="2000" required
-                                          aria-describedby="body-hint">{{ old('body', $review->body ?? '') }}</textarea>
+                                          aria-describedby="body-hint">{{ form_old('student', 'body', $review->body ?? '') }}</textarea>
                                 <small class="form-text text-muted" id="body-hint">{{ __('reviews.review_hint') }}</small>
                             </div>
 

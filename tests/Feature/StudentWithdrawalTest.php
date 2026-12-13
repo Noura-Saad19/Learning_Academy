@@ -70,7 +70,7 @@ class StudentWithdrawalTest extends TestCase
             ->from(route('student.enrollments'))
             ->post(route('student.enrollments.cancel', $course->id));
 
-        $response->assertSessionHasErrors(['enrollment' => 'That request has already been answered, so it cannot be cancelled here.']);
+        $response->assertSessionHasErrorsIn('student', ['enrollment' => 'That request has already been answered, so it cannot be cancelled here.']);
 
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,

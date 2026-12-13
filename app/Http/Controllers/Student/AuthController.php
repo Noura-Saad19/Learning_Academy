@@ -42,7 +42,7 @@ class AuthController extends Controller
         if ($this->tooManyLoginAttempts(self::THROTTLE_PREFIX, $email, $ip)) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => $this->loginLockoutMessage(self::THROTTLE_PREFIX, $email, $ip)]);
+                ->withErrors(['email' => $this->loginLockoutMessage(self::THROTTLE_PREFIX, $email, $ip)], 'student');
         }
 
         $credentials = [
@@ -53,7 +53,7 @@ class AuthController extends Controller
         if (! auth()->guard('student')->attempt($credentials)) {
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => $this->recordFailedLogin(self::THROTTLE_PREFIX, $email, $ip)]);
+                ->withErrors(['email' => $this->recordFailedLogin(self::THROTTLE_PREFIX, $email, $ip)], 'student');
         }
 
         // The password was right, so the attempts go. This also covers a
@@ -69,7 +69,7 @@ class AuthController extends Controller
 
             return back()
                 ->withInput($request->only('email'))
-                ->withErrors(['email' => __('messages.student.verify_first')]);
+                ->withErrors(['email' => __('messages.student.verify_first')], 'student');
         }
 
         // A new session id on sign-in, and the password hash this session is
@@ -106,7 +106,7 @@ class AuthController extends Controller
         if ($student !== null && $student->hasVerifiedEmail()) {
             return back()
                 ->withInput($request->only('email', 'name'))
-                ->withErrors(['email' => __('messages.student.account_exists')]);
+                ->withErrors(['email' => __('messages.student.account_exists')], 'student');
         }
 
         if ($student === null) {
@@ -131,7 +131,7 @@ class AuthController extends Controller
         }
 
         return redirect(route('student.verification.notice'))
-            ->with('status', __('messages.student.verification_sent', ['email' => $student->email]));
+            ->with('student_status', __('messages.student.verification_sent', ['email' => $student->email]));
     }
 
     public function logout()

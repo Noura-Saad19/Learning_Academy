@@ -121,10 +121,10 @@
 
                         {{-- without JavaScript the request comes back as a page, so
                              the answer has to be on the page --}}
-                        @if(session('status'))
-                            <p class="alert alert-success mt-3" role="status">{{session('status')}}</p>
+                        @if(session('student_status'))
+                            <p class="alert alert-success mt-3" role="status">{{session('student_status')}}</p>
                         @endif
-                        @error('enrollment')
+                        @error('enrollment', 'student')
                             <p class="alert alert-danger mt-3" role="alert">{{ $message }}</p>
                         @enderror
                     </div>

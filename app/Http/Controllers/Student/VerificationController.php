@@ -78,6 +78,6 @@ class VerificationController extends Controller
             $student->sendEmailVerificationNotification();
         }
 
-        return back()->with('status', __('messages.student.verification_resent'));
+        return back()->with('student_status', __('messages.student.verification_resent'));
     }
 }

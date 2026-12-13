@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Http\Controllers\Concerns\ValidatesInArea;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
@@ -19,6 +20,8 @@ use Illuminate\Support\Facades\DB;
  */
 class ReviewController extends Controller
 {
+    use ValidatesInArea;
+
     public function edit($course_id)
     {
         $student = auth()->guard('student')->user();
@@ -53,7 +56,7 @@ class ReviewController extends Controller
         // The enrolment check runs before the fields are looked at, and a
         // student who may not review this course is told so rather than shown
         // a list of validation errors, so the check stays here.
-        $data = $request->validate([
+        $data = $this->validateIn('student', $request, [
             'rating' => 'required|integer|between:1,5',
             'body' => 'required|string|max:2000',
         ], [], [
@@ -77,7 +80,7 @@ class ReviewController extends Controller
             ? __('reviews.saved_notice', ['course' => $course->name])
             : __('reviews.sent_notice', ['course' => $course->name]);
 
-        return redirect()->route('student.enrollments')->with('status', $message);
+        return redirect()->route('student.enrollments')->with('student_status', $message);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Http\Controllers\Concerns\ValidatesInArea;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
 use App\Http\Requests\Student\ForgotPasswordRequest;
@@ -28,6 +29,8 @@ use Illuminate\Validation\Rules\Password;
  */
 class PasswordResetController extends Controller
 {
+    use ValidatesInArea;
+
     /**
      * The answer to every request, whether or not that address has an account,
      * so this form cannot be used to work out which addresses are registered.
@@ -61,7 +64,7 @@ class PasswordResetController extends Controller
             }
         }
 
-        return back()->with('status', self::GENERIC_ANSWER);
+        return back()->with('student_status', self::GENERIC_ANSWER);
     }
 
     /**
@@ -87,7 +90,7 @@ class PasswordResetController extends Controller
         // This stays a check in the controller rather than a form request: the
         // link is read before the field is, so a link that does not belong to
         // the account answers 403 instead of showing password errors.
-        $data = $request->validate([
+        $data = $this->validateIn('student', $request, [
             'password' => [
                 'bail',
                 'required',
@@ -117,7 +120,7 @@ class PasswordResetController extends Controller
         $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->password);
 
         return redirect(route('student.enrollments'))
-            ->with('status', __('messages.password.reset_done'));
+            ->with('student_status', __('messages.password.reset_done'));
     }
 
     /**

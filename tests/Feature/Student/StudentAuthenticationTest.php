@@ -53,7 +53,7 @@ class StudentAuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
         $this->assertGuest('student');
     }
 
@@ -74,7 +74,7 @@ class StudentAuthenticationTest extends TestCase
     {
         $response = $this->post(route('student.doLogin'), []);
 
-        $response->assertSessionHasErrors(['email', 'password']);
+        $response->assertSessionHasErrorsIn('student', ['email', 'password']);
         $this->assertGuest('student');
     }
 
@@ -153,7 +153,7 @@ class StudentAuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('student.register'));
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
         $this->assertGuest('student');
         $this->assertTrue(Hash::check('secret-password', $student->fresh()->password));
     }
@@ -169,7 +169,7 @@ class StudentAuthenticationTest extends TestCase
             'password_confirmation' => 'different',
         ]);
 
-        $response->assertSessionHasErrors(['name', 'email', 'password']);
+        $response->assertSessionHasErrorsIn('student', ['name', 'email', 'password']);
         $this->assertDatabaseCount('students', 0);
     }
 
@@ -186,7 +186,7 @@ class StudentAuthenticationTest extends TestCase
             'password_confirmation' => 'anothersecret1',
         ]);
 
-        $response->assertSessionHasErrors('password');
+        $response->assertSessionHasErrorsIn('student', 'password');
         $this->assertDatabaseCount('students', 0);
         Mail::assertNothingSent();
     }
@@ -217,10 +217,10 @@ class StudentAuthenticationTest extends TestCase
         ]);
 
         $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
         $this->assertStringContainsString(
             'Too many failed sign-in attempts. Please wait 15 minutes and try again.',
-            session('errors')->first('email')
+            session('errors')->getBag('student')->first('email')
         );
         $this->assertGuest('student');
     }
@@ -241,7 +241,7 @@ class StudentAuthenticationTest extends TestCase
             'password' => DemoStudentSeeder::PASSWORD,
         ]);
 
-        $response->assertSessionHasErrors('email');
+        $response->assertSessionHasErrorsIn('student', 'email');
         $this->assertGuest('student');
     }
 
@@ -279,7 +279,7 @@ class StudentAuthenticationTest extends TestCase
 
         $this->assertStringContainsString(
             'These credentials do not match our records.',
-            session('errors')->first('email')
+            session('errors')->getBag('student')->first('email')
         );
     }
 
@@ -298,11 +298,11 @@ class StudentAuthenticationTest extends TestCase
         $this->post(route('student.doLogin'), [
             'email' => 'someone-else@example.com',
             'password' => 'not-the-password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrorsIn('student', 'email');
 
         $this->assertStringContainsString(
             'These credentials do not match our records.',
-            session('errors')->first('email')
+            session('errors')->getBag('student')->first('email')
         );
 
         // The locked address is not locked from another IP.
@@ -322,7 +322,7 @@ class StudentAuthenticationTest extends TestCase
             $this->post(route('student.doLogin'), [
                 'email' => 'mona@example.com',
                 'password' => 'secret-password',
-            ])->assertSessionHasErrors([
+            ])->assertSessionHasErrorsIn('student', [
                 'email' => 'Verify your email address first. We can send you a new link.',
             ]);
         }
@@ -348,7 +348,7 @@ class StudentAuthenticationTest extends TestCase
             'password_confirmation' => $password,
         ]);
 
-        $response->assertSessionHasErrors([
+        $response->assertSessionHasErrorsIn('student', [
             'password' => 'This password has appeared in a known data breach. Please choose a different one.',
         ]);
         $this->assertDatabaseCount('students', 0);

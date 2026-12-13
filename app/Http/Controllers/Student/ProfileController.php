@@ -58,12 +58,12 @@ class ProfileController extends Controller
 
             return redirect()
                 ->route('student.verification.notice')
-                ->with('status', __('messages.profile.email_changed_verify'));
+                ->with('student_status', __('messages.profile.email_changed_verify'));
         }
 
         return redirect()
             ->route('student.profile.edit')
-            ->with('profile_status', __('messages.profile.saved'));
+            ->with('student_profile_status', __('messages.profile.saved'));
     }
 
     /**
@@ -78,7 +78,7 @@ class ProfileController extends Controller
         if (! Hash::check($request->input('current_password'), $student->password)) {
             return redirect()
                 ->route('student.profile.edit')
-                ->withErrors(['current_password' => __('messages.profile.current_password_wrong')]);
+                ->withErrors(['current_password' => __('messages.profile.current_password_wrong')], 'student');
         }
 
         $student->update(['password' => Hash::make($request->input('password'))]);
@@ -90,6 +90,6 @@ class ProfileController extends Controller
 
         return redirect()
             ->route('student.profile.edit')
-            ->with('password_status', __('messages.profile.password_changed'));
+            ->with('student_password_status', __('messages.profile.password_changed'));
     }
 }
