@@ -27,15 +27,20 @@ class SettlePayment
     /**
      * Mark the money as taken.
      *
-     * @return bool True when this call is what changed it, false when it was
-     *              already paid (a second callback for the same transaction).
+     * @return bool True when this call is what changed it, false when the money
+     *              is already settled: a second callback for the same
+     *              transaction, or a late one for a payment refunded since.
      */
     public function markPaid(Payment $payment, ?string $transactionId = null, ?Carbon $paidAt = null): bool
     {
         $changed = DB::transaction(function () use ($payment, $transactionId, $paidAt) {
             $locked = Payment::whereKey($payment->id)->lockForUpdate()->first();
 
-            if ($locked === null || $locked->status === Payment::PAID) {
+            // Settled, not just paid: a callback that arrives after the academy
+            // gave the money back must not take it again. Paymob retries what it
+            // is not answered for, so the duplicate success for a refunded
+            // payment is a message that arrives late, not a second payment.
+            if ($locked === null || $locked->isSettled()) {
                 return false;
             }
 

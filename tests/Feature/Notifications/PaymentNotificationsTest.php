@@ -140,6 +140,33 @@ class PaymentNotificationsTest extends PaymentScenario
         $this->assertSame(1, $student->notifications()->where('type', PaymentReceived::class)->count());
     }
 
+    public function test_a_duplicate_success_callback_for_a_refunded_payment_changes_nothing(): void
+    {
+        $admin = $this->admin();
+        Auth::forgetGuards();
+
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $this->course());
+        $payment->forceFill(['gateway_order_id' => '555'])->save();
+
+        $success = $this->transaction();
+        $this->sendCallback($success, $this->signature($success))->assertOk();
+
+        // The academy gives the money back, then the same success callback is
+        // delivered again - Paymob retries anything it was not answered for.
+        $refund = $this->transaction(['is_refunded' => true]);
+        $this->sendCallback($refund, $this->signature($refund))->assertOk();
+        $this->assertSame(Payment::REFUNDED, $payment->fresh()->status);
+
+        $this->sendCallback($success, $this->signature($success))->assertOk();
+
+        // A settled payment is not taken again, so there is nothing new to tell
+        // anybody: the money was refunded and it still is.
+        $this->assertSame(Payment::REFUNDED, $payment->fresh()->status);
+        $this->assertSame(1, $student->notifications()->where('type', PaymentReceived::class)->count());
+        $this->assertSame(1, $admin->notifications()->where('type', PaymentReceived::class)->count());
+    }
+
     public function test_an_expired_pay_link_tells_the_student_once(): void
     {
         $student = $this->student();
