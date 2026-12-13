@@ -21,13 +21,13 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="reject-reason-choice">{{ __('rejection.label') }}</label>
+                    {{-- Nothing is chosen to begin with: a reason that was already
+                         there would satisfy the requirement without anyone
+                         deciding it, which is no reason at all. --}}
                     <select class="form-select" id="reject-reason-choice" data-reject-choice>
-                        <option value="">{{ __('rejection.none') }}</option>
+                        <option value="">{{ __('rejection.choose') }}</option>
                         @foreach(\App\Support\RejectionReason::options() as $key => $label)
-                            {{-- The most common reason is already chosen, so a hurried
-                                 answer is one click. Nothing is stored unless the
-                                 reject button below is pressed. --}}
-                            <option value="{{ $key }}" @if($loop->first) selected @endif>{{ $label }}</option>
+                            <option value="{{ $key }}">{{ $label }}</option>
                         @endforeach
                         <option value="{{ \App\Support\RejectionReason::OTHER }}">{{ __('rejection.other') }}</option>
                     </select>
@@ -41,12 +41,14 @@
                 </div>
 
                 {{-- The sentence as the student will read it, before it is sent. --}}
-                <p class="small text-muted mb-0">{{ __('rejection.student_sees') }}:
+                <p class="small text-muted mb-0" data-reject-preview-wrap hidden>{{ __('rejection.student_sees') }}:
                     <span data-reject-preview></span></p>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('rejection.keep_waiting') }}</button>
-                <button type="button" class="btn btn-danger" data-reject-confirm>{{ __('rejection.confirm') }}</button>
+                {{-- Stays disabled until a reason is picked, so the requirement is
+                     not just a decoration on the form. --}}
+                <button type="button" class="btn btn-danger" data-reject-confirm disabled>{{ __('rejection.confirm') }}</button>
             </div>
         </div>
     </div>

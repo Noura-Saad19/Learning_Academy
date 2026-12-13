@@ -337,6 +337,12 @@ class StudentController extends Controller
 
         $result = $decisions->handle((int) $courseId, (int) $studentId, $status, null, $reason);
 
+        // A rejection nobody gave a reason for is refused before it is
+        // recorded: the request stays waiting and the box says why.
+        if ($result === DecideEnrollment::NO_REASON) {
+            return back()->withErrors(['rejection_reason' => __('rejection.required')]);
+        }
+
         // A course that is already full keeps the request waiting instead of
         // putting a student on a roster that has no room for them.
         if ($result === DecideEnrollment::FULL) {

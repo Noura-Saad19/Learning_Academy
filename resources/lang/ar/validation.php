@@ -158,6 +158,8 @@ return [
         'trainer_id' => 'المدرب',
         'course_id' => 'الدورة',
         'q' => 'نص البحث',
+        'rejection_reason' => 'سبب الرفض',
+        'rejection_reason_other' => 'سبب الرفض المكتوب',
     ],
 
 ];

@@ -280,6 +280,13 @@ class DashboardController extends Controller
                 : null
         );
 
+        // A rejection with no reason is refused where the trainer was working,
+        // with the reason the box asks for.
+        if ($result === DecideEnrollment::NO_REASON) {
+            return redirect()->to(route('trainer.dashboard', $this->returnTo($request)).'#requests')
+                ->withErrors(['rejection_reason' => __('rejection.required')]);
+        }
+
         $message = [
             DecideEnrollment::UNCHANGED => __('trainer.decisions.unchanged'),
             DecideEnrollment::FULL => __('messages.enrollments.course_full', ['course' => $ownCourse->name]),

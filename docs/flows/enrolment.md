@@ -9,7 +9,8 @@ The current state is `course_student.status`. A unique index allows one row per 
 | Verified student withdraws their pending request | The pivot row is deleted. There is no `cancelled` state. |
 | Assigned trainer answers a pending request | `pending` becomes `approve` or `reject`. The trainer cannot reverse an answer. |
 | Admin approves or rejects an existing row | The status changes to `approve` or `reject`; the admin can reverse a prior decision. Repeating the current status leaves it unchanged. |
-| A rejection is recorded | The reject box asks why first: a reason from the short list, a sentence of the admin's own, or nothing. A preset is stored as its key and a written reason as typed; nothing is stored when no reason was chosen. |
+| A rejection is recorded | A reason is required: one from the short list, or a sentence written under "another reason". The reject box opens with nothing chosen and will not post until one is picked. A preset is stored as its key, a written reason as typed. |
+| A rejection arrives with no reason | Nothing is recorded and no email goes out; the request keeps its place in the queue. `DecideEnrollment` returns `NO_REASON` before it writes anything, so the rule holds for every caller and not only for the two screens that ask. |
 | A rejection is reversed to an approval | The status becomes `approve` and `rejection_reason` is cleared, so an approved row never keeps the reason it was once refused for. |
 | An approval would go past the course capacity | Nothing is recorded and no email goes out. The request stays `pending` and the answer says the course is full. A course with no capacity set has no limit. |
 | Admin adds a course directly | With no prior row, inserts an `approve` row without mail. With an existing row, uses the shared decision service: a changed status sends the approval email, while a row already approved stays unchanged. Both paths respect the capacity. |

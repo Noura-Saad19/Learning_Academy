@@ -150,7 +150,7 @@ class StateChangingActionsTest extends TestCase
         $rejectedCourse = Course::factory()->create();
         $this->enroll($rejected, $rejectedCourse);
         $this->from(route('admin.students.showCourses', $rejected->id))
-            ->post(route('admin.students.rejectCourses', [$rejected->id, $rejectedCourse->id]));
+            ->post(route('admin.students.rejectCourses', [$rejected->id, $rejectedCourse->id]), ['rejection_reason' => 'payment_window']);
         $this->assertSame('reject', $this->enrollmentStatus($rejected, $rejectedCourse));
 
         $this->post(route('admin.logout'));

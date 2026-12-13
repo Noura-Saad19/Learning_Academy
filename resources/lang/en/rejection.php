@@ -11,14 +11,15 @@ return [
     'title' => 'Rejection reason',
     'subtitle' => 'The student reads this on their enrollments page and in the email that tells them the decision.',
     'label' => 'Reason',
-    'none' => 'No reason',
+    'choose' => 'Choose a reason',
     'other' => 'Another reason',
     'other_label' => 'Write the reason',
     'other_placeholder' => 'A short sentence the student will read',
     'add_reason' => 'Add a reason',
-    'trainer_toggle' => 'Reason (optional)',
+    'trainer_toggle' => 'Reason for rejecting',
     'student_sees' => 'The student will read',
     'confirm' => 'Reject the request',
+    'required' => 'Pick a reason before rejecting this request, or write one under "Another reason".',
     'keep_waiting' => 'Keep it waiting',
 
     'reasons' => [

@@ -93,7 +93,7 @@ class EnrolmentEmailsTest extends TestCase
         $student = Student::factory()->create(['email' => 'mona@example.com']);
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
-        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]));
+        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]), ['rejection_reason' => 'payment_window']);
 
         Mail::assertSent(EnrollmentDecision::class, function ($mail) {
             return $mail->hasTo('mona@example.com') && $mail->status === 'reject';

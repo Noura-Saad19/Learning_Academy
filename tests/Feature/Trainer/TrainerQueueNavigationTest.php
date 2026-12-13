@@ -139,6 +139,7 @@ class TrainerQueueNavigationTest extends TestCase
 
         $this->post('/trainer/courses/'.$course->id.'/requests/'.$onPageThree->id, [
             'decision' => 'reject',
+            'rejection_reason' => 'payment_window',
             'request_page' => 3,
         ])->assertRedirect('/trainer?request_page=3#requests');
 
@@ -160,6 +161,7 @@ class TrainerQueueNavigationTest extends TestCase
 
         $this->post('/trainer/courses/'.$course->id.'/requests/'.$requests[count($requests) - 1]->id, [
             'decision' => 'reject',
+            'rejection_reason' => 'payment_window',
             'request_page' => 2,
         ])->assertRedirect('/trainer?request_page=2#requests');
 

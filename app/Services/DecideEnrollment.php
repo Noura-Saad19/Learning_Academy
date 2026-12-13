@@ -40,6 +40,12 @@ class DecideEnrollment
     public const CLOSED = 'closed';
 
     /**
+     * A rejection has to say why, and nobody said. Nothing was recorded and
+     * nothing was mailed: the request keeps its place in the queue.
+     */
+    public const NO_REASON = 'no_reason';
+
+    /**
      * @param  string|null  $reason  why the request was rejected; ignored on an approval
      */
     public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null, ?string $reason = null): string
@@ -78,6 +84,14 @@ class DecideEnrollment
                 return null;
             }
 
+            // A rejection has to say why. It is checked here, inside the same
+            // transaction that would record the decision, so a caller cannot
+            // skip the rule and an already-answered request is still reported
+            // as answered rather than as missing a reason.
+            if ($status === 'reject' && $reason === null) {
+                return self::NO_REASON;
+            }
+
             // A place is taken when a student enters the roster, so only an
             // approval can go past the capacity, and the course row locked
             // above is what keeps two approvals for the last place apart: the
@@ -97,8 +111,8 @@ class DecideEnrollment
             return [$student, $course];
         }, 3);
 
-        if ($details === self::FULL) {
-            return self::FULL;
+        if ($details === self::FULL || $details === self::NO_REASON) {
+            return $details;
         }
 
         if (! $details) {

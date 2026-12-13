@@ -139,7 +139,7 @@ class TrainerWorkspaceTest extends TestCase
         $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertRedirect('/trainer#requests');
         $this->post($this->decisionUrl($course, $approve), ['decision' => 'approve'])->assertSessionHas('status', 'That request has already been answered.');
         $this->post($this->decisionUrl($course, $approve), ['decision' => 'reject'])->assertSessionHas('status', 'That request has already been answered.');
-        $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject'])->assertRedirect('/trainer#requests');
+        $this->post($this->decisionUrl($course, $reject), ['decision' => 'reject', 'rejection_reason' => 'payment_window'])->assertRedirect('/trainer#requests');
         $this->assertDatabaseHas('course_student', ['student_id' => $approve->id, 'course_id' => $course->id, 'status' => 'approve']);
         $this->assertDatabaseHas('course_student', ['student_id' => $reject->id, 'course_id' => $course->id, 'status' => 'reject']);
         Mail::assertSent(EnrollmentDecision::class, fn ($mail) => $mail->status === 'approve' && $mail->hasTo($approve->email));
