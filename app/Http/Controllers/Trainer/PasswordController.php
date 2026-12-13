@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Trainer;
 
+use App\Http\Controllers\Concerns\ValidatesInArea;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Trainer\ForgotPasswordRequest;
 use App\Http\Requests\Trainer\ResetLinkRequest;
@@ -18,6 +19,8 @@ use Throwable;
 
 class PasswordController extends Controller
 {
+    use ValidatesInArea;
+
     public function requestLink()
     {
         return view('trainer.forgot-password');
@@ -47,7 +50,7 @@ class PasswordController extends Controller
         }
 
         return redirect()->route('trainer.password.request')
-            ->with('status', __('trainer.flash.link_sent'));
+            ->with('trainer_status', __('trainer.flash.link_sent'));
     }
 
     public function showReset(ResetLinkRequest $request, string $token)
@@ -78,7 +81,7 @@ class PasswordController extends Controller
         // The reset session is read first and the field after it, so a form
         // that arrives without a session is sent to ask for a new link rather
         // than shown a password error. That order keeps the check here.
-        $data = $request->validate(['password' => [
+        $data = $this->validateIn('trainer', $request, ['password' => [
             'bail',
             'required',
             'string',
@@ -106,9 +109,9 @@ class PasswordController extends Controller
         if (! $changed) {
             return redirect()->route('trainer.password.request')->withErrors([
                 'email' => 'This password link is invalid or has expired. Request a new one.',
-            ]);
+            ], 'trainer');
         }
 
-        return redirect()->route('trainer.login')->with('status', __('trainer.flash.password_saved'));
+        return redirect()->route('trainer.login')->with('trainer_status', __('trainer.flash.password_saved'));
     }
 }

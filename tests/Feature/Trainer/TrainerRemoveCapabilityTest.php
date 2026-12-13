@@ -151,7 +151,7 @@ class TrainerRemoveCapabilityTest extends TestCase
 
         $this->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove')
             ->assertRedirect('/trainer/courses/'.$course->id)
-            ->assertSessionHas('status', 'Amina Salah was removed from Laravel Basics. The place is free again.');
+            ->assertSessionHas('trainer_status', 'Amina Salah was removed from Laravel Basics. The place is free again.');
 
         $this->assertSame(0, DB::table('course_student')->where('course_id', $course->id)->count());
         $this->assertSame(1, EnrollmentRemoval::count());

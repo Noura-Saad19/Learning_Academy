@@ -62,7 +62,7 @@ class TrainerRosterActionsTest extends TestCase
 
         $this->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove')
             ->assertRedirect('/trainer/courses/'.$course->id)
-            ->assertSessionHas('status', 'Amina Salah was removed from Laravel Basics. The place is free again.');
+            ->assertSessionHas('trainer_status', 'Amina Salah was removed from Laravel Basics. The place is free again.');
 
         $this->assertSame(0, DB::table('course_student')->where('course_id', $course->id)->count());
         $this->assertSame(0, $course->fresh()->approvedStudentCount());
@@ -119,7 +119,7 @@ class TrainerRosterActionsTest extends TestCase
 
         $this->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove')
             ->assertRedirect('/trainer/courses/'.$course->id)
-            ->assertSessionHas('status', 'That student is no longer on this course.');
+            ->assertSessionHas('trainer_status', 'That student is no longer on this course.');
 
         $this->assertSame(1, DB::table('course_student')->where('course_id', $course->id)->count());
         $this->assertSame(0, EnrollmentRemoval::count());
@@ -158,7 +158,7 @@ class TrainerRosterActionsTest extends TestCase
             'subject' => 'Room change for Saturday',
             'message' => "We move to room 4.\nBring your laptops.",
         ])->assertRedirect('/trainer/courses/'.$course->id)
-            ->assertSessionHas('status', 'Message sent to 2 students.');
+            ->assertSessionHas('trainer_status', 'Message sent to 2 students.');
 
         Mail::assertSent(CourseAnnouncement::class, 2);
         Mail::assertSent(CourseAnnouncement::class, function (CourseAnnouncement $mail) {
@@ -208,7 +208,7 @@ class TrainerRosterActionsTest extends TestCase
         $this->from('/trainer/courses/'.$course->id)
             ->post('/trainer/courses/'.$course->id.'/email', ['subject' => '', 'message' => ''])
             ->assertRedirect('/trainer/courses/'.$course->id)
-            ->assertSessionHasErrors(['subject', 'message']);
+            ->assertSessionHasErrorsIn('trainer', ['subject', 'message']);
 
         Mail::assertNothingSent();
     }

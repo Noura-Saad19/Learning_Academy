@@ -1,10 +1,10 @@
-@if(session('status'))
-    <p class="notice" role="status">{{ session('status') }}</p>
+@if(session('trainer_status'))
+    <p class="notice" role="status">{{ session('trainer_status') }}</p>
 @endif
 @php
     // Errors with a field under them are shown there, not in this box.
     $inline = $inlineFields ?? [];
-    $summary = $errors->toArray();
+    $summary = $errors->getBag('trainer')->toArray();
     foreach ($inline as $field) {
         unset($summary[$field]);
     }

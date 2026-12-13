@@ -13,6 +13,11 @@ use Illuminate\Validation\Rule;
  */
 class DecideRequest extends FormRequest
 {
+    /**
+     * The trainer area's own bag, so a form here never reads another area's errors.
+     */
+    protected $errorBag = 'trainer';
+
     public function authorize(): bool
     {
         return true;

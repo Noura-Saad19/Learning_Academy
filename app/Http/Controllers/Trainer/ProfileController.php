@@ -63,7 +63,7 @@ class ProfileController extends Controller
             Storage::disk('uploads')->delete('trainers/'.$oldPhoto);
         }
 
-        return redirect()->route('trainer.profile.edit')->with('status', __('trainer.flash.profile_saved'));
+        return redirect()->route('trainer.profile.edit')->with('trainer_status', __('trainer.flash.profile_saved'));
     }
 
     public function changePassword(ChangePasswordRequest $request)
@@ -76,7 +76,7 @@ class ProfileController extends Controller
         $hash = DB::transaction(function () use ($id, $data) {
             $trainer = Trainer::lockForUpdate()->findOrFail($id);
             if (! $trainer->password || ! Hash::check($data['current_password'], $trainer->password)) {
-                throw ValidationException::withMessages(['current_password' => 'That is not your current password.']);
+                throw (ValidationException::withMessages(['current_password' => 'That is not your current password.']))->errorBag('trainer');
             }
 
             $trainer->password = Hash::make($data['password']);
@@ -91,7 +91,7 @@ class ProfileController extends Controller
         $request->session()->regenerate(true);
         $request->session()->put('trainer.password_fingerprint', TrainerAuth::fingerprint($hash));
 
-        return redirect()->route('trainer.profile.edit')->with('status', __('trainer.flash.password_changed'));
+        return redirect()->route('trainer.profile.edit')->with('trainer_status', __('trainer.flash.password_changed'));
     }
 
     private function storePhoto(UploadedFile $photo, int $trainerId): string
@@ -102,7 +102,7 @@ class ProfileController extends Controller
         }
         $image = @imagecreatefromstring(file_get_contents($photo->getRealPath()));
         if ($image === false) {
-            throw ValidationException::withMessages(['photo' => 'This image could not be opened. Try another JPEG or PNG.']);
+            throw (ValidationException::withMessages(['photo' => 'This image could not be opened. Try another JPEG or PNG.']))->errorBag('trainer');
         }
 
         ob_start();
