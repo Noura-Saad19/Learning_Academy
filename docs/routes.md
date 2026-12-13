@@ -113,6 +113,7 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/dashboard/settings/rejection-reasons/{id}/move` | `admin.reasons.move` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/revenue` | `admin.revenue.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/kpis` | `admin.kpis.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/coupons` | `admin.coupons.index` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/coupons/create` | `admin.coupons.create` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/coupons` | `admin.coupons.store` | `AdminAuth:admin` | None |
