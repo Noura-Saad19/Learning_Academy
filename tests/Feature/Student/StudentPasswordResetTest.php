@@ -106,17 +106,28 @@ class StudentPasswordResetTest extends TestCase
         $student = $this->student();
         $url = $this->resetUrl($student);
 
+        // Both words the page used to carry, in both languages: the label and
+        // the placeholder of the confirmation field.
         foreach ([
-            'en' => 'Confirm password',
-            'ar' => 'تأكيد كلمة المرور',
-        ] as $locale => $label) {
-            $html = $this->withSession(['locale' => $locale])
+            'en' => [
+                'label' => 'Confirm password',
+                'gone' => ['Type it again', 'Type the password again'],
+            ],
+            'ar' => [
+                'label' => 'تأكيد كلمة المرور',
+                'gone' => ['اكتبها مرة أخرى', 'اكتب كلمة المرور مرة أخرى'],
+            ],
+        ] as $locale => $expected) {
+            $response = $this->withSession(['locale' => $locale])
                 ->get($url)
                 ->assertOk()
-                ->assertSee($label)
-                ->assertDontSee('Type it again')
-                ->assertDontSee('اكتب كلمة المرور مرة أخرى')
-                ->getContent();
+                ->assertSee($expected['label']);
+
+            foreach ($expected['gone'] as $gone) {
+                $response->assertDontSee($gone);
+            }
+
+            $html = $response->getContent();
 
             preg_match_all(
                 '/<button\b(?=[^>]*\bclass="[^"]*\bpassword-toggle\b[^"]*")(?=[^>]*\bdata-target="([^"]+)")[^>]*>/s',
