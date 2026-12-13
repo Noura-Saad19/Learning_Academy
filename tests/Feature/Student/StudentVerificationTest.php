@@ -102,28 +102,42 @@ class StudentVerificationTest extends TestCase
         $student = $this->unverifiedStudent();
         Mail::fake();
 
-        for ($attempt = 0; $attempt < 2; $attempt++) {
-            $response = $this->post(route('student.doLogin'), [
-                'email' => $student->email,
-                'password' => 'secret-password',
-            ]);
+        // Every attempt starts from a signed-out browser. The sign-in form is
+        // only served to a visitor without a session (RedirectIfSignedIn), so a
+        // second visit to it is always a fresh one: signing in once and posting
+        // the same form again is a state a browser cannot reach.
+        $this->post(route('student.doLogin'), [
+            'email' => $student->email,
+            'password' => 'secret-password',
+        ])->assertRedirect(route('student.enrollments'));
 
-            $response->assertRedirect(route('student.enrollments'));
+        $this->post(route('student.logout'));
 
-            if ($attempt === 1) {
-                $response->assertSessionHas('status', __('messages.student.verification_login_recent'));
-            }
-        }
+        $this->post(route('student.doLogin'), [
+            'email' => $student->email,
+            'password' => 'secret-password',
+        ])
+            ->assertRedirect(route('student.enrollments'))
+            ->assertSessionHas('status', __('messages.student.verification_login_recent'));
 
         $this->get(route('student.enrollments'))
             ->assertOk()
-            ->assertSee($student->email)
             ->assertSee('Confirm your email address to request a course.');
+
+        // The address is on the account page, which the student area links to;
+        // the enrollments list no longer prints it.
+        $this->get(route('student.profile.edit'))
+            ->assertOk()
+            ->assertSee($student->email);
+
         Mail::assertSent(StudentVerifyEmail::class, 1);
         $this->assertTrue(Cache::has('student-verification-login:'.$student->id));
 
         $now = Carbon::now();
         Carbon::setTestNow($now->copy()->addMinutes(5));
+
+        $this->post(route('student.logout'));
+
         $this->post(route('student.doLogin'), [
             'email' => $student->email,
             'password' => 'secret-password',
