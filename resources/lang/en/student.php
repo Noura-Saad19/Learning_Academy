@@ -27,8 +27,6 @@ return [
         'no_account' => 'No account yet?',
         'create_one' => 'Create one',
         'create_hint' => 'with the email you used to enroll.',
-        'not_confirmed' => 'Not confirmed your address yet?',
-        'ask_new_link' => 'Ask for a new verification link',
     ],
 
     'register' => [
@@ -70,7 +68,7 @@ return [
         'sent_to' => 'We sent a link to :email.',
         'unknown_email' => 'your email address',
         'link_lifetime' => 'Open it to confirm the address. The link works for :hours hours.',
-        'until_confirmed' => 'Until the address is confirmed you cannot sign in or see your enrollment requests.',
+        'until_confirmed' => 'Confirm your email address before requesting a course.',
         'need_new_link' => 'Need a new link?',
         'email' => 'Email address',
         'password' => 'Password',
@@ -117,7 +115,7 @@ return [
         'name' => 'Name',
         'name_hint' => 'The name on your reviews and in the academy\'s emails to you.',
         'email' => 'Email address',
-        'email_hint' => 'If you change it, we send a new confirmation link, and your enrollments stay closed until you open it.',
+        'email_hint' => 'If you change it, we send a new confirmation link. You can still use your account, but must confirm the new address before requesting a course.',
         'speciality' => 'Speciality',
         'speciality_hint' => 'Optional. For example: accountant or web designer.',
         'save_details' => 'Save details',

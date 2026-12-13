@@ -50,13 +50,13 @@ class StudentProfileTest extends TestCase
         ])->assertRedirect(route('student.login'));
     }
 
-    public function test_a_student_who_has_not_confirmed_their_address_cannot_open_it(): void
+    public function test_a_student_who_has_not_confirmed_their_address_can_open_their_profile(): void
     {
         $student = $this->student(['email_verified_at' => null]);
 
         $this->actingAs($student, 'student')
             ->get(route('student.profile.edit'))
-            ->assertRedirect(route('student.verification.notice'));
+            ->assertOk();
     }
 
     public function test_the_page_shows_the_account(): void
@@ -113,7 +113,7 @@ class StudentProfileTest extends TestCase
         $this->assertSame('mona@example.com', $fresh->email);
     }
 
-    public function test_a_new_address_has_to_be_confirmed_before_the_account_is_usable_again(): void
+    public function test_a_new_address_has_to_be_confirmed_before_requesting_a_course(): void
     {
         Mail::fake();
 
@@ -135,10 +135,11 @@ class StudentProfileTest extends TestCase
             return $mail->hasTo('mona.new@example.com') && ! $mail->hasTo('mona@example.com');
         });
 
-        // and the enrollments stay closed until the link is opened
+        // They can still browse their account while the new address is unverified.
         $this->actingAs($fresh, 'student')
             ->get(route('student.enrollments'))
-            ->assertRedirect(route('student.verification.notice'));
+            ->assertOk()
+            ->assertSee('Confirm your email address to request a course.');
     }
 
     public function test_the_address_cannot_take_another_students_email(): void
