@@ -54,7 +54,12 @@
 
 </head>
 
-<body>
+{{-- The words the live list update writes into its status line
+     (public/js/list-search.js), so a page that answers a search in place
+     speaks the language the page is in. --}}
+<body data-list-loading="{{ __('common.list.loading') }}"
+      data-list-updated="{{ __('common.list.updated') }}"
+      data-list-failed="{{ __('common.list.failed') }}">
 <!--::header part start::-->
 <header class="main_menu @if(Route::currentRouteName()=='front.homepage') home_menu  @else single_page_menu @endif ">
     <div class="container">
