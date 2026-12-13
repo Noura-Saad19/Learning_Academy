@@ -3,7 +3,9 @@
 namespace Tests\Feature\Student;
 
 use App\Mail\StudentVerifyEmail;
+use App\Models\Admin;
 use App\Models\Student;
+use App\Models\Trainer;
 use Database\Seeders\DemoStudentSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -424,6 +426,151 @@ class StudentAuthenticationTest extends TestCase
 
         $response->assertRedirect(route('student.verification.notice'));
         $this->assertDatabaseHas('students', ['email' => 'nada@example.com']);
+    }
+
+    public function test_registration_refuses_an_address_that_belongs_to_a_trainer(): void
+    {
+        $this->fakeBreachService();
+        Mail::fake();
+
+        $this->trainerWithPassword();
+
+        $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'name' => 'Rania Adel',
+            'email' => 'trainer@learningacademy.test',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertRedirect(route('student.register'));
+        $response->assertSessionHasErrors(['email' => __('messages.student.trainer_account')]);
+
+        // No second way in for that address, and no link sent for it.
+        $this->assertDatabaseCount('students', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_registration_refuses_an_address_that_belongs_to_an_admin(): void
+    {
+        $this->fakeBreachService();
+        Mail::fake();
+
+        Admin::factory()->create(['email' => 'admin@learningacademy.test']);
+
+        $response = $this->from(route('student.register'))->post(route('student.doRegister'), [
+            'name' => 'Rania Adel',
+            'email' => 'admin@learningacademy.test',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ]);
+
+        $response->assertSessionHasErrors(['email' => __('messages.student.admin_account')]);
+
+        $this->assertDatabaseCount('students', 0);
+        Mail::assertNothingSent();
+    }
+
+    public function test_a_student_can_still_register_with_an_address_nobody_else_uses(): void
+    {
+        $this->fakeBreachService();
+        Mail::fake();
+
+        $this->trainerWithPassword();
+        Admin::factory()->create(['email' => 'admin@learningacademy.test']);
+
+        $this->post(route('student.doRegister'), [
+            'name' => 'Rania Adel',
+            'email' => 'rania@example.com',
+            'password' => 'Another-Secret1',
+            'password_confirmation' => 'Another-Secret1',
+        ])->assertRedirect(route('student.verification.notice'));
+
+        $this->assertDatabaseHas('students', ['email' => 'rania@example.com']);
+        Mail::assertSent(StudentVerifyEmail::class, function ($mail) {
+            return $mail->hasTo('rania@example.com');
+        });
+    }
+
+    public function test_student_login_points_a_trainer_at_the_trainer_login(): void
+    {
+        $this->trainerWithPassword('trainer@learningacademy.test', 'Trainer-Password1');
+
+        // The state that was seen: a student row exists for the trainer's own
+        // address with the same password, so the old answer was "verify your
+        // email address first" for an address that was never a student's.
+        Student::create([
+            'name' => 'Trainer Account',
+            'email' => 'trainer@learningacademy.test',
+            'password' => Hash::make('Trainer-Password1'),
+            'email_verified_at' => null,
+        ]);
+
+        $this->from(route('student.login'))->post(route('student.doLogin'), [
+            'email' => 'trainer@learningacademy.test',
+            'password' => 'Trainer-Password1',
+        ])->assertSessionHasErrors(['email' => __('messages.student.trainer_account')]);
+
+        $this->assertGuest('student');
+
+        $this->get(route('student.login'))
+            ->assertOk()
+            ->assertSee(__('messages.student.trainer_account'))
+            ->assertSee('Go to the trainer login')
+            ->assertSee(route('trainer.login'), false)
+            ->assertDontSee(__('messages.student.verify_first'));
+    }
+
+    public function test_student_login_points_an_admin_at_the_dashboard_login(): void
+    {
+        Admin::factory()->create([
+            'email' => 'admin@learningacademy.test',
+            'password' => Hash::make('Admin-Password1'),
+        ]);
+
+        $this->from(route('student.login'))->post(route('student.doLogin'), [
+            'email' => 'admin@learningacademy.test',
+            'password' => 'Admin-Password1',
+        ])->assertSessionHasErrors(['email' => __('messages.student.admin_account')]);
+
+        $this->assertGuest('student');
+
+        $this->get(route('student.login'))
+            ->assertOk()
+            ->assertSee('Go to the dashboard login')
+            ->assertSee(route('admin.login'), false);
+    }
+
+    public function test_a_wrong_password_does_not_say_which_kind_of_account_an_address_belongs_to(): void
+    {
+        $this->trainerWithPassword('trainer@learningacademy.test', 'Trainer-Password1');
+
+        $staff = $this->from(route('student.login'))->post(route('student.doLogin'), [
+            'email' => 'trainer@learningacademy.test',
+            'password' => 'not-the-password',
+        ]);
+        $staffMessage = $staff->getSession()->get('errors')->first('email');
+
+        $unknown = $this->from(route('student.login'))->post(route('student.doLogin'), [
+            'email' => 'nobody@example.com',
+            'password' => 'not-the-password',
+        ]);
+        $unknownMessage = $unknown->getSession()->get('errors')->first('email');
+
+        // The same answer either way, so the form cannot be used to find out
+        // which addresses have accounts, let alone which door one belongs to.
+        $this->assertSame($unknownMessage, $staffMessage);
+        $this->assertStringNotContainsStringIgnoringCase('trainer', $staffMessage);
+        $this->assertStringNotContainsStringIgnoringCase('admin', $staffMessage);
+    }
+
+    private function trainerWithPassword(string $email = 'trainer@learningacademy.test', string $password = 'Trainer-Password1'): Trainer
+    {
+        $trainer = Trainer::factory()->create();
+        $trainer->email = $email;
+        $trainer->password = Hash::make($password);
+        $trainer->save();
+
+        return $trainer;
     }
 
     public function test_the_demo_student_can_sign_in(): void

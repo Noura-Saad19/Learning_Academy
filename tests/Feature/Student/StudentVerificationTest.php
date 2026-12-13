@@ -193,6 +193,104 @@ class StudentVerificationTest extends TestCase
             ->assertSee('Send a new link');
     }
 
+    public function test_the_page_names_the_address_the_link_was_sent_to(): void
+    {
+        Mail::fake();
+
+        $this->register('mona@example.com');
+
+        $sentence = $this->sentenceOnTheVerificationPage();
+
+        $this->assertStringContainsString('mona@example.com', $sentence);
+        $this->assertStringNotContainsString(__('student.verify.unknown_email'), $sentence);
+    }
+
+    public function test_a_new_link_puts_its_address_on_the_page(): void
+    {
+        Mail::fake();
+
+        $this->unverifiedStudent();
+
+        $this->from(route('student.verification.notice'))
+            ->post(route('student.verification.send'), [
+                'email' => 'mona@example.com',
+                'password' => 'secret-password',
+            ])->assertSessionHasNoErrors();
+
+        $this->assertStringContainsString('mona@example.com', $this->sentenceOnTheVerificationPage());
+    }
+
+    public function test_the_sentence_has_no_gap_and_no_doubled_full_stop(): void
+    {
+        Mail::fake();
+
+        $this->register('mona@example.com');
+
+        // The whole sentence is compared, so an empty placeholder, a missing
+        // space or a second full stop fails here instead of being read past.
+        $this->assertSame(
+            'We sent a link to mona@example.com. Open it to confirm the address. The link works for 24 hours.',
+            $this->sentenceOnTheVerificationPage()
+        );
+    }
+
+    public function test_another_forms_old_input_does_not_fill_the_resend_field(): void
+    {
+        // The trainer sign-in hands its own address back to the form that sent
+        // it. This page must not pick that address up as its own.
+        $this->from(route('admin.login'))
+            ->post(route('admin.doLogin'), [
+                'email' => 'trainer@learningacademy.test',
+                'password' => 'wrong-password',
+            ])->assertSessionHasErrors('email');
+
+        $response = $this->get(route('student.verification.notice'))->assertOk();
+
+        $response->assertDontSee('trainer@learningacademy.test');
+
+        $this->assertSame(1, preg_match('/name="email"[^>]*value="([^"]*)"/', $response->getContent(), $match));
+        $this->assertSame('', $match[1]);
+    }
+
+    public function test_a_signed_in_student_sees_their_own_address(): void
+    {
+        $student = $this->unverifiedStudent();
+
+        $this->actingAs($student, 'student');
+
+        $this->assertStringContainsString('mona@example.com', $this->sentenceOnTheVerificationPage());
+    }
+
+    private function register(string $email): void
+    {
+        $this->post(route('student.doRegister'), [
+            'name' => 'Mona',
+            'email' => $email,
+            'password' => 'Secret-Password1',
+            'password_confirmation' => 'Secret-Password1',
+        ])->assertRedirect(route('student.verification.notice'));
+
+        // Registration also flashes a status line that names the address, so it
+        // is read once and left behind before the sentence is looked at.
+        $this->get(route('student.verification.notice'))->assertOk();
+    }
+
+    /**
+     * The sentence the page opens with, with its markup taken out.
+     */
+    private function sentenceOnTheVerificationPage(): string
+    {
+        $html = $this->get(route('student.verification.notice'))->assertOk()->getContent();
+
+        $this->assertSame(
+            1,
+            preg_match('/<p class="text-center mb-4">(.*?)<\/p>/s', $html, $match),
+            'the sentence paragraph is on the page'
+        );
+
+        return trim(preg_replace('/\s+/', ' ', strip_tags($match[1])));
+    }
+
     private function unverifiedStudent(array $attributes = []): Student
     {
         return Student::create(array_merge([
