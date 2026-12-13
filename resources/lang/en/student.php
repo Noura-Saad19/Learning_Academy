@@ -29,6 +29,8 @@ return [
         'create_hint' => 'with the email you used to enroll.',
         'not_confirmed' => 'Not confirmed your address yet?',
         'ask_new_link' => 'Ask for a new verification link',
+        'trainer_login' => 'Go to the trainer login',
+        'admin_login' => 'Go to the dashboard login',
     ],
 
     'register' => [
@@ -67,9 +69,8 @@ return [
         'heading' => 'Verify Your Email',
         'eyebrow' => 'one more step',
         'title' => 'Check your inbox',
-        'sent_to' => 'We sent a link to :email.',
+        'sent_to' => 'We sent a link to :email. Open it to confirm the address. The link works for :hours hours.',
         'unknown_email' => 'your email address',
-        'link_lifetime' => 'Open it to confirm the address. The link works for :hours hours.',
         'until_confirmed' => 'Until the address is confirmed you cannot sign in or see your enrollment requests.',
         'need_new_link' => 'Need a new link?',
         'email' => 'Email address',

@@ -55,6 +55,7 @@ class ProfileController extends Controller
             // The link carries a hash of the new address, so the one that was
             // already in an inbox for the old address stops working.
             $student->sendEmailVerificationNotification();
+            $request->session()->put(StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
 
             return redirect()
                 ->route('student.verification.notice')
