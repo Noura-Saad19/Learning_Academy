@@ -71,9 +71,13 @@
                             </form>
                         @endif
                         @if($course->pivot->status !== 'reject')
-                            <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}">
+                            {{-- the box asks why before this posts (js/reject-reason.js) --}}
+                            <form method="POST" action="{{route('admin.students.rejectCourses',[$student_id,$course->id])}}"
+                                  data-reject-summary="{{ $course->name }}">
                                 @csrf
-                                <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('admin.requests.reject') }}</button>
+                                <input type="hidden" name="rejection_reason" value="" data-reject-reason>
+                                <input type="hidden" name="rejection_reason_other" value="" data-reject-reason-other>
+                                <button type="submit" class="academy-table-action academy-table-action--danger" data-reject-open>{{ __('admin.requests.reject') }}</button>
                             </form>
                         @endif
                         {{-- the row goes and the removal is recorded below --}}
@@ -123,4 +127,5 @@
         </div>
     @endif
 
+    @include('admin.inc.reject-reason-modal')
 @endsection

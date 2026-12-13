@@ -103,7 +103,12 @@ class EnrollmentNotificationsTest extends TestCase
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
         $this->signInAsAdmin();
-        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]));
+
+        // A rejection has to say why before it is recorded, so the notice the
+        // student reads always carries a reason.
+        $this->post(route('admin.students.rejectCourses', [$student->id, $course->id]), [
+            'rejection_reason' => '1',
+        ]);
 
         $this->assertSame('enrollment_rejected', $student->notifications()->first()->data['kind']);
     }

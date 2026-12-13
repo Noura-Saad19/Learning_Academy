@@ -26,8 +26,8 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
     Route::middleware(TrainerAuth::class)->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses/{course}', [DashboardController::class, 'course'])->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
-        Route::post('/courses/{course}/requests/{student}', [DashboardController::class, 'decide'])
-            ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('requests.decide');
+        Route::post('/courses/{course}/requests/{student}/report', [DashboardController::class, 'report'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('requests.report');
         // The roster's own actions: take a student off the course, write to
         // everyone still on it, and download the list.
         Route::post('/courses/{course}/students/{student}/remove', [DashboardController::class, 'remove'])

@@ -25,11 +25,19 @@ class EnrollmentDecided extends AcademyNotification
      */
     public $status;
 
-    public function __construct(Student $student, Course $course, string $status)
+    /**
+     * @var string|null why the request was rejected, as the academy gave it:
+     *                  a reason's key or a sentence somebody typed. Null on an
+     *                  approval, which has nothing to explain.
+     */
+    public $reason;
+
+    public function __construct(Student $student, Course $course, string $status, ?string $reason = null)
     {
         $this->student = $student;
         $this->course = $course;
         $this->status = $status;
+        $this->reason = $status === 'reject' ? $reason : null;
     }
 
     public function via($notifiable): array
@@ -49,6 +57,9 @@ class EnrollmentDecided extends AcademyNotification
                 'student' => $this->student,
                 'course' => $this->course,
                 'approved' => $approved,
+                'reasonLabel' => $approved
+                    ? null
+                    : \App\Models\RejectionReason::labelFor(null, null, $this->reason),
             ]);
     }
 

@@ -165,6 +165,10 @@ return [
     */
 
     'attributes' => [
+        'text_en' => 'English text',
+        'text_ar' => 'Arabic text',
+        'report_note' => 'report note',
+        'direction' => 'direction',
         'name' => 'name',
         'username' => 'name',
         'email' => 'email address',
@@ -183,6 +187,8 @@ return [
         'trainer_id' => 'trainer',
         'course_id' => 'course',
         'q' => 'search text',
+        'rejection_reason' => 'rejection reason',
+        'rejection_reason_other' => 'written rejection reason',
     ],
 
 ];

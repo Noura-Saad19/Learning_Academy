@@ -51,6 +51,12 @@ class EnrollmentRequestController extends Controller
                 'course_student.created_at',
                 'course_student.student_id',
                 'course_student.course_id',
+                'course_student.reported_at',
+                'course_student.reported_by_trainer_name',
+                'course_student.report_reason_en',
+                'course_student.report_reason_ar',
+                'course_student.report_reason_text',
+                'course_student.report_note',
                 'students.name as student_name',
                 'students.email as student_email',
                 // A request for an archived course, or from an archived
