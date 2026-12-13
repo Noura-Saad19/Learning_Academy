@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Student;
 
+use App\Http\Controllers\Concerns\EndsTheSession;
 use App\Http\Controllers\Concerns\ThrottlesLogins;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    use ThrottlesLogins;
+    use EndsTheSession, ThrottlesLogins;
 
     /**
      * Namespace for this form's attempts, so a lock on the student login says
@@ -134,9 +135,9 @@ class AuthController extends Controller
             ->with('status', __('messages.student.verification_sent', ['email' => $student->email]));
     }
 
-    public function logout()
+    public function logout(Request $request)
     {
-        auth()->guard('student')->logout();
+        $this->endSession($request, 'student');
 
         return redirect(route('student.login'));
     }
