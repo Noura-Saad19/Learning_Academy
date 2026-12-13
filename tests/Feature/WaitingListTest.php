@@ -454,6 +454,114 @@ class WaitingListTest extends TestCase
             ->assertSee('انضم إلى قائمة الانتظار');
     }
 
+    public function test_the_place_an_offer_holds_is_the_place_the_request_takes(): void
+    {
+        $course = $this->course(['capacity' => 1, 'price' => 1200]);
+        $onCourse = $this->student();
+        $this->enrol($course, $onCourse, 'approve');
+
+        $front = $this->student();
+        $this->join($course, $front);
+
+        app(RemoveEnrollment::class)->handle($course, $onCourse, Admin::factory()->create());
+
+        // The moment the offer closes, is there already a request holding the
+        // place? If the offer is closed first and the request written after,
+        // there is a moment where the place counts for neither, and a competing
+        // approval can take it.
+        $requestExistedWhenTheOfferClosed = null;
+
+        WaitingListEntry::updating(function (WaitingListEntry $entry) use (&$requestExistedWhenTheOfferClosed) {
+            if ($entry->status === WaitingListEntry::CLAIMED) {
+                $requestExistedWhenTheOfferClosed = DB::table('course_student')
+                    ->where('course_id', $entry->course_id)
+                    ->where('student_id', $entry->student_id)
+                    ->exists();
+            }
+        });
+
+        $this->signIn($front);
+
+        $this->from($this->courseUrl($course))
+            ->post(route('student.waiting-list.claim', $course->id))
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue(
+            $requestExistedWhenTheOfferClosed,
+            'The request has to hold the place before the offer stops holding it.'
+        );
+
+        $entry = WaitingListEntry::where('student_id', $front->id)->first();
+        $payment = Payment::where('student_id', $front->id)->first();
+
+        $this->assertSame(WaitingListEntry::CLAIMED, $entry->status);
+        $this->assertNotNull($payment);
+        $this->assertNotNull($payment->hold_expires_at, 'the claim holds the place it took');
+    }
+
+    public function test_an_approval_that_takes_the_place_first_leaves_the_claim_with_nothing_and_says_so(): void
+    {
+        $course = $this->course(['capacity' => 1, 'price' => 1200]);
+        $onCourse = $this->student();
+        $this->enrol($course, $onCourse, 'approve');
+
+        $front = $this->student();
+        $this->join($course, $front);
+
+        app(RemoveEnrollment::class)->handle($course, $onCourse, Admin::factory()->create());
+
+        // Somebody is approved into the free place before the offered student
+        // takes it: the same instant, and the approval got there first.
+        $late = $this->student();
+        $this->enrol($course, $late, 'approve');
+
+        $this->signIn($front);
+
+        $response = $this->from($this->courseUrl($course))
+            ->post(route('student.waiting-list.claim', $course->id));
+
+        $response->assertSessionHasErrors('waiting_list');
+
+        $entry = WaitingListEntry::where('student_id', $front->id)->first();
+
+        $this->assertSame(WaitingListEntry::LAPSED, $entry->status);
+        $this->assertNull(
+            DB::table('course_student')->where('student_id', $front->id)->first(),
+            'a claim that lost the place must not leave a request holding nothing'
+        );
+        $this->assertNull(Payment::where('student_id', $front->id)->first());
+    }
+
+    public function test_a_claim_that_wins_the_place_leaves_the_next_approval_with_no_room(): void
+    {
+        $course = $this->course(['capacity' => 1, 'price' => 1200]);
+        $onCourse = $this->student();
+        $this->enrol($course, $onCourse, 'approve');
+
+        $front = $this->student();
+        $this->join($course, $front);
+
+        app(RemoveEnrollment::class)->handle($course, $onCourse, Admin::factory()->create());
+
+        $this->signIn($front);
+
+        $this->from($this->courseUrl($course))
+            ->post(route('student.waiting-list.claim', $course->id))
+            ->assertSessionHasNoErrors();
+
+        // The claim took the last place, so an approval arriving right after it
+        // finds the course full rather than giving the place away twice.
+        $late = $this->student();
+        $this->enrol($course, $late, 'pending');
+
+        $outcome = app(DecideEnrollment::class)->handle($course->id, $late->id, 'approve');
+
+        $this->assertSame(DecideEnrollment::FULL, $outcome);
+        $this->assertSame('pending', DB::table('course_student')
+            ->where('student_id', $late->id)->value('status'));
+        $this->assertFalse($course->fresh()->hasRoomForAnotherStudent());
+    }
+
     private function course(array $attributes = []): Course
     {
         return Course::factory()->create($attributes);

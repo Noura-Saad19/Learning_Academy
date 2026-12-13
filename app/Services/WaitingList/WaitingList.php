@@ -177,22 +177,29 @@ class WaitingList
     /**
      * Take the place that is being held for this student.
      *
-     * The offer is closed first, in its own transaction, and only then is the
-     * request written - by DecideEnrollment, the class every other request goes
-     * through. That order is what makes the claim an ordinary request: the
-     * payment row, the student's copy with the pay link, the trainer's notice
-     * and the admins' notice are all the ones any other request produces, and
-     * nothing here can become a second way onto a course.
+     * The request and the offer are one unit: the request is written while the
+     * offer is still open, so the place the offer holds is the place the request
+     * takes, and there is no moment in between where it counts for neither. The
+     * request is written by DecideEnrollment, the class every other request goes
+     * through, so the payment row, the student's copy with the pay link, the
+     * trainer's notice and the admins' notice are the ones any other request
+     * produces, and nothing here becomes a second way onto a course. The notices
+     * themselves wait for this transaction to commit.
+     *
+     * The room is asked with this offer left out of the count, because the offer
+     * is holding the place being taken. If somebody else took that place in the
+     * meantime, the answer is no room, and the student is told the offer is over
+     * rather than being written a request that holds nothing.
      *
      * @return array{outcome: string, payment: ?\App\Models\Payment}
      */
     public function claim(Course $course, Student $student): array
     {
-        $taken = DB::transaction(function () use ($course, $student) {
+        return DB::transaction(function () use ($course, $student) {
             $locked = Course::whereKey($course->id)->lockForUpdate()->first();
 
             if ($locked === null || $locked->isArchived()) {
-                return self::NO_OFFER;
+                return ['outcome' => self::NO_OFFER, 'payment' => null];
             }
 
             $entry = WaitingListEntry::where('course_id', $locked->id)
@@ -201,11 +208,46 @@ class WaitingList
                 ->first();
 
             if ($entry === null || $entry->status !== WaitingListEntry::OFFERED) {
-                return self::NO_OFFER;
+                return ['outcome' => self::NO_OFFER, 'payment' => null];
             }
 
             if (! $entry->isLiveOffer()) {
-                return self::OFFER_ENDED;
+                return ['outcome' => self::OFFER_ENDED, 'payment' => null];
+            }
+
+            // The place this offer holds is gone: somebody was approved into it,
+            // or another offer is now holding the only one left. Close the offer
+            // and say so, rather than writing a request that holds nothing.
+            if (! $locked->hasRoomForAnotherStudent(null, (int) $entry->id)) {
+                $entry->forceFill([
+                    'status' => WaitingListEntry::LAPSED,
+                    'ended_at' => now(),
+                ])->save();
+
+                return ['outcome' => self::OFFER_ENDED, 'payment' => null];
+            }
+
+            $request = app(DecideEnrollment::class)->request(
+                (int) $locked->id,
+                (int) $student->getKey(),
+                null,
+                (int) $entry->id
+            );
+
+            // They were put on the course by somebody else between the offer and
+            // this moment: the offer has done its job, and there is nothing to
+            // pay.
+            if ($request['outcome'] === DecideEnrollment::ALREADY) {
+                $entry->forceFill([
+                    'status' => WaitingListEntry::CLAIMED,
+                    'ended_at' => now(),
+                ])->save();
+
+                return ['outcome' => self::CLAIMED, 'payment' => null];
+            }
+
+            if ($request['outcome'] !== DecideEnrollment::REQUESTED) {
+                return ['outcome' => $request['outcome'], 'payment' => null];
             }
 
             $entry->forceFill([
@@ -213,19 +255,8 @@ class WaitingList
                 'ended_at' => now(),
             ])->save();
 
-            return self::CLAIMED;
+            return ['outcome' => self::CLAIMED, 'payment' => $request['payment'] ?? null];
         }, 3);
-
-        if ($taken !== self::CLAIMED) {
-            return ['outcome' => $taken, 'payment' => null];
-        }
-
-        $request = app(DecideEnrollment::class)->request((int) $course->id, (int) $student->id);
-
-        return [
-            'outcome' => $request['outcome'] === DecideEnrollment::REQUESTED ? self::CLAIMED : $request['outcome'],
-            'payment' => $request['payment'] ?? null,
-        ];
     }
 
     /**
