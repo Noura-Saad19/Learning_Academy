@@ -18,6 +18,7 @@ class AdminRouteProtectionTest extends TestCase
     {
         return [
             'dashboard' => ['/dashboard'],
+            'key numbers' => ['/dashboard/kpis'],
             'categories' => ['/dashboard/cats'],
             'category create form' => ['/dashboard/cats/create'],
             'category edit form' => ['/dashboard/cats/edit/1'],
