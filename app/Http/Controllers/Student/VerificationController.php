@@ -14,9 +14,12 @@ use Illuminate\Support\Facades\Hash;
 
 class VerificationController extends Controller
 {
-    public function notice()
+    public function notice(Request $request)
     {
-        $data['student'] = auth()->guard('student')->user();
+        $student = auth()->guard('student')->user();
+        $data['student'] = $student;
+        $data['verifyEmail'] = $request->session()->get(StudentAuth::SESSION_VERIFY_EMAIL)
+            ?? ($student !== null ? $student->email : '');
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();

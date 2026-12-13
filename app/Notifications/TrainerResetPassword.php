@@ -2,7 +2,8 @@
 
 namespace App\Notifications;
 
-use Illuminate\Notifications\Messages\MailMessage;
+use App\Mail\TrainerResetPasswordLink;
+use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
 
 class TrainerResetPassword extends Notification
@@ -19,7 +20,7 @@ class TrainerResetPassword extends Notification
         return ['mail'];
     }
 
-    public function toMail($notifiable): MailMessage
+    public function toMail($notifiable): Mailable
     {
         // Use the configured origin, not the request Host header.
         $url = rtrim(config('app.url'), '/').route('trainer.password.reset', [
@@ -27,11 +28,9 @@ class TrainerResetPassword extends Notification
             'email' => $notifiable->getEmailForPasswordReset(),
         ], false);
 
-        return (new MailMessage)
-            ->subject('Set your Learning Academy trainer password')
-            ->line('A password link was requested for your trainer account.')
-            ->action('Set trainer password', $url)
-            ->line('This link expires in '.config('auth.passwords.trainers.expire').' minutes and can be used once.')
-            ->line('If you did not expect this email, you can ignore it.');
+        // A mailable rather than a MailMessage, so the trainer gets the same
+        // layout, logo and footer as every other message the academy sends.
+        return (new TrainerResetPasswordLink($url, (int) config('auth.passwords.trainers.expire')))
+            ->to($notifiable->getEmailForPasswordReset());
     }
 }

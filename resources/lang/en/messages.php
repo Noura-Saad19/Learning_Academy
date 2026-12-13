@@ -18,19 +18,23 @@ return [
     ],
 
     'student' => [
-        'verify_first' => 'Verify your email address first. We can send you a new link.',
         'account_exists' => 'An account with this email already exists. Please log in instead.',
+        'verify_to_request' => 'Confirm your email address to request a course.',
         'verification_sent' => 'We sent a verification link to :email.',
+        'verification_login_sent' => 'We sent a new verification link. Confirm your email address before requesting a course.',
+        'verification_login_recent' => 'A verification link was sent recently. Check your inbox and confirm your email address before requesting a course.',
         'verification_resent' => 'If that address still needs verifying, we sent a new link.',
         'link_mismatch' => 'This verification link does not belong to that account.',
         'password_changed_session' => 'Your password was changed, so this session was signed out. Log in with the new password.',
+        'already_signed_in' => 'You are already signed in as :email. To create a second account, sign out first.',
     ],
 
     'front' => [
         'newsletter_thanks' => 'Thanks, you are on the list.',
         'newsletter_already' => 'You are already on the list.',
         'contact_thanks' => 'Thanks, your message is with us. We will get back to you.',
-        'enroll_thanks' => 'Your request is in. A copy is on its way to your email, and the academy will answer it.',
+        'enroll_thanks' => 'Your request for :course is in. We emailed you a copy, and the academy will answer it.',
+        'enroll_thanks_no_copy' => 'Your request for :course is saved and the academy will answer it. We could not email you a copy just now.',
         'this_course' => 'this course',
         'already_enrolled' => 'You are already enrolled in :course.',
         'already_rejected' => 'Your earlier request for :course was not approved. Please contact the academy if you would like to ask again.',
@@ -49,7 +53,7 @@ return [
     ],
 
     'profile' => [
-        'email_changed_verify' => 'Your email address has been changed. We sent a confirmation link to the new address; open it to use your account again.',
+        'email_changed_verify' => 'Your email address has been changed. We sent a confirmation link to the new address; confirm it before requesting a course.',
         'saved' => 'Your details have been saved.',
         'password_changed' => 'Your password has been changed.',
         'current_password_wrong' => 'That is not your current password.',

@@ -26,7 +26,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch');
         $this->courseIn($category, 'Advanced PHP');
 
-        $response = $this->get(route('front.category', $category->id));
+        $response = $this->get(route('front.courses.category', $category->id));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
@@ -40,7 +40,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch');
         $this->courseIn($category, 'Advanced PHP');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => 'laravel']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => 'laravel']));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
@@ -52,7 +52,7 @@ class CourseSearchTest extends TestCase
         $category = Category::factory()->create();
         $this->courseIn($category, 'Laravel From Scratch');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => '  LARAVEL   from  ']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => '  LARAVEL   from  ']));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
@@ -66,7 +66,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($programming, 'Laravel From Scratch');
         $this->courseIn($design, 'Laravel For Designers');
 
-        $response = $this->get(route('front.category', ['id' => $programming->id, 'q' => 'laravel']));
+        $response = $this->get(route('front.courses.category', ['id' => $programming->id, 'q' => 'laravel']));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
@@ -82,7 +82,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch', $mona);
         $this->courseIn($category, 'Advanced PHP', $omar);
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'trainer_id' => $mona->id]));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'trainer_id' => $mona->id]));
 
         $response->assertOk();
         $response->assertSee('Laravel From Scratch');
@@ -98,7 +98,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($category, 'Laravel Basics', $mona);
         $this->courseIn($category, 'Laravel Advanced', $omar);
 
-        $response = $this->get(route('front.category', [
+        $response = $this->get(route('front.courses.category', [
             'id' => $category->id,
             'q' => 'laravel',
             'trainer_id' => $mona->id,
@@ -115,7 +115,7 @@ class CourseSearchTest extends TestCase
         $this->courseIn($category, 'Laravel From Scratch');
         $this->courseIn($category, '100% Laravel');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => '%']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => '%']));
 
         $response->assertOk();
         $response->assertSee('100% Laravel');
@@ -127,7 +127,7 @@ class CourseSearchTest extends TestCase
         $category = Category::factory()->create();
         $this->courseIn($category, 'Laravel From Scratch');
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => 'cooking']));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => 'cooking']));
 
         $response->assertOk();
         $response->assertSee('No course matches these filters yet.');
@@ -139,20 +139,20 @@ class CourseSearchTest extends TestCase
         $programming = Category::factory()->create();
         $design = Category::factory()->create();
 
-        $response = $this->get(route('front.category', [
+        $response = $this->get(route('front.courses.category', [
             'id' => $programming->id,
             'category_id' => $design->id,
             'q' => 'laravel',
         ]));
 
-        $response->assertRedirect(route('front.category', ['id' => $design->id, 'q' => 'laravel']));
+        $response->assertRedirect(route('front.courses.category', ['id' => $design->id, 'q' => 'laravel']));
     }
 
     public function test_an_unknown_trainer_is_rejected(): void
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'trainer_id' => 999]));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'trainer_id' => 999]));
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('trainer_id');
@@ -162,7 +162,7 @@ class CourseSearchTest extends TestCase
     {
         $category = Category::factory()->create();
 
-        $response = $this->get(route('front.category', ['id' => $category->id, 'q' => str_repeat('a', 101)]));
+        $response = $this->get(route('front.courses.category', ['id' => $category->id, 'q' => str_repeat('a', 101)]));
 
         $response->assertRedirect();
         $response->assertSessionHasErrors('q');

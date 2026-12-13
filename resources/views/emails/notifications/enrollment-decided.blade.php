@@ -1,19 +1,17 @@
-<!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
-<head>
-    <meta charset="utf-8">
-    <title>{{ __('emails.titles.decision') }}</title>
-</head>
-{{-- Tahoma carries Arabic on every mail client; Cairo is not installed there. --}}
-<body style="font-family: Tahoma, Arial, Helvetica, sans-serif; font-size: 15px; color: #222; line-height: 1.7;">
-<p>{{ __('emails.greeting', ['name' => $student->name]) }}</p>
+@extends('emails.layout')
 
-@if($approved)
-    <p>{{ __('emails.decision.approved_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.approved_after') }}</p>
-@else
-    <p>{{ __('emails.decision.rejected_before') }} <strong>{{$course->name}}</strong> {{ __('emails.decision.rejected_after') }}</p>
-@endif
+@section('title'){{ __('emails.titles.decision') }}@endsection
+@section('heading'){{ __('emails.titles.decision') }}@endsection
+@section('reason'){{ __('emails.reason.decision') }}@endsection
 
-<p>{{ __('emails.thanks') }}<br>{{config('mail.from.name')}}</p>
-</body>
-</html>
+@section('content')
+    <p style="margin: 0 0 16px;">{{ __('emails.greeting', ['name' => $student->name]) }}</p>
+
+    @if($approved)
+        <p style="margin: 0 0 16px;">{{ __('emails.decision.approved_before') }} <strong style="color: #0c2e60;">{{ $course->name }}</strong>{{ __('emails.decision.approved_after') }}</p>
+    @else
+        <p style="margin: 0 0 16px;">{{ __('emails.decision.rejected_before') }} <strong style="color: #0c2e60;">{{ $course->name }}</strong>{{ __('emails.decision.rejected_after') }}</p>
+    @endif
+
+    <p style="margin: 24px 0 0;">{{ __('emails.thanks') }}<br>{{ config('mail.from.name') }}</p>
+@endsection

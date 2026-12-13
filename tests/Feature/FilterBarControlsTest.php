@@ -143,8 +143,8 @@ class FilterBarControlsTest extends TestCase
         $category = Category::factory()->create();
 
         $this->assertBarsShareOneControlClass(
-            $this->get(route('front.category', $category->id))->assertOk()->getContent(),
-            'front.category'
+            $this->get(route('front.courses.category', $category->id))->assertOk()->getContent(),
+            'front.courses.category'
         );
     }
 
@@ -157,7 +157,7 @@ class FilterBarControlsTest extends TestCase
             ->assertOk()
             ->assertSee('css/filter-bar.css', false);
 
-        $this->get(route('front.category', Category::factory()->create()->id))
+        $this->get(route('front.courses.category', Category::factory()->create()->id))
             ->assertOk()
             ->assertSee('css/filter-bar.css', false);
 

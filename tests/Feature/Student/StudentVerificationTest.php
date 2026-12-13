@@ -6,6 +6,8 @@ use App\Mail\StudentVerifyEmail;
 use App\Models\Course;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
@@ -71,27 +73,110 @@ class StudentVerificationTest extends TestCase
         $this->assertFalse($student->fresh()->hasVerifiedEmail());
     }
 
-    public function test_an_unverified_student_cannot_sign_in(): void
+    public function test_an_unverified_student_sign_in_sends_a_link_and_signs_them_in(): void
     {
-        $this->unverifiedStudent();
+        $student = $this->unverifiedStudent();
+        Mail::fake();
 
-        $response = $this->from(route('student.login'))->post(route('student.doLogin'), [
-            'email' => 'mona@example.com',
+        $response = $this->post(route('student.doLogin'), [
+            'email' => $student->email,
             'password' => 'secret-password',
         ]);
 
-        $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
-        $this->assertGuest('student');
+        $response->assertRedirect(route('student.enrollments'));
+        $response->assertSessionHas('status', __('messages.student.verification_login_sent'));
+        $response->assertSessionHas(\App\Http\Middleware\StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
+        $this->assertAuthenticatedAs($student, 'student');
+        Mail::assertQueued(StudentVerifyEmail::class, function ($mail) use ($student) {
+            return $mail->hasTo($student->email);
+        });
+
+        $this->get(route('student.verification.notice'))
+            ->assertOk()
+            ->assertSee($student->email)
+            ->assertSee('Confirm your email address to request a course.');
     }
 
-    public function test_an_unverified_student_is_sent_to_the_verification_page(): void
+    public function test_an_unverified_student_sign_in_within_the_cooldown_does_not_send_another_link(): void
+    {
+        $student = $this->unverifiedStudent();
+        Mail::fake();
+
+        // Every attempt starts from a signed-out browser. The sign-in form is
+        // only served to a visitor without a session (RedirectIfSignedIn), so a
+        // second visit to it is always a fresh one: signing in once and posting
+        // the same form again is a state a browser cannot reach.
+        $this->post(route('student.doLogin'), [
+            'email' => $student->email,
+            'password' => 'secret-password',
+        ])->assertRedirect(route('student.enrollments'));
+
+        $this->post(route('student.logout'));
+
+        $this->post(route('student.doLogin'), [
+            'email' => $student->email,
+            'password' => 'secret-password',
+        ])
+            ->assertRedirect(route('student.enrollments'))
+            ->assertSessionHas('status', __('messages.student.verification_login_recent'));
+
+        $this->get(route('student.enrollments'))
+            ->assertOk()
+            ->assertSee('Confirm your email address to request a course.');
+
+        // The address is on the account page, which the student area links to;
+        // the enrollments list no longer prints it.
+        $this->get(route('student.profile.edit'))
+            ->assertOk()
+            ->assertSee($student->email);
+
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
+        $this->assertTrue(Cache::has('student-verification-login:'.$student->id));
+
+        $now = Carbon::now();
+        Carbon::setTestNow($now->copy()->addMinutes(5));
+
+        $this->post(route('student.logout'));
+
+        $this->post(route('student.doLogin'), [
+            'email' => $student->email,
+            'password' => 'secret-password',
+        ])->assertRedirect(route('student.enrollments'));
+        Mail::assertQueued(StudentVerifyEmail::class, 2);
+        Carbon::setTestNow($now);
+
+        $this->assertAuthenticatedAs($student, 'student');
+    }
+
+    public function test_the_student_login_page_does_not_offer_a_manual_verification_link(): void
+    {
+        $this->get(route('student.login'))
+            ->assertOk()
+            ->assertDontSee('Not confirmed your address yet?')
+            ->assertDontSee('Ask for a new verification link');
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('student.login'))
+            ->assertOk()
+            ->assertDontSee('لم تؤكد بريدك بعد؟')
+            ->assertDontSee('اطلب رابط تحقق جديدًا');
+    }
+
+    public function test_an_unverified_student_cannot_request_a_course_until_the_address_is_confirmed(): void
     {
         $student = $this->unverifiedStudent();
 
+        $course = Course::factory()->create();
+
         $this->actingAs($student, 'student')
             ->get(route('student.enrollments'))
-            ->assertRedirect(route('student.verification.notice'));
+            ->assertOk()
+            ->assertSee('Confirm your email address to request a course.');
+
+        $this->post(route('student.enrollments.request', $course->id))
+            ->assertRedirect(route('student.verification.notice'))
+            ->assertSessionHas('status', __('messages.student.verify_to_request'));
+        $this->assertDatabaseCount('course_student', 0);
     }
 
     public function test_verifying_after_registering_on_an_enrolled_email_shows_the_request(): void
@@ -111,10 +196,11 @@ class StudentVerificationTest extends TestCase
             'password_confirmation' => 'Another-Secret1',
         ])->assertRedirect(route('student.verification.notice'));
 
-        // Nothing on the row is readable before the address is proven.
+        // An unverified student can browse their own request history.
         $this->actingAs($student->fresh(), 'student')
             ->get(route('student.enrollments'))
-            ->assertRedirect(route('student.verification.notice'));
+            ->assertOk()
+            ->assertSee('Laravel From Scratch');
 
         $this->get($this->verificationUrl($student->fresh()))
             ->assertRedirect(route('student.enrollments'));

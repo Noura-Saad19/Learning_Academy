@@ -188,7 +188,7 @@ class DecideEnrollment
         // told about it is dispatched here, after the row is committed, so the
         // notice cannot describe a request that was rolled back.
         if ($result['outcome'] === self::REQUESTED) {
-            $this->announce($result['course'], $studentId);
+            $result['copy_sent'] = $this->announce($result['course'], $studentId);
         }
 
         return $result;
@@ -206,20 +206,24 @@ class DecideEnrollment
      * this path all write the same row through this class, so all three have to
      * announce it the same way.
      */
-    private function announce(Course $course, int $studentId): void
+    private function announce(Course $course, int $studentId): bool
     {
         $student = Student::find($studentId);
+        $copySent = false;
 
-        if ($student === null) {
-            return;
-        }
-
-        try {
-            Mail::to($student->email)
-                ->locale($student->locale ?: config('app.locale'))
-                ->queue(new EnrollmentSubmitted($student, $course));
-        } catch (Throwable $exception) {
-            report($exception);
+        // The student's copy goes out now, not through the queue: the page that
+        // follows this request tells them whether it left, and a queued message
+        // cannot be asked. A mail server that is down is reported here and does
+        // not touch the request, which is already saved.
+        if ($student !== null) {
+            try {
+                Mail::to($student->email)
+                    ->locale($student->locale ?: config('app.locale'))
+                    ->send(new EnrollmentSubmitted($student, $course));
+                $copySent = true;
+            } catch (Throwable $exception) {
+                report($exception);
+            }
         }
 
         // The course's own trainer, never a trainer at large: a trainer who does
@@ -242,5 +246,7 @@ class DecideEnrollment
                 report($exception);
             }
         }
+
+        return $copySent;
     }
 }

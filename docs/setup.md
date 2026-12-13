@@ -43,6 +43,16 @@ php artisan serve --host=127.0.0.1 --port=8000
 
 For a fresh setup, do not import `learning_academy.sql` on top of migrations. That dump predates the account changes. If switching databases after caching config, run `php artisan config:clear` before migrating. If serving through Apache instead of Artisan, point the site at `public/`, not the repository root.
 
+## Look at the emails
+
+Every message the application sends is drawn from one shared layout, [`resources/views/emails/layout.blade.php`](../resources/views/emails/layout.blade.php). To see all of them without sending anything:
+
+```sh
+php artisan mail:preview
+```
+
+It draws every message in English and Arabic into `storage/app/mail-preview/`, writes an `index.html` linking them all, and prints the path to open in a browser. Nothing is sent and no mail server is involved. The names and courses are made up; the logo and the contact details in the footer come from the site settings when the database is reachable. Pass `--locale=ar` to draw one language, or `--path=` to write somewhere else.
+
 ## Local demo accounts
 
 | Area | Email | Password source |

@@ -29,7 +29,7 @@ class BrandingTest extends TestCase
 
         $pages = [
             route('front.homepage') => 'Courses and trainers · Learning Academy',
-            route('front.category', $category->id) => $category->name.' courses · Learning Academy',
+            route('front.courses.category', $category->id) => $category->name.' courses · Learning Academy',
             route('front.show', [$category->id, $course->id]) => 'PHP Basics · Learning Academy',
             route('front.contact') => 'Contact us · Learning Academy',
             route('student.login') => 'Student login · Learning Academy',
@@ -50,7 +50,7 @@ class BrandingTest extends TestCase
 
         $pages = [
             route('front.homepage'),
-            route('front.category', $course->category_id),
+            route('front.courses.category', $course->category_id),
             route('front.show', [$course->category_id, $course->id]),
             route('front.contact'),
             route('student.login'),
