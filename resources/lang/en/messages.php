@@ -18,9 +18,11 @@ return [
     ],
 
     'student' => [
-        'verify_first' => 'Verify your email address first. We can send you a new link.',
         'account_exists' => 'An account with this email already exists. Please log in instead.',
+        'verify_to_request' => 'Confirm your email address to request a course.',
         'verification_sent' => 'We sent a verification link to :email.',
+        'verification_login_sent' => 'We sent a new verification link. Confirm your email address before requesting a course.',
+        'verification_login_recent' => 'A verification link was sent recently. Check your inbox and confirm your email address before requesting a course.',
         'verification_resent' => 'If that address still needs verifying, we sent a new link.',
         'link_mismatch' => 'This verification link does not belong to that account.',
         'password_changed_session' => 'Your password was changed, so this session was signed out. Log in with the new password.',
@@ -51,7 +53,7 @@ return [
     ],
 
     'profile' => [
-        'email_changed_verify' => 'Your email address has been changed. We sent a confirmation link to the new address; open it to use your account again.',
+        'email_changed_verify' => 'Your email address has been changed. We sent a confirmation link to the new address; confirm it before requesting a course.',
         'saved' => 'Your details have been saved.',
         'password_changed' => 'Your password has been changed.',
         'current_password_wrong' => 'That is not your current password.',

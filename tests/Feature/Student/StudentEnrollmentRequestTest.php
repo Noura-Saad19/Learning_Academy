@@ -67,6 +67,19 @@ class StudentEnrollmentRequestTest extends TestCase
         ]);
     }
 
+    public function test_an_unverified_student_is_redirected_before_requesting_a_place(): void
+    {
+        $course = Course::factory()->create();
+        $student = Student::factory()->create(['email_verified_at' => null]);
+
+        $response = $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id));
+
+        $response->assertRedirect(route('student.verification.notice'));
+        $response->assertSessionHas('status', __('messages.student.verify_to_request'));
+        $this->assertDatabaseCount('course_student', 0);
+    }
+
     public function test_asking_twice_keeps_one_row_and_says_where_it_stands(): void
     {
         Mail::fake();

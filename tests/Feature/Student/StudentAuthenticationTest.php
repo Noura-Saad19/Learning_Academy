@@ -500,18 +500,18 @@ class StudentAuthenticationTest extends TestCase
 
     public function test_an_unverified_student_with_the_right_password_is_not_counted_as_guessing(): void
     {
-        $this->studentWithPassword(['email_verified_at' => null]);
+        $student = $this->studentWithPassword(['email_verified_at' => null]);
+        Mail::fake();
 
         for ($attempt = 0; $attempt < 6; $attempt++) {
             $this->post(route('student.doLogin'), [
                 'email' => 'mona@example.com',
                 'password' => 'secret-password',
-            ])->assertSessionHasErrors([
-                'email' => 'Verify your email address first. We can send you a new link.',
-            ]);
+            ])->assertRedirect(route('student.enrollments'));
         }
 
-        $this->assertGuest('student');
+        Mail::assertSent(StudentVerifyEmail::class, 1);
+        $this->assertAuthenticatedAs($student, 'student');
     }
 
     public function test_a_password_that_appears_in_a_breach_is_refused(): void

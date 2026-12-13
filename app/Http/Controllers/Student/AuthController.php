@@ -13,6 +13,7 @@ use App\Models\Course;
 use App\Models\Setting;
 use App\Models\Student;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
@@ -64,13 +65,23 @@ class AuthController extends Controller
 
         $student = auth()->guard('student')->user();
 
-        // Right password, unproven address: no session for them yet.
-        if (! $student->hasVerifiedEmail()) {
-            auth()->guard('student')->logout();
+        // A correct password opens the account even before email confirmation.
+        // Send at most one verification message per student every five minutes.
+        $verificationMessage = null;
 
-            return back()
-                ->withInput($request->only('email'))
-                ->withErrors(['email' => __('messages.student.verify_first')]);
+        if (! $student->hasVerifiedEmail()) {
+            $request->session()->put(StudentAuth::SESSION_VERIFY_EMAIL, $student->email);
+
+            $cooldownKey = 'student-verification-login:'.$student->getKey();
+            $sent = Cache::add($cooldownKey, true, 5);
+
+            if ($sent) {
+                $student->sendEmailVerificationNotification();
+            }
+
+            $verificationMessage = $sent
+                ? __('messages.student.verification_login_sent')
+                : __('messages.student.verification_login_recent');
         }
 
         // A new session id on sign-in, and the password hash this session is
@@ -78,6 +89,10 @@ class AuthController extends Controller
         // session is signed out on its next request instead of lingering.
         $request->session()->regenerate();
         $request->session()->put(StudentAuth::SESSION_PASSWORD, $student->getAuthPassword());
+
+        if ($verificationMessage !== null) {
+            return redirect()->route('student.enrollments')->with('status', $verificationMessage);
+        }
 
         return redirect()->intended(route('student.enrollments'));
     }
@@ -103,7 +118,7 @@ class AuthController extends Controller
         // cannot be registered again. A row that was never verified (created
         // by an enrollment request, or by a registration that was abandoned)
         // can be picked up: the password is replaced and a new link goes out,
-        // and nothing on the row is readable until the address is proven.
+        // and the saved enrolments remain tied to that address.
         if ($student !== null && $student->hasVerifiedEmail()) {
             return back()
                 ->withInput($request->only('email', 'name'))
