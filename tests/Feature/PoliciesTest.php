@@ -103,7 +103,7 @@ class PoliciesTest extends TestCase
         $gate = Gate::forUser($trainer);
 
         $this->assertTrue($gate->allows('view', $own));
-        $this->assertTrue($gate->allows('decide', $own));
+        $this->assertFalse($gate->allows('decide', $own));
         $this->assertTrue($gate->allows('viewAny', Course::class));
 
         $this->assertFalse($gate->allows('view', $foreign));

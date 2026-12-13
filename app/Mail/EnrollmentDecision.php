@@ -26,12 +26,18 @@ class EnrollmentDecision extends Mailable
      */
     public $reason;
 
-    public function __construct(Student $student, Course $course, string $status, ?string $reason = null)
+    public $reasonEn;
+
+    public $reasonAr;
+
+    public function __construct(Student $student, Course $course, string $status, ?string $reason = null, ?string $reasonEn = null, ?string $reasonAr = null)
     {
         $this->student = $student;
         $this->course = $course;
         $this->status = $status;
         $this->reason = $status === 'reject' ? $reason : null;
+        $this->reasonEn = $status === 'reject' ? $reasonEn : null;
+        $this->reasonAr = $status === 'reject' ? $reasonAr : null;
 
         // Written in the reader's language. It is set before the message is
         // rendered, which is what Mailable::send() wraps in this locale.

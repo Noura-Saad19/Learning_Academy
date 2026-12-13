@@ -141,6 +141,14 @@
                                 <span class="academy-status academy-status--{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? ucfirst($enrollment->status) }}</span>
                             </td>
                             <td class="text-end actions-cell" data-label="{{ __('admin.requests.th_answer') }}">
+                                @if ($enrollment->reported_at)
+                                    <div class="text-start mb-2 text-break">
+                                        <strong>{{ __('rejection.trainer_report') }}</strong><br>
+                                        <small><bdi>{{ $enrollment->reported_by_trainer_name }}</bdi> · {{ \Illuminate\Support\Carbon::parse($enrollment->reported_at)->translatedFormat('d M Y, H:i') }}</small><br>
+                                        <bdi>{{ \App\Models\RejectionReason::labelFor($enrollment->report_reason_en, $enrollment->report_reason_ar, $enrollment->report_reason_text) }}</bdi><br>
+                                        <bdi>{{ $enrollment->report_note }}</bdi>
+                                    </div>
+                                @endif
                                 @if ($enrollment->status === 'pending')
                                     <div class="action-group">
                                         <form method="POST"

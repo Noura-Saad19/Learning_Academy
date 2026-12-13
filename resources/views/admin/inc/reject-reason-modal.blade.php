@@ -26,17 +26,17 @@
                          deciding it, which is no reason at all. --}}
                     <select class="form-select" id="reject-reason-choice" data-reject-choice>
                         <option value="">{{ __('rejection.choose') }}</option>
-                        @foreach(\App\Support\RejectionReason::options() as $key => $label)
+                        @foreach(\App\Models\RejectionReason::options() as $key => $label)
                             <option value="{{ $key }}">{{ $label }}</option>
                         @endforeach
-                        <option value="{{ \App\Support\RejectionReason::OTHER }}">{{ __('rejection.other') }}</option>
+                        <option value="{{ \App\Models\RejectionReason::OTHER }}">{{ __('rejection.other') }}</option>
                     </select>
                 </div>
 
                 <div class="mb-3" data-reject-other-wrap hidden>
                     <label class="form-label" for="reject-reason-other">{{ __('rejection.other_label') }}</label>
                     <textarea class="form-control" id="reject-reason-other" rows="3"
-                              maxlength="{{ \App\Support\RejectionReason::MAX_LENGTH }}"
+                              maxlength="{{ \App\Models\RejectionReason::MAX_LENGTH }}"
                               placeholder="{{ __('rejection.other_placeholder') }}" data-reject-other></textarea>
                 </div>
 

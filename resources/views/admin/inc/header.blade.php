@@ -7,6 +7,7 @@
         'admin.trainers' => __('admin.nav.trainers'),
         'admin.courses' => __('admin.nav.courses'),
         'admin.students' => __('admin.nav.students'),
+        'admin.reasons' => __('admin.reasons.title'),
         'admin.requests' => __('admin.nav.requests'),
         'admin.reviews' => __('admin.nav.reviews'),
         'admin.profile' => __('admin.nav.profile'),
@@ -125,6 +126,12 @@
                 @if ($pendingReviews > 0)
                     <span class="nav-badge">{{ $pendingReviews }}</span>
                 @endif
+            </a>
+
+            <span class="admin-nav-label">{{ __('admin.reasons.settings') }}</span>
+            <a class="{{ request()->routeIs('admin.reasons.*') ? 'active' : '' }}" href="{{ route('admin.reasons.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                {{ __('admin.reasons.title') }}
             </a>
 
             <span class="admin-nav-label">{{ __('admin.nav.account') }}</span>

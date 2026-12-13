@@ -120,7 +120,7 @@
                                         <button type="button" class="academy-table-action"
                                                 data-reason-open
                                                 data-reason-course="{{ $course->name }}"
-                                                data-reason-text="{{ \App\Support\RejectionReason::label($course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
+                                                data-reason-text="{{ \App\Models\RejectionReason::labelFor($course->pivot->rejection_reason_en, $course->pivot->rejection_reason_ar, $course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
                                                 data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
                                                 aria-haspopup="dialog">{{ __('rejection.why') }}</button>
                                     @endif

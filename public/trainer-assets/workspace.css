@@ -95,9 +95,11 @@ h3 { font-size: 1rem; }
 .reason-picker[open] summary { margin-bottom: 8px; }
 .reason-picker-body { display: grid; gap: 6px; max-inline-size: min(420px, 100%); }
 .reason-picker-body label { font-size: .82rem; font-weight: 700; }
-.reason-error { color: #8f2228; font-size: .82rem; font-weight: 700; }
+.trainer-report { flex-basis: auto; max-inline-size: 100%; }
+.trainer-report[open] { flex-basis: 100%; }
 .reason-picker-body select,
-.reason-picker-body input {
+.reason-picker-body input,
+.reason-picker-body textarea {
     width: 100%;
     min-height: 40px;
     border: 1px solid #aebcd0;
