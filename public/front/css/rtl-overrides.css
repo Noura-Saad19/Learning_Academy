@@ -151,3 +151,11 @@ html[dir="rtl"] .course_details_area .right-contents .sidebar_top ul li a {
 html[dir="rtl"] .breadcrumb-trail .breadcrumb-sep {
   display: inline-block;
 }
+
+/* --------------------------------------------------------------- modal ----
+   Bootstrap 4's close button carries a left-to-right auto margin and its own
+   negative edges, which in a mirrored header pull it onto the title. The
+   header's own space-between already holds the two apart. */
+html[dir="rtl"] .enrollment-reason-modal .modal-header .close {
+  margin: 0;
+}

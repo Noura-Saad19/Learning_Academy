@@ -46,6 +46,11 @@ class EnrollmentController extends Controller
                 $course->requested_at = $course->pivot->created_at
                     ? Carbon::parse($course->pivot->created_at)
                     : null;
+                // A decision moves the row's updated_at, so it is the day the
+                // answer was given. A rejected row shows it beside the reason.
+                $course->decided_at = $course->pivot->updated_at
+                    ? Carbon::parse($course->pivot->updated_at)
+                    : null;
             });
 
         // Whether there is anything to show without the filters, so an empty

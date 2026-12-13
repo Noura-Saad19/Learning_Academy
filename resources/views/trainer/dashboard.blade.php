@@ -47,6 +47,25 @@
                             @if($search !== '')
                                 <input type="hidden" name="q" value="{{ $search }}">
                             @endif
+                            {{-- The reason travels with a rejection; an approval ignores
+                                 it, so the picker stays folded on every row. --}}
+                            <details class="reason-picker">
+                                <summary>{{ __('rejection.trainer_toggle') }}</summary>
+                                <div class="reason-picker-body">
+                                    <label for="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}">{{ __('rejection.label') }}</label>
+                                    <select id="reason-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}" name="rejection_reason">
+                                        <option value="">{{ __('rejection.none') }}</option>
+                                        @foreach(\App\Support\RejectionReason::options() as $reasonKey => $reasonLabel)
+                                            <option value="{{ $reasonKey }}">{{ $reasonLabel }}</option>
+                                        @endforeach
+                                        <option value="{{ \App\Support\RejectionReason::OTHER }}">{{ __('rejection.other') }}</option>
+                                    </select>
+                                    <label for="reason-note-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}">{{ __('rejection.other_label') }}</label>
+                                    <input type="text" id="reason-note-{{ $enrollment->course_id }}-{{ $enrollment->student_id }}"
+                                           name="rejection_reason_other" maxlength="{{ \App\Support\RejectionReason::MAX_LENGTH }}"
+                                           placeholder="{{ __('rejection.other_placeholder') }}">
+                                </div>
+                            </details>
                             <button class="button button-outline" type="submit" name="decision" value="reject">{{ __('trainer.action.reject') }}</button>
                             <button class="button button-primary" type="submit" name="decision" value="approve">{{ __('trainer.action.approve') }}</button>
                         </form>

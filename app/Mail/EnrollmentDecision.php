@@ -18,11 +18,20 @@ class EnrollmentDecision extends Mailable
 
     public $status;
 
-    public function __construct(Student $student, Course $course, string $status)
+    /**
+     * Why the request was rejected, or null when nobody said. An approval
+     * never carries one.
+     *
+     * @var string|null
+     */
+    public $reason;
+
+    public function __construct(Student $student, Course $course, string $status, ?string $reason = null)
     {
         $this->student = $student;
         $this->course = $course;
         $this->status = $status;
+        $this->reason = $status === 'reject' ? $reason : null;
 
         // Written in the reader's language. It is set before the message is
         // rendered, which is what Mailable::send() wraps in this locale.

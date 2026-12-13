@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Trainer;
 
+use App\Support\RejectionReason;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,6 +26,11 @@ class DecideRequest extends FormRequest
     {
         return [
             'decision' => ['required', 'string', Rule::in(['approve', 'reject'])],
+            // The reason a rejection carries, from the picker beside the two
+            // buttons. It is ignored on an approval, so it is only checked for
+            // being one of the answers that picker offers.
+            'rejection_reason' => ['sometimes', 'nullable', 'string', Rule::in(array_merge(RejectionReason::PRESETS, [RejectionReason::OTHER]))],
+            'rejection_reason_other' => ['sometimes', 'nullable', 'string', 'max:'.RejectionReason::MAX_LENGTH],
             'request_page' => ['sometimes', 'integer', 'min:1', 'max:1000000'],
             'course' => ['sometimes', 'nullable', 'integer', 'min:1'],
             'q' => ['sometimes', 'nullable', 'string', 'max:100'],

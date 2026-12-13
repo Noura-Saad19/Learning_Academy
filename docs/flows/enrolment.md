@@ -9,6 +9,8 @@ The current state is `course_student.status`. A unique index allows one row per 
 | Verified student withdraws their pending request | The pivot row is deleted. There is no `cancelled` state. |
 | Assigned trainer answers a pending request | `pending` becomes `approve` or `reject`. The trainer cannot reverse an answer. |
 | Admin approves or rejects an existing row | The status changes to `approve` or `reject`; the admin can reverse a prior decision. Repeating the current status leaves it unchanged. |
+| A rejection is recorded | The reject box asks why first: a reason from the short list, a sentence of the admin's own, or nothing. A preset is stored as its key and a written reason as typed; nothing is stored when no reason was chosen. |
+| A rejection is reversed to an approval | The status becomes `approve` and `rejection_reason` is cleared, so an approved row never keeps the reason it was once refused for. |
 | An approval would go past the course capacity | Nothing is recorded and no email goes out. The request stays `pending` and the answer says the course is full. A course with no capacity set has no limit. |
 | Admin adds a course directly | With no prior row, inserts an `approve` row without mail. With an existing row, uses the shared decision service: a changed status sends the approval email, while a row already approved stays unchanged. Both paths respect the capacity. |
 | Admin removes an enrolment | Deletes the pivot row and logs its previous state. See [removal history](deletion.md#enrolment-removal). |
@@ -17,6 +19,7 @@ The current state is `course_student.status`. A unique index allows one row per 
 
 - [`front/MessageController::enroll`](../../app/Http/Controllers/front/MessageController.php) checks the form token and honeypot before validating the submission. A new student without a name uses the email's local part. The course must exist and be active; public requests for an archived student address are refused. No student login is required to submit the form. The admin Add Course form also excludes archived courses, and its handler rejects a direct submission for one.
 - [`Admin/EnrollmentRequestController`](../../app/Http/Controllers/Admin/EnrollmentRequestController.php) defaults to the `pending` queue, oldest request first. It can show `approve`, `reject` or `all`; non-pending views sort by request creation date descending, not decision date. The admin queue keeps archived-course and archived-student requests on record and marks them. The trainer queue shows pending requests for that trainer's courses only.
+- [`App\Support\RejectionReason`](../../app/Support/RejectionReason.php) is the one place that reads what the reject box sent: it keeps a preset as its key, cuts a written reason to the column, and stores null when nothing was chosen. The student's page and the decision email both turn a stored key back into the reader's language.
 - [`DecideEnrollment`](../../app/Services/DecideEnrollment.php) locks the course and pivot row in a transaction, checks the state and the course capacity, saves the decision, and only then sends mail. Unchanged decisions produce no second email. The capacity is counted inside that transaction, after the course row is locked, so two approvals for the last place cannot both be recorded: the second waits for the lock, sees the seat taken and is refused. Only an `approve` row takes a place; a request that is waiting or was rejected takes none.
 
 ## Email
@@ -24,7 +27,7 @@ The current state is `course_student.status`. A unique index allows one row per 
 | Event | Recipient and mail class |
 | --- | --- |
 | Public request saved | `EnrollmentSubmitted` to the student; `NewEnrollmentRequest` separately to each admin. The submission does not send an email to the trainer. |
-| Decision changes through the shared service | `EnrollmentDecision` to the student, with different copy for approval and rejection. |
+| Decision changes through the shared service | `EnrollmentDecision` to the student, with different copy for approval and rejection. A rejection prints the reason when there is one, in the reader's language, and says nothing extra when there is not. |
 | First assignment with no prior row, unchanged decision, student withdrawal or admin removal | No email from these paths. |
 
 Mail exceptions during submission and decision are reported without undoing the saved change. The submission response distinguishes whether the student's copy was sent. Admin or trainer decision screens report if the decision was saved but email failed.

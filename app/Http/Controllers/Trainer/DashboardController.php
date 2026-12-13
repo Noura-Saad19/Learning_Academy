@@ -16,6 +16,7 @@ use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\RejectionReason;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -268,7 +269,16 @@ class DashboardController extends Controller
         $ownCourse = Course::findOrFail($course);
         abort_unless(Gate::allows('decide', $ownCourse), 404);
 
-        $result = $decisions->handle($course, $student, $data['decision'], $this->trainer($request));
+        $result = $decisions->handle(
+            $course,
+            $student,
+            $data['decision'],
+            $this->trainer($request),
+            // Only a rejection carries one; the service ignores it otherwise.
+            $data['decision'] === 'reject'
+                ? RejectionReason::fromInput($data['rejection_reason'] ?? null, $data['rejection_reason_other'] ?? null)
+                : null
+        );
 
         $message = [
             DecideEnrollment::UNCHANGED => __('trainer.decisions.unchanged'),

@@ -6,6 +6,7 @@ use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Support\RejectionReason;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use InvalidArgumentException;
@@ -38,13 +39,21 @@ class DecideEnrollment
      */
     public const CLOSED = 'closed';
 
-    public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null): string
+    /**
+     * @param  string|null  $reason  why the request was rejected; ignored on an approval
+     */
+    public function handle(int $courseId, int $studentId, string $status, ?Trainer $trainer = null, ?string $reason = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
             throw new InvalidArgumentException('Unknown enrollment decision.');
         }
 
-        $details = DB::transaction(function () use ($courseId, $studentId, $status, $trainer) {
+        // A rejection carries the reason it was given. An approval carries none,
+        // so reversing a rejection clears the reason it had: an approved row is
+        // never left holding why it was once refused.
+        $reason = $status === 'reject' ? RejectionReason::normalise($reason) : null;
+
+        $details = DB::transaction(function () use ($courseId, $studentId, $status, $trainer, $reason) {
             // Hold course ownership steady through the decision, even if an
             // administrator is assigning the course to another trainer.
             $courses = $trainer ? $trainer->courses() : Course::query();
@@ -79,7 +88,11 @@ class DecideEnrollment
             }
 
             $student = Student::findOrFail($enrollment->student_id);
-            $enrollments->update(['status' => $status, 'updated_at' => now()]);
+            $enrollments->update([
+                'status' => $status,
+                'rejection_reason' => $reason,
+                'updated_at' => now(),
+            ]);
 
             return [$student, $course];
         }, 3);
@@ -97,7 +110,7 @@ class DecideEnrollment
         try {
             Mail::to($student->email)
                 ->locale($student->locale ?: config('app.locale'))
-                ->send(new EnrollmentDecision($student, $course, $status));
+                ->send(new EnrollmentDecision($student, $course, $status, $reason));
         } catch (Throwable $exception) {
             report($exception);
 
