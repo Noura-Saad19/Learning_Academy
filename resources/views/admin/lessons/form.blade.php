@@ -45,14 +45,14 @@
         <div class="mb-3" data-kind-block="{{ \App\Models\Lesson::KIND_VIDEO }}">
             <label class="form-label" for="video">{{ __('trainer.lessons.field.video') }}</label>
             <input type="file" name="video" id="video" class="form-control @error('video') is-invalid @enderror">
-            <div class="form-text">{{ __('trainer.lessons.field.video_hint', ['max' => intdiv((int) config('lessons.max.video'), 1024)]) }}</div>
+            <div class="form-text">{{ __('trainer.lessons.field.video_hint', ['max' => \App\Support\LessonLimits::videoMegabytes()]) }}</div>
             <div class="invalid-feedback">@error('video'){{ implode(' ', $errors->get('video')) }}@enderror</div>
         </div>
 
         <div class="mb-3" data-kind-block="{{ \App\Models\Lesson::KIND_FILE }}">
             <label class="form-label" for="file">{{ __('trainer.lessons.field.file') }}</label>
             <input type="file" name="file" id="file" class="form-control @error('file') is-invalid @enderror">
-            <div class="form-text">{{ __('trainer.lessons.field.file_hint', ['max' => intdiv((int) config('lessons.max.file'), 1024)]) }}</div>
+            <div class="form-text">{{ __('trainer.lessons.field.file_hint', ['max' => \App\Support\LessonLimits::fileMegabytes(), 'extensions' => \App\Support\LessonLimits::extensionList()]) }}</div>
             <div class="invalid-feedback">@error('file'){{ implode(' ', $errors->get('file')) }}@enderror</div>
         </div>
 

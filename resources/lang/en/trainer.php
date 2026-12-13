@@ -128,7 +128,7 @@ return [
             'video' => 'Video file',
             'video_hint' => 'MP4, MOV, WEBM, MKV, AVI or MPEG, up to :max MB. The type is read from the file itself, not from its name.',
             'file' => 'File',
-            'file_hint' => 'PDF, ZIP, Word, Excel, PowerPoint, RTF, text or CSV, up to :max MB. The type is read from the file itself.',
+            'file_hint' => ':extensions, up to :max MB. The type is read from the file itself, not from its name.',
             'current_file' => 'Current file: :name',
             'keep_file' => 'Leave this empty to keep the file the lesson already has.',
             'body' => 'Lesson notes',
@@ -149,6 +149,8 @@ return [
         'errors' => [
             'video_address' => 'That is not a YouTube or Vimeo video address.',
             'upload_required' => 'A :kind lesson needs its file. Choose one before saving.',
+            'upload_too_large' => 'This file is :size, and the limit is :limit. Choose a smaller file.',
+            'upload_type' => 'This file is not one of the accepted types: :extensions.',
         ],
     ],
     'profile' => [

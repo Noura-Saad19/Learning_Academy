@@ -5,9 +5,13 @@ namespace App\Http\Requests;
 use App\Models\Lesson;
 use App\Rules\VideoAddress;
 use App\Support\LessonFiles;
+use App\Support\LessonLimits;
+use Closure;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
+use RuntimeException;
 
 /**
  * The lesson form, which the create and the edit page both post to, in the
@@ -20,10 +24,12 @@ use Illuminate\Validation\Validator;
  * changes their mind and switches the kind does not have to empty the box they
  * had started filling.
  *
- * The upload is checked by its content: `mimetypes` reads the bytes, and the
- * size cap comes from config so the machine running the site decides it. The
- * extension the file is stored under is worked out from that same reading in
- * LessonFiles, never from the name the browser sent.
+ * The upload is checked by its content: the type is read from the bytes, and
+ * the size cap and the accepted types are the academy's own limits, read
+ * through App\Support\LessonLimits, so changing them on the settings page
+ * changes what this form accepts with no file edited. The extension the file is
+ * stored under is worked out from that same reading in LessonFiles, never from
+ * the name the browser sent.
  */
 class LessonRequest extends FormRequest
 {
@@ -55,22 +61,54 @@ class LessonRequest extends FormRequest
         }
 
         if ($kind === Lesson::KIND_VIDEO) {
-            $rules['video'] = [
-                'file',
-                'max:'.LessonFiles::maxKilobytes(Lesson::KIND_VIDEO),
-                'mimetypes:'.LessonFiles::mimeList(Lesson::KIND_VIDEO),
-            ];
+            $rules['video'] = ['file', $this->upload(Lesson::KIND_VIDEO)];
         }
 
         if ($kind === Lesson::KIND_FILE) {
-            $rules['file'] = [
-                'file',
-                'max:'.LessonFiles::maxKilobytes(Lesson::KIND_FILE),
-                'mimetypes:'.LessonFiles::mimeList(Lesson::KIND_FILE),
-            ];
+            $rules['file'] = ['file', $this->upload(Lesson::KIND_FILE)];
         }
 
         return $rules;
+    }
+
+    /**
+     * The upload rule for one kind of lesson.
+     *
+     * It reads the limits at the moment the form is validated, not when the
+     * class was written, so a limit saved on the settings page applies to the
+     * very next upload. The size message names the file and the limit in the
+     * units a person thinks in, and the type message names the extensions the
+     * academy accepts, because "the file must be one of the accepted types"
+     * leaves a trainer guessing.
+     */
+    private function upload(string $kind): Closure
+    {
+        return function ($attribute, $value, $fail) use ($kind) {
+            if (! $value instanceof UploadedFile) {
+                return;
+            }
+
+            $limit = LessonLimits::maxKilobytesFor($kind);
+            $size = (int) $value->getSize();
+
+            if ($size > $limit * 1024) {
+                $fail(__('trainer.lessons.errors.upload_too_large', [
+                    'size' => LessonLimits::humanSize($size),
+                    'limit' => LessonLimits::megabytes($limit),
+                ]));
+            }
+
+            // The same reading the storage step uses, so what the form accepts
+            // and what the disk ends up holding cannot disagree: a zip renamed
+            // .docx is a zip here as well.
+            try {
+                LessonFiles::sniff($value, $kind);
+            } catch (RuntimeException $exception) {
+                $fail(__('trainer.lessons.errors.upload_type', [
+                    'extensions' => LessonLimits::extensionList($kind),
+                ]));
+            }
+        };
     }
 
     /**

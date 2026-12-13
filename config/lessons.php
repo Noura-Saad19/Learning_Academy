@@ -24,16 +24,21 @@ return [
     |
     | Laravel's `max` rule counts kilobytes, so the environment sets megabytes
     | and this multiplies. The two are separate because a video and a handout
-    | are not the same size of file. Raise them here (or in .env) to suit the
-    | machine: PHP's own upload_max_filesize and post_max_size still apply, and
-    | on a stock XAMPP they are 2M and 8M, which is exactly why a lesson may
+    | are not the same size of file.
+    |
+    | These are the fallbacks, not the limits: the academy edits the real ones on
+    | the settings page, and App\Support\LessonLimits reads the saved value
+    | first and comes back here only when nothing has been saved. The defaults
+    | are small on purpose, for a shared host rather than a video platform.
+    | PHP's own upload_max_filesize and post_max_size still apply above them,
+    | and on a stock XAMPP they are 2M and 8M, which is exactly why a lesson may
     | point at YouTube or Vimeo instead of carrying the file.
     |
     */
 
     'max' => [
-        'video' => (int) env('LESSON_VIDEO_MAX_MB', 256) * 1024,
-        'file' => (int) env('LESSON_FILE_MAX_MB', 64) * 1024,
+        'video' => (int) env('LESSON_VIDEO_MAX_MB', 64) * 1024,
+        'file' => (int) env('LESSON_FILE_MAX_MB', 16) * 1024,
     ],
 
     /*
