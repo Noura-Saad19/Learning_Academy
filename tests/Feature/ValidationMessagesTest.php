@@ -288,6 +288,7 @@ class ValidationMessagesTest extends TestCase
         $this->assertErrors([
             'name' => ['The name field is required.'],
             'email' => ['The email address must be a valid email address.'],
+            'phone' => ['The phone field is required.'],
             'password' => ['The password confirmation does not match.'],
         ], $this->post(route('student.doRegister'), ['name' => '', 'email' => 'bad', 'password' => 'short']));
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Money;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\URL;
@@ -143,11 +144,12 @@ class Payment extends Model
     }
 
     /**
-     * The amount as a person reads it, with the currency beside it.
+     * The amount as a person reads it, with the currency beside it. The
+     * currency and the shape of the number are App\Support\Money's business.
      */
     public function formattedAmount(): string
     {
-        return number_format($this->amount / 100, 2).' '.__('payments.currency');
+        return Money::minor($this->amount);
     }
 
     /**

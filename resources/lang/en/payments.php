@@ -8,7 +8,10 @@
 
 return [
 
-    'currency' => 'EGP',
+    // How each currency PAYMENT_CURRENCY can name is written for a reader.
+    'currencies' => [
+        'EGP' => 'EGP',
+    ],
 
     // The state of one payment, as a badge reads it. Unpaid-expired is an
     // unpaid payment whose place went back to the course.

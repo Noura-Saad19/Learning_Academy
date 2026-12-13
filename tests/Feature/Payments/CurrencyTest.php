@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature\Payments;
+
+use App\Mail\EnrollmentSubmitted;
+use App\Support\Money;
+use Illuminate\Support\Facades\Mail;
+
+/**
+ * One currency, written the same way everywhere.
+ *
+ * The fee is in Egyptian pounds and every page says so: the catalogue, the
+ * course page, the admin list, the emails, the payment page and the button that
+ * takes the money. App\Support\Money is the one place that decides it, so a
+ * change there changes all of them and nothing can drift back to dollars.
+ */
+class CurrencyTest extends PaymentScenario
+{
+    public function test_the_catalogue_and_the_course_page_show_pounds(): void
+    {
+        Mail::fake();
+
+        $course = $this->course(['name' => 'Laravel From Scratch', 'price' => 4299]);
+        $category = $course->category;
+
+        $this->get(route('front.courses.category', $category->id))
+            ->assertOk()
+            ->assertSee('4,299 EGP');
+
+        $this->get(route('front.show', [$category->id, $course->id]))
+            ->assertOk()
+            ->assertSee('4,299 EGP');
+    }
+
+    public function test_the_admin_course_list_and_form_speak_in_pounds(): void
+    {
+        Mail::fake();
+
+        $this->course(['name' => 'Laravel From Scratch', 'price' => 4299]);
+        $this->admin();
+
+        $this->get(route('admin.courses.index'))
+            ->assertOk()
+            ->assertSee('4,299 EGP')
+            ->assertDontSee('$4,299');
+
+        $this->get(route('admin.courses.create'))
+            ->assertOk()
+            ->assertSee('Whole pounds', false);
+    }
+
+    public function test_the_payment_page_and_the_pay_button_show_the_amount_in_pounds(): void
+    {
+        Mail::fake();
+
+        $payment = $this->requestPlace($this->student(), $this->course(['price' => 4299]));
+
+        $this->get($this->payUrl($payment))
+            ->assertOk()
+            ->assertSee('4,299.00 EGP')
+            ->assertSee('Pay 4,299.00 EGP');
+    }
+
+    public function test_an_arabic_reader_reads_the_amount_in_arabic(): void
+    {
+        Mail::fake();
+
+        $payment = $this->requestPlace($this->student(), $this->course(['price' => 4299]));
+
+        $this->withSession(['locale' => 'ar'])
+            ->get($this->payUrl($payment))
+            ->assertOk()
+            ->assertSee('4,299.00 ج.م');
+    }
+
+    public function test_the_emails_carry_the_currency_too(): void
+    {
+        $course = $this->course(['name' => 'Laravel From Scratch', 'price' => 4299]);
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $course);
+
+        $body = (new EnrollmentSubmitted($student, $course, $payment))->render();
+
+        $this->assertStringContainsString('4,299.00 EGP', $body);
+    }
+
+    public function test_the_currency_comes_from_one_place(): void
+    {
+        Mail::fake();
+
+        $this->assertSame('EGP', Money::code());
+        $this->assertSame('EGP', Money::label());
+        $this->assertSame('4,299 EGP', Money::whole(4299));
+        $this->assertSame('4,299.00 EGP', Money::minor(429900));
+
+        // a currency the language files do not translate falls back to its own
+        // code, so a change of PAYMENT_CURRENCY still reads correctly
+        config(['services.payments.currency' => 'USD']);
+
+        $this->assertSame('USD', Money::label());
+        $this->assertSame('4,299 USD', Money::whole(4299));
+
+        $course = $this->course(['price' => 4299]);
+
+        $this->assertSame('4,299 USD', $course->formatted_price);
+    }
+}

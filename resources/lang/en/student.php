@@ -37,6 +37,8 @@ return [
         'subtitle' => 'Use an address the academy can reach you on.',
         'name' => 'Name',
         'email' => 'Email address',
+        'phone' => 'Mobile number',
+        'phone_help' => 'An Egyptian mobile number, like 01012345678. The payment asks for it.',
         'password' => 'Password',
         'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'confirm' => 'Confirm password',

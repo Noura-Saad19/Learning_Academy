@@ -8,7 +8,10 @@
 
 return [
 
-    'currency' => 'ج.م',
+    // كيف تُكتب كل عملة يمكن أن يسميها PAYMENT_CURRENCY.
+    'currencies' => [
+        'EGP' => 'ج.م',
+    ],
 
     'states' => [
         'unpaid' => 'غير مدفوعة',

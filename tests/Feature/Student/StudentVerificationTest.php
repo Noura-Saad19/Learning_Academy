@@ -107,6 +107,7 @@ class StudentVerificationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Another-Secret1',
             'password_confirmation' => 'Another-Secret1',
         ])->assertRedirect(route('student.verification.notice'));
@@ -133,6 +134,7 @@ class StudentVerificationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'First-Password1',
             'password_confirmation' => 'First-Password1',
         ]);
@@ -140,6 +142,7 @@ class StudentVerificationTest extends TestCase
         $this->post(route('student.doRegister'), [
             'name' => 'Mona',
             'email' => 'mona@example.com',
+            'phone' => '01012345678',
             'password' => 'Second-Password1',
             'password_confirmation' => 'Second-Password1',
         ]);
