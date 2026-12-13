@@ -55,9 +55,15 @@
                 <div class="single-footer-widget footer_2">
                     <h4>{{ __('front.footer.contact_us') }}</h4>
                     <div class="contact_info">
-                        <p><span> {{ __('front.footer.address') }}</span> {{ $set->city ? $set->address.', '.$set->city : $set->address }}</p>
-                        <p><span> {{ __('front.footer.phone') }}</span> {{$set->phone}}</p>
-                        <p><span> {{ __('front.footer.email') }} </span>{{$set->email}} </p>
+                        {{-- Each value is marked dir="auto" and isolated: the address is
+                             a Latin run inside an Arabic line, and without this the
+                             number at its head is reordered to the end as soon as the
+                             line wraps on a narrow screen, which reads as a different
+                             address. The same guard on the phone and the address keeps
+                             them in order at every width. --}}
+                        <p><span> {{ __('front.footer.address') }}</span> <span dir="auto" style="unicode-bidi: isolate;">{{ $set->city ? $set->address.', '.$set->city : $set->address }}</span></p>
+                        <p><span> {{ __('front.footer.phone') }}</span> <span dir="auto" style="unicode-bidi: isolate;">{{$set->phone}}</span></p>
+                        <p><span> {{ __('front.footer.email') }} </span><span dir="auto" style="unicode-bidi: isolate;">{{$set->email}}</span> </p>
                     </div>
                 </div>
             </div>
