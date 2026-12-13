@@ -367,6 +367,41 @@ class StudentEnrollmentsTest extends TestCase
         $response->assertDontSee('mona@example.com');
     }
 
+    public function test_the_cancel_question_is_a_page_modal_that_names_the_course(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Programming Course 2']);
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+
+        $response->assertOk();
+
+        // the row hands the modal the course it is about, and the modal offers
+        // the two answers: cancel it, or keep it
+        $response->assertSee('data-confirm-cancel data-course="Programming Course 2"', false);
+        $response->assertSee('<bdi data-cancel-course></bdi>', false);
+        $response->assertSee('Cancel the request for', false);
+        $response->assertSee('data-cancel-confirm', false);
+        $response->assertSee('Keep it', false);
+    }
+
+    public function test_the_cancel_question_is_asked_in_arabic_on_an_arabic_page(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Programming Course 2']);
+        $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        $response = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get(route('student.enrollments'));
+
+        $response->assertOk();
+        $response->assertSee('إلغاء طلب', false);
+        $response->assertSee('الاحتفاظ بالطلب', false);
+        $response->assertSee('إلغاء الطلب', false);
+        $response->assertSee('aria-label="إغلاق"', false);
+    }
+
     private function student(): Student
     {
         return Student::create([
