@@ -49,12 +49,19 @@
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    {{-- The student's bell and the notifications page. --}}
+    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
 
     @yield('styles')
 
 </head>
 
-<body>
+{{-- The words the live list update writes into its status line
+     (public/js/list-search.js), so a page that answers a search in place
+     speaks the language the page is in. --}}
+<body data-list-loading="{{ __('common.list.loading') }}"
+      data-list-updated="{{ __('common.list.updated') }}"
+      data-list-failed="{{ __('common.list.failed') }}">
 <!--::header part start::-->
 <header class="main_menu @if(Route::currentRouteName()=='front.homepage') home_menu  @else single_page_menu @endif ">
     <div class="container">
@@ -121,6 +128,12 @@
                             <li class="nav-item">
                                 @include('partials.language-switcher')
                             </li>
+
+                            @if(auth()->guard('student')->check())
+                                <li class="nav-item d-flex align-items-center">
+                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index'])
+                                </li>
+                            @endif
 
                         </ul>
                     </div>
