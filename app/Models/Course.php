@@ -95,7 +95,7 @@ class Course extends Model
      * approved right now is left out: it already holds the place it is asking
      * for, and counting it twice would refuse its own approval.
      */
-    public function hasRoomForAnotherStudent(?int $exceptEnrollmentId = null): bool
+    public function hasRoomForAnotherStudent(?int $exceptEnrollmentId = null, ?int $exceptOfferEntryId = null): bool
     {
         if ($this->capacity === null) {
             return true;
@@ -103,7 +103,7 @@ class Course extends Model
 
         return $this->approvedStudentCount()
             + $this->heldPlaceCount($exceptEnrollmentId)
-            + $this->offeredWaitingPlaceCount() < $this->capacity;
+            + $this->offeredWaitingPlaceCount($exceptOfferEntryId) < $this->capacity;
     }
 
     /**
@@ -150,13 +150,14 @@ class Course extends Model
      * has passed holds nothing, even before the sweep has closed it, so a
      * queue that stopped being swept cannot block a course for ever.
      */
-    public function offeredWaitingPlaceCount(): int
+    public function offeredWaitingPlaceCount(?int $exceptEntryId = null): int
     {
         return DB::table('course_waiting_list')
             ->where('course_id', $this->id)
             ->where('status', 'offered')
             ->whereNotNull('offer_expires_at')
             ->where('offer_expires_at', '>', now())
+            ->when($exceptEntryId !== null, fn ($query) => $query->where('id', '!=', $exceptEntryId))
             ->count();
     }
 
