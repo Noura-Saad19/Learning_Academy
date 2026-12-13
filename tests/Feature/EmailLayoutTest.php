@@ -3,13 +3,13 @@
 namespace Tests\Feature;
 
 use App\Mail\CourseAnnouncement;
-use App\Mail\EnrollmentDecision;
 use App\Mail\EnrollmentSubmitted;
-use App\Mail\NewEnrollmentRequest;
 use App\Mail\StudentResetPassword;
 use App\Mail\StudentVerifyEmail;
 use App\Mail\TrainerResetPasswordLink;
 use App\Models\Course;
+use App\Notifications\EnrollmentDecided;
+use App\Notifications\EnrollmentRequested;
 use App\Models\Setting;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -189,12 +189,14 @@ class EmailLayoutTest extends TestCase
                 'mailable' => new EnrollmentSubmitted($student, $course),
                 'reason' => 'emails.reason.submitted',
             ],
+            // The decision and the request are notices now, not mailables: the
+            // notification builds the message and this reads the mail it builds.
             'enrollment-decision' => [
-                'mailable' => new EnrollmentDecision($student, $course, 'approve'),
+                'mailable' => (new EnrollmentDecided($student, $course, 'approve'))->toMail($student),
                 'reason' => 'emails.reason.decision',
             ],
             'new-enrollment-request' => [
-                'mailable' => new NewEnrollmentRequest($student, $course),
+                'mailable' => (new EnrollmentRequested($student, $course))->toMail($student),
                 'reason' => 'emails.reason.new_request',
             ],
             'course-announcement' => [

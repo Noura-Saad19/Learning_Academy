@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Mail\EnrollmentDecision;
 use App\Models\Course;
 use App\Models\Student;
+use App\Notifications\EnrollmentDecided;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Tests\TestCase;
 
 class StudentManagementTest extends TestCase
@@ -315,7 +315,7 @@ class StudentManagementTest extends TestCase
 
     public function test_assigning_a_course_answers_a_pending_request_and_emails_the_student(): void
     {
-        Mail::fake();
+        Notification::fake();
 
         $this->signInAsAdmin();
         $student = Student::factory()->create(['email' => 'mona@example.com']);
@@ -343,16 +343,14 @@ class StudentManagementTest extends TestCase
             'the decision should be dated'
         );
 
-        Mail::assertSent(EnrollmentDecision::class, function ($mail) use ($student, $course) {
-            return $mail->hasTo('mona@example.com')
-                && $mail->status === 'approve'
-                && $mail->course->id === $course->id;
+        Notification::assertSentTo($student, EnrollmentDecided::class, function ($notification) use ($course) {
+            return $notification->status === 'approve' && $notification->course->id === $course->id;
         });
     }
 
     public function test_assigning_a_course_that_is_already_approved_sends_no_second_email(): void
     {
-        Mail::fake();
+        Notification::fake();
 
         $this->signInAsAdmin();
         $student = Student::factory()->create();
@@ -361,7 +359,7 @@ class StudentManagementTest extends TestCase
 
         $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id]);
 
-        Mail::assertNothingSent();
+        Notification::assertNothingSent();
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,

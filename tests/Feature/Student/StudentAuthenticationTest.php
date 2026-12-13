@@ -109,7 +109,7 @@ class StudentAuthenticationTest extends TestCase
         $this->assertSame('Nada Hassan', $student->name);
         $this->assertTrue(Hash::check('Another-Secret1', $student->password));
         $this->assertFalse($student->hasVerifiedEmail());
-        Mail::assertSent(StudentVerifyEmail::class, function ($mail) {
+        Mail::assertQueued(StudentVerifyEmail::class, function ($mail) {
             return $mail->hasTo('nada@example.com');
         });
     }
@@ -510,7 +510,7 @@ class StudentAuthenticationTest extends TestCase
             ])->assertRedirect(route('student.enrollments'));
         }
 
-        Mail::assertSent(StudentVerifyEmail::class, 1);
+        Mail::assertQueued(StudentVerifyEmail::class, 1);
         $this->assertAuthenticatedAs($student, 'student');
     }
 

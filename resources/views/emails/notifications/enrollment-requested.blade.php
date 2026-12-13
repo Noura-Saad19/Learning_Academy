@@ -7,7 +7,7 @@
 @section('content')
     <p style="margin: 0 0 16px;">{{ __('emails.new_request.intro') }}</p>
 
-    {{-- The facts the admin needs, one line each. The bullets sit on the side
+    {{-- The facts the reader needs, one line each. The bullets sit on the side
          the message reads from, so an Arabic request does not come out with
          them stranded on the left. --}}
     @php($bulletSide = app()->getLocale() === 'ar' ? 'padding-right' : 'padding-left')
@@ -21,5 +21,7 @@
         <li style="margin: 0;">{{ __('emails.new_request.fee_label') }} <strong style="color: #0c2e60;">{{ $course->formatted_price }}</strong></li>
     </ul>
 
-    <p style="margin: 0;">{{ __('emails.new_request.action') }}</p>
+    {{-- The trainer answers from their own workspace, an admin from the request
+         queue in the dashboard, so the last line names the page they have. --}}
+    <p style="margin: 0;">{{ $forTrainer ? __('emails.new_request.trainer_action') : __('emails.new_request.action') }}</p>
 @endsection
