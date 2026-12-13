@@ -6,6 +6,7 @@ use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\Trainer\DashboardController;
 use App\Http\Controllers\Trainer\NotificationController;
 use App\Http\Controllers\Trainer\PasswordController;
+use App\Http\Controllers\Trainer\ProgressController;
 use App\Http\Controllers\Trainer\ProfileController;
 use App\Http\Middleware\TrainerAuth;
 use Illuminate\Support\Facades\Route;
@@ -61,6 +62,15 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
             ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.unpublish');
         Route::get('/lessons/{lesson}/content', [LessonFileController::class, 'staff'])
             ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
+
+        // What the class has done with those lessons: who opened each one, how
+        // far they got, who finished, and who has gone quiet. There are no live
+        // sessions, so this is the register. Both answer 404 for a course that
+        // is not this trainer's, and for a lesson of a course that is not.
+        Route::get('/courses/{course}/progress', [ProgressController::class, 'course'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.progress');
+        Route::get('/courses/{course}/lessons/{lesson}/progress', [ProgressController::class, 'lesson'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.progress');
 
         // The trainer's own notices: a request that arrived, a student taken off
         // one of their courses. Opening the page marks what it shows as read.

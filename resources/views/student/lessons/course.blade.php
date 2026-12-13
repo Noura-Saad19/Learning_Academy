@@ -27,18 +27,47 @@
                         {{ trans_choice('student.lessons.count', $lessons->count(), ['count' => $lessons->count()]) }}
                     </p>
                 </div>
-                {{-- What is left to read, so the page answers the question a
-                     student opens it with instead of leaving them to count. --}}
+                {{-- How much of the course is finished, so the page answers the
+                     question a student opens it with instead of leaving them to
+                     count. Finishing is their own mark on each lesson, not the
+                     number of pages they have looked at. --}}
                 <p class="mb-0">
                     @if($lessons->isEmpty())
                         <span class="academy-status academy-status--pending">{{ __('student.lessons.new') }}</span>
-                    @elseif($unopenedCount === 0)
-                        <span class="academy-status academy-status--approve">{{ __('student.lessons.all_opened') }}</span>
+                    @elseif($summary['complete'])
+                        <span class="academy-status academy-status--approve">{{ __('student.lessons.finished_course') }}</span>
                     @else
-                        <span class="academy-status academy-status--pending">{{ trans_choice('student.lessons.unopened', $unopenedCount, ['count' => $unopenedCount]) }}</span>
+                        <span class="academy-status academy-status--pending">
+                            <bdi>{{ __('student.lessons.progress_done', ['done' => $summary['completed']]) }}</bdi>
+                            {{ trans_choice('student.lessons.count', $summary['total'], ['count' => $summary['total']]) }}
+                        </span>
                     @endif
                 </p>
             </div>
+
+            @unless($lessons->isEmpty())
+                {{-- The bar, and the one lesson to open next: a student coming
+                     back to a course should not have to work out where they
+                     stopped. --}}
+                <div class="mb-4 p-3" style="border: 1px solid #e5e5e5; border-radius: 8px; background: #f9f9ff;">
+                    <p class="mb-1 text-muted small d-flex justify-content-between">
+                        <span>{{ __('student.lessons.progress_heading') }}</span>
+                        <span><bdi>{{ $summary['percent'] }}%</bdi></span>
+                    </p>
+                    <div style="height: 8px; max-width: 320px; border-radius: 999px; background: #e3eaf5; overflow: hidden"
+                         role="img" aria-label="{{ __('student.lessons.progress_aria', ['percent' => $summary['percent']]) }}">
+                        <span style="display: block; height: 100%; width: {{ $summary['percent'] }}%; background: #2f6fd0"></span>
+                    </div>
+                    <p class="mb-0 mt-2">
+                        @if($summary['next'])
+                            {{ __('student.lessons.continue_label') }}:
+                            <a href="{{ route('student.lessons.show', $summary['next']) }}"><bdi>{{ $summary['next']->title }}</bdi></a>
+                        @else
+                            {{ __('student.lessons.finished_course') }}
+                        @endif
+                    </p>
+                </div>
+            @endunless
 
             @if($lessons->isEmpty())
                 <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
@@ -59,7 +88,7 @@
                         </thead>
                         <tbody>
                         @foreach($lessons as $lesson)
-                            @php($open = $opens->get($lesson->id))
+                            @php($mine = $progress->get($lesson->id))
                             <tr>
                                 <td data-label="{{ __('student.lessons.column_position') }}">{{ $lesson->position }}</td>
                                 <td data-label="{{ __('student.lessons.column_lesson') }}">
@@ -70,9 +99,12 @@
                                 </td>
                                 <td data-label="{{ __('student.lessons.column_kind') }}">{{ $lesson->kindLabel() }}</td>
                                 <td data-label="{{ __('student.lessons.column_status') }}">
-                                    @if($open)
-                                        <span class="academy-status academy-status--approve">{{ __('student.lessons.opened') }}</span>
-                                        <div class="text-muted small">{{ __('student.lessons.opened_on', ['date' => $open->first_opened_at?->translatedFormat('d M Y')]) }}</div>
+                                    @if($mine && $mine->isComplete())
+                                        <span class="academy-status academy-status--approve">{{ __('student.lessons.completed') }}</span>
+                                        <div class="text-muted small">{{ __('student.lessons.completed_on', ['date' => $mine->completed_at->translatedFormat('d M Y')]) }}</div>
+                                    @elseif($mine)
+                                        <span class="academy-status academy-status--pending">{{ __('student.lessons.opened') }}</span>
+                                        <div class="text-muted small">{{ __('student.lessons.opened_on', ['date' => $mine->first_opened_at?->translatedFormat('d M Y')]) }}</div>
                                     @else
                                         <span class="academy-status academy-status--pending">{{ __('student.lessons.new') }}</span>
                                     @endif
