@@ -15,6 +15,7 @@ Start with the [project README](../README.md) for the website overview. Use thes
 ## Workflows
 
 - [Enrolment requests and decisions](flows/enrolment.md)
+- [The waiting list in front of a full course](flows/waiting-list.md)
 - [Student registration, verification and password reset](flows/student-account.md)
 - [Course reviews and moderation](flows/reviews.md)
 - [Lessons and the student's view of them](flows/lessons.md)

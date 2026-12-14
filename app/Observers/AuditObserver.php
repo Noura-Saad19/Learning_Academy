@@ -13,6 +13,7 @@ use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Student;
 use App\Models\Trainer;
+use App\Models\WaitingListEntry;
 use App\Services\AuditLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -55,6 +56,9 @@ class AuditObserver
         // A removal is about the student who was taken off the course, which is
         // the record an admin looks for afterwards.
         EnrollmentRemoval::class => 'student',
+        // Offering a place or taking someone off a queue is about the student
+        // waiting for it, which is the record an admin looks for afterwards.
+        WaitingListEntry::class => 'student',
     ];
 
     /**
@@ -245,6 +249,10 @@ class AuditObserver
 
         if ($model instanceof RejectionReason) {
             return $model->textFor(app()->getLocale());
+        }
+
+        if ($model instanceof WaitingListEntry) {
+            return optional($model->student)->name;
         }
 
         if ($model instanceof Review) {

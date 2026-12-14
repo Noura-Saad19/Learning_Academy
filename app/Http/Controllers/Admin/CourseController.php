@@ -174,6 +174,14 @@ class CourseController extends Controller
             PhotoUpload::delete($oldPhoto, 'Courses');
         }
 
+        // Raising the capacity opens places, and each one is offered to the
+        // front of the waiting list before the public can see it free. Lowering
+        // it, or a save that did not touch it, leaves no free place and does
+        // nothing.
+        if ($course->wasChanged('capacity')) {
+            app(\App\Services\WaitingList\WaitingList::class)->offerNextPlaces($course);
+        }
+
         return redirect(route('admin.courses.index'))->with('status', __('admin.flash.courses.updated'));
     }
 

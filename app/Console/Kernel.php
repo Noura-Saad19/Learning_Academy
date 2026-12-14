@@ -26,6 +26,11 @@ class Kernel extends ConsoleKernel
         // working. Checked on the same cadence, and each payment is told once.
         $schedule->command('payments:expire-links')->everyFiveMinutes()->withoutOverlapping();
 
+        // A waiting-list offer lasts a fixed number of hours. This closes the
+        // ones that ran out and hands every free place to the front of its
+        // queue, so a queue never stalls on somebody who stopped answering and
+        // a place freed by a path that does not offer it is still picked up.
+        $schedule->command('academy:offer-waiting-places')->everyFiveMinutes()->withoutOverlapping();
         // Both times are in the application's timezone, which is UTC in
         // config/app.php: 02:00 and 02:30 UTC are 04:00 and 04:30 in Cairo.
         //

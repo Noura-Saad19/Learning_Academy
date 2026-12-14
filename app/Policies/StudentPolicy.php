@@ -81,4 +81,14 @@ class StudentPolicy
     {
         return $user instanceof Admin;
     }
+
+    /**
+     * The waiting lists in front of the full courses, and the two things an
+     * admin does there: offering the next place by hand and taking somebody
+     * off a queue.
+     */
+    public function viewWaitingList($user): bool
+    {
+        return $user instanceof Admin;
+    }
 }

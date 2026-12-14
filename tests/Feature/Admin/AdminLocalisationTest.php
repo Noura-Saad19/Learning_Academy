@@ -75,6 +75,7 @@ class AdminLocalisationTest extends TestCase
             'categories' => route('admin.cats.index'),
             'trainers' => route('admin.trainers.index'),
             'requests' => route('admin.requests.index'),
+            'waiting list' => route('admin.waiting-list.index'),
             'reviews' => route('admin.reviews.index'),
             'activity' => route('admin.activity.index'),
             'profile' => route('admin.profile.edit'),

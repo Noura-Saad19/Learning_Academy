@@ -7,6 +7,8 @@ erDiagram
     CATEGORIES ||--o{ COURSES : groups
     TRAINERS ||--o{ COURSES : teaches
     COURSES ||--o{ COURSE_STUDENT : has
+    COURSES ||--o{ COURSE_WAITING_LIST : queues
+    STUDENTS ||--o{ COURSE_WAITING_LIST : waits
     STUDENTS ||--o{ COURSE_STUDENT : has
     COURSE_STUDENT ||--o| PAYMENTS : "is paid by"
     STUDENTS ||--o{ PAYMENTS : owes
@@ -55,6 +57,15 @@ erDiagram
         bigint student_id FK
         enum status
     }
+    COURSE_WAITING_LIST {
+        bigint id PK
+        bigint course_id FK
+        bigint student_id FK
+        string status
+        string source
+        timestamp joined_at
+        timestamp offer_expires_at
+    }
     PAYMENTS {
         bigint id PK
         bigint course_student_id FK
@@ -90,6 +101,7 @@ In the table, `id` is an auto-incrementing unsigned bigint primary key unless no
 | `payments` | `id`, unsigned bigints `course_student_id`, `student_id`, `course_id` (all nullable), unsigned bigint `amount`, string `currency` (3, default `EGP`), string `status` (20, default `unpaid`), strings `gateway` (30), `gateway_reference`, `gateway_order_id` (all nullable), timestamps `paid_at`, `hold_expires_at`, `expired_at`, `pay_link_expires_at` (all nullable), timestamps | FKs to the enrolment row, the student and the course, each set null on delete, so a payment stays readable after the enrolment is removed; unique `course_student_id` (one payment per request); index `status`, index `gateway_order_id`, index `(student_id, course_id)`. `amount` is in the currency's smallest unit, so 150000 is EGP 1,500.00. `status` is `unpaid`, `paid`, `refunded` or `failed`; a hold that ran out is recorded in `expired_at`, not as a status. |
 | `certificates` | `id`, unsigned bigints `student_id`, `course_id`, string `serial` (24, unique), strings `student_name`, `course_name`, unsigned integer `lessons_count`, timestamp `issued_at`, timestamps `withdrawn_at` and `superseded_at` (both nullable), timestamps | FKs to `students.id` and `courses.id`, both cascade on delete; indexes `(student_id, course_id)` and `(course_id, issued_at)`. `serial` is twelve characters from `23456789ABCDEFGHJKMNPQRSTUVWXYZ`, printed in three groups of four. The name, course title and lesson count are snapshots taken when the certificate was issued. A row with `withdrawn_at` or `superseded_at` set is no longer the current certificate but still answers a verification. |
 | `audit_entries` | `id`, unsigned bigint `admin_id` (nullable), string `admin_name` (nullable), string `action` (40), string `subject_type` (40, nullable), unsigned bigint `subject_id` (nullable), string `subject_label` (nullable), json `changes` (nullable), string `ip` (45, nullable), timestamp `created_at` | Written once and never changed: no `updated_at`, and the model refuses an update or a delete. Index `admin_id`, index `created_at`, index `(subject_type, subject_id)`. No foreign key on `admin_id`: an entry has to outlive the account it names, and `admin_name` is the copy the page prints. `changes` is `field => {old, new}`. See [the activity log](flows/activity-log.md). |
+| `course_waiting_list` | `id`, unsigned bigints `course_id`, `student_id`, string `status` (20, default `waiting`), string `source` (20, default `course_page`), timestamps `joined_at`, `offered_at`, `offer_expires_at`, `ended_at` (the last three nullable), timestamps | FKs to `courses.id` and `students.id`, both cascade on delete; unique `(course_id, student_id)`; index `(course_id, status, joined_at)`; index `(status, offer_expires_at)`. `status` is `waiting`, `offered`, `claimed`, `lapsed` or `left`; only `waiting` and `offered` are in the queue, ordered by `joined_at` then `id`. `source` is the page the student joined from: `course_page` or `enrollments`. One row per student per course, reused when they join again. |
 | `trainer_password_resets` | String `email` (191, primary key), string `token`, timestamp `created_at` (nullable) | None. The broker stores the token hash. |
 | `trainer_permissions` | `id`, unsigned bigint `trainer_id`, string `ability` (64), timestamps | FK to `trainers.id` that cascades on delete; unique `(trainer_id, ability)`. One row per capability the admin has granted; a trainer with no row for an ability does not have it, so the table starts empty. |
 | `testmonials` | `id`, strings `name`, `spec` (nullable), `img`, text `desc`, timestamps | Standalone homepage testimonials. The spelling is intentional here because it matches the code and table. |
