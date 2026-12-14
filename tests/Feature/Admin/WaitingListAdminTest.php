@@ -233,6 +233,38 @@ class WaitingListAdminTest extends TestCase
      * A course with one place and a student already on it: full, so a queue can
      * be joined.
      */
+    public function test_the_course_filter_offers_the_courses_a_queue_can_form_in(): void
+    {
+        $this->signInAsAdmin();
+
+        // A course with places left has no queue yet, and is still a course the
+        // admin can narrow the page by.
+        $open = Course::factory()->create(['name' => 'Open Course With Room', 'capacity' => 10]);
+        $archived = Course::factory()->create(['name' => 'Archived Course', 'capacity' => 10, 'archived_at' => now()]);
+        $unlimited = Course::factory()->create(['name' => 'Unlimited Course', 'capacity' => null]);
+
+        $response = $this->get(route('admin.waiting-list.index'));
+
+        $response->assertOk();
+        $response->assertSee($open->name);
+        // a queue cannot form in front of either of these
+        $response->assertDontSee($archived->name);
+        $response->assertDontSee($unlimited->name);
+    }
+
+    public function test_a_course_that_already_has_a_queue_stays_offered_after_it_is_archived(): void
+    {
+        $course = $this->fullCourse(['name' => 'Course Now Archived']);
+        $this->wait($course, 'Still Waiting');
+        $course->update(['archived_at' => now()]);
+
+        $this->signInAsAdmin();
+
+        $this->get(route('admin.waiting-list.index'))
+            ->assertOk()
+            ->assertSee($course->name);
+    }
+
     private function fullCourse(array $attributes = []): Course
     {
         $course = Course::factory()->create(array_merge(['capacity' => 1], $attributes));
