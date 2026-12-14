@@ -97,6 +97,11 @@ class CourseController extends Controller
             $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
         }
 
+        // The academy is the one that approves a course, so a course it writes
+        // itself is approved by the writing: without this the admin's own form
+        // left the course waiting in the admin's own queue, off the site.
+        $data['approved_at'] = now();
+
         $photo = null;
 
         if ($request->hasFile('img')) {
