@@ -21,4 +21,5 @@ Start with the [project README](../README.md) for the website overview. Use thes
 - [Progress, completion and the stalled list](flows/progress.md)
 - [Certificates and verifying one](flows/certificates.md)
 - [Money: fees, coupons and the revenue report](flows/money.md)
+- [The key numbers page](flows/overview.md)
 - [Archiving, deletion and enrolment removal](flows/deletion.md)
