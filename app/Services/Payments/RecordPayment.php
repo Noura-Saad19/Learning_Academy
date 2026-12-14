@@ -24,9 +24,20 @@ class RecordPayment
      *                            the course is full waits in the queue without
      *                            holding anything, which is what it did before
      *                            payments existed.
+     *
+     * @return Payment|null  Null for a course that costs nothing. A payment row
+     *                       exists to record money a gateway takes, and a free
+     *                       course takes none: a row of zero would be counted by
+     *                       the revenue report as a payment that happened, and
+     *                       would put the request on a hold that can expire for
+     *                       money nobody owes.
      */
-    public function forEnrolment(int $courseStudentId, Course $course, int $studentId, bool $holdsPlace): Payment
+    public function forEnrolment(int $courseStudentId, Course $course, int $studentId, bool $holdsPlace): ?Payment
     {
+        if (CourseFee::full($course) <= 0) {
+            return null;
+        }
+
         $now = Carbon::now();
 
         // The academy's own rules when it has set them, the configured ones

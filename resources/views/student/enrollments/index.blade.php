@@ -219,6 +219,10 @@
                                     @php($money = $payments[$course->pivot->id] ?? null)
                                     @if ($money)
                                         <span class="academy-status academy-status--{{ $money->state() }}">{{ $money->stateLabel() }}</span>
+                                    @elseif ((int) $course->price === 0)
+                                        {{-- a course that costs nothing has no payment row and never will:
+                                             saying so is clearer than an empty cell --}}
+                                        <span class="academy-status academy-status--paid">{{ __('student.enrollments.free') }}</span>
                                     @else
                                         <span class="text-muted">&mdash;</span>
                                     @endif
