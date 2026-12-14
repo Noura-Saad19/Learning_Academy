@@ -31,6 +31,11 @@ class ReviewController extends Controller
         $data['review'] = Review::where('student_id', $student->id)
             ->where('course_id', $course->id)
             ->first();
+
+        // A published review is the academy's word now, not a draft the student
+        // is still working on, so the form is closed to it here as well as in
+        // the list: a typed address gets the same answer as a missing button.
+        $this->refusePublished($data['review']);
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();
@@ -50,6 +55,10 @@ class ReviewController extends Controller
         $course = Course::findOrFail($course_id);
 
         $this->ensureApprovedEnrolment($student->id, $course->id);
+
+        $this->refusePublished(Review::where('student_id', $student->id)
+            ->where('course_id', $course->id)
+            ->first());
 
         // The enrolment check runs before the fields are looked at, and a
         // student who may not review this course is told so rather than shown
@@ -71,6 +80,20 @@ class ReviewController extends Controller
             : __('reviews.saved_notice', ['course' => $course->name]);
 
         return redirect()->route('student.enrollments')->with('status', $message);
+    }
+
+    /**
+     * A published review cannot be edited at all.
+     *
+     * Editing it used to send it back to pending, which took a review the
+     * academy had read and published off the site without an admin doing
+     * anything. What is published stays published.
+     */
+    private function refusePublished(?Review $review): void
+    {
+        if ($review !== null && $review->status === Review::PUBLISHED) {
+            abort(403, __('reviews.published_locked'));
+        }
     }
 
     /**

@@ -243,7 +243,27 @@ class CourseReviewTest extends TestCase
         $this->assertSame(0, Review::count());
     }
 
-    public function test_editing_a_published_review_sends_it_back_for_moderation(): void
+    public function test_a_published_review_cannot_be_edited_through_the_form(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        Review::factory()->published()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'body' => 'What the admin read and published.',
+        ]);
+
+        // The button is gone from the list, and a typed address gets the same
+        // answer: what the academy published is not a draft any more.
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertForbidden()
+            ->assertSee(__('reviews.published_locked'));
+    }
+
+    public function test_a_published_review_cannot_be_replaced_by_posting_the_form(): void
     {
         $student = $this->student();
         $course = Course::factory()->create();
@@ -255,14 +275,92 @@ class CourseReviewTest extends TestCase
             'body' => 'What the admin read and published.',
         ]);
 
+        $rating = $review->rating;
+
         $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
             'rating' => 2,
             'body' => 'What the student thinks now.',
-        ]);
+        ])->assertForbidden();
 
         $review->refresh();
+        $this->assertSame(Review::PUBLISHED, $review->status);
+        $this->assertSame('What the admin read and published.', $review->body);
+        $this->assertSame($rating, $review->rating);
+    }
+
+    public function test_the_list_offers_no_edit_action_once_a_review_is_published(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        Review::factory()->published()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+        ]);
+
+        $list = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+        $list->assertOk();
+        $list->assertDontSee(__('reviews.edit_review'));
+        $list->assertDontSee(route('student.reviews.edit', $course->id));
+        // The row still reports where the review stands.
+        $list->assertSee(__('reviews.status_published_short'));
+    }
+
+    public function test_a_pending_review_is_still_editable(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $review = Review::factory()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'body' => 'Waiting for the academy.',
+        ]);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertOk();
+
+        $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
+            'rating' => 3,
+            'body' => 'A second attempt.',
+        ])->assertRedirect(route('student.enrollments'));
+
+        $review->refresh();
+        $this->assertSame('A second attempt.', $review->body);
         $this->assertSame(Review::PENDING, $review->status);
-        $this->assertSame('What the student thinks now.', $review->body);
+    }
+
+    public function test_a_rejected_review_is_still_editable_for_now(): void
+    {
+        // Left as it was: whether a rejected review should stay editable is a
+        // decision she has not made yet, so this pins today's behaviour rather
+        // than the behaviour we want.
+        $student = $this->student();
+        $course = Course::factory()->create();
+        $this->enroll($student, $course, 'approve');
+
+        $review = Review::factory()->create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'status' => Review::REJECTED,
+            'body' => 'Refused the first time.',
+        ]);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertOk();
+
+        $this->actingAs($student, 'student')->post(route('student.reviews.store', $course->id), [
+            'rating' => 4,
+            'body' => 'Trying again after the refusal.',
+        ])->assertRedirect(route('student.enrollments'));
+
+        $review->refresh();
+        $this->assertSame('Trying again after the refusal.', $review->body);
+        $this->assertSame(Review::PENDING, $review->status);
     }
 
     public function test_a_student_does_not_see_another_students_review_before_it_is_published(): void

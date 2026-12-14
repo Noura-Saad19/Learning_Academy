@@ -257,9 +257,14 @@
                                                         data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
                                                         aria-haspopup="dialog">{{ __('rejection.why') }}</button>
                                             @elseif($course->pivot->status === 'approve')
-                                                <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
-                                                    {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
-                                                </a>
+                                                {{-- A published review is closed to editing: the
+                                                     academy read those words and put them on the
+                                                     site, so the row offers nothing to change. --}}
+                                                @if($ownReview === null || $ownReview->status !== \App\Models\Review::PUBLISHED)
+                                                    <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
+                                                        {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
+                                                    </a>
+                                                @endif
 
                                                 {{-- The lessons are for a place that is confirmed,
                                                      and for a course that is still on the site. --}}
