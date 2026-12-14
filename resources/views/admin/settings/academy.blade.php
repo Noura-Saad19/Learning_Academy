@@ -5,6 +5,7 @@
         'name', 'city', 'address', 'phone', 'work_hours', 'email', 'map',
         'fb', 'twitter', 'insta', 'logo', 'favicon',
         'currency', 'seat_hold_hours', 'link_hours',
+        'lesson_video_max_mb', 'lesson_file_max_mb', 'lesson_file_extensions',
     ]);
 
     // The logo and the favicon are stored as a file name under public/uploads/settings.
@@ -147,6 +148,44 @@
                            aria-required="true" aria-describedby="link_hours-hint link_hours-error" required>
                     <p class="form-hint" id="link_hours-hint">{{ __('admin.academy.link_hours_hint') }}</p>
                     <div class="invalid-feedback" id="link_hours-error">@error('link_hours'){{ implode(' ', $errors->get('link_hours')) }}@enderror</div>
+                </div>
+            </div>
+
+            <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
+            <p class="form-hint mb-3">{{ __('admin.academy.lessons_hint') }}</p>
+
+            @if ($lessonLimits['above_server_ceiling'])
+                <div class="alert alert-warning" role="alert">
+                    {{ __('admin.academy.lesson_server_limit_warning', ['ceiling' => $lessonLimits['server_ceiling']]) }}
+                </div>
+            @endif
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="lesson_video_max_mb">{{ __('admin.academy.lesson_video_max') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('lesson_video_max_mb') is-invalid @enderror" id="lesson_video_max_mb" name="lesson_video_max_mb" type="number"
+                           value="{{ old('lesson_video_max_mb', $lessonLimits['video_mb']) }}" min="1" max="{{ $lessonLimits['max_mb'] }}" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="lesson_video_max_mb-hint lesson_video_max_mb-error" required>
+                    <p class="form-hint" id="lesson_video_max_mb-hint">{{ __('admin.academy.lesson_video_max_hint', ['max' => $lessonLimits['max_mb']]) }}</p>
+                    <div class="invalid-feedback" id="lesson_video_max_mb-error">@error('lesson_video_max_mb'){{ implode(' ', $errors->get('lesson_video_max_mb')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="lesson_file_max_mb">{{ __('admin.academy.lesson_file_max') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('lesson_file_max_mb') is-invalid @enderror" id="lesson_file_max_mb" name="lesson_file_max_mb" type="number"
+                           value="{{ old('lesson_file_max_mb', $lessonLimits['file_mb']) }}" min="1" max="{{ $lessonLimits['max_mb'] }}" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="lesson_file_max_mb-hint lesson_file_max_mb-error" required>
+                    <p class="form-hint" id="lesson_file_max_mb-hint">{{ __('admin.academy.lesson_file_max_hint', ['max' => $lessonLimits['max_mb']]) }}</p>
+                    <div class="invalid-feedback" id="lesson_file_max_mb-error">@error('lesson_file_max_mb'){{ implode(' ', $errors->get('lesson_file_max_mb')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="lesson_file_extensions">{{ __('admin.academy.lesson_extensions') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('lesson_file_extensions') is-invalid @enderror" id="lesson_file_extensions" name="lesson_file_extensions" type="text"
+                           value="{{ old('lesson_file_extensions', $lessonLimits['extensions']) }}" maxlength="255" dir="ltr"
+                           aria-required="true" aria-describedby="lesson_file_extensions-hint lesson_file_extensions-error" required>
+                    <p class="form-hint" id="lesson_file_extensions-hint">{{ __('admin.academy.lesson_extensions_hint', ['known' => $lessonLimits['known']]) }}</p>
+                    <div class="invalid-feedback" id="lesson_file_extensions-error">@error('lesson_file_extensions'){{ implode(' ', $errors->get('lesson_file_extensions')) }}@enderror</div>
                 </div>
             </div>
         </div>

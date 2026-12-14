@@ -182,6 +182,24 @@ class Course extends Model
         }
     }
 
+    /**
+     * The lessons this course is made of, in the order the trainer arranged
+     * them. Everything a student opens hangs off this relation.
+     */
+    public function lessons()
+    {
+        return $this->hasMany(Lesson::class);
+    }
+
+    /**
+     * The lessons a student on the course sees: the published ones and the
+     * previews. A draft is the trainer's own copy and is not one of them.
+     */
+    public function visibleLessons()
+    {
+        return $this->lessons()->visibleToStudents()->ordered();
+    }
+
     public function reviews(){
         return $this->hasMany('App\Models\Review');
     }

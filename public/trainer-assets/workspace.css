@@ -248,3 +248,37 @@ h3 { font-size: 1rem; }
 }
 .compose-form textarea[aria-invalid] { border-color: #a12d31; }
 .compose-form textarea:focus-visible { border-color: #2f6fd0; }
+
+/* ---- Lessons -------------------------------------------------------- */
+
+/* A select and a textarea are the same box as an input on every other form in
+   the workspace; without these two rules they fall back to the browser's own
+   look and sit a head shorter than the field above them. */
+.form-stack select,
+.form-stack textarea {
+    width: 100%;
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 9px 11px;
+    min-height: 44px;
+    font: inherit;
+}
+.form-stack textarea { min-height: 200px; resize: vertical; }
+.form-stack select[aria-invalid],
+.form-stack textarea[aria-invalid] { border-color: #a12d31; }
+
+/* The four kinds a lesson can carry, as one set of radios: the choice decides
+   which of the four blocks under it is filled in. */
+.kind-choices { border: 0; padding: 0; margin: 18px 0 0; }
+.kind-choices legend { font-size: .9rem; font-weight: 700; margin-bottom: 8px; }
+.kind-choice { display: inline-flex; align-items: center; gap: 7px; margin-inline-end: 18px; font-size: .92rem; font-weight: 600; }
+.kind-choice input { width: auto; min-height: 0; }
+
+/* The block that belongs to one kind, when it is showing. */
+[data-kind-block] { margin-top: 6px; }
+
+/* Save and cancel sit together at the end of the form, not on two lines. */
+.form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.form-actions .button { margin-top: 16px; }

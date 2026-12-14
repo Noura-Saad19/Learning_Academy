@@ -41,6 +41,16 @@ return [
             'url' => env('APP_URL').'/storage',
             'visibility' => 'public',
         ],
+        // Lesson uploads. The root is storage/app/lessons, which the web
+        // server never serves: a lesson's video, file or handout is read by
+        // the authorised route in App\Http\Controllers\LessonFileController
+        // and by nothing else.
+        'lessons' => [
+            'driver' => 'local',
+            'root' => storage_path('app/lessons'),
+            'visibility' => 'private',
+        ],
+
         'uploads' => [
             'driver' => 'local',
             'root' => public_path('uploads'),
