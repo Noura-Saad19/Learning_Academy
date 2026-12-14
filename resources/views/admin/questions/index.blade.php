@@ -24,6 +24,17 @@
         @else
             <div class="table-responsive">
                 <table class="table align-middle queue-table table-stack">
+                    {{-- The question is what the page is for, so it takes the
+                         room; the controls beside it are a box and two buttons
+                         and stay compact. Without this the question column
+                         collapses and every word wraps onto its own line. --}}
+                    <colgroup>
+                        <col style="width: 46%">
+                        <col style="width: 12%">
+                        <col style="width: 10%">
+                        <col style="width: 12%">
+                        <col style="width: 20%">
+                    </colgroup>
                     <thead>
                     <tr>
                         <th scope="col">{{ __('admin.course_qa.th_question') }}</th>
@@ -57,8 +68,8 @@
                                 </span>
                             </td>
                             <td data-label="{{ __('common.actions') }}" class="actions-cell">
-                                <div class="action-group">
-                                    <form method="POST" action="{{ route('admin.questions.answer', $question->id) }}" class="d-flex gap-2">
+                                <div class="action-group flex-column align-items-stretch">
+                                    <form method="POST" action="{{ route('admin.questions.answer', $question->id) }}" class="d-flex gap-1 mb-1">
                                         @csrf
                                         <label class="visually-hidden" for="answer-{{ $question->id }}">{{ __('admin.course_qa.answer') }}</label>
                                         <input class="form-control form-control-sm" id="answer-{{ $question->id }}" name="body"
@@ -67,12 +78,12 @@
                                         <button type="submit" class="btn btn-sm btn-primary">{{ __('admin.course_qa.submit_answer') }}</button>
                                     </form>
                                     @if ($question->isHidden())
-                                        <form method="POST" action="{{ route('admin.questions.show', $question->id) }}" class="d-inline">
+                                        <form method="POST" action="{{ route('admin.questions.show', $question->id) }}" class="d-block">
                                             @csrf
                                             <button type="submit" class="btn btn-sm btn-outline-secondary">{{ __('admin.course_qa.show') }}</button>
                                         </form>
                                     @else
-                                        <form method="POST" action="{{ route('admin.questions.hide', $question->id) }}" class="d-flex gap-2">
+                                        <form method="POST" action="{{ route('admin.questions.hide', $question->id) }}" class="d-flex gap-1">
                                             @csrf
                                             <label class="visually-hidden" for="reason-{{ $question->id }}">{{ __('admin.course_qa.reason') }}</label>
                                             <input class="form-control form-control-sm" id="reason-{{ $question->id }}" name="reason"
