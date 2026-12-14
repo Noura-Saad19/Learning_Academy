@@ -62,6 +62,7 @@ class StudentController extends Controller
             ],
             [
                 'name' => 'speciality',
+                'search' => route('admin.search.specialities'),
                 'label' => __('admin.students.speciality'),
                 'all' => __('common.filter.all_specialities'),
                 'value' => $speciality,

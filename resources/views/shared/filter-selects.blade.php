@@ -9,7 +9,11 @@
 --}}
 @foreach($filters ?? [] as $filter)
     <select class="{{ ($class ?? 'form-select filter-select') }} filter-control" name="{{ $filter['name'] }}"
-            aria-label="{{ $filter['label'] }}"{{ ($native ?? false) ? ' data-native-select' : '' }}{{ isset($style) ? ' style="'.$style.'"' : '' }}>
+            aria-label="{{ $filter['label'] }}"{{ ($native ?? false) ? ' data-native-select' : '' }}{{ isset($style) ? ' style="'.$style.'"' : '' }}
+            {{-- A filter whose answers come from a table can be searched. The
+                 page still prints every option, so the bar works without
+                 JavaScript; the endpoint only narrows what is on offer. --}}
+            @if (! empty($filter['search'])) data-searchable data-search-url="{{ $filter['search'] }}" @if (! empty($filter['search_params'])) data-search-params="{{ $filter['search_params'] }}" @endif @endif>
         <option value="">{{ $filter['all'] }}</option>
         @foreach($filter['options'] as $optionValue => $optionLabel)
             <option value="{{ $optionValue }}" @if((string) $filter['value'] === (string) $optionValue) selected @endif>{{ $optionLabel }}</option>
