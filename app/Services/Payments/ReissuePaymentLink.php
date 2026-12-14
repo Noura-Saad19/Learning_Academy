@@ -8,6 +8,7 @@ use App\Models\Payment;
 use App\Models\PaymentLinkEvent;
 use App\Models\Student;
 use App\Services\AuditLog;
+use App\Support\Money;
 use App\Support\PaymentRules;
 use Illuminate\Support\Facades\DB;
 
@@ -39,7 +40,9 @@ class ReissuePaymentLink
      * Put a working link on the request, and bring the request back if the last
      * link closed it.
      *
-     * The amount is never recalculated: the student pays what they were quoted.
+     * The amount follows the course, because no money has been taken yet: a
+     * fresh link is a fresh quote at today's price. A payment already paid or
+     * refunded is refused above, so its figure is never touched.
      */
     public function issue(Student $student, int $courseId, Admin $admin): string
     {
@@ -81,6 +84,8 @@ class ReissuePaymentLink
 
             $holdsPlace = $course !== null && $course->hasRoomForAnotherStudent((int) $row->id);
 
+            $oldAmount = $course === null ? null : app(RecordPayment::class)->refreshAmount($payment, $course);
+
             $payment->forceFill([
                 'expired_at' => null,
                 'link_expiry_notice_sent_at' => null,
@@ -92,9 +97,21 @@ class ReissuePaymentLink
 
             PaymentLinkEvent::record(PaymentLinkEvent::ISSUED, $payment, $admin->id);
 
-            app(AuditLog::class)->record('payment_link_issued', 'student', $student->getKey(), $student->name, [
+            $changes = [
                 'course' => ['old' => null, 'new' => $course !== null ? $course->name : (string) $courseId],
-            ]);
+            ];
+
+            // When the price moved while the request waited, the new link asks
+            // for the new figure, and the log says so rather than leaving a
+            // changed amount to be found.
+            if ($oldAmount !== null) {
+                $changes['amount'] = [
+                    'old' => \App\Support\Money::minor($oldAmount),
+                    'new' => \App\Support\Money::minor((int) $payment->amount),
+                ];
+            }
+
+            app(AuditLog::class)->record('payment_link_issued', 'student', $student->getKey(), $student->name, $changes);
 
             return self::ISSUED;
         }, 3);
