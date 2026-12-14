@@ -19,4 +19,5 @@ Start with the [project README](../README.md) for the website overview. Use thes
 - [Course reviews and moderation](flows/reviews.md)
 - [Lessons and the student's view of them](flows/lessons.md)
 - [Progress, completion and the stalled list](flows/progress.md)
+- [Certificates and verifying one](flows/certificates.md)
 - [Archiving, deletion and enrolment removal](flows/deletion.md)

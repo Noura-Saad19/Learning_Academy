@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
     {{-- The bell in the top bar and the notifications page. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    {{-- The codes on the certificates this course has issued. --}}
+    <link rel="stylesheet" href="{{ asset('css/certificates.css') }}">
 </head>
 <body>
 <a class="skip-link" href="#main">{{ __('trainer.layout.skip') }}</a>

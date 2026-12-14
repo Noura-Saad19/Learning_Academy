@@ -8,6 +8,7 @@ use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Student;
 use App\Support\CourseProgress;
+use App\Support\Certificates;
 use App\Support\LessonAccess;
 use Illuminate\Http\Request;
 
@@ -50,14 +51,22 @@ class LessonController extends Controller
             ->get()
             ->keyBy('lesson_id');
 
+        // The same rows, counted: the heading and the bar the student reads
+        // first, and the per-lesson marks below them, cannot disagree.
+        $summary = CourseProgress::summary($ownCourse, $student, $lessons, $progress->values());
+
         return view('student.lessons.course', [
             'course' => $ownCourse,
             'lessons' => $lessons,
             'progress' => $progress,
-            // The same rows, counted: the heading and the bar the student reads
-            // first, and the per-lesson marks below them, cannot disagree.
-            'summary' => CourseProgress::summary($ownCourse, $student, $lessons, $progress->values()),
+            'summary' => $summary,
             'unopenedCount' => $lessons->reject(fn (Lesson $lesson) => $progress->has($lesson->id))->count(),
+            // The certificate this course has earned them, when there is one and
+            // the course is still finished: a course that grew past its
+            // certificate is not a finished course, and the page must not say it
+            // is. The student's own certificate list is where an older paper is
+            // found once that happens.
+            'certificate' => $summary['complete'] ? Certificates::current($student, $ownCourse) : null,
         ]);
     }
 

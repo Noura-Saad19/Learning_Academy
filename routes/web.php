@@ -22,6 +22,8 @@ use App\Http\Controllers\Student\PasswordResetController as StudentPasswordContr
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\LessonController as StudentLessonController;
+use App\Http\Controllers\Student\CertificateController as StudentCertificateController;
+use App\Http\Controllers\CertificateVerificationController;
 use App\Http\Controllers\Student\NotificationController as StudentNotificationController;
 use App\Http\Controllers\Student\ReviewController as StudentReviewController;
 use App\Http\Controllers\Student\VerificationController;
@@ -49,6 +51,19 @@ Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('l
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.courses.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');
+
+// Checking a certificate. Open to anybody on purpose: the person holding the
+// paper is usually not the person who earned it, and an employer will not make
+// an account here to read one line. The code is drawn at random rather than
+// counted up, so this is not a way to walk the roll, and both routes are counted
+// per connection on top of that.
+Route::get('/verify', [CertificateVerificationController::class, 'form'])
+    ->middleware('throttle:30,1')
+    ->name('certificates.verify');
+Route::get('/verify/{code}', [CertificateVerificationController::class, 'show'])
+    ->where('code', '[A-Za-z0-9-]{1,40}')
+    ->middleware('throttle:30,1')
+    ->name('certificates.verify.code');
 // Anyone can post to these two, so each is counted per connection; the
 // limits themselves live in RouteServiceProvider, and the answer to a visitor
 // who has used them up is in App\Exceptions\Handler.
@@ -206,6 +221,18 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::post('/lessons/{lesson}/position', [StudentLessonController::class, 'position'])
             ->where('lesson', '[1-9][0-9]{0,17}')
             ->middleware('throttle:120,1')->name('lessons.position');
+
+        // The certificate a finished course earns: the list, the paper itself,
+        // and the same paper as a PDF. All three ask one question first, which
+        // is whether the certificate names this student; there is no route that
+        // issues one, because finishing the lessons is what issues one.
+        Route::get('/certificates', [StudentCertificateController::class, 'index'])
+            ->name('certificates.index');
+        Route::get('/certificates/{certificate}', [StudentCertificateController::class, 'show'])
+            ->where('certificate', '[1-9][0-9]{0,17}')->name('certificates.show');
+        Route::get('/certificates/{certificate}/download', [StudentCertificateController::class, 'download'])
+            ->where('certificate', '[1-9][0-9]{0,17}')
+            ->middleware('throttle:20,1')->name('certificates.download');
     });
 });
 

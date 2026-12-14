@@ -69,6 +69,17 @@
                 </div>
             @endunless
 
+            {{-- The paper the course earns. The block is how a student finds it
+                 without being told the address, and it only appears when a
+                 certificate actually stands: a withdrawn one is not a prize. --}}
+            @if ($certificate)
+                <div class="mb-4 p-3 d-flex flex-wrap justify-content-between align-items-center"
+                     style="border: 1px solid #cfe3d6; border-radius: 8px; background: #f4fbf6;">
+                    <p class="mb-0">{{ __('certificates.ready') }}</p>
+                    <a class="btn_1" href="{{ route('student.certificates.show', $certificate) }}">{{ __('certificates.index.open') }}</a>
+                </div>
+            @endif
+
             @if($lessons->isEmpty())
                 <div class="text-center py-5 px-4" style="border: 1px dashed #e5e5e5; background: #f9f9ff;">
                     <h4>{{ __('student.lessons.empty_title') }}</h4>
