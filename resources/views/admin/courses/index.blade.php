@@ -74,7 +74,8 @@
                 <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
                 <td data-label="{{ __('admin.courses.places_left') }}">
                     @if($course->capacity !== null)
-                        @php($placesLeft = max(0, $course->capacity - $course->approved_count))
+                        @php($counts = $places[$course->id] ?? ['approved' => 0, 'held' => 0, 'offered' => 0])
+                        @php($placesLeft = max(0, $course->capacity - $counts['approved'] - $counts['held'] - $counts['offered']))
                         {{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}
                     @else
                         {{-- no capacity set: the course takes everyone, so there is no number to show --}}

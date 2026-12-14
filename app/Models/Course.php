@@ -122,6 +122,89 @@ class Course extends Model
     }
 
     /**
+     * What every place on these courses is spoken for by, in three queries.
+     *
+     * The one definition of a place, used by everything that has to say how
+     * full a course is: the course page, the dashboard's own lists and the KPI
+     * report. They used to count for themselves, and they disagreed the moment
+     * a place could be held by something other than a student.
+     *
+     * A place is taken by a student on the roster, by a request holding it while
+     * the money is arranged, and by an offer made to the front of the waiting
+     * list.
+     *
+     * @param  array<int, int|string>  $courseIds
+     * @return array<int, array{approved: int, held: int, offered: int}>
+     */
+    public static function placeCounts(array $courseIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $courseIds)));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $counts = [];
+
+        foreach ($ids as $id) {
+            $counts[$id] = ['approved' => 0, 'held' => 0, 'offered' => 0];
+        }
+
+        $approved = DB::table('course_student')
+            ->whereIn('course_id', $ids)
+            ->where('status', 'approve')
+            ->groupBy('course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        // A request holding a place: unpaid and inside its payment window, or
+        // settled with nothing to charge, which is what a code that covers the
+        // whole fee leaves while the academy has not answered yet.
+        $held = DB::table('course_student')
+            ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
+            ->whereIn('course_student.course_id', $ids)
+            ->where('course_student.status', 'pending')
+            ->where(function ($holding) {
+                $holding->where(function ($open) {
+                    $open->where('payments.status', 'unpaid')
+                        ->whereNull('payments.expired_at')
+                        ->whereNotNull('payments.hold_expires_at')
+                        ->where('payments.hold_expires_at', '>', now());
+                })->orWhere(function ($covered) {
+                    $covered->where('payments.status', 'paid')
+                        ->where('payments.amount', 0);
+                });
+            })
+            ->groupBy('course_student.course_id')
+            ->selectRaw('course_student.course_id as course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        // An offer to the front of the waiting list holds its place until it
+        // runs out, even before the sweep has closed it.
+        $offered = DB::table('course_waiting_list')
+            ->whereIn('course_id', $ids)
+            ->where('status', 'offered')
+            ->whereNotNull('offer_expires_at')
+            ->where('offer_expires_at', '>', now())
+            ->groupBy('course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        foreach ($ids as $id) {
+            $counts[$id] = [
+                'approved' => (int) ($approved[$id] ?? 0),
+                'held' => (int) ($held[$id] ?? 0),
+                'offered' => (int) ($offered[$id] ?? 0),
+            ];
+        }
+
+        return $counts;
+    }
+
+    /**
      * How many places a page can honestly say are free.
      *
      * The capacity, less the students on the roster, the requests holding a
@@ -154,6 +237,10 @@ class Course extends Model
      */
     public function offeredWaitingPlaceCount(?int $exceptEntryId = null): int
     {
+        if ($exceptEntryId === null) {
+            return self::placeCounts([$this->id])[$this->id]['offered'];
+        }
+
         return DB::table('course_waiting_list')
             ->where('course_id', $this->id)
             ->where('status', 'offered')
@@ -174,6 +261,10 @@ class Course extends Model
      */
     public function heldPlaceCount(?int $exceptEnrollmentId = null): int
     {
+        if ($exceptEnrollmentId === null) {
+            return self::placeCounts([$this->id])[$this->id]['held'];
+        }
+
         $query = DB::table('course_student')
             ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
             ->where('course_student.course_id', $this->id)
@@ -209,10 +300,7 @@ class Course extends Model
      */
     public function approvedStudentCount(): int
     {
-        return DB::table('course_student')
-            ->where('course_id', $this->id)
-            ->where('status', 'approve')
-            ->count();
+        return self::placeCounts([$this->id])[$this->id]['approved'];
     }
 
     /**

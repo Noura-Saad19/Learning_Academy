@@ -43,6 +43,10 @@ class CourseController extends Controller
 
         $courses = ListSearch::apply($query, $search, ['name', 'name_ar'])->paginate(ListPage::SIZE)->withQueryString();
 
+        // How full each course is, counted the same way the course page counts
+        // it: one query per kind of holder for the whole page, not per row.
+        $places = Course::placeCounts($courses->pluck('id')->all());
+
         $filters = [
             [
                 'name' => 'category',
