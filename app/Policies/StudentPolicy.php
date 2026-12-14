@@ -67,6 +67,16 @@ class StudentPolicy
     }
 
     /**
+     * Money the academy took at the desk for one of this student's places.
+     * Taking money is the admin's own act, so it is named here rather than
+     * riding on update.
+     */
+    public function recordPayment($user, Student $student): bool
+    {
+        return $user instanceof Admin;
+    }
+
+    /**
      * Answering a request: approve or reject it, and reverse an earlier answer.
      */
     public function decideEnrollment($user): bool

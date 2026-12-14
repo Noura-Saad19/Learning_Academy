@@ -421,6 +421,9 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
 
         // Take one student off one course. The enrolment row goes and the removal
         // is recorded, which is what makes it traceable afterwards.
+        // Money taken at the desk: cash, or a transfer that has arrived.
+        Route::post('/students/{id}/courses/{c_id}/payment', [StudentController::class, 'recordPayment'])
+            ->whereNumber(['id', 'c_id'])->name('students.recordPayment');
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
 
         Route::get('/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('students.addCourse');

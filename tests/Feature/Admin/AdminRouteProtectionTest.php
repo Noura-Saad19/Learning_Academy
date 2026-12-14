@@ -62,6 +62,7 @@ class AdminRouteProtectionTest extends TestCase
             'unarchive student' => ['/dashboard/students/1/unarchive'],
             'approve enrollment' => ['/dashboard/students/1/courses/1/approve'],
             'reject enrollment' => ['/dashboard/students/1/courses/1/reject'],
+            'record a payment at the desk' => ['/dashboard/students/1/courses/1/payment'],
             'remove student from course' => ['/dashboard/students/1/courses/1/remove'],
             'save academy settings' => ['/dashboard/settings/academy'],
             'save a coupon' => ['/dashboard/coupons'],
