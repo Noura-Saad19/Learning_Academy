@@ -417,6 +417,10 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::get('/', [CouponController::class, 'index'])->name('index');
             Route::get('/create', [CouponController::class, 'create'])->name('create');
             Route::post('/', [CouponController::class, 'store'])->name('store');
+            // A trainer's code waits for the academy's answer: yes lets it out,
+            // no carries the reason the trainer reads.
+            Route::post('/{id}/approve', [CouponController::class, 'approve'])->whereNumber('id')->name('approve');
+            Route::post('/{id}/refuse', [CouponController::class, 'refuse'])->whereNumber('id')->name('refuse');
             Route::post('/{id}/toggle', [CouponController::class, 'toggle'])->whereNumber('id')->name('toggle');
             Route::post('/{id}/delete', [CouponController::class, 'delete'])->whereNumber('id')->name('delete');
         });

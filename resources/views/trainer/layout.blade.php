@@ -36,6 +36,7 @@
         @isset($trainer)
             <nav aria-label="{{ __('trainer.layout.title') }}">
                 <a href="{{ route('trainer.dashboard') }}" @if(request()->routeIs('trainer.dashboard', 'trainer.courses.*')) aria-current="page" @endif>{{ __('trainer.nav.overview') }}</a>
+                <a href="{{ route('trainer.coupons.index') }}" @if(request()->routeIs('trainer.coupons.*')) aria-current="page" @endif>{{ __('trainer.nav.coupons') }}</a>
                 <a href="{{ route('trainer.profile.edit') }}" @if(request()->routeIs('trainer.profile.*')) aria-current="page" @endif>{{ __('trainer.nav.profile') }}</a>
                 @include('partials.notification-bell', ['guard' => 'trainer', 'route' => 'trainer.notifications.index', 'feed' => 'trainer.notifications.feed'])
                 <form method="post" action="{{ route('trainer.logout') }}">
