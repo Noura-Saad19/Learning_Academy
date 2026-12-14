@@ -453,8 +453,9 @@ return [
         'close' => 'Close',
         'name' => 'Name',
         'actions' => 'Actions',
+        'name_hint' => 'Write it in English or in Arabic. One of the two is enough.',
         'name_ar' => 'Name in Arabic (optional)',
-        'name_ar_hint' => 'Left empty, the category keeps the name above on Arabic pages too.',
+        'name_ar_hint' => 'Written on its own, the Arabic name is used on every page, not only the Arabic ones.',
         'edit' => 'Edit',
         'delete' => 'Delete',
         'delete_confirm' => 'Delete the category ":name"? This cannot be undone.',
@@ -508,8 +509,9 @@ return [
         'name' => 'Name',
         'price' => 'Price',
         // Optional: an Arabic name of its own, printed on Arabic pages.
+        'name_hint' => 'Write it in English or in Arabic. One of the two is enough.',
         'name_ar' => 'Name in Arabic (optional)',
-        'name_ar_hint' => 'Left empty, the course keeps the name above on Arabic pages too.',
+        'name_ar_hint' => 'Written on its own, the Arabic name is used on every page, not only the Arabic ones.',
         // The queue of courses a trainer wrote, waiting for the academy.
         'pending_title' => 'Courses waiting for approval',
         'pending_intro' => 'A trainer wrote these. Nothing here is on the site, and no one can ask for a place, until you approve it and set its price.',

@@ -31,15 +31,16 @@ class DashboardController extends Controller
         // A search over the course names, and a course filter on the requests,
         // so a trainer with a long list can narrow it to one course.
         $search = ListSearch::term($request);
-        $courseOptions = $trainer->courses()->orderBy('name')->pluck('name', 'id')->all();
+        $courseOptions = $trainer->courses()->orderBy('name')->get(['id', 'name', 'name_ar'])
+            ->mapWithKeys(fn ($own) => [$own->id => $own->displayName()])->all();
         $course = ListFilters::value($request, 'course', array_keys($courseOptions));
 
-        $courses = ListSearch::apply($trainer->courses()->select(['id', 'name', 'small_desc', 'trainer_id', 'capacity'])
+        $courses = ListSearch::apply($trainer->courses()->select(['id', 'name', 'name_ar', 'small_desc', 'trainer_id', 'capacity'])
             ->withCount([
                 'students as enrolled_count' => fn ($query) => $query->where('course_student.status', 'approve'),
                 'students as pending_count' => fn ($query) => $query->where('course_student.status', 'pending'),
             ])
-            ->orderBy('name')->orderBy('id'), $search, ['name'])
+            ->orderBy('name')->orderBy('id'), $search, ['name', 'name_ar'])
             ->paginate(8, ['*'], 'course_page')->withQueryString()->fragment('courses');
 
         $requests = ListFilters::equals($this->enrollments($trainer, 'pending'), 'course_student.course_id', $course)

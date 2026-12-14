@@ -62,6 +62,12 @@
                         <a href="{{route('front.show', [$course->category_id, $course->id])}}"
                            target="_blank" rel="noopener">{{$course->name}}</a>
                     @endif
+                    {{-- the Arabic name only when it says something the name
+                         above does not: a course named in Arabic alone would
+                         otherwise print the same words twice --}}
+                    @if (trim((string) $course->name_ar) !== '' && trim((string) $course->name_ar) !== trim((string) $course->name))
+                        <span class="cell-muted" dir="rtl">· {{ $course->name_ar }}</span>
+                    @endif
                 </td>
 
                 <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>

@@ -43,7 +43,13 @@ class CoursesController extends Controller
                 // out because SQLite has no default escape character.
                 $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $search);
 
-                $query->whereRaw("name like ? escape '!'", ['%'.$escaped.'%']);
+                // Either name: an Arabic reader searches in Arabic, and a
+                // course written in Arabic alone has its Arabic name in the
+                // plain column as well.
+                $query->where(function ($matches) use ($escaped) {
+                    $matches->whereRaw("name like ? escape '!'", ['%'.$escaped.'%'])
+                        ->orWhereRaw("name_ar like ? escape '!'", ['%'.$escaped.'%']);
+                });
             })
             ->when($trainerId, function ($query) use ($trainerId) {
                 $query->where('trainer_id', $trainerId);

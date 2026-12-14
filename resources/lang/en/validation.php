@@ -152,6 +152,12 @@ return [
     |
     */
 
+    /*
+    | A course or a category may be named in either language, and one name is
+    | enough. Both forms read this sentence, and so does the model.
+    */
+    'one_name_required' => 'Write the name in Arabic or in English. One of the two is enough.',
+
     'custom' => [],
 
     /*

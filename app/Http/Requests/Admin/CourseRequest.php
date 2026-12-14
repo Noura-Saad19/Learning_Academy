@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Course;
+use App\Support\BilingualName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -25,11 +26,7 @@ class CourseRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => 'required|string|max:50',
-            // Optional, and empty means the course keeps one name in both
-            // languages.
-            'name_ar' => 'nullable|string|max:50',
+        return BilingualName::rules(50) + [
             'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.Course::CAPACITY_MAX],
             'small_desc' => 'required|string|max:191',
@@ -53,7 +50,7 @@ class CourseRequest extends FormRequest
      */
     public function messages(): array
     {
-        return [
+        return BilingualName::messages() + [
             'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
             'price.min' => 'The price cannot be negative.',
             'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
