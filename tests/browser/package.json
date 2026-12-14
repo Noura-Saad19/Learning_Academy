@@ -1,0 +1,11 @@
+{
+  "name": "learning-academy-browser-tests",
+  "private": true,
+  "description": "End-to-end browser tests for the visitor, student, trainer and admin paths.",
+  "scripts": {
+    "test": "node run.js"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.11.1"
+  }
+}

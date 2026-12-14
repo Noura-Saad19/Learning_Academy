@@ -13,3 +13,8 @@ npm-debug.log
 yarn-error.log
 /.idea
 /.vscode
+
+# browser suite
+tests/browser/node_modules
+tests/browser/.state.json
+tests/browser/screenshots
