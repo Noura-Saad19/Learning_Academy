@@ -28,6 +28,9 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
     Route::post('/reset-password', [PasswordController::class, 'reset'])->middleware('throttle:10,1,trainer-reset-submit:')->name('password.update');
 
     Route::middleware(TrainerAuth::class)->group(function () {
+        // The lists the workspace's searchable selects ask for. Scoped to the
+        // signed-in trainer, never to a value from the request.
+        Route::get('/search/courses', [\App\Http\Controllers\Trainer\SearchController::class, 'courses'])->name('search.courses');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/courses/{course}', [DashboardController::class, 'course'])->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
         Route::post('/courses/{course}/requests/{student}/report', [DashboardController::class, 'report'])
