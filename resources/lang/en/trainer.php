@@ -138,7 +138,9 @@ return [
             'save' => 'Save lesson',
         ],
         'flash' => [
-            'created' => 'Lesson added. It stays a draft until you publish it.',
+            'created_draft' => 'Lesson added. It stays a draft until you publish it.',
+            'created_preview' => 'Lesson added as a preview: approved students on the course can open it, and its title shows on the public page.',
+            'created_published' => '":title" is on the course now: the lesson was added published.',
             'updated' => 'Lesson saved.',
             'deleted' => '":title" was deleted, and its file with it.',
             'moved' => 'The order was changed.',
