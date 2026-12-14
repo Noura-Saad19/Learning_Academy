@@ -544,6 +544,7 @@ return [
     ],
 
     'courses' => [
+        'archive_refused' => 'This course cannot be archived while :count student(s) on it have not finished: :names. Let them finish, or remove a student from the course - and for a student who has paid, the refund rule applies first.',
         'title' => 'Courses',
         'add' => 'Add New',
         'create_title' => 'Add New',

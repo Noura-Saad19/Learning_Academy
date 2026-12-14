@@ -5,7 +5,18 @@
 @endif
 
 @if (session('error'))
-    <div class="alert alert-danger" role="alert">{{ session('error') }}</div>
+    <div class="alert alert-danger" role="alert">
+        {{ session('error') }}
+        @if (session('unfinished_students'))
+            {{-- The refusal names the students, and each name is a way to their
+                 page: the admin's next step is on that page, not on this one. --}}
+            <ul class="mb-0 mt-2">
+                @foreach (session('unfinished_students') as $unfinished)
+                    <li><a href="{{ $unfinished['url'] }}">{{ $unfinished['name'] }}</a></li>
+                @endforeach
+            </ul>
+        @endif
+    </div>
 @endif
 
 {{-- A screen whose fields show their own messages lists them in
