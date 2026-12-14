@@ -269,7 +269,15 @@
                                                         {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
                                                     </a>
                                                 @elseif($ownReview->status === \App\Models\Review::REJECTED)
-                                                    <span class="form-hint">{{ __('reviews.rejected_locked') }}</span>
+                                                    {{-- The reason the academy gave, so the next review
+                                                         can be written differently. A refusal from before
+                                                         the reason was asked for has none, and the row
+                                                         says that rather than pretending. --}}
+                                                    @if (filled($ownReview->rejection_reason))
+                                                        <span class="form-hint">{{ __('reviews.rejected_reason', ['reason' => $ownReview->rejection_reason]) }}</span>
+                                                    @else
+                                                        <span class="form-hint">{{ __('reviews.rejected_locked') }}</span>
+                                                    @endif
                                                 @endif
 
                                                 {{-- The lessons are for a place that is confirmed.

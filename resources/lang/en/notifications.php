@@ -57,6 +57,7 @@ return [
     'review_rejected' => [
         'title' => 'Your review of :course was not published',
         'body' => 'It is closed to editing now. If you want to say something about the course, write to the academy.',
+        'body_with_reason' => 'It is closed to editing now. The academy\'s reason: :reason',
     ],
 
     'review_awaiting_moderation' => [

@@ -25,6 +25,15 @@ return [
     'published_locked' => 'This review is published, so it can no longer be edited.',
     // A rejected review is closed to its writer too. The academy records no
     // reason with that decision, so the sentence does not invent one.
+    // The reason a review was refused, which the admin writes and the student
+    // reads. Required on the admin form, and shown on the student's own row.
+    'reason_label' => 'Why it is refused',
+    'reason_placeholder' => 'For example: it names a person who is not in the course.',
+    'reason_hint' => 'The student reads this, and the review cannot be edited once it is refused, so say what to change.',
+    'reason_required' => 'Write the reason the review is refused. The student reads it.',
+    'reason_too_long' => 'Keep the reason to 500 characters.',
+    'rejected_reason' => 'This review was not published, so it can no longer be edited. The academy\'s reason: :reason',
+
     'rejected_locked' => 'This review was not published, so it can no longer be edited. The academy did not record a reason with that decision.',
     // a course card in the catalog and on the homepage
     'course_no_rating' => 'No reviews yet',
