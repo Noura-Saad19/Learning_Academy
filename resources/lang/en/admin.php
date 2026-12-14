@@ -403,6 +403,11 @@ return [
         ],
         'students' => [
             'created' => 'Student added.',
+            'created_and_invited' => 'The student was added, and a link to set a password was emailed to them.',
+            'created_not_invited' => 'The student was added, but the link to set a password could not be sent. Send it again from the student\'s page.',
+            'invited' => 'A link to set a password was emailed to the student.',
+            'not_invited' => 'The link could not be sent. Nothing was changed; try again.',
+            'has_password' => 'This student already has a password, so no link was sent. They can reset it from the login page.',
             'updated' => 'Student updated.',
             'deleted' => 'Student deleted.',
             'archived' => ':name is archived. They are out of the working lists and keep their history.',
@@ -592,6 +597,9 @@ return [
     ],
 
     'students' => [
+        'password_link_title' => 'Password link',
+        'password_link_body' => 'This student has no password yet. The link we send sets one, works once, and expires after a day. It also signs them in.',
+        'password_link_send' => 'Send the link again',
         'title' => 'Students',
         'with_pending' => 'with pending requests',
         'count' => 'Students: :count',

@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\NotificationController as AdminNotificationContro
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
+use App\Http\Controllers\Student\PasswordSetupController as StudentPasswordSetupController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\LessonController as StudentLessonController;
@@ -163,6 +164,16 @@ Route::prefix('student')->name('student.')->group(function () {
     Route::post('/password/reset/{id}/{hash}', [StudentPasswordController::class, 'updatePassword'])
         ->middleware(['signed', 'throttle:6,1'])
         ->name('password.update');
+
+    // The link a student the academy wrote by hand opens to give their own
+    // account a password. Signed, expiring after a day, and tied to the empty
+    // password on the row, so it works once.
+    Route::get('/set-password/{id}/{hash}', [StudentPasswordSetupController::class, 'show'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('password.setup');
+    Route::post('/set-password/{id}/{hash}', [StudentPasswordSetupController::class, 'save'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('password.setup.save');
 
     Route::get('/email/verify', [VerificationController::class, 'notice'])
         ->name('verification.notice');
@@ -431,6 +442,9 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
         // The academy gave the money back. Recording it is what lets a paid
         // student be rejected or removed.
+        // The link that gives a hand-written account its first password.
+        Route::post('/students/{id}/password-link', [StudentController::class, 'sendPasswordLink'])
+            ->whereNumber('id')->name('students.passwordLink');
         Route::post('/students/{id}/courses/{c_id}/refund', [StudentController::class, 'refundCourse'])
             ->whereNumber(['id', 'c_id'])->name('students.refundCourse');
         // The document a refund produces, downloaded when it is asked for.

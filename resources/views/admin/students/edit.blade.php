@@ -89,4 +89,21 @@
             </div>
         </aside>
     </form>
+
+    {{-- The link that gives this account its first password. Only for a student
+         who has none: an account with a password resets it from the login page. --}}
+    @unless ($students->hasPassword())
+        <section class="panel mt-3">
+            <div class="panel-head">
+                <h2>{{ __('admin.students.password_link_title') }}</h2>
+            </div>
+            <div class="p-3">
+                <p class="mb-3">{{ __('admin.students.password_link_body') }}</p>
+                <form method="POST" action="{{ route('admin.students.passwordLink', $students->id) }}">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-primary">{{ __('admin.students.password_link_send') }}</button>
+                </form>
+            </div>
+        </section>
+    @endunless
 @endsection

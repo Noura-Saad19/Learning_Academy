@@ -37,6 +37,7 @@ return [
         'review_published' => 'Your review of :course is published',
         'review_rejected' => 'Your review of :course was not published',
         'reset_password' => 'Set a new password',
+        'set_password' => 'Set your password',
         'trainer_reset' => 'Set your :academy trainer password',
         'review_awaiting' => 'A review of :course is waiting for moderation',
         'payment_received' => 'Your payment for :course went through',
@@ -61,6 +62,7 @@ return [
     'reason' => [
         'verify' => 'You are getting this because this address was used to open a student account.',
         'reset_password' => 'You are getting this because a new password was asked for on this student account.',
+        'set_password' => 'You are getting this because the academy opened a student account for you on this address.',
         'submitted' => 'You are getting this because you asked for a place on a course.',
         'decision' => 'You are getting this because the academy answered your request for a place on a course.',
         'new_request' => 'You are getting this because a student asked for a place on a course.',
@@ -138,6 +140,17 @@ return [
         'ignore' => 'If you did not create this account, ignore this email and nothing will happen.',
     ],
 
+
+    // A student the academy wrote by hand: the account has no password until
+    // its owner sets one from this link.
+    'set_password' => [
+        'title' => 'Set your password',
+        'intro' => 'The academy opened a student account for you on this address. Choose a password below, and it is yours to use from now on.',
+        'button' => 'Set my password',
+        'lifetime' => 'The link works once, and for :hours hours. If it has expired, ask the academy to send another one.',
+        'ignore' => 'If you were not expecting this, ignore this email: the account stays closed until a password is set.',
+        'thanks' => 'Thanks,',
+    ],
 
     'reset_password' => [
         'title' => 'Set a new password',

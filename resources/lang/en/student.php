@@ -217,6 +217,21 @@ return [
         'crumb' => 'Forgot password',
     ],
 
+    // The page a student the academy wrote by hand opens to set a password for
+    // the first time.
+    'set' => [
+        'heading' => 'Set Your Password',
+        'crumb' => 'Your password',
+        'title' => 'Choose your password',
+        'body' => 'For the student account on :email. The link works once.',
+        'all_fields' => 'All fields are required.',
+        'new_password' => 'Password',
+        'confirm_password' => 'Confirm password',
+        'password_help' => 'At least twelve characters, with an upper and a lower case letter, a number and a symbol.',
+        'save' => 'Save my password',
+        'back_to_login' => 'Back to login',
+    ],
+
     'reset' => [
         'heading' => 'Set a New Password',
         'crumb' => 'New password',
