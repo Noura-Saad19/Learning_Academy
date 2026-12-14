@@ -1,0 +1,165 @@
+/*
+ * The activity log's change list.
+ *
+ * Everything here is written with logical properties (inline/block instead of
+ * left/right) so the same file mirrors itself in Arabic, the way the rest of the
+ * dashboard does, without a second stylesheet to keep in step.
+ */
+
+.audit-table {
+    margin-bottom: 0;
+}
+
+.audit-when {
+    white-space: nowrap;
+    color: #5d6472;
+    font-size: .8125rem;
+}
+
+.audit-who {
+    font-weight: 600;
+}
+
+.audit-action {
+    background: #eef1f7;
+    color: #35405a;
+    font-weight: 600;
+    padding: .35em .6em;
+}
+
+.audit-subject-cell a {
+    font-weight: 600;
+}
+
+.audit-subject {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: -.5rem 0 1rem;
+    padding: .6rem .9rem;
+    border-inline-start: 3px solid #2f6df6;
+    border-radius: .5rem;
+    background: #f4f7ff;
+    font-size: .875rem;
+}
+
+.audit-entry > summary {
+    cursor: pointer;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .5rem;
+    list-style: none;
+}
+
+.audit-entry > summary::-webkit-details-marker {
+    display: none;
+}
+
+.audit-entry > summary::before {
+    content: "+";
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 1.1rem;
+    block-size: 1.1rem;
+    border-radius: .25rem;
+    background: #eef1f7;
+    color: #35405a;
+    font-weight: 700;
+    font-size: .75rem;
+    line-height: 1;
+}
+
+.audit-entry[open] > summary::before {
+    content: "−";
+}
+
+.audit-fields {
+    font-weight: 600;
+}
+
+.audit-count {
+    color: #6b7280;
+    font-size: .75rem;
+}
+
+.audit-changes {
+    margin: .75rem 0 0;
+    padding: .75rem .9rem;
+    border-radius: .5rem;
+    background: #f8f9fc;
+    display: grid;
+    gap: .5rem;
+    min-inline-size: 18rem;
+}
+
+.audit-change {
+    display: grid;
+    grid-template-columns: minmax(7rem, auto) 1fr;
+    gap: .25rem .75rem;
+    align-items: baseline;
+}
+
+.audit-change dt {
+    font-weight: 600;
+    color: #35405a;
+    font-size: .8125rem;
+}
+
+.audit-change dd {
+    margin: 0;
+    font-size: .8125rem;
+    overflow-wrap: anywhere;
+}
+
+.audit-values {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .4rem;
+}
+
+.audit-value-old {
+    color: #6b7280;
+    text-decoration: line-through;
+}
+
+.audit-value-new {
+    color: #1a7f37;
+    font-weight: 600;
+}
+
+.audit-sep::before {
+    content: "→";
+    color: #9aa2b1;
+}
+
+[dir="rtl"] .audit-sep::before {
+    content: "←";
+}
+
+.audit-was {
+    color: #6b7280;
+    font-size: .75rem;
+}
+
+.filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: .15rem;
+}
+
+.filter-label {
+    font-size: .7rem;
+    font-weight: 600;
+    color: #6b7280;
+    padding-inline-start: .15rem;
+}
+
+@media (max-width: 767.98px) {
+    .audit-change {
+        grid-template-columns: 1fr;
+    }
+}

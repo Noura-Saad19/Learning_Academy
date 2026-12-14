@@ -14,6 +14,7 @@
         'admin.reviews' => __('admin.nav.reviews'),
         'admin.revenue' => __('admin.nav.revenue'),
         'admin.coupons' => __('admin.nav.coupons'),
+        'admin.activity' => __('admin.nav.activity'),
         'admin.notifications' => __('admin.nav.notifications'),
         'admin.profile' => __('admin.nav.profile'),
     ];
@@ -145,6 +146,11 @@
                 @if ($pendingReviews > 0)
                     <span class="nav-badge">{{ $pendingReviews }}</span>
                 @endif
+            </a>
+
+            <a class="{{ request()->routeIs('admin.activity.*') ? 'active' : '' }}" href="{{ route('admin.activity.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+                {{ __('admin.nav.activity') }}
             </a>
 
             <span class="admin-nav-label">{{ __('admin.nav.money') }}</span>
