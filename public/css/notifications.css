@@ -174,10 +174,13 @@
   opacity: 0.7;
 }
 
-/* The public header draws its links white over the photo, and the bell sits in
-   that nav, so it follows them instead of inheriting the page's dark text. */
+/* The bell follows the links beside it, whatever the public header is doing:
+   white over the photo on the home and single-page menus, navy on the home
+   menu's own palette, black in the fixed header. It used to be painted white
+   here, which left a white icon on a white header - the red count showed and
+   the bell did not. Inheriting is the one rule that is right in all three. */
 .main_menu .notification-bell {
-  color: #fff;
+  color: inherit;
 }
 
 /* ---------------------------------------------------------------------------
