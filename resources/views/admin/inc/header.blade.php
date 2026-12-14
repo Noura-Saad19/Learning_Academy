@@ -15,6 +15,7 @@
         'admin.revenue' => __('admin.nav.revenue'),
         'admin.coupons' => __('admin.nav.coupons'),
         'admin.activity' => __('admin.nav.activity'),
+        'admin.waiting-list' => __('admin.nav.waiting_list'),
         'admin.notifications' => __('admin.nav.notifications'),
         'admin.profile' => __('admin.nav.profile'),
     ];
