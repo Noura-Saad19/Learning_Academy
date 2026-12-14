@@ -49,6 +49,26 @@ class CourseReviewsTest extends TestCase
         $response->assertSee('2 reviews');
     }
 
+    public function test_the_course_facts_show_the_course_rating_beside_the_trainer_rating(): void
+    {
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        // two published reviews on this course, and one on another course by
+        // the same trainer, so the two numbers cannot be the same by accident
+        $this->reviewed($course, 'Mona Ibrahim', 5, 'Clear and patient.');
+        $this->reviewed($course, 'Hala Fathy', 4, 'Lots of practice.');
+        $this->reviewed(Course::factory()->create(['trainer_id' => $course->trainer_id]), 'Samir Adel', 3, 'Fine.');
+
+        $response = $this->get(route('front.show', [$course->category_id, $course->id]))->assertOk();
+
+        $response->assertSee(__('reviews.course_rating'));
+        $response->assertSee(__('reviews.trainer_rating'));
+        $response->assertSee('4.5');
+        $response->assertSee('4.0');
+        $response->assertSee('2 reviews');
+        $response->assertSee('3 reviews');
+    }
+
     public function test_a_review_the_academy_has_not_published_is_not_on_the_page(): void
     {
         $course = Course::factory()->create();

@@ -6,7 +6,7 @@
     <section class="hero">
         <div>
             <p class="eyebrow">{{ __('trainer.progress.eyebrow') }}</p>
-            <h1><bdi>{{ $course->name }}</bdi></h1>
+            <h1><bdi>{{ $course->displayName() }}</bdi></h1>
             <p>{{ __('trainer.progress.intro', ['days' => $days]) }}</p>
         </div>
         <span class="pill pill-light">{{ trans_choice('trainer.progress.students', $summary['students'], ['count' => $summary['students']]) }}</span>

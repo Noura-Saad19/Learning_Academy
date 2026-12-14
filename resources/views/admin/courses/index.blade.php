@@ -6,7 +6,10 @@
 
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.courses.title') }}</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.courses.pending') }}">{{ __('admin.courses.pending_title') }}</a>
+            <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
+        </div>
 
     </div>
     @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label'), 'filters' => $filters])
@@ -59,13 +62,20 @@
                         <a href="{{route('front.show', [$course->category_id, $course->id])}}"
                            target="_blank" rel="noopener">{{$course->name}}</a>
                     @endif
+                    {{-- the Arabic name only when it says something the name
+                         above does not: a course named in Arabic alone would
+                         otherwise print the same words twice --}}
+                    @if (trim((string) $course->name_ar) !== '' && trim((string) $course->name_ar) !== trim((string) $course->name))
+                        <span class="cell-muted" dir="rtl">· {{ $course->name_ar }}</span>
+                    @endif
                 </td>
 
                 <td data-label="{{ __('common.language') }}">{{$course->languageLabel()}}</td>
                 <td data-label="{{ __('admin.courses.price') }}">{{$course->formatted_price}}</td>
                 <td data-label="{{ __('admin.courses.places_left') }}">
                     @if($course->capacity !== null)
-                        @php($placesLeft = max(0, $course->capacity - $course->approved_count))
+                        @php($counts = $places[$course->id] ?? ['approved' => 0, 'held' => 0, 'offered' => 0])
+                        @php($placesLeft = max(0, $course->capacity - $counts['approved'] - $counts['held'] - $counts['offered']))
                         {{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}
                     @else
                         {{-- no capacity set: the course takes everyone, so there is no number to show --}}
@@ -91,11 +101,18 @@
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">{{ __('admin.courses.view') }}</a>
-                    <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline">
+                    <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline"
+                          data-confirm="{{ $course->approved_count > 0
+                              ? __('admin.courses.archive_confirm', ['name' => $course->name, 'count' => $course->approved_count])
+                              : __('admin.courses.archive_confirm_empty', ['name' => $course->name]) }}">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-warning">{{ __('common.archive') }}</button>
                     </form>
                     @endif
+                    {{-- The lessons of this course. Without this the page existed and
+                         nothing led to it: the content was reachable by typing the
+                         address and by nothing else. --}}
+                    <a class="btn btn-sm btn-secondary" href="{{route('admin.lessons.index',$course->id)}}">{{ __('admin.courses.lessons') }}</a>
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">{{ __('common.edit') }}</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline"
                           data-confirm="{{ __('admin.courses.delete_confirm', ['name' => $course->name]) }}">

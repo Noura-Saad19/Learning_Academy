@@ -17,8 +17,8 @@
         'crumbs' => [
             ['label' => 'Homepage', 'url' => route('front.homepage')],
             ['label' => 'Courses', 'url' => route('front.homepage').'#courses'],
-            ['label' => $course->Category->name, 'url' => route('front.courses.category', $course->Category->id)],
-            ['label' => $course->name],
+            ['label' => $course->Category->displayName(), 'url' => route('front.courses.category', $course->Category->id)],
+            ['label' => $course->displayName()],
         ],
     ])
 --}}

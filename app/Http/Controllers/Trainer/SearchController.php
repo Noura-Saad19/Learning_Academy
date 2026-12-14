@@ -30,15 +30,18 @@ class SearchController extends Controller
         $courses = Course::query()
             ->where('trainer_id', $trainer ? $trainer->getKey() : 0)
             ->when($term !== '', function ($query) use ($term) {
-                $query->where('name', 'like', '%'.$term.'%');
+                $query->where(function ($matches) use ($term) {
+                    $matches->where('name', 'like', '%'.$term.'%')
+                        ->orWhere('name_ar', 'like', '%'.$term.'%');
+                });
             })
             ->orderBy('name')
             ->limit(self::LIMIT)
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'name_ar']);
 
         return response()->json([
             'results' => $courses->map(function ($course) {
-                return ['value' => (string) $course->id, 'label' => (string) $course->name];
+                return ['value' => (string) $course->id, 'label' => $course->displayName()];
             })->values(),
         ]);
     }

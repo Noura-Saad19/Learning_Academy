@@ -63,6 +63,16 @@ class AcademySettingsController extends Controller
         $replaced = [];
 
         foreach (['logo', 'favicon'] as $field) {
+            // The remove box empties the column and the file goes with it, once
+            // the row has stopped pointing at it. A new upload wins over the
+            // box, the same rule as the trainer and course photos.
+            if (! $request->hasFile($field) && $request->boolean('remove_'.$field)) {
+                $replaced[$field] = $settings->{$field};
+                $settings->{$field} = '';
+
+                continue;
+            }
+
             if (! $request->hasFile($field)) {
                 continue;
             }
@@ -79,6 +89,7 @@ class AcademySettingsController extends Controller
             'address' => $data['address'],
             'phone' => $data['phone'],
             'work_hours' => $data['work_hours'],
+            'work_hours_ar' => (string) ($data['work_hours_ar'] ?? ''),
             'email' => $data['email'],
             'map' => (string) ($data['map'] ?? ''),
             'fb' => (string) ($data['fb'] ?? ''),
@@ -89,6 +100,12 @@ class AcademySettingsController extends Controller
             'tax_rate' => (float) ($data['tax_rate'] ?? 0),
             'seat_hold_hours' => (int) $data['seat_hold_hours'],
             'link_hours' => (int) $data['link_hours'],
+            // Read from the row itself, never through PaymentRules: that reads
+            // the settings row through the cache, and reading it here would put
+            // the old row in the cache before this save replaces it.
+            'expiry_cap' => isset($data['expiry_cap'])
+                ? (int) $data['expiry_cap']
+                : ($settings->expiry_cap ?? (int) config('services.payments.expiry_cap', 3)),
             'lesson_video_max_mb' => (int) $data['lesson_video_max_mb'],
             'lesson_file_max_mb' => (int) $data['lesson_file_max_mb'],
             'lesson_file_extensions' => $data['lesson_file_extensions'],

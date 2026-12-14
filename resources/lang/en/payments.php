@@ -38,6 +38,9 @@ return [
         'full_fee' => 'Fee before the code',
         'discount' => 'Code :code',
         'applied' => 'The code :code is applied.',
+        // A code that covers the whole fee is the answer as well as the money.
+        'enrolled' => 'The code :code covered the whole fee, so you are enrolled on this course now and your place is taken.',
+        'waiting' => 'The code covers the whole fee, but the course is full, so the code has not been used and nothing was charged. You are on this course\'s waiting list now.',
         'removed' => 'The code was taken off, so the full fee is due again.',
 
         'errors' => [
@@ -51,6 +54,7 @@ return [
             'stacked' => 'Only one code can be used on a payment. Remove the current one first.',
             'settled' => 'This payment is already settled, so a code cannot be applied to it.',
             'covers_all' => 'This code covers the whole fee, which cannot be paid through the site. Please contact the academy.',
+            'course_closed' => 'This course is not open for enrolment, so the code cannot be used on it. Nothing was charged.',
             'not_applied' => 'There is no code on this payment.',
         ],
     ],
@@ -74,7 +78,7 @@ return [
         'refunded_title' => 'This payment was refunded',
         'refunded_body' => 'The academy returned :amount. Please contact them if you were not expecting this.',
         'expired_title' => 'The place was released',
-        'expired_body' => 'This request was not paid for within :hours hours, so its place went back to the course. You can still pay below, and the academy will confirm a place if one is free, or contact them about the next intake.',
+        'expired_body' => 'This request was not paid for within :hours hours, so its place went back to the course. Nothing has been charged, and there is nothing to pay here now. If you still want a place, contact the academy.',
         'no_link' => 'This payment link can no longer be used. Please contact the academy for a new one.',
         'back' => 'Back to the site',
         'test_title' => 'Test mode',
@@ -101,6 +105,51 @@ return [
     'errors' => [
         'not_configured' => 'Online payment is not set up on this site yet, so nothing was charged. Please contact the academy.',
         'start_failed' => 'We could not start the payment just now. Nothing was charged; please try again.',
+        // The place went back to the course before this payment was made, so
+        // there is nothing here to pay for.
+        'place_released' => 'The place on this request has been released, so it cannot be paid for now. Nothing was charged. Contact the academy if you still want a place.',
+    ],
+
+
+    // Money the academy gave back, and the document that records it.
+    'refunds' => [
+        'title' => 'Refund',
+        'button' => 'Record a refund',
+        'form_intro' => 'Record money you have already returned. The payment is marked refunded and the student is given the document number.',
+        'amount' => 'Amount returned',
+        'method' => 'How it went back',
+        'reference' => 'Reference (optional)',
+        'note' => 'Note (optional)',
+        'submit' => 'Record the refund',
+        // The refund document itself.
+        'document' => [
+            'title' => 'Refund document',
+            'number_label' => 'Document number',
+            'heading' => 'Refund of a course fee',
+            'intro' => 'This document records money the academy returned. The payment it reverses is named below.',
+            'student' => 'Student',
+            'course' => 'Course',
+            'paid' => 'Amount paid',
+            'returned' => 'Amount returned',
+            'method' => 'Returned by',
+            'reference' => 'Reference',
+            'recorded_by' => 'Recorded by',
+            'reverses' => 'Reverses',
+            'payment_row' => 'Payment #:id',
+            'note' => 'Note',
+            'foot' => 'Issued by :academy. Keep this document with your records.',
+        ],
+        'document_link' => 'Refund document :number',
+
+        'recorded' => 'The refund was recorded.',
+        'methods' => [
+            'cash' => 'cash',
+            'bank' => 'bank transfer',
+            'paymob' => 'Paymob',
+        ],
+        'not_paid' => 'This payment was never taken, so there is nothing to give back.',
+        'already' => 'A refund is already recorded for this payment.',
+        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the money is given back. Use "Record a refund" on this course row, then try again.',
     ],
 
 ];

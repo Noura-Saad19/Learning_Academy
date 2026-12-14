@@ -1,9 +1,9 @@
 
 @extends('front.layout')
 
-@section('title', $Categories->name.' courses')
+@section('title', $Categories->displayName().' courses')
 
-@section('meta_description', __('front.meta.category', ['category' => $Categories->name, 'academy' => \App\Support\Academy::name()]))
+@section('meta_description', __('front.meta.category', ['category' => $Categories->displayName(), 'academy' => \App\Support\Academy::name()]))
 
 @section('styles')
     {{-- custom.js turns every select into a nice-select box, and this is the
@@ -21,7 +21,7 @@
         'crumbs' => [
             ['label' => __('front.courses.crumb_home'), 'url' => route('front.homepage')],
             ['label' => __('front.courses.crumb_courses'), 'url' => route('front.homepage').'#courses'],
-            ['label' => $Categories->name],
+            ['label' => $Categories->displayName()],
         ],
     ])
     </div>
@@ -46,7 +46,7 @@
                 <div class="col-lg-3 mb-2">
                     <select name="category_id" class="form-control filter-control" aria-label="Category" data-native-select>
                         @foreach($Category as $cat)
-                            <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->name}}</option>
+                            <option value="{{$cat->id}}" @if($cat->id == $Categories->id) selected @endif>{{$cat->displayName()}}</option>
                         @endforeach
                     </select>
                 </div>
@@ -99,9 +99,9 @@
                             <div class="special_cource_text">
                                 {{-- the badge says which category the course is in;
                                      it is a label, not a way to navigate --}}
-                                <span class="btn_4">{{$c->Category->name}}</span>
+                                <span class="btn_4">{{$c->Category->displayName()}}</span>
                                 <h4>{{$c->formatted_price}}</h4>
-                                <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->name}}</h3></a>
+                                <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->displayName()}}</h3></a>
                                 @include('front.courses.partials.course-rating', ['course' => $c, 'summary' => $courseRatings[$c->id] ?? null])
                                 <p>{{$c->small_desc}}</p>
                                 <div class="author_info">

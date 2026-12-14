@@ -51,12 +51,14 @@ class PaymentReceived extends AcademyNotification
 
         return [
             'kind' => 'payment_received',
-            'title' => $forAdmin
-                ? __('notifications.payment_received.admin_title', [
-                    'course' => $this->courseName(),
-                    'student' => $this->payment->studentName(),
-                ])
-                : __('notifications.payment_received.student_title', ['course' => $this->courseName()]),
+            ...$this->title(
+                $forAdmin
+                    ? 'notifications.payment_received.admin_title'
+                    : 'notifications.payment_received.student_title',
+                $forAdmin
+                    ? ['course' => $this->courseName(), 'student' => $this->payment->studentName()]
+                    : ['course' => $this->courseName()]
+            ),
             'body' => $forAdmin
                 ? __('notifications.payment_received.admin_body', [
                     'student' => $this->payment->studentName(),

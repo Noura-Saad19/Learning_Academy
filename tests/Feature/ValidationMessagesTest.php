@@ -93,9 +93,16 @@ class ValidationMessagesTest extends TestCase
         $this->actingAs($this->admin(), 'admin');
         $category = Category::create(['name' => 'Design']);
 
+        // one name is enough, so the sentence is about both fields, not about
+        // the plain one
         $this->assertErrors(
-            ['name' => ['The name field is required.']],
+            ['name' => ['Write the name in Arabic or in English. One of the two is enough.']],
             $this->post(route('admin.cats.store'), ['name' => ''])
+        );
+
+        $this->assertErrors(
+            [],
+            $this->post(route('admin.cats.store'), ['name_ar' => 'تصميم'])
         );
 
         $this->assertErrors(
@@ -139,7 +146,7 @@ class ValidationMessagesTest extends TestCase
         ];
 
         $this->assertErrors([
-            'name' => ['The name field is required.'],
+            'name' => ['Write the name in Arabic or in English. One of the two is enough.'],
             'price' => ['The price has to be a whole number of dollars, with no cents.'],
             'small_desc' => ['The small description field is required.'],
             'desc' => ['The description field is required.'],
@@ -150,7 +157,7 @@ class ValidationMessagesTest extends TestCase
         ], $this->post(route('admin.courses.store'), $payload));
 
         $this->assertErrors([
-            'name' => ['The name field is required.'],
+            'name' => ['Write the name in Arabic or in English. One of the two is enough.'],
             'price' => ['The price has to be a whole number of dollars, with no cents.'],
             'small_desc' => ['The small description field is required.'],
             'desc' => ['The description field is required.'],
@@ -158,6 +165,16 @@ class ValidationMessagesTest extends TestCase
             'trainer_id' => ['The selected trainer is invalid.'],
             'language' => ['The selected language is invalid.'],
         ], $this->post(route('admin.courses.update'), $payload + ['id' => $course->id]));
+
+        // the same form takes a course named in Arabic alone, and fills the
+        // plain name from it
+        $this->post(route('admin.courses.update'), [
+            'id' => $course->id, 'name' => '', 'name_ar' => 'لارافيل بالعربية', 'price' => 10,
+            'small_desc' => 'short', 'desc' => 'long', 'category_id' => $course->category_id,
+            'trainer_id' => $trainer->id, 'language' => 'en',
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('لارافيل بالعربية', $course->fresh()->name);
 
         $this->assertErrors([
             'price' => ['The price cannot be negative.'],

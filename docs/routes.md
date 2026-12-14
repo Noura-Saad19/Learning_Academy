@@ -14,7 +14,6 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `GET` | `/contact` | `front.contact` | None | None |
 | `POST` | `/message/newsletter` | `front.message.newsletter` | None | `throttle:public-newsletter` |
 | `POST` | `/message/contact` | `front.message.contact` | None | `throttle:public-contact` |
-| `POST` | `/message/enroll` | `front.message.enroll` | None | `throttle:public-enroll` |
 
 ## Payments
 
@@ -165,7 +164,7 @@ The two verification routes are the only ones on the site that answer a stranger
 
 ## Route notes
 
-- `public-newsletter` and `public-contact` each allow 5 requests per minute per IP; `public-enroll` allows 10. `student-password-email` allows 6 per minute per IP and 3 per minute per lowercased input address. See [`RouteServiceProvider`](../app/Providers/RouteServiceProvider.php).
+- `public-newsletter` and `public-contact` each allow 5 requests per minute per IP. `student-enrollment-request` is the rate limit on a student asking for a place, and `student-password-email` allows 6 per minute per IP and 3 per minute per lowercased input address. See [`RouteServiceProvider`](../app/Providers/RouteServiceProvider.php).
 - Student and admin login count failed attempts inside their controllers. Trainer login has a route throttle as listed and also counts failed attempts inside its controller.
 - Trainer course/student path parameters require positive decimal IDs up to 18 digits. The trainer reset token path accepts exactly 64 lowercase hexadecimal characters and redirects to the separate, token-free form path.
 - `/api/user` returns the authenticated request user; the repository does not define catalog or enrolment API routes.

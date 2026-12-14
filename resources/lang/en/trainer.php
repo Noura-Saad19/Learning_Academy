@@ -138,7 +138,9 @@ return [
             'save' => 'Save lesson',
         ],
         'flash' => [
-            'created' => 'Lesson added. It stays a draft until you publish it.',
+            'created_draft' => 'Lesson added. It stays a draft until you publish it.',
+            'created_preview' => 'Lesson added as a preview: approved students on the course can open it, and its title shows on the public page.',
+            'created_published' => '":title" is on the course now: the lesson was added published.',
             'updated' => 'Lesson saved.',
             'deleted' => '":title" was deleted, and its file with it.',
             'moved' => 'The order was changed.',
@@ -153,6 +155,7 @@ return [
             'upload_type' => 'This file is not one of the accepted types: :extensions.',
             'upload_over_server_limit' => 'The server refused this upload because it is larger than the server accepts (:ceiling). The lesson limit is :limit. Nothing was saved.',
             'upload_ceiling_unknown' => 'the size the server allows',
+            'upload_failed' => 'The file did not reach the server. Choose it again and save once more.',
         ],
     ],
     /*
@@ -273,5 +276,25 @@ return [
         'of' => 'of',
         'aria' => ':label pagination',
         'page' => 'Page :page',
+    ],
+
+    // A trainer writing a course of their own, which waits for the academy.
+    'courses' => [
+        'create_title' => 'Write a new course',
+        'eyebrow' => 'new course',
+        'intro' => 'Write the course here. The academy sets the price and reads it before it goes on the site, and you can add lessons once it is approved.',
+        'name' => 'Course name',
+        'name_hint' => 'Write it in English or in Arabic. One of the two is enough.',
+        'name_ar' => 'Name in Arabic (optional)',
+        'name_ar_hint' => 'Written on its own, the Arabic name is used on every page, not only the Arabic ones.',
+        'category' => 'Category',
+        'language' => 'Language',
+        'small_desc' => 'One line about the course',
+        'desc' => 'What the course covers',
+        'image' => 'Course image (optional)',
+        'image_hint' => 'A JPEG or PNG. You can add it later.',
+        'price_note' => 'The price is the academy\'s: it is set when your course is approved.',
+        'submit' => 'Send for approval',
+        'submitted' => 'Your course was sent to the academy. It is not on the site until they approve it.',
     ],
 ];

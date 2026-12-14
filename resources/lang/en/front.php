@@ -58,6 +58,7 @@ return [
     ],
 
     'footer' => [
+        'hours_label' => 'Admin answers enquiries:',
         'about' => ':academy teaches short professional courses in Giza. Browse the courses, read what each one covers, and request a place on the one you want.',
         'about_second' => 'But when shot real her hamber her',
         'newsletter_title' => 'Newsletter',
@@ -84,6 +85,9 @@ return [
         'message' => 'Message',
         'send' => 'Send Message',
         'anytime' => 'Send us your query anytime!',
+        // What the hours are for: a visitor should know they are the hours a
+        // person answers, not the hours the building is open.
+        'hours_note' => 'These are the hours the academy\'s admin answers students\' enquiries, on the phone and by email. A message sent outside them is answered on the next working day.',
         'failed' => 'The message didn\'t go through. Try again.',
         'invalid' => 'Please check the fields marked in red.',
     ],

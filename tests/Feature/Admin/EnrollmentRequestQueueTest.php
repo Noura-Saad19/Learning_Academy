@@ -138,6 +138,45 @@ class EnrollmentRequestQueueTest extends TestCase
         $response->assertDontSee(route('admin.students.approveCourses', [$rejected->id, $course->id]), false);
     }
 
+    public function test_the_answer_column_is_always_on_the_pending_tab_and_only_carries_a_report_on_the_decided_ones(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create(['name' => 'Advanced Laravel']);
+        $waiting = Student::factory()->create(['name' => 'Mona Adel']);
+        $decided = Student::factory()->create(['name' => 'Answered Student']);
+
+        $this->enroll($waiting, $course);
+        $this->enroll($decided, $course, 'approve');
+
+        $this->get(route('admin.requests.index'))
+            ->assertOk()
+            ->assertSee(__('admin.requests.th_answer'))
+            ->assertSee(__('admin.requests.approve'));
+
+        // the tab label reads "Answered", so the assertion looks at the header
+        // cell rather than at the word
+        $this->get(route('admin.requests.index', ['status' => 'approve']))
+            ->assertOk()
+            ->assertDontSee('<th scope="col" class="text-end">'.__('admin.requests.th_answer').'</th>', false)
+            // and the cell that used to repeat the Status column is gone too
+            ->assertDontSee('<span class="cell-muted">'.__('admin.requests.answered').'</span>', false);
+
+        DB::table('course_student')
+            ->where('student_id', $decided->id)
+            ->update([
+                'reported_at' => now(),
+                'reported_by_trainer_name' => 'Hala Mansour',
+                'report_note' => 'Never attended and did not answer.',
+            ]);
+
+        $this->get(route('admin.requests.index', ['status' => 'approve']))
+            ->assertOk()
+            ->assertSee(__('admin.requests.th_answer'))
+            ->assertSee('Hala Mansour')
+            ->assertSee('Never attended and did not answer.');
+    }
+
     public function test_the_queue_pages_through_a_long_list(): void
     {
         $this->signInAsAdmin();
@@ -260,10 +299,10 @@ class EnrollmentRequestQueueTest extends TestCase
         }
 
         // and the Requests link is closed before the next label starts
-        // (Dashboard, Key numbers, Categories, Trainers, Courses, Students,
-        // Requests, Waiting list, Reviews, Activity log, Revenue, Invoices,
-        // Coupons, Academy settings, Rejection reasons and Profile)
+        // (Dashboard, Key numbers, Email, Categories, Trainers, Courses,
+        // Students, Requests, Waiting list, Reviews, Activity log, Revenue,
+        // Invoices, Coupons, Academy settings, Rejection reasons and Profile)
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(16, $links->length);
+        $this->assertSame(17, $links->length);
     }
 }

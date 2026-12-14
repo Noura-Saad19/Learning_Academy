@@ -19,7 +19,7 @@
     <section class="hero">
         <div>
             <p class="eyebrow">{{ __('certificates.trainer.meta_title') }}</p>
-            <h1><bdi>{{ $course->name }}</bdi></h1>
+            <h1><bdi>{{ $course->displayName() }}</bdi></h1>
             <p>{{ __('certificates.trainer.intro') }}</p>
         </div>
         <span class="pill pill-light">{{ __('certificates.trainer.count', ['count' => $certificates->count()]) }}</span>

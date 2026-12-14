@@ -53,7 +53,7 @@ class PlaceOffered extends AcademyNotification
     {
         return [
             'kind' => 'waiting_list_offered',
-            'title' => __('notifications.waiting_list.offered_title', ['course' => $this->course->name]),
+            ...$this->title('notifications.waiting_list.offered_title', ['course' => $this->course->name]),
             'body' => __('notifications.waiting_list.offered_body', [
                 'deadline' => $this->deadline->locale(app()->getLocale())->translatedFormat('j F Y, H:i'),
             ]),

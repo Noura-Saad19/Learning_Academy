@@ -123,13 +123,13 @@
             @foreach($courses as $c)
             <div class="col-sm-6 col-lg-4">
                 <div class="single_special_cource">
-                    <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="{{$c->name}}">
+                    <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="{{$c->displayName()}}">
                     <div class="special_cource_text">
                         {{-- the badge says which category the course is in;
                              it is a label, not a way to navigate --}}
-                        <span class="btn_4">{{$c->Category->name}}</span>
+                        <span class="btn_4">{{$c->Category->displayName()}}</span>
                         <h4>{{$c->formatted_price}}</h4>
-                        <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->name}}</h3></a>
+                        <a href="{{ route('front.show' ,  [$c->Category->id,$c->id])  }}"><h3>{{$c->displayName()}}</h3></a>
                         @include('front.courses.partials.course-rating', ['course' => $c, 'summary' => $courseRatings[$c->id] ?? null])
                         <p>{{$c->small_desc}}</p>
                         <div class="author_info">

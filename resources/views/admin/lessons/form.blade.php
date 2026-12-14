@@ -8,6 +8,14 @@
         : route('admin.lessons.update', [$course, $lesson]);
 @endphp
 @section('content')
+    @include('admin.inc.breadcrumb', ['trail' => [
+        ['label' => __('admin.courses.title'), 'url' => route('admin.courses.index')],
+        ['label' => $course->name, 'url' => route('admin.lessons.index', $course->id)],
+        ['label' => $lesson === null
+            ? __('admin.lessons.create_title')
+            : __('admin.lessons.edit_title').' ('.$lesson->title.')'],
+    ]])
+
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ $lesson === null ? __('admin.lessons.create_title') : __('admin.lessons.edit_title') }} — <bdi>{{ $course->name }}</bdi></h6>
     </div>

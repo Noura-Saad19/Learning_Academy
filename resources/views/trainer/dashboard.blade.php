@@ -17,17 +17,21 @@
         <li class="card stat stat-pending"><span>{{ __('trainer.dashboard.waiting') }}</span><strong>{{ $pendingTotal }}</strong><small>{{ __('trainer.dashboard.waiting_hint') }}</small></li>
     </ul>
     <div class="dashboard-grid">
-        <section id="requests" aria-labelledby="requests-heading">
-            <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.attention_eyebrow') }}</p><h2 id="requests-heading">{{ __('trainer.dashboard.requests') }}</h2></div><span class="pill pill-pending">{{ __('trainer.dashboard.pending_pill', ['count' => $pendingTotal]) }}</span></div>
+        <section id="requests" aria-labelledby="requests-heading" data-ajax-list>
+            <div class="section-heading" data-list-part="heading"><div><p class="eyebrow">{{ __('trainer.dashboard.attention_eyebrow') }}</p><h2 id="requests-heading">{{ __('trainer.dashboard.requests') }}</h2></div><span class="pill pill-pending">{{ __('trainer.dashboard.pending_pill', ['count' => $pendingTotal]) }}</span></div>
             {{-- Narrow the queue to one of the trainer's courses. --}}
-            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#requests">
-                @if($search !== '')<input type="hidden" name="q" value="{{ $search }}">@endif
+            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}" data-list-form>
+                {{-- the other list's search rides along, so filtering this one
+                     does not throw the other's term out of the address --}}
+                <input type="hidden" name="q" value="{{ $search }}">
                 @include('shared.filter-selects', ['filters' => $filters, 'class' => 'list-filter-field'])
                 <button class="button button-quiet filter-control" type="submit">{{ __('common.search') }}</button>
                 @if(\App\Support\ListFilters::any($filters))
                     <a class="button button-quiet filter-control" href="{{ route('trainer.dashboard', array_filter(['q' => $search])) }}#requests">{{ __('common.filter.clear') }}</a>
                 @endif
             </form>
+            <p class="list-notice" data-list-notice role="status" aria-live="polite"></p>
+            <div data-list-part="results">
             <div class="card roster">
                 @forelse($requests as $enrollment)
                     <article class="request-row">
@@ -83,12 +87,14 @@
                 @endforelse
             </div>
             @include('trainer.partials.pagination', ['paginator' => $requests, 'label' => __('trainer.dashboard.requests')])
+            </div>
         </section>
-        <section id="courses" aria-labelledby="courses-heading">
-            <div class="section-heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div></div>
+        <section id="courses" aria-labelledby="courses-heading" data-ajax-list>
+            <div class="section-heading" data-list-part="heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div><a class="button button-primary" href="{{ route('trainer.courses.create') }}">{{ __('trainer.courses.create_title') }}</a></div>
             {{-- Find one course by name in a long list. --}}
-            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}#courses">
-                @if($filters[0]['value'] !== '')<input type="hidden" name="course" value="{{ $filters[0]['value'] }}">@endif
+            <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}" data-list-form>
+                {{-- the requests filter rides along, for the same reason --}}
+                <input type="hidden" name="course" value="{{ $filters[0]['value'] }}">
                 <input class="list-filter-field filter-control" type="search" name="q" value="{{ $search }}" maxlength="100"
                        placeholder="{{ __('trainer.dashboard.search_courses') }}" aria-label="{{ __('trainer.dashboard.search_courses') }}">
                 <button class="button button-quiet filter-control" type="submit">{{ __('common.search') }}</button>
@@ -96,13 +102,16 @@
                     <a class="button button-quiet filter-control" href="{{ route('trainer.dashboard', array_filter(['course' => $filters[0]['value']])) }}#courses">{{ __('common.clear') }}</a>
                 @endif
             </form>
+            <p class="list-notice" data-list-notice role="status" aria-live="polite"></p>
+            <div data-list-part="results">
             <div class="card roster">
                 @forelse($courses as $course)
                     <article class="course-row">
-                        <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->name }}</bdi><span aria-hidden="true">↗</span></a></h3>
+                        <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->displayName() }}</bdi><span aria-hidden="true">↗</span></a></h3>
                         <div class="course-tags"><span class="pill">{{ __('trainer.dashboard.enrolled_pill', ['count' => $course->enrolled_count]) }}</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ __('trainer.dashboard.pending_pill', ['count' => $course->pending_count]) }}</span>
                             @if($course->capacity !== null)
-                                @php($placesLeft = max(0, $course->capacity - $course->enrolled_count))
+                                @php($counts = $places[$course->id] ?? ['approved' => 0, 'held' => 0, 'offered' => 0])
+                                @php($placesLeft = max(0, $course->capacity - $counts['approved'] - $counts['held'] - $counts['offered']))
                                 <span class="pill {{ $placesLeft === 0 ? 'pill-pending' : '' }}">{{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}</span>
                             @endif
                         </div>
@@ -116,6 +125,16 @@
                 @endforelse
             </div>
             @include('trainer.partials.pagination', ['paginator' => $courses, 'label' => __('trainer.dashboard.my_courses')])
+            </div>
         </section>
     </div>
+
+    {{-- The list script speaks the page's language: it reads these off the body,
+         the way the dashboard's own header hands them over. --}}
+    <script>
+        document.body.dataset.listLoading = @json(__('common.list.loading'));
+        document.body.dataset.listUpdated = @json(__('common.list.updated'));
+        document.body.dataset.listFailed = @json(__('common.list.failed'));
+    </script>
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
 @endsection

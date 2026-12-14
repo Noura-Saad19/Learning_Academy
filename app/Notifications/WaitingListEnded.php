@@ -61,9 +61,12 @@ class WaitingListEnded extends AcademyNotification
 
         return [
             'kind' => $lapsed ? 'waiting_list_lapsed' : 'waiting_list_removed',
-            'title' => $lapsed
-                ? __('notifications.waiting_list.lapsed_title', ['course' => $this->course->name])
-                : __('notifications.waiting_list.removed_title', ['course' => $this->course->name]),
+            ...$this->title(
+                $lapsed
+                    ? 'notifications.waiting_list.lapsed_title'
+                    : 'notifications.waiting_list.removed_title',
+                ['course' => $this->course->name]
+            ),
             'body' => $lapsed
                 ? __('notifications.waiting_list.lapsed_body')
                 : __('notifications.waiting_list.removed_body'),
