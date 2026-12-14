@@ -184,6 +184,86 @@ class CourseQaTest extends TestCase
         $this->assertSame('Not for the course page.', $question->fresh()->hidden_reason);
     }
 
+    public function test_the_course_page_shows_the_question_and_the_answer_to_the_course(): void
+    {
+        Notification::fake();
+
+        $trainer = $this->trainer();
+        $course = Course::factory()->for($trainer)->create();
+        $asker = $this->student();
+        $classmate = $this->student();
+        $this->enrol($course, $asker, 'approve');
+        $this->enrol($course, $classmate, 'approve');
+        $question = CourseQuestion::create([
+            'course_id' => $course->id,
+            'student_id' => $asker->id,
+            'body' => 'Does the course cover queues?',
+        ]);
+        CourseAnswer::create([
+            'course_question_id' => $question->id,
+            'trainer_id' => $trainer->id,
+            'body' => 'Two lessons on queues, and a third on failed jobs.',
+        ]);
+
+        $this->signIn($classmate);
+
+        $this->get(route('student.courses.show', $course->id))
+            ->assertOk()
+            ->assertSee('Does the course cover queues?')
+            ->assertSee('Two lessons on queues, and a third on failed jobs.')
+            // The classmate sees the first name, not the whole name.
+            ->assertSee(__('student.course_qa.asked_by', ['name' => 'Mona']))
+            ->assertSee(__('student.course_qa.title'));
+    }
+
+    public function test_the_trainers_course_page_shows_the_questions_to_answer(): void
+    {
+        Notification::fake();
+
+        $trainer = $this->trainer();
+        $course = Course::factory()->for($trainer)->create();
+        $student = $this->student();
+        $this->enrol($course, $student, 'approve');
+        CourseQuestion::create([
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+            'body' => 'When is the next live session?',
+        ]);
+
+        $this->signInTrainer($trainer);
+
+        $this->get(route('trainer.courses.show', $course->id))
+            ->assertOk()
+            ->assertSee('When is the next live session?')
+            ->assertSee(__('trainer.course_qa.title'));
+    }
+
+    public function test_the_academy_opens_the_moderation_list_and_reads_it_in_arabic(): void
+    {
+        Notification::fake();
+
+        $course = Course::factory()->create();
+        $student = $this->student();
+        $this->enrol($course, $student, 'approve');
+        CourseQuestion::create([
+            'course_id' => $course->id,
+            'student_id' => $student->id,
+            'body' => 'Is the certificate free?',
+        ]);
+
+        $this->actingAs(Admin::factory()->create(), 'admin');
+        Auth::shouldUse('admin');
+
+        $this->get(route('admin.questions.index'))
+            ->assertOk()
+            ->assertSee('Is the certificate free?')
+            ->assertSee(__('admin.course_qa.title'));
+
+        $this->withSession(['locale' => 'ar'])->get(route('admin.questions.index'))
+            ->assertOk()
+            ->assertSee('أسئلة الدورات');
+    }
+
     private function enrol(Course $course, Student $student, string $status): void
     {
         DB::table('course_student')->insert([

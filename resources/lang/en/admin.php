@@ -28,6 +28,7 @@ return [
         'waiting_list' => 'Waiting list',
         'account' => 'Account',
         'profile' => 'Profile',
+        'questions' => 'Course questions',
         'reviews' => 'Reviews',
         'money' => 'Money',
         'revenue' => 'Revenue',

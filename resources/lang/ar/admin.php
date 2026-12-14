@@ -28,6 +28,7 @@ return [
         'waiting_list' => 'قوائم الانتظار',
         'account' => 'الحساب',
         'profile' => 'الملف الشخصي',
+        'questions' => 'أسئلة الدورات',
         'reviews' => 'المراجعات',
         'money' => 'المال',
         'revenue' => 'الإيرادات',
