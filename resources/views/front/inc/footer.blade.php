@@ -15,7 +15,7 @@
                         @endif
                     </a>
                     <p>{{ __('front.footer.about', ['academy' => \App\Support\Academy::name()]) }}</p>
-                    <p>{{$set->work_hours}}</p>
+                    <p>{{ \App\Support\Academy::workingHours() }}</p>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4 col-xl-4">

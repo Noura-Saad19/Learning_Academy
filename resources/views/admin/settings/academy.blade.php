@@ -69,6 +69,15 @@
                 </div>
 
                 <div class="col-md-6">
+                    <label class="form-label" for="work_hours_ar">{{ __('admin.academy.work_hours_ar') }}</label>
+                    <input class="form-control @error('work_hours_ar') is-invalid @enderror" id="work_hours_ar" name="work_hours_ar" type="text"
+                           value="{{ old('work_hours_ar', $settings->work_hours_ar) }}" maxlength="100" dir="rtl"
+                           aria-describedby="work_hours_ar-hint work_hours_ar-error">
+                    <p class="form-hint" id="work_hours_ar-hint">{{ __('admin.academy.work_hours_ar_hint') }}</p>
+                    <div class="invalid-feedback" id="work_hours_ar-error">@error('work_hours_ar'){{ implode(' ', $errors->get('work_hours_ar')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
                     <label class="form-label" for="city">{{ __('admin.academy.city') }} <span class="text-danger" aria-hidden="true">*</span></label>
                     <input class="form-control @error('city') is-invalid @enderror" id="city" name="city" type="text"
                            value="{{ old('city', $settings->city) }}" maxlength="100" aria-required="true"

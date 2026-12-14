@@ -25,7 +25,7 @@ class AcademySettingsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'email', 'map', 'fb', 'twitter', 'insta'] as $field) {
+        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'work_hours_ar', 'email', 'map', 'fb', 'twitter', 'insta'] as $field) {
             $value = $this->input($field);
 
             if (is_string($value)) {
@@ -70,6 +70,9 @@ class AcademySettingsRequest extends FormRequest
             'address' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'work_hours' => ['required', 'string', 'max:100'],
+            // Optional: a site that has not written its Arabic hours prints the
+            // English line on the Arabic pages instead of an empty gap.
+            'work_hours_ar' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:191'],
             'map' => ['nullable', 'string', 'max:2000'],
             'fb' => ['nullable', 'string', 'url', 'max:255'],

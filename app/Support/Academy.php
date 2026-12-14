@@ -49,6 +49,27 @@ class Academy
     }
 
     /**
+     * The working hours as this page should print them.
+     *
+     * The hours are free text, so there is nothing to translate them from: the
+     * academy writes the Arabic line itself and the pages pick the one for the
+     * language they are rendering. A site that has not written the Arabic line
+     * yet prints the English one rather than nothing.
+     */
+    public static function workingHours(): string
+    {
+        $settings = self::settings();
+        $english = trim((string) $settings->work_hours);
+        $arabic = trim((string) $settings->work_hours_ar);
+
+        if (app()->getLocale() === 'ar' && $arabic !== '') {
+            return $arabic;
+        }
+
+        return $english;
+    }
+
+    /**
      * The name the whole site carries: the browser tab, the header and footer,
      * the dashboard, the trainer pages and every message sent.
      *
