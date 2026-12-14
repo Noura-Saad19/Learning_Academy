@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\CourseRequest;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Trainer;
+use App\Support\LessonFiles;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\PhotoUpload;
@@ -195,6 +196,11 @@ class CourseController extends Controller
 
         $course->delete();
         PhotoUpload::delete($course->img, 'Courses');
+
+        // The lessons went with the course (the foreign key cascades), and their
+        // files go with them: a directory nobody can reach is a course the
+        // academy deleted still taking up the disk.
+        LessonFiles::deleteCourse($course->id);
 
         return back()->with('status', __('admin.flash.courses.deleted'));
     }

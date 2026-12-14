@@ -108,6 +108,13 @@ return [
 
     // One course, with the enrolment form beside it.
     'course' => [
+        // What the course covers, on the public page: how many lessons there
+        // are, and the titles of the ones the trainer marked as a taster. The
+        // content itself is behind the enrolment check and is never here.
+        'lessons_heading' => 'What this course covers',
+        'lessons_count' => ':count lesson|:count lessons',
+        'lessons_preview_note' => 'Preview lessons:',
+        'lessons_none' => 'The lesson list appears here once the trainer publishes it.',
         'heading' => 'Course Details',
         'crumb_home' => 'Homepage',
         'crumb_courses' => 'Courses',

@@ -124,6 +124,40 @@ return [
      * The student's own account: the name and the address the academy writes
      * to, and the password.
      */
+    'lessons' => [
+        'meta' => [
+            'course' => ':course, from :academy',
+        ],
+        'back_to_course' => '← Back to the course',
+        'heading' => 'Lessons',
+        'count' => ':count lesson|:count lessons',
+        'unopened' => ':count not opened yet',
+        'all_opened' => 'You have opened every lesson',
+        'empty_title' => 'No lessons yet',
+        'empty_body' => 'Your trainer has not put a lesson on this course yet. It will appear here when they do.',
+        'open' => 'Open lesson',
+        'opened' => 'Opened',
+        'new' => 'Not opened yet',
+        'opened_on' => 'First opened :date',
+        'column_position' => '#',
+        'column_lesson' => 'Lesson',
+        'column_kind' => 'Content',
+        'column_status' => 'Status',
+        'trainer' => 'Trainer',
+        'previous' => 'Previous lesson',
+        'next' => 'Next lesson',
+        'notes' => 'Lesson notes',
+        'view_file' => 'Open the file',
+        'download' => 'Download',
+        'file_hint' => 'Opens in a new tab, or downloads to your device.',
+        'external_hint' => 'This video is hosted on :provider and plays from there.',
+        'refused' => [
+            'not_enrolled' => 'You are not on this course, so its lessons are closed to you.',
+            'pending' => 'Your request for this course is still waiting for the academy. Its lessons open once it is approved.',
+            'rejected' => 'Your request for this course was not approved, so its lessons are closed to you.',
+            'draft' => 'This lesson is not published yet.',
+        ],
+    ],
     'profile' => [
         'heading' => 'My Profile',
         'crumb' => 'My Profile',
