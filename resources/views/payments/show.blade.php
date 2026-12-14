@@ -65,10 +65,12 @@
                             </div>
                         </dl>
 
-                        @if ($testMode)
+                        @if ($testMode && $configured)
                             {{-- Said plainly, before any button: on a test account no
                                  money moves, and the button below is the bank's
-                                 confirmation written by hand. --}}
+                                 confirmation written by hand. Only when the keys
+                                 are there: without them there is nothing to test,
+                                 and the page says so further down instead. --}}
                             <div class="payment-test" role="note">
                                 <strong>{{ __('payments.show.test_title') }}</strong>
                                 <p class="mb-0">{{ __('payments.show.test_body') }}</p>
@@ -146,7 +148,7 @@
                             @endif
                         @endif
 
-                        @if ($testMode && $simulateUrl && ! $payment->isSettled())
+                        @if ($testMode && $configured && $simulateUrl && ! $payment->isSettled())
                             <form method="POST" action="{{ $simulateUrl }}" class="payment-actions payment-actions--test">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-secondary">{{ __('payments.show.test_pay') }}</button>
