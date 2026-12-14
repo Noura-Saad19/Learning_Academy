@@ -230,6 +230,40 @@ class NotificationPageTest extends TestCase
         $this->get(route('trainer.notifications.index'))->assertOk()->assertSee('A trainer notice')->assertDontSee('An admin notice');
     }
 
+    public function test_the_bell_carries_its_icon_in_all_three_signed_in_layouts(): void
+    {
+        $student = $this->student();
+        $trainer = $this->trainer();
+        $course = \App\Models\Course::factory()->create();
+
+        // The front header: the course page a student reads.
+        $this->actingAs($student, 'student')->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertOk()
+            ->assertSee('notification-bell', false)
+            ->assertSee('<svg', false);
+
+        Auth::forgetGuards();
+        $this->signInTrainer($trainer);
+        $this->get(route('trainer.dashboard'))->assertOk()->assertSee('<svg', false);
+
+        Auth::forgetGuards();
+        $this->signInAsAdmin();
+        $this->get(route('admin.home'))->assertOk()->assertSee('<svg', false);
+    }
+
+    public function test_the_bell_keeps_the_colour_of_the_links_beside_it(): void
+    {
+        // The icon is drawn with currentColor, so a rule that paints the bell a
+        // fixed white leaves a white icon on the white inner-page header: the
+        // count showed and the bell did not. The sheet must let it inherit.
+        $sheet = file_get_contents(public_path('css/notifications.css'));
+
+        $this->assertMatchesRegularExpression(
+            '/\.main_menu \.notification-bell\s*\{[^}]*color:\s*inherit/',
+            $sheet
+        );
+    }
+
     private function student(): Student
     {
         return Student::factory()->create(['email_verified_at' => now()]);
