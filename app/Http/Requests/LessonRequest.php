@@ -62,11 +62,17 @@ class LessonRequest extends FormRequest
         }
 
         if ($kind === Lesson::KIND_VIDEO) {
-            $rules['video'] = ['file', $this->upload(Lesson::KIND_VIDEO)];
+            // The upload rule below does the whole check, including the two
+            // ways a file can fail before the application sees it. Laravel's
+            // own `file` rule is not beside it: on a file PHP refused it answers
+            // "The file failed to upload", which is both vague and untrue, and
+            // the trainer would read it next to the sentence that says what
+            // really happened.
+            $rules['video'] = [$this->upload(Lesson::KIND_VIDEO)];
         }
 
         if ($kind === Lesson::KIND_FILE) {
-            $rules['file'] = ['file', $this->upload(Lesson::KIND_FILE)];
+            $rules['file'] = [$this->upload(Lesson::KIND_FILE)];
         }
 
         return $rules;
@@ -94,6 +100,16 @@ class LessonRequest extends FormRequest
             // a file, so telling them one is missing would be a lie.
             if (in_array($value->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
                 $fail($this->serverLimitMessage($kind));
+
+                return;
+            }
+
+            // Any other way the upload can fail before it reaches the disk -
+            // a partial transfer, no temporary directory, a file larger than
+            // the form said - is still about this file, and saying so is
+            // better than a sentence that could be about anything.
+            if ($value->getError() !== UPLOAD_ERR_OK) {
+                $fail(__('trainer.lessons.errors.upload_failed'));
 
                 return;
             }
