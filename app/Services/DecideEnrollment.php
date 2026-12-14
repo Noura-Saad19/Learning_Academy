@@ -341,9 +341,11 @@ class DecideEnrollment
      * Take up a request that was closed when its link ran out.
      *
      * The same row, the same payment, and a fresh link: a second payment row
-     * would be a second charge for the same place, and the amount quoted when
-     * the student asked is the amount they still owe. A price that moved in the
-     * meantime does not move what they were quoted.
+     * would be a second charge for the same place. The amount follows the
+     * course, though, because no money has been taken yet: a place that got
+     * dearer while the request was closed costs the price it costs today, and
+     * one that got cheaper costs less. Only money already taken keeps its
+     * figure, and a payment that has been paid never comes back here.
      *
      * The site allows a set number of these per student per course, and the
      * academy can allow one more. Past that the site stops offering links and
@@ -384,9 +386,11 @@ class DecideEnrollment
         $rules = \App\Support\PaymentRules::all();
         $holdsPlace = $course->hasRoomForAnotherStudent((int) $existing->id);
 
-        // The amount is left exactly as it was quoted. Only the two windows are
-        // renewed, and the mark that said the old link had been reported is
-        // cleared so the new one can be reported in its turn.
+        // The amount comes up to today's price, and the two windows are renewed.
+        // The mark that said the old link had been reported is cleared so the
+        // new one can be reported in its turn.
+        $payments->refreshAmount($payment, $course);
+
         $payment->forceFill([
             'expired_at' => null,
             'link_expiry_notice_sent_at' => null,

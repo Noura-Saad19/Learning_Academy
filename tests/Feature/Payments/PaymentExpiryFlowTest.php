@@ -208,7 +208,7 @@ class PaymentExpiryFlowTest extends PaymentScenario
         $this->assertTrue($payment->fresh()->pay_link_expires_at->isFuture());
     }
 
-    public function test_the_quoted_amount_survives_a_price_change(): void
+    public function test_a_returning_request_is_charged_the_price_the_course_costs_now(): void
     {
         Mail::fake();
 
@@ -227,12 +227,54 @@ class PaymentExpiryFlowTest extends PaymentScenario
 
         $live = $payment->fresh();
 
-        // the figure they were quoted is the figure they owe
-        $this->assertSame(150000, (int) $live->amount);
+        // nothing was paid, so the place costs what it costs today
+        $this->assertSame(200000, (int) $live->amount);
 
-        // and the page says which figure it is
+        // and the page asks for that figure, with no second amount on it
         $this->get($this->payUrl($live))
             ->assertOk()
-            ->assertSee(__('payments.show.quoted_stands'));
+            ->assertSee('2,000.00 EGP')
+            ->assertDontSee('1,500.00 EGP');
+    }
+
+    public function test_a_price_that_falls_is_charged_at_the_lower_figure_too(): void
+    {
+        Mail::fake();
+
+        $course = $this->course(['price' => 1500, 'capacity' => 1]);
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $course);
+
+        $this->expire($payment);
+
+        $course->forceFill(['price' => 1200])->save();
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.enrollments.request', $course->id))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(120000, (int) $payment->fresh()->amount);
+    }
+
+    public function test_money_already_taken_keeps_the_amount_it_was_paid_at(): void
+    {
+        Mail::fake();
+
+        $course = $this->course(['price' => 1500, 'capacity' => 1]);
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $course);
+
+        $this->post($this->simulateUrl($payment))->assertRedirect();
+        $this->assertSame(Payment::PAID, $payment->fresh()->status);
+
+        // the price moves after the money came in
+        $course->forceFill(['price' => 2000])->save();
+
+        // the pay page is opened again, and the row is asked to refresh: a
+        // payment that has been paid is not a quote and never moves
+        $this->get($this->payUrl($payment))->assertOk();
+        app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment->fresh(), $course);
+
+        $this->assertSame(150000, (int) $payment->fresh()->amount);
     }
 }

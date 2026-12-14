@@ -32,15 +32,15 @@ class PaymentController extends Controller
     {
         $payment->loadMissing(['course', 'student', 'redemption']);
 
-        // The amount on the row is what the student was quoted, and a link
-        // that lapsed and was re-issued keeps it even if the price has moved.
-        // The page says which figure it is when the two differ.
-        $quotedStands = $payment->course !== null
-            && (int) $payment->amount !== \App\Support\CourseFee::full($payment->course);
+        // Money that has not been taken yet follows the course: if the price
+        // moved while the link was waiting, the page asks for the price it
+        // stands at now. A payment already paid is never touched.
+        if ($payment->course !== null) {
+            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+        }
 
         return view('payments.show')->with($this->page() + [
             'payment' => $payment,
-            'quotedStands' => $quotedStands,
             'payUrl' => $this->signedPost($payment, 'payments.pay'),
             'simulateUrl' => $this->signedPost($payment, 'payments.simulate'),
             'couponUrl' => $this->signedPost($payment, 'payments.coupon.apply'),
@@ -122,6 +122,13 @@ class PaymentController extends Controller
 
         if (! $gateway->isConfigured()) {
             return back()->withErrors(['payment' => __('payments.errors.not_configured')]);
+        }
+
+        // The intention is built from the row, so the row is brought to today's
+        // price first: the gateway must never be asked for a figure the course
+        // no longer costs.
+        if ($payment->course !== null) {
+            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
         }
 
         try {
