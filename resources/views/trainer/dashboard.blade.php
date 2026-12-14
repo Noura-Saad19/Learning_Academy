@@ -127,4 +127,13 @@
             </div>
         </section>
     </div>
+
+    {{-- The list script speaks the page's language: it reads these off the body,
+         the way the dashboard's own header hands them over. --}}
+    <script>
+        document.body.dataset.listLoading = @json(__('common.list.loading'));
+        document.body.dataset.listUpdated = @json(__('common.list.updated'));
+        document.body.dataset.listFailed = @json(__('common.list.failed'));
+    </script>
+    <script src="{{ asset('js/list-search.js') }}" defer></script>
 @endsection
