@@ -6,6 +6,7 @@ use App\Mail\EnrollmentSubmitted;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Payment;
+use App\Models\PaymentLinkEvent;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Services\Payments\RecordPayment;
@@ -43,6 +44,9 @@ class DecideEnrollment
      * The course is off the public site, so it takes no new requests.
      */
     public const CLOSED = 'closed';
+
+    /** Every link the site allows for this course has been used up. */
+    public const CAPPED = 'capped';
 
     /**
      * The student is already in this course's waiting list, so they are in line
@@ -265,6 +269,14 @@ class DecideEnrollment
                 ->first();
 
             if ($existing !== null) {
+                // A request closed because its link ran out is one the student
+                // can take up again. The row comes back rather than a second
+                // one being written, so the date they first asked stays on
+                // record, and the audit trail keeps pointing at the same row.
+                if ($existing->expired_at !== null) {
+                    return $this->revive($course, $studentId, $existing, $payments);
+                }
+
                 return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status, 'payment' => null];
             }
 
@@ -323,6 +335,68 @@ class DecideEnrollment
         }
 
         return $result;
+    }
+
+    /**
+     * Take up a request that was closed when its link ran out.
+     *
+     * The same row, the same payment, and a fresh link: a second payment row
+     * would be a second charge for the same place, and the amount quoted when
+     * the student asked is the amount they still owe. A price that moved in the
+     * meantime does not move what they were quoted.
+     *
+     * The site allows a set number of these per student per course, and the
+     * academy can allow one more. Past that the site stops offering links and
+     * says so, because the decision is the academy's, not the site's.
+     *
+     * @param  object  $existing  The course_student row, locked.
+     * @return array{outcome: string, course: ?Course, status: ?string, payment: ?Payment}
+     */
+    private function revive(Course $course, int $studentId, $existing, RecordPayment $payments): array
+    {
+        $allowed = \App\Support\PaymentRules::expiryCap()
+            + PaymentLinkEvent::grantsFor($studentId, $course->id);
+
+        if (PaymentLinkEvent::expiriesFor($studentId, $course->id) >= $allowed) {
+            return ['outcome' => self::CAPPED, 'course' => $course, 'status' => $existing->status, 'payment' => null];
+        }
+
+        DB::table('course_student')
+            ->where('id', $existing->id)
+            ->update([
+                'status' => 'pending',
+                'expired_at' => null,
+                'rejection_reason' => null,
+                'rejection_reason_id' => null,
+                'rejection_reason_en' => null,
+                'rejection_reason_ar' => null,
+                'updated_at' => now(),
+            ]);
+
+        $payment = Payment::where('course_student_id', $existing->id)->latest('id')->first();
+
+        if ($payment === null) {
+            // A free course has no payment row to reuse, so the request simply
+            // stands again: nothing was ever owed.
+            return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending', 'payment' => null];
+        }
+
+        $rules = \App\Support\PaymentRules::all();
+        $holdsPlace = $course->hasRoomForAnotherStudent((int) $existing->id);
+
+        // The amount is left exactly as it was quoted. Only the two windows are
+        // renewed, and the mark that said the old link had been reported is
+        // cleared so the new one can be reported in its turn.
+        $payment->forceFill([
+            'expired_at' => null,
+            'link_expiry_notice_sent_at' => null,
+            'hold_expires_at' => $holdsPlace && $rules['seat_hold_hours'] > 0
+                ? now()->addHours($rules['seat_hold_hours'])
+                : null,
+            'pay_link_expires_at' => now()->addHours($rules['link_hours']),
+        ])->save();
+
+        return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending', 'payment' => $payment];
     }
 
     /**

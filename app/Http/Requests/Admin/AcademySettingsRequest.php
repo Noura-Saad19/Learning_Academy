@@ -89,6 +89,9 @@ class AcademySettingsRequest extends FormRequest
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],
             'link_hours' => ['required', 'integer', 'min:1', 'max:8760'],
+            // How many times one student may lose a place on one course to an
+            // expired link before the site stops offering another.
+            'expiry_cap' => ['nullable', 'integer', 'min:0', 'max:100'],
 
             'lesson_video_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
             'lesson_file_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
@@ -105,6 +108,8 @@ class AcademySettingsRequest extends FormRequest
             'currency.regex' => __('admin.academy.currency_invalid'),
             'seat_hold_hours.min' => __('admin.academy.seat_hold_invalid'),
             'link_hours.min' => __('admin.academy.link_hours_invalid'),
+            'expiry_cap.min' => __('admin.academy.expiry_cap_invalid'),
+            'expiry_cap.max' => __('admin.academy.expiry_cap_invalid'),
             'logo.image' => __('admin.academy.logo_invalid'),
             'logo.mimetypes' => __('admin.academy.logo_invalid'),
             'favicon.mimetypes' => __('admin.academy.favicon_invalid'),

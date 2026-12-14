@@ -16,6 +16,7 @@ use App\Models\LessonProgress;
 use App\Models\Message;
 use App\Models\Newsletter;
 use App\Models\Payment;
+use App\Models\PaymentLinkEvent;
 use App\Models\PaymentRefund;
 use App\Models\RejectionReason;
 use App\Models\Review;
@@ -83,6 +84,7 @@ class AuditServiceProvider extends ServiceProvider
         Message::class => 'A message from the public contact form. The visitor wrote it, not an admin.',
         Newsletter::class => 'A newsletter address from the public form. The visitor wrote it, not an admin.',
         Payment::class => 'Written by the payment path and the gateway callback, never by the dashboard.',
+        PaymentLinkEvent::class => 'The ledger of what happened to a payment link: the sweep writes the expiries and the two admin controls write their own entries in the activity log when they act.',
         PaymentRefund::class => 'Recorded by App\Services\Payments\RecordRefund, which writes its own entry for the refund in one place.',
         SiteContent::class => 'Homepage copy, seeded rather than edited on the dashboard.',
         Testmonial::class => 'Homepage testimonials, seeded rather than edited on the dashboard.',

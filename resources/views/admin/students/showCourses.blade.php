@@ -99,6 +99,23 @@
                             <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('common.extra.remove') }}</button>
                         </form>
 
+                        {{-- The two things the academy can decide by hand when a
+                             link is the problem: send a fresh one, or allow one
+                             more expiry past the cap. Both are written to the
+                             activity log, and neither changes what the site did. --}}
+                        @if ($money && ! $money->isSettled())
+                            <form method="POST" action="{{ route('admin.students.issueLink', [$student_id, $course->id]) }}"
+                                  class="d-inline">
+                                @csrf
+                                <button type="submit" class="academy-table-action">{{ __('admin.students.issue_link') }}</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.students.grantExpiry', [$student_id, $course->id]) }}"
+                                  class="d-inline">
+                                @csrf
+                                <button type="submit" class="academy-table-action">{{ __('admin.students.grant_expiry') }}</button>
+                            </form>
+                        @endif
+
                         {{-- Money that was taken is given back here, and recording
                              it is what lets the reject and remove buttons above
                              work at all. It sits with them so the sentence that

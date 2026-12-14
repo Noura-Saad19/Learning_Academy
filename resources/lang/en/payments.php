@@ -69,6 +69,7 @@ return [
         'course' => 'Course',
         'student' => 'Student',
         'amount' => 'Amount due',
+        'quoted_stands' => 'This is the amount quoted when you asked for the place. A later change to the course price does not change it.',
         'state' => 'Payment state',
         'pay' => 'Pay :amount',
         'pay_hint' => 'You will be sent to Paymob to pay by card or wallet. Card details are never entered on this site.',

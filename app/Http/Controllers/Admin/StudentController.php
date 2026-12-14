@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignCourseRequest;
 use App\Http\Requests\Admin\StudentRequest;
 use App\Mail\StudentPasswordSetup;
+use App\Services\Payments\ReissuePaymentLink;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Payment;
@@ -119,6 +120,40 @@ class StudentController extends Controller
         return redirect(route('admin.students.index'))->with(
             'status',
             __($sent ? 'admin.flash.students.created_and_invited' : 'admin.flash.students.created_not_invited')
+        );
+    }
+
+    /**
+     * Send a fresh pay link for one course, by hand. The site's cap does not
+     * apply to a person deciding, and the expiry count is not touched: what the
+     * site did stays on record beside what the academy allowed.
+     */
+    public function issueLink($id, $c_id, ReissuePaymentLink $links)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        $outcome = $links->issue($student, (int) $c_id, auth('admin')->user());
+
+        return back()->with(
+            in_array($outcome, [ReissuePaymentLink::ISSUED, ReissuePaymentLink::GRANTED], true) ? 'status' : 'error',
+            __('admin.flash.students.link_'.$outcome)
+        );
+    }
+
+    /**
+     * Allow one more expiry for this course, past the cap.
+     */
+    public function grantExpiry($id, $c_id, ReissuePaymentLink $links)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        $outcome = $links->grant($student, (int) $c_id, auth('admin')->user());
+
+        return back()->with(
+            in_array($outcome, [ReissuePaymentLink::ISSUED, ReissuePaymentLink::GRANTED], true) ? 'status' : 'error',
+            __('admin.flash.students.grant_'.$outcome)
         );
     }
 

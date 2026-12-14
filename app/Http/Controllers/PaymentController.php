@@ -32,8 +32,15 @@ class PaymentController extends Controller
     {
         $payment->loadMissing(['course', 'student', 'redemption']);
 
+        // The amount on the row is what the student was quoted, and a link
+        // that lapsed and was re-issued keeps it even if the price has moved.
+        // The page says which figure it is when the two differ.
+        $quotedStands = $payment->course !== null
+            && (int) $payment->amount !== \App\Support\CourseFee::full($payment->course);
+
         return view('payments.show')->with($this->page() + [
             'payment' => $payment,
+            'quotedStands' => $quotedStands,
             'payUrl' => $this->signedPost($payment, 'payments.pay'),
             'simulateUrl' => $this->signedPost($payment, 'payments.simulate'),
             'couponUrl' => $this->signedPost($payment, 'payments.coupon.apply'),

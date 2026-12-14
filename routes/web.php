@@ -442,6 +442,13 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
         // The academy gave the money back. Recording it is what lets a paid
         // student be rejected or removed.
+        // A fresh pay link, and one more expiry allowed, both by hand on the
+        // student's course row.
+        Route::post('/students/{id}/courses/{c_id}/link', [StudentController::class, 'issueLink'])
+            ->whereNumber(['id', 'c_id'])->name('students.issueLink');
+        Route::post('/students/{id}/courses/{c_id}/expiry-grant', [StudentController::class, 'grantExpiry'])
+            ->whereNumber(['id', 'c_id'])->name('students.grantExpiry');
+
         // The link that gives a hand-written account its first password.
         Route::post('/students/{id}/password-link', [StudentController::class, 'sendPasswordLink'])
             ->whereNumber('id')->name('students.passwordLink');

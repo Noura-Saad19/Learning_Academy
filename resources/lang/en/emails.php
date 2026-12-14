@@ -21,6 +21,7 @@ return [
         'payment_received_admin' => 'A payment came in',
         'payment_failed' => 'Payment not completed',
         'payment_link_expired' => 'Payment link expired',
+        'enrolment_closed_by_expiry' => 'Your place was released',
         'place_offered' => 'A place opened',
         'waiting_list_ended' => 'Waiting list update',
     ],
@@ -44,6 +45,7 @@ return [
         'payment_received_admin' => 'A payment came in for :course',
         'payment_failed' => 'Your payment for :course did not go through',
         'payment_link_expired' => 'Your payment link for :course has expired',
+        'enrolment_closed_by_expiry' => 'Your place on :course was released',
         'place_offered' => 'A place opened on :course',
         'waiting_list_ended' => 'Your place in the waiting list for :course ended',
     ],
@@ -73,6 +75,7 @@ return [
         'payment_received_admin' => 'You are getting this because you administer the academy.',
         'payment_failed' => 'You are getting this because a payment for a place on a course did not go through.',
         'payment_link_expired' => 'You are getting this because the payment link we emailed has expired.',
+        'enrolment_closed_by_expiry' => 'You are getting this because the place we were holding for you went back to the course.',
         'place_offered' => 'You are getting this because you asked to be told when a place opens on this course.',
         'waiting_list_ended' => 'You are getting this because you joined the waiting list for this course.',
     ],
@@ -186,6 +189,11 @@ return [
         'intro' => 'The payment for your place on this course did not go through, so nothing was taken.',
         'next' => 'Open your enrollments to see the request and try the link again, or contact the academy if it keeps failing.',
         'amount' => 'Amount that was attempted: :amount',
+    ],
+
+    'enrolment_closed_by_expiry' => [
+        'intro' => 'The link we sent for your place on :course was not paid within its time, so the place went back to the course and your request is closed.',
+        'next' => 'If you still want the place, ask for it again from the course page. If the site has given you every link it allows, write to the academy and they will open it for you.',
     ],
 
     'payment_link_expired' => [
