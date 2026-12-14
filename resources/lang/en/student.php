@@ -163,7 +163,27 @@ return [
         'mark_incomplete' => 'Mark as not finished',
         'watched_to' => 'You watched up to :position of :duration',
         'position_video_only' => 'Only a video lesson reports a position.',
+        'course_qa' => [
+        'title' => 'Questions and answers',
+        'intro' => 'Ask here and every student on this course reads the answer.',
+        'ask' => 'Ask a question',
+        'placeholder' => 'What would you like to ask?',
+        'lesson_tag' => 'About a lesson (optional)',
+        'submit' => 'Ask it',
+        'asked_by' => 'Asked by :name',
+        'answer_by' => 'Answered by :name',
+        'hidden' => 'Hidden from the course',
+        'no_questions' => 'No questions yet. Yours would be the first.',
         'flash' => [
+            'asked' => 'Your question is on the course page. The trainer and the other students can see it.',
+        ],
+        'errors' => [
+            'body_required' => 'Write the question you want to ask.',
+            'lesson_not_on_course' => 'That lesson is not one of this course\'s lessons.',
+        ],
+    ],
+
+    'flash' => [
             'watch_first' => 'Watch :percent% of the video before marking this lesson as finished.',
             'completed' => 'Lesson marked as finished.',
             'reopened' => 'Lesson marked as not finished.',

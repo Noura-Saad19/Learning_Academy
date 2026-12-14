@@ -88,6 +88,16 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
 
         // The trainer's own notices: a request that arrived, a student taken off
         // one of their courses. Opening the page marks what it shows as read.
+        // The course's questions: answering one, and hiding one with the reason
+        // kept. Another trainer's course answers 404, and so does another
+        // course's question.
+        Route::post('/courses/{course}/questions/{question}/answer', [\App\Http\Controllers\Trainer\CourseQuestionController::class, 'answer'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'question' => '[1-9][0-9]{0,17}'])->name('questions.answer');
+        Route::post('/courses/{course}/questions/{question}/hide', [\App\Http\Controllers\Trainer\CourseQuestionController::class, 'hide'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'question' => '[1-9][0-9]{0,17}'])->name('questions.hide');
+        Route::post('/courses/{course}/questions/{question}/show', [\App\Http\Controllers\Trainer\CourseQuestionController::class, 'unhide'])
+            ->where(['course' => '[1-9][0-9]{0,17}', 'question' => '[1-9][0-9]{0,17}'])->name('questions.show');
+
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.readAll');
         Route::get('/notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
