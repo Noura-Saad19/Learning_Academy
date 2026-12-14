@@ -81,6 +81,20 @@
                         <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
                     @endif
 
+                    @if ($money !== null && $money->isSettled())
+                        {{-- The invoice for money that has come in. It is issued
+                             once, and the row links to it afterwards. --}}
+                        @php($invoice = \App\Models\Invoice::where('payment_id', $money->id)->first())
+                        @if ($invoice)
+                            <a class="manual-payment__source" href="{{ route('admin.invoices.show', $invoice->id) }}">{{ $invoice->number }}</a>
+                        @else
+                            <form method="POST" action="{{ route('admin.students.issueInvoice', [$student_id, $course->id]) }}">
+                                @csrf
+                                <button type="submit" class="academy-table-action">{{ __('invoices.admin.issue') }}</button>
+                            </form>
+                        @endif
+                    @endif
+
                     {{-- Money that came in at the desk is recorded where the money
                          is shown: it is this row's money, not a page of its own. --}}
                     @if ($money === null || ! $money->isSettled())

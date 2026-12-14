@@ -261,9 +261,9 @@ class EnrollmentRequestQueueTest extends TestCase
 
         // and the Requests link is closed before the next label starts
         // (Dashboard, Key numbers, Categories, Trainers, Courses, Students,
-        // Requests, Waiting list, Reviews, Activity log, Revenue, Coupons,
-        // Academy settings, Rejection reasons and Profile)
+        // Requests, Waiting list, Reviews, Activity log, Revenue, Invoices,
+        // Coupons, Academy settings, Rejection reasons and Profile)
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(15, $links->length);
+        $this->assertSame(16, $links->length);
     }
 }
