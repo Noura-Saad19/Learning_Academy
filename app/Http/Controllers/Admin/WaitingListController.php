@@ -116,6 +116,7 @@ class WaitingListController extends Controller
         $data['filters'] = [
             [
                 'name' => 'course',
+                'search' => route('admin.search.courses'),
                 'label' => __('admin.waiting.th_course'),
                 'all' => __('common.filter.all_courses'),
                 'value' => $course,

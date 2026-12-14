@@ -35,6 +35,8 @@ class TrainerController extends Controller
         $filters = [
             [
                 'name' => 'speciality',
+                'search' => route('admin.search.specialities'),
+                'search_params' => 'from=trainers',
                 'label' => __('admin.trainers.speciality'),
                 'all' => __('common.filter.all_specialities'),
                 'value' => $speciality,
