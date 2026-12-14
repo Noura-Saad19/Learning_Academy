@@ -321,6 +321,15 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/trainers/delete/{id}', [TrainerController::class, 'delete'])->name('trainers.delete');
         Route::post('/trainers/update', [TrainerController::class, 'update'])->name('trainers.update');
 
+        // The searchable selects ask these as somebody types. One endpoint per
+        // kind of thing, each behind the ability of the page that shows it.
+        Route::get('/search/courses', [\App\Http\Controllers\Admin\SearchController::class, 'courses'])->name('search.courses');
+        Route::get('/search/categories', [\App\Http\Controllers\Admin\SearchController::class, 'categories'])->name('search.categories');
+        Route::get('/search/trainers', [\App\Http\Controllers\Admin\SearchController::class, 'trainers'])->name('search.trainers');
+        Route::get('/search/specialities', [\App\Http\Controllers\Admin\SearchController::class, 'specialities'])->name('search.specialities');
+        Route::get('/search/admins', [\App\Http\Controllers\Admin\SearchController::class, 'admins'])->name('search.admins');
+        Route::get('/search/reasons', [\App\Http\Controllers\Admin\SearchController::class, 'reasons'])->name('search.reasons');
+
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
         Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
         Route::get('/courses/edit/{id}', [CourseController::class, 'edit'])->name('courses.edit');
