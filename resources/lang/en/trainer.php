@@ -297,4 +297,28 @@ return [
         'submit' => 'Send for approval',
         'submitted' => 'Your course was sent to the academy. It is not on the site until they approve it.',
     ],
+    'course_qa' => [
+        'title' => 'Questions from the course',
+        'intro' => 'Every student on the course reads your answer. Answer on the page, not in a private message.',
+        'answer' => 'Your answer',
+        'answer_placeholder' => 'Write the answer the whole course will read.',
+        'submit' => 'Post the answer',
+        'hide' => 'Hide it',
+        'show' => 'Show it again',
+        'reason' => 'Why it is hidden',
+        'reason_placeholder' => 'The reason you are hiding it',
+        'hidden_note' => 'Hidden: :reason',
+        'no_questions' => 'No questions on this course yet.',
+        'flash' => [
+            'answered' => 'The answer is on the course page, and the student who asked has been told.',
+            'hidden' => 'The question is hidden from the course, and the reason is kept.',
+            'shown' => 'The question is back on the course page.',
+        ],
+        'errors' => [
+            'answer_required' => 'Write the answer before you post it.',
+            'reason_required' => 'Write the reason, so the academy knows why it is hidden.',
+        ],
+    ],
+
+
 ];
