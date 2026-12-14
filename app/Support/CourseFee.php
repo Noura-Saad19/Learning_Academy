@@ -140,9 +140,9 @@ class CourseFee
      *
      * @return array{trainer: int, commission: int, discount: int, academy: int, total: int, policy: string}
      */
-    public static function split(int $trainer, int $commission, int $discount, int $total): array
+    public static function split(int $trainer, int $commission, int $discount, int $total, string $issuer = 'academy'): array
     {
-        $allocation = CouponAllocation::allocate($trainer, $commission, $discount);
+        $allocation = CouponAllocation::allocate($trainer, $commission, $discount, $issuer);
 
         return [
             'trainer' => $allocation['trainer'],

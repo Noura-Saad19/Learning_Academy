@@ -113,7 +113,7 @@ class CommissionTest extends PaymentScenario
     {
         // One line in App\Support\CouponAllocation decides this. Until the
         // academy picks a policy, the default is that the academy carries it.
-        $this->assertSame(CouponAllocation::ACADEMY_ABSORBS, CouponAllocation::policy());
+        $this->assertSame(CouponAllocation::ISSUER, CouponAllocation::policy());
     }
 
     public function test_a_coupon_comes_out_of_the_academys_share_and_leaves_the_trainer_whole(): void
@@ -200,7 +200,7 @@ class CommissionTest extends PaymentScenario
             CouponAllocation::usePolicy(null);
         }
 
-        $this->assertSame(CouponAllocation::ACADEMY_ABSORBS, CouponAllocation::policy());
+        $this->assertSame(CouponAllocation::ISSUER, CouponAllocation::policy());
     }
 
     public function test_a_price_below_the_category_minimum_is_refused(): void
@@ -331,5 +331,83 @@ class CommissionTest extends PaymentScenario
             'language' => array_key_first(Course::LANGUAGES),
             'img' => \Illuminate\Http\UploadedFile::fake()->image('course.png', 640, 480),
         ];
+    }
+
+    public function test_a_trainers_coupon_comes_off_that_trainers_share(): void
+    {
+        // 200.00 off a 1,500.00 trainer price: the trainer is paid 1,300.00 and
+        // the academy keeps its 225.00 whole.
+        $split = CourseFee::split(150000, 22500, 20000, 152500, 'trainer');
+
+        $this->assertSame(130000, $split['trainer']);
+        $this->assertSame(22500, $split['academy']);
+        $this->assertSame(152500, $split['trainer'] + $split['academy']);
+    }
+
+    public function test_a_trainers_coupon_larger_than_their_share_floors_at_zero(): void
+    {
+        // 1,600.00 off a 1,500.00 trainer price: the trainer's share floors at
+        // zero and the academy carries the rest. Never a negative payout.
+        $split = CourseFee::split(150000, 22500, 160000, 12500, 'trainer');
+
+        $this->assertSame(0, $split['trainer']);
+        $this->assertSame(12500, $split['academy']);
+    }
+
+    public function test_an_academy_coupon_leaves_the_trainer_whole_under_the_issuer_rule(): void
+    {
+        $split = CourseFee::split(150000, 22500, 20000, 152500, 'academy');
+
+        $this->assertSame(150000, $split['trainer']);
+        $this->assertSame(2500, $split['academy']);
+    }
+
+    public function test_a_trainers_coupon_cannot_be_used_before_the_academy_approves_it(): void
+    {
+        $trainer = \App\Models\Trainer::factory()->create();
+        $category = $this->category(15);
+        $course = $this->course(['price' => 1500, 'category_id' => $category->id, 'trainer_id' => $trainer->id]);
+        $payment = $this->requestPlace($this->student(), $course);
+
+        Coupon::create([
+            'code' => 'TRAINER10',
+            'type' => 'fixed',
+            'value' => 100,
+            'is_active' => true,
+            'starts_at' => Carbon::now()->subDay(),
+            'ends_at' => Carbon::now()->addMonth(),
+            'trainer_id' => $trainer->id,
+            'approved_at' => null,
+        ]);
+
+        $this->post($this->couponUrl($payment), ['code' => 'TRAINER10'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertNull($payment->fresh()->redemption);
+    }
+
+    public function test_a_trainers_coupon_cannot_be_used_on_another_trainers_course(): void
+    {
+        $owner = \App\Models\Trainer::factory()->create();
+        $other = \App\Models\Trainer::factory()->create();
+        $category = $this->category(15);
+        $course = $this->course(['price' => 1500, 'category_id' => $category->id, 'trainer_id' => $other->id]);
+        $payment = $this->requestPlace($this->student(), $course);
+
+        Coupon::create([
+            'code' => 'TRAINER10',
+            'type' => 'fixed',
+            'value' => 100,
+            'is_active' => true,
+            'starts_at' => Carbon::now()->subDay(),
+            'ends_at' => Carbon::now()->addMonth(),
+            'trainer_id' => $owner->id,
+            'approved_at' => Carbon::now(),
+        ]);
+
+        $this->post($this->couponUrl($payment), ['code' => 'TRAINER10'])
+            ->assertSessionHasErrors('code');
+
+        $this->assertNull($payment->fresh()->redemption);
     }
 }
