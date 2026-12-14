@@ -133,8 +133,8 @@ class KpiReport
         $asked = DB::table('course_student')
             ->whereBetween('created_at', [$this->from, $this->to])
             ->groupBy('status')
-            ->selectRaw('status, count(*) as rows')
-            ->pluck('rows', 'status')
+            ->selectRaw('status, count(*) as entry_count')
+            ->pluck('entry_count', 'status')
             ->all();
 
         $waiting = (int) ($asked['pending'] ?? 0);
@@ -174,15 +174,15 @@ class KpiReport
         $approved = DB::table('course_student')
             ->where('status', 'approve')
             ->groupBy('course_id')
-            ->selectRaw('course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
             ->all();
 
         $pending = DB::table('course_student')
             ->where('status', 'pending')
             ->groupBy('course_id')
-            ->selectRaw('course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
             ->all();
 
         // Requests that are waiting and still inside their payment window:
@@ -196,8 +196,8 @@ class KpiReport
             ->whereNotNull('payments.hold_expires_at')
             ->where('payments.hold_expires_at', '>', now())
             ->groupBy('course_student.course_id')
-            ->selectRaw('course_student.course_id as course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
+            ->selectRaw('course_student.course_id as course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
             ->all();
 
         $rows = [];

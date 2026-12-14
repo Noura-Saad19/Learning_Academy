@@ -103,12 +103,12 @@ class RevenueReport
 
         $outstanding = $this->stillOwed()
             ->selectRaw('coalesce(sum(amount), 0) as amount')
-            ->selectRaw('count(*) as rows')
+            ->selectRaw('count(*) as entry_count')
             ->first();
 
         $lapsed = $this->lapsed()
             ->selectRaw('coalesce(sum(amount), 0) as amount')
-            ->selectRaw('count(*) as rows')
+            ->selectRaw('count(*) as entry_count')
             ->first();
 
         $collected = (int) ($settled->collected ?? 0);
@@ -122,9 +122,9 @@ class RevenueReport
             // What the academy kept from what came in during the period.
             'net' => $collected - $refunded,
             'outstanding' => (int) ($outstanding->amount ?? 0),
-            'outstanding_count' => (int) ($outstanding->rows ?? 0),
+            'outstanding_count' => (int) ($outstanding->entry_count ?? 0),
             'lapsed' => (int) ($lapsed->amount ?? 0),
-            'lapsed_count' => (int) ($lapsed->rows ?? 0),
+            'lapsed_count' => (int) ($lapsed->entry_count ?? 0),
             // What the codes took off the fees that were actually paid in the
             // period, so the report shows what a discount cost.
             'discounts' => (int) DB::table('coupon_redemptions')
