@@ -23,7 +23,13 @@
                         <h3>{{ __('payments.show.heading') }}</h3>
                         <p class="payment-intro">{{ __('payments.show.intro') }}</p>
 
-                        @include('front.inc.errors')
+                        {{-- The coupon's own message is printed beside its field,
+                             so it is not repeated here. --}}
+                        @include('front.inc.errors', ['inline' => ['code']])
+
+                        @if (session('status'))
+                            <p class="alert alert-success" role="status">{{ session('status') }}</p>
+                        @endif
 
                         <dl class="payment-details">
                             <div>
@@ -34,6 +40,19 @@
                                 <dt>{{ __('payments.show.student') }}</dt>
                                 <dd>{{ $payment->studentName() }}</dd>
                             </div>
+                            @if ($payment->couponDiscount() > 0)
+                                {{-- The fee as it was, and what the code took off it,
+                                     so the amount due is never a number that came
+                                     from nowhere. --}}
+                                <div>
+                                    <dt>{{ __('payments.coupon.full_fee') }}</dt>
+                                    <dd>{{ \App\Support\Money::minor($payment->fullAmount()) }}</dd>
+                                </div>
+                                <div>
+                                    <dt>{{ __('payments.coupon.discount', ['code' => $payment->couponCode()]) }}</dt>
+                                    <dd class="payment-discount">&minus; {{ \App\Support\Money::minor($payment->couponDiscount()) }}</dd>
+                                </div>
+                            @endif
                             <div>
                                 <dt>{{ __('payments.show.amount') }}</dt>
                                 <dd class="payment-amount">{{ $payment->formattedAmount() }}</dd>
@@ -89,6 +108,41 @@
                                     <button type="submit" class="btn_1">{{ __('payments.show.pay', ['amount' => $payment->formattedAmount()]) }}</button>
                                 </form>
                                 <p class="payment-note">{{ __('payments.show.pay_hint') }}</p>
+                            @endif
+                        @endif
+
+                        @if (! $payment->isSettled() && $couponUrl)
+                            {{-- One code per payment: while one is on, the page
+                                 offers to take it off rather than to add a
+                                 second. --}}
+                            @if ($payment->couponCode())
+                                <div class="payment-coupon payment-coupon--on">
+                                    <p class="payment-coupon-line">
+                                        <strong>{{ $payment->couponCode() }}</strong>
+                                        <span>{{ __('payments.coupon.on_payment', ['amount' => \App\Support\Money::minor($payment->couponDiscount())]) }}</span>
+                                    </p>
+                                    @if ($couponRemoveUrl)
+                                        <form method="POST" action="{{ $couponRemoveUrl }}" class="payment-actions">
+                                            @csrf
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">{{ __('payments.coupon.remove') }}</button>
+                                        </form>
+                                    @endif
+                                </div>
+                            @else
+                                <form method="POST" action="{{ $couponUrl }}" class="payment-coupon">
+                                    @csrf
+                                    <label class="payment-coupon-label" for="coupon-code">{{ __('payments.coupon.label') }}</label>
+                                    <div class="payment-coupon-row">
+                                        <input class="form-control @error('code') is-invalid @enderror" id="coupon-code" name="code"
+                                               type="text" value="" maxlength="{{ \App\Models\Coupon::CODE_MAX }}"
+                                               autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                               placeholder="{{ __('payments.coupon.placeholder') }}"
+                                               aria-describedby="coupon-hint coupon-error">
+                                        <button type="submit" class="btn btn-outline-secondary">{{ __('payments.coupon.apply') }}</button>
+                                    </div>
+                                    <p class="form-hint" id="coupon-hint">{{ __('payments.coupon.hint') }}</p>
+                                    <div class="invalid-feedback d-block" id="coupon-error">@error('code'){{ implode(' ', $errors->get('code')) }}@enderror</div>
+                                </form>
                             @endif
                         @endif
 

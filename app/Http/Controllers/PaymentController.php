@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Setting;
+use App\Services\Payments\ApplyCoupon;
 use App\Services\Payments\PaymobGateway;
 use App\Services\Payments\SettlePayment;
 use Illuminate\Http\Request;
@@ -26,15 +28,57 @@ class PaymentController extends Controller
      */
     public function show(Payment $payment)
     {
-        $payment->loadMissing(['course', 'student']);
+        $payment->loadMissing(['course', 'student', 'redemption']);
 
         return view('payments.show')->with($this->page() + [
             'payment' => $payment,
             'payUrl' => $this->signedPost($payment, 'payments.pay'),
             'simulateUrl' => $this->signedPost($payment, 'payments.simulate'),
+            'couponUrl' => $this->signedPost($payment, 'payments.coupon.apply'),
+            'couponRemoveUrl' => $this->signedPost($payment, 'payments.coupon.remove'),
             'testMode' => app(PaymobGateway::class)->isTest(),
             'configured' => app(PaymobGateway::class)->isConfigured(),
         ]);
+    }
+
+    /**
+     * Put a code on the payment the link opened.
+     *
+     * The link is the credential here, exactly as it is for paying: it is
+     * signed and it expires, so only the student holding the message can change
+     * what this payment costs. What the code may do - which course, how many
+     * uses, whether it has run out - is ApplyCoupon's decision, and the amount
+     * it leaves is CourseFee's.
+     */
+    public function applyCoupon(Request $request, Payment $payment, ApplyCoupon $coupons)
+    {
+        $payment->loadMissing(['course', 'student']);
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:'.Coupon::CODE_MAX],
+        ]);
+
+        $outcome = $coupons->apply($payment, $data['code'], $payment->student);
+
+        if ($outcome !== ApplyCoupon::APPLIED) {
+            return back()->withErrors(['code' => __('payments.coupon.errors.'.$outcome)]);
+        }
+
+        return back()->with('status', __('payments.coupon.applied', [
+            'code' => (string) $payment->fresh()->couponCode(),
+        ]));
+    }
+
+    /**
+     * Take the code back off, so the student owes the full fee again.
+     */
+    public function removeCoupon(Payment $payment, ApplyCoupon $coupons)
+    {
+        if (! $coupons->remove($payment)) {
+            return back()->withErrors(['code' => __('payments.coupon.errors.not_applied')]);
+        }
+
+        return back()->with('status', __('payments.coupon.removed'));
     }
 
     /**

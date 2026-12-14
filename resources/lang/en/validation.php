@@ -198,6 +198,14 @@ return [
         'file' => 'file',
         'rejection_reason' => 'rejection reason',
         'rejection_reason_other' => 'written rejection reason',
+        'code' => 'coupon code',
+        'type' => 'discount type',
+        'value' => 'discount value',
+        'max_uses' => 'number of uses',
+        'starts_at' => 'start date',
+        'expires_at' => 'end date',
+        'from' => 'start of the period',
+        'to' => 'end of the period',
     ],
 
 ];

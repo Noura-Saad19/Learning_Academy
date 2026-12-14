@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\Course;
 use App\Models\Payment;
+use App\Support\CourseFee;
 use App\Support\PaymentRules;
 use Illuminate\Support\Carbon;
 
@@ -38,9 +39,11 @@ class RecordPayment
             'course_student_id' => $courseStudentId,
             'student_id' => $studentId,
             'course_id' => $course->id,
-            // The course fee is stored whole, in the currency's units, so the
-            // smallest unit the gateway is asked for is a hundred of them.
-            'amount' => (int) $course->price * 100,
+            // The fee comes from App\Support\CourseFee, the one place that
+            // works out what a place costs: the course fee, and whatever a
+            // coupon takes off it. A request starts with no coupon, so this is
+            // the course fee itself.
+            'amount' => CourseFee::full($course),
             'currency' => $rules['currency'],
             'status' => Payment::UNPAID,
             'gateway' => Payment::GATEWAY_PAYMOB,

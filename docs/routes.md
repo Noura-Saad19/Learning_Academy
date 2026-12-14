@@ -22,6 +22,8 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | --- | --- | --- | --- | --- |
 | `GET` | `/pay/{payment}` | `payments.show` | None | `signed`, `throttle:20,1` |
 | `POST` | `/pay/{payment}` | `payments.pay` | None | `signed`, `throttle:10,1` |
+| `POST` | `/pay/{payment}/coupon` | `payments.coupon.apply` | None | `signed`, `throttle:10,1` |
+| `POST` | `/pay/{payment}/coupon/remove` | `payments.coupon.remove` | None | `signed`, `throttle:10,1` |
 | `POST` | `/pay/{payment}/simulate` | `payments.simulate` | None | `signed`, `throttle:10,1`; registered only when `PAYMOB_MODE` is not `live`, and the controller refuses it in live mode |
 | `GET` | `/pay/{payment}/return` | `payments.return` | None | None |
 | `POST` | `/payments/paymob/webhook` | `payments.webhook` | None | `throttle:120,1`; excluded from CSRF and authenticated by the HMAC on its query string |
@@ -110,6 +112,12 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/dashboard/settings/rejection-reasons/{id}/delete` | `admin.reasons.delete` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/settings/rejection-reasons/{id}/move` | `admin.reasons.move` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/requests` | `admin.requests.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/revenue` | `admin.revenue.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/coupons` | `admin.coupons.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/coupons/create` | `admin.coupons.create` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/coupons` | `admin.coupons.store` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/coupons/{id}/toggle` | `admin.coupons.toggle` | `AdminAuth:admin` | None |
+| `POST` | `/dashboard/coupons/{id}/delete` | `admin.coupons.delete` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/reject` | `admin.reviews.reject` | `AdminAuth:admin` | None |
