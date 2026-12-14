@@ -201,13 +201,13 @@
                                         @if($course->archived_at)
                                             {{-- the course is off the public site, so there is no page to link to.
                                                  The enrolment itself is history and stays. --}}
-                                            {{$course->name}}
+                                            {{$course->displayName()}}
                                             <span class="academy-status">{{ __('student.enrollments.no_longer_offered') }}</span>
                                         @else
-                                            <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->name}}</a>
+                                            <a href="{{route('front.show', [$course->category_id, $course->id])}}">{{$course->displayName()}}</a>
                                         @endif
                                     </td>
-                                    <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->name}}</td>
+                                    <td data-label="{{ __('student.enrollments.category') }}">{{$course->Category->displayName()}}</td>
                                     <td data-label="{{ __('student.enrollments.trainer') }}">{{$course->Trainer->name}}</td>
                                     <td data-label="{{ __('student.enrollments.requested') }}">{{ \App\Support\EmptyValue::of($course->requested_at ? $course->requested_at->translatedFormat('d M Y') : null) }}</td>
                                     <td data-label="{{ __('student.enrollments.status') }}">
@@ -256,7 +256,7 @@
                                                      column: it is a sentence, and only a refused row has one --}}
                                                 <button type="button" class="academy-table-action"
                                                         data-reason-open
-                                                        data-reason-course="{{ $course->name }}"
+                                                        data-reason-course="{{ $course->displayName() }}"
                                                         data-reason-text="{{ \App\Models\RejectionReason::labelFor($course->pivot->rejection_reason_en, $course->pivot->rejection_reason_ar, $course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
                                                         data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
                                                         aria-haspopup="dialog">{{ __('rejection.why') }}</button>
@@ -285,7 +285,7 @@
                                                      (public/front/js/confirm-cancel.js) --}}
                                                 <form method="post" class="enrollment-action"
                                                       action="{{route('student.enrollments.cancel', $course->id)}}"
-                                                      data-confirm-cancel data-course="{{ $course->name }}"
+                                                      data-confirm-cancel data-course="{{ $course->displayName() }}"
                                                       data-ajax-form data-ajax-notice="enrollment-notice"
                                                       data-ajax-remove="tr"
                                                       data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">

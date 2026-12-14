@@ -1,9 +1,9 @@
 @extends('front.layout')
 
-@section('title', $course->name)
+@section('title', $course->displayName())
 
 @section('meta_description', __('student.lessons.meta.course', [
-    'course' => $course->name,
+    'course' => $course->displayName(),
     'academy' => \App\Support\Academy::name(),
 ]))
 
@@ -12,7 +12,7 @@
         'heading' => __('student.lessons.heading'),
         'crumbs' => [
             ['label' => __('student.crumb_enrollments'), 'url' => route('student.enrollments')],
-            ['label' => $course->name],
+            ['label' => $course->displayName()],
         ],
     ])
 
@@ -20,7 +20,7 @@
         <div class="container">
             <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
                 <div>
-                    <h3 class="mb-1"><bdi>{{ $course->name }}</bdi></h3>
+                    <h3 class="mb-1"><bdi>{{ $course->displayName() }}</bdi></h3>
                     <p class="mb-0 text-muted">
                         {{ __('student.lessons.trainer') }}: <bdi>{{ $course->Trainer->name }}</bdi>
                         <span aria-hidden="true">·</span>

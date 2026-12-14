@@ -25,6 +25,15 @@
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="name_ar">{{ __('admin.courses.name_ar') }}</label>
+                <input type="text" name="name_ar" id="name_ar" placeholder="{{ __('placeholders.course_name_ar') }}"
+                       class="form-control @error('name_ar') is-invalid @enderror" dir="rtl"
+                       value="{{ old('name_ar') }}" maxlength="50" aria-describedby="name_ar-hint name_ar-error">
+                <p class="form-hint" id="name_ar-hint">{{ __('admin.courses.name_ar_hint') }}</p>
+                <div class="invalid-feedback" id="name_ar-error">@error('name_ar'){{ implode(' ', $errors->get('name_ar')) }}@enderror</div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="category_id">{{ __('admin.courses.category') }} <span class="text-danger" aria-hidden="true">*</span></label>
                 <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="category_id-error">

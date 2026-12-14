@@ -3,7 +3,7 @@
 @section('title', $lesson->title)
 
 @section('meta_description', __('student.lessons.meta.course', [
-    'course' => $course->name,
+    'course' => $course->displayName(),
     'academy' => \App\Support\Academy::name(),
 ]))
 
@@ -12,7 +12,7 @@
         'heading' => $lesson->title,
         'crumbs' => [
             ['label' => __('student.crumb_enrollments'), 'url' => route('student.enrollments')],
-            ['label' => $course->name, 'url' => route('student.courses.show', $course)],
+            ['label' => $course->displayName(), 'url' => route('student.courses.show', $course)],
             ['label' => $lesson->title],
         ],
     ])

@@ -8,6 +8,7 @@
     $openEdit = $form === 'edit' || ($openModal ?? null) === 'edit';
     $editId = old('id', isset($editing) ? $editing->id : '');
     $editName = old('name', isset($editing) ? $editing->name : '');
+    $editNameAr = old('name_ar', isset($editing) ? $editing->name_ar : '');
 
     view()->share('inlineErrors', ['name']);
 @endphp
@@ -52,7 +53,7 @@
         @forelse($cats as $cat)
             <tr>
                 <th scope="row">{{ $cats->firstItem() + $loop->index }}</th>
-                <td data-label="{{ __('admin.cats.name') }}">{{$cat->name}}</td>
+                <td data-label="{{ __('admin.cats.name') }}">{{ $cat->name }}@if (trim((string) $cat->name_ar) !== '') <span class="cell-muted" dir="rtl">· {{ $cat->name_ar }}</span>@endif</td>
                 <td data-label="{{ __('admin.cats.actions') }}" class="actions-cell">
                     <div class="action-group">
                     {{-- One modal for the whole page: the button carries the row it
@@ -110,6 +111,16 @@
                                    aria-describedby="create-name-error" data-autofocus>
                             <div class="invalid-feedback d-block" id="create-name-error">@if($openCreate){{ implode(' ', $errors->get('name')) }}@endif</div>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="create-name-ar">{{ __('admin.cats.name_ar') }}</label>
+                            <input type="text" name="name_ar" id="create-name-ar" dir="rtl"
+                                   class="form-control @if($openCreate && $errors->has('name_ar')) is-invalid @endif"
+                                   value="{{ $openCreate ? old('name_ar') : '' }}" maxlength="20"
+                                   placeholder="{{ __('placeholders.category_name_ar') }}"
+                                   aria-describedby="create-name-ar-hint create-name-ar-error">
+                            <p class="form-hint" id="create-name-ar-hint">{{ __('admin.cats.name_ar_hint') }}</p>
+                            <div class="invalid-feedback d-block" id="create-name-ar-error">@if($openCreate){{ implode(' ', $errors->get('name_ar')) }}@endif</div>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
@@ -145,6 +156,16 @@
                                    aria-required="true" required
                                    aria-describedby="edit-name-error" data-edit-field="name" data-autofocus>
                             <div class="invalid-feedback d-block" id="edit-name-error">@if($openEdit){{ implode(' ', $errors->get('name')) }}@endif</div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="edit-name-ar">{{ __('admin.cats.name_ar') }}</label>
+                            <input type="text" name="name_ar" id="edit-name-ar" dir="rtl"
+                                   class="form-control @if($openEdit && $errors->has('name_ar')) is-invalid @endif"
+                                   value="{{ $openEdit ? $editNameAr : '' }}" maxlength="20"
+                                   placeholder="{{ __('placeholders.category_name_ar') }}"
+                                   aria-describedby="edit-name-ar-hint edit-name-ar-error" data-edit-field="name_ar">
+                            <p class="form-hint" id="edit-name-ar-hint">{{ __('admin.cats.name_ar_hint') }}</p>
+                            <div class="invalid-feedback d-block" id="edit-name-ar-error">@if($openEdit){{ implode(' ', $errors->get('name_ar')) }}@endif</div>
                         </div>
                     </div>
                     <div class="modal-footer">
