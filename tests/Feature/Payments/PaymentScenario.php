@@ -130,6 +130,16 @@ abstract class PaymentScenario extends TestCase
         return URL::temporarySignedRoute('payments.simulate', $payment->pay_link_expires_at, ['payment' => $payment->id]);
     }
 
+    protected function couponUrl(Payment $payment): string
+    {
+        return URL::temporarySignedRoute('payments.coupon.apply', $payment->pay_link_expires_at, ['payment' => $payment->id]);
+    }
+
+    protected function couponRemoveUrl(Payment $payment): string
+    {
+        return URL::temporarySignedRoute('payments.coupon.remove', $payment->pay_link_expires_at, ['payment' => $payment->id]);
+    }
+
     /**
      * A transaction callback body, shaped the way Paymob sends one.
      */

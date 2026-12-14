@@ -127,3 +127,63 @@
         gap: .25rem;
     }
 }
+
+/* A coupon on the pay page: the field that takes the code, and the line that
+   says one is on. The amount due above already carries the discount, so this
+   block only says which code did it and offers to take it back off. */
+
+.payment-discount {
+    color: #165d3b;
+}
+
+.payment-coupon {
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.125rem;
+    border: 1px dashed #d6dce8;
+    border-radius: .75rem;
+    background: #fbfcff;
+}
+
+.payment-coupon--on {
+    border-style: solid;
+    border-color: #b7dcc7;
+    background: #f2faf5;
+}
+
+.payment-coupon-label {
+    display: block;
+    margin-bottom: .5rem;
+    color: #0c2e60;
+    font-weight: 600;
+}
+
+.payment-coupon-row {
+    display: flex;
+    gap: .5rem;
+    align-items: stretch;
+    flex-wrap: wrap;
+}
+
+.payment-coupon-row .form-control {
+    flex: 1 1 12rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+.payment-coupon-line {
+    display: flex;
+    gap: .5rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+    margin: 0 0 .75rem;
+}
+
+.payment-coupon .form-hint {
+    margin: .5rem 0 0;
+    color: #6b7a90;
+    font-size: .875rem;
+}
+
+.payment-coupon .invalid-feedback {
+    margin-top: .5rem;
+}
