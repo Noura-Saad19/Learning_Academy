@@ -7,6 +7,10 @@
 
 return [
 
+    'breadcrumb' => [
+        'label' => 'مسار التنقل',
+    ],
+
     'title' => 'لوحة تحكم :academy',
 
     'meta_description' => 'لوحة تحكم :academy، :page: إدارة التصنيفات والمدربين والدورات والرد على طلبات الالتحاق.',
@@ -462,8 +466,8 @@ return [
     'trainers' => [
         'title' => 'المدربون',
         'add' => 'إضافة جديد',
-        'create_title' => 'المدربون / إضافة جديد',
-        'edit_title' => 'المدربون / تعديل / :name',
+        'create_title' => 'إضافة جديد',
+        'edit_title' => 'تعديل (:name)',
         'image' => 'الصورة',
         'name' => 'الاسم',
         'phone' => 'الهاتف',
@@ -488,8 +492,8 @@ return [
     'courses' => [
         'title' => 'الدورات',
         'add' => 'إضافة جديد',
-        'create_title' => 'الدورات / إضافة جديد',
-        'edit_title' => 'الدورات / تعديل / :name',
+        'create_title' => 'إضافة جديد',
+        'edit_title' => 'تعديل (:name)',
         'image' => 'الصورة',
         'choose_language' => 'اختر اللغة',
         'language_help' => 'اللغة التي تُدرَّس بها الدورة. الدورة العربية دورة مستقلة بعنوانها ووصفها.',
@@ -546,8 +550,8 @@ return [
         'delete' => 'حذف',
         'delete_confirm' => 'هل تريد حذف الطالب ":name"؟ لا يمكن التراجع عن ذلك.',
         'show_courses' => 'عرض الدورات',
-        'create_title' => 'الطلاب / إضافة جديد',
-        'edit_title' => 'الطالب / تعديل / :name',
+        'create_title' => 'إضافة جديد',
+        'edit_title' => 'تعديل (:name)',
         'add_course_title' => 'الطالب / إضافة دورة',
         'show_courses_title' => 'الطلاب / عرض الدورات',
         'assign_course' => 'إسناد دورة جديدة',

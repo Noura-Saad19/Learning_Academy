@@ -1744,3 +1744,51 @@ body.admin-body {
         min-width: 0;
     }
 }
+
+/* The trail at the top of a dashboard page. The separators are drawn by the
+   sheet, so the markup carries only the steps; a long record name is cut with
+   an ellipsis rather than pushing the bar onto a second line. */
+.admin-breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: .25rem .5rem;
+    margin: 0 0 .75rem;
+    padding: 0;
+    list-style: none;
+    font-size: .82rem;
+    color: #6b7280;
+}
+
+.admin-breadcrumb li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: .5rem;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+}
+
+.admin-breadcrumb li + li::before {
+    content: "/";
+    color: #b9bec8;
+}
+
+.admin-breadcrumb a {
+    color: #0c2e60;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+}
+
+.admin-breadcrumb a:hover,
+.admin-breadcrumb a:focus-visible {
+    border-bottom-color: currentColor;
+}
+
+.admin-breadcrumb [aria-current="page"] {
+    color: #1b1b1b;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-inline-size: min(52ch, 70vw);
+}

@@ -7,6 +7,10 @@
 
 return [
 
+    'breadcrumb' => [
+        'label' => 'Breadcrumb',
+    ],
+
     'title' => ':academy Admin',
 
     'meta_description' => ':academy admin console, :page: manage categories, trainers and courses, and answer enrolment requests.',
@@ -453,8 +457,8 @@ return [
     'trainers' => [
         'title' => 'Trainers',
         'add' => 'Add New',
-        'create_title' => 'Trainers / Add New',
-        'edit_title' => 'Trainers / Edit / :name',
+        'create_title' => 'Add New',
+        'edit_title' => 'Edit (:name)',
         'image' => 'Image',
         'name' => 'Name',
         'phone' => 'Phone',
@@ -479,8 +483,8 @@ return [
     'courses' => [
         'title' => 'Courses',
         'add' => 'Add New',
-        'create_title' => 'Courses / Add New',
-        'edit_title' => 'Courses / Edit / :name',
+        'create_title' => 'Add New',
+        'edit_title' => 'Edit (:name)',
         'image' => 'Image',
         'choose_language' => 'Choose a language',
         'language_help' => 'The language the course is taught in. An Arabic course is a separate course with its own title and description.',
@@ -537,8 +541,8 @@ return [
         'delete' => 'Delete',
         'delete_confirm' => 'Delete the student ":name"? This cannot be undone.',
         'show_courses' => 'Show Courses',
-        'create_title' => 'Students / Add New',
-        'edit_title' => 'Student / Edit / :name',
+        'create_title' => 'Add New',
+        'edit_title' => 'Edit (:name)',
         'add_course_title' => 'Student / Add Course',
         'show_courses_title' => 'Students / Show Courses',
         'assign_course' => 'Assign New Course',
