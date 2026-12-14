@@ -43,6 +43,10 @@ class DashboardController extends Controller
             ->orderBy('name')->orderBy('id'), $search, ['name', 'name_ar'])
             ->paginate(8, ['*'], 'course_page')->withQueryString()->fragment('courses');
 
+        // The same count the course page uses, so a course the trainer is told
+        // is full is full on both pages.
+        $places = Course::placeCounts($courses->pluck('id')->all());
+
         $requests = ListFilters::equals($this->enrollments($trainer, 'pending'), 'course_student.course_id', $course)
             ->select([
                 'course_student.id', 'course_student.student_id', 'course_student.course_id', 'course_student.created_at', 'course_student.reported_at',
@@ -63,6 +67,7 @@ class DashboardController extends Controller
         return view('trainer.dashboard', [
             'trainer' => $trainer,
             'courses' => $courses,
+            'places' => $places,
             'requests' => $requests,
             'reportReasons' => $requests->isEmpty() ? [] : RejectionReason::options(),
             'enrolledCount' => $this->enrollments($trainer, 'approve')->count(),

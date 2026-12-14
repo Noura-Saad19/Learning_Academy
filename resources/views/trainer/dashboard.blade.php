@@ -110,7 +110,8 @@
                         <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->displayName() }}</bdi><span aria-hidden="true">↗</span></a></h3>
                         <div class="course-tags"><span class="pill">{{ __('trainer.dashboard.enrolled_pill', ['count' => $course->enrolled_count]) }}</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ __('trainer.dashboard.pending_pill', ['count' => $course->pending_count]) }}</span>
                             @if($course->capacity !== null)
-                                @php($placesLeft = max(0, $course->capacity - $course->enrolled_count))
+                                @php($counts = $places[$course->id] ?? ['approved' => 0, 'held' => 0, 'offered' => 0])
+                                @php($placesLeft = max(0, $course->capacity - $counts['approved'] - $counts['held'] - $counts['offered']))
                                 <span class="pill {{ $placesLeft === 0 ? 'pill-pending' : '' }}">{{ $placesLeft === 0 ? __('common.course_full') : trans_choice('common.places_left', $placesLeft, ['count' => $placesLeft]) }}</span>
                             @endif
                         </div>
