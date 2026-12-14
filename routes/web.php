@@ -191,6 +191,21 @@ Route::prefix('student')->name('student.')->group(function () {
         // a browser needs to play and to scrub.
         Route::get('/lessons/{lesson}/content', [LessonFileController::class, 'student'])
             ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.content');
+
+        // What the student has done with the lesson: finished it, taken that
+        // back, and how far into the video they got. All three ask the same
+        // question the page asks, so a student who may not open a lesson may not
+        // mark it either. Finishing is a POST of its own rather than a page
+        // view, because it is the fact a certificate will be issued on.
+        Route::post('/lessons/{lesson}/complete', [StudentLessonController::class, 'complete'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.complete');
+        Route::post('/lessons/{lesson}/incomplete', [StudentLessonController::class, 'incomplete'])
+            ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.incomplete');
+        // The player reports its position as it plays, a few times a minute at
+        // most, so the count is generous but the route is not unlimited.
+        Route::post('/lessons/{lesson}/position', [StudentLessonController::class, 'position'])
+            ->where('lesson', '[1-9][0-9]{0,17}')
+            ->middleware('throttle:120,1')->name('lessons.position');
     });
 });
 
