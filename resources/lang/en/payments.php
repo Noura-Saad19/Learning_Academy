@@ -117,19 +117,6 @@ return [
         'reference' => 'Reference (optional)',
         'note' => 'Note (optional)',
         'submit' => 'Record the refund',
-        'document_link' => 'Refund document :number',
-
-        'recorded' => 'The refund was recorded.',
-        'methods' => [
-            'cash' => 'cash',
-            'bank' => 'bank transfer',
-            'paymob' => 'Paymob',
-        ],
-        'not_paid' => 'This payment was never taken, so there is nothing to give back.',
-        'already' => 'A refund is already recorded for this payment.',
-        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the money is given back. Use "Record a refund" on this course row, then try again.',
-    ],
-
         // The refund document itself.
         'document' => [
             'title' => 'Refund document',
@@ -148,4 +135,17 @@ return [
             'note' => 'Note',
             'foot' => 'Issued by :academy. Keep this document with your records.',
         ],
+        'document_link' => 'Refund document :number',
+
+        'recorded' => 'The refund was recorded.',
+        'methods' => [
+            'cash' => 'cash',
+            'bank' => 'bank transfer',
+            'paymob' => 'Paymob',
+        ],
+        'not_paid' => 'This payment was never taken, so there is nothing to give back.',
+        'already' => 'A refund is already recorded for this payment.',
+        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the money is given back. Use "Record a refund" on this course row, then try again.',
+    ],
+
 ];
