@@ -15,6 +15,8 @@ return [
     'trainer_rating' => 'تقييم المدرّب',
     'trainer_no_rating' => 'لا توجد مراجعات بعد',
     'rating_label_of_five' => ':rating من 5',
+    // استمارة المراجعة: من يدرّس الدورة التي تُراجع
+    'taught_by' => 'يدرّسها :trainer',
     // a course card in the catalog and on the homepage
     'course_no_rating' => 'لا توجد مراجعات بعد',
     'course_rating_link' => 'التقييم :average من 5 بناءً على :count. اقرأ المراجعات.',
