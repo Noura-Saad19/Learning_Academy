@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ReasonController;
 use App\Http\Controllers\Admin\RevenueController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\Admin\TrainerController;
+use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\StudentController;
 use App\Http\Controllers\Admin\NotificationController as AdminNotificationController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
@@ -425,6 +426,14 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/students/{id}/courses/{c_id}/payment', [StudentController::class, 'recordPayment'])
             ->whereNumber(['id', 'c_id'])->name('students.recordPayment');
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
+
+        // The invoice for money that has come in: issued from the payment, read
+        // here, downloaded as the paper the student was given.
+        Route::post('/students/{id}/courses/{c_id}/invoice', [InvoiceController::class, 'issue'])
+            ->whereNumber(['id', 'c_id'])->name('students.issueInvoice');
+        Route::get('/invoices', [InvoiceController::class, 'index'])->name('invoices.index');
+        Route::get('/invoices/{id}', [InvoiceController::class, 'show'])->whereNumber('id')->name('invoices.show');
+        Route::get('/invoices/{id}/pdf', [InvoiceController::class, 'pdf'])->whereNumber('id')->name('invoices.pdf');
 
         Route::get('/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('students.addCourse');
         Route::post('/students/{id}/addCourse', [StudentController::class, 'storeCourse'])->name('students.storeCourse');

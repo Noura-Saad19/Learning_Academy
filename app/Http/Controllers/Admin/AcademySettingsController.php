@@ -85,6 +85,8 @@ class AcademySettingsController extends Controller
             'twitter' => (string) ($data['twitter'] ?? ''),
             'insta' => (string) ($data['insta'] ?? ''),
             'currency' => $data['currency'],
+            'tax_number' => filled($data['tax_number'] ?? null) ? $data['tax_number'] : null,
+            'tax_rate' => (float) ($data['tax_rate'] ?? 0),
             'seat_hold_hours' => (int) $data['seat_hold_hours'],
             'link_hours' => (int) $data['link_hours'],
             'lesson_video_max_mb' => (int) $data['lesson_video_max_mb'],

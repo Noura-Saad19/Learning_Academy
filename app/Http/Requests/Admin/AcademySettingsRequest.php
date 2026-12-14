@@ -25,7 +25,7 @@ class AcademySettingsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'email', 'map', 'fb', 'twitter', 'insta'] as $field) {
+        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'email', 'map', 'fb', 'twitter', 'insta', 'tax_number'] as $field) {
             $value = $this->input($field);
 
             if (is_string($value)) {
@@ -82,6 +82,13 @@ class AcademySettingsRequest extends FormRequest
             'favicon' => ['nullable', 'file', 'mimetypes:image/png,image/jpeg,image/vnd.microsoft.icon,image/x-icon', 'max:512'],
 
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
+
+            // The tax registration number and the rate it is charged at. Both
+            // optional, and the invoice's tax line stays off until both are
+            // filled in: a rate with no number on the paper is not an invoice
+            // any tax office would accept.
+            'tax_number' => ['nullable', 'string', 'max:60'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],
             'link_hours' => ['required', 'integer', 'min:1', 'max:8760'],
 
@@ -98,6 +105,8 @@ class AcademySettingsRequest extends FormRequest
     {
         return [
             'currency.regex' => __('admin.academy.currency_invalid'),
+            'tax_rate.numeric' => __('admin.academy.tax_rate_invalid'),
+            'tax_rate.max' => __('admin.academy.tax_rate_invalid'),
             'seat_hold_hours.min' => __('admin.academy.seat_hold_invalid'),
             'link_hours.min' => __('admin.academy.link_hours_invalid'),
             'logo.image' => __('admin.academy.logo_invalid'),
