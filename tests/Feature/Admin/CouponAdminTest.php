@@ -56,13 +56,32 @@ class CouponAdminTest extends PaymentScenario
         $this->assertSame(120000, (int) $payment->fresh()->amount);
     }
 
+    public function test_the_form_accepts_a_code_that_covers_the_whole_fee(): void
+    {
+        Mail::fake();
+
+        $course = $this->course(['name' => 'Laravel From Scratch', 'price' => 1500]);
+        $this->admin();
+
+        $this->post(route('admin.coupons.store'), [
+            'code' => 'FREEPLACE',
+            'type' => Coupon::TYPE_PERCENT,
+            'value' => 100,
+            'course_id' => $course->id,
+            'is_active' => '1',
+        ])->assertRedirect(route('admin.coupons.index'))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(100, Coupon::firstOrFail()->value);
+    }
+
     public function test_the_form_refuses_a_code_it_could_not_use(): void
     {
         $this->admin();
         $url = route('admin.coupons.store');
 
-        // A percentage has to leave something to pay.
-        $this->from($url)->post($url, ['code' => 'ALLFREE', 'type' => Coupon::TYPE_PERCENT, 'value' => 100])
+        // A percentage cannot pass a hundred, which is the whole fee.
+        $this->from($url)->post($url, ['code' => 'TOOMUCH', 'type' => Coupon::TYPE_PERCENT, 'value' => 101])
             ->assertSessionHasErrors('value');
 
         // A code is one word a student types.

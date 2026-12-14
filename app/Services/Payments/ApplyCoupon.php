@@ -113,12 +113,16 @@ class ApplyCoupon
 
             $discount = CourseFee::discount($course, $coupon);
 
-            // A code worth more than the fee would leave a charge of nothing,
-            // and this site cannot take a payment of nothing. The academy
-            // enrolls that student by hand instead.
-            if ($discount <= 0 || $discount >= $locked->amount) {
+            if ($discount <= 0) {
                 return self::COVERS_ALL;
             }
+
+            // A code may cover the whole fee. Nothing is left to charge, so the
+            // gateway is never asked: the coupon settles the payment itself and
+            // the use is written, and the request then waits for the academy's
+            // answer exactly like a request paid by card.
+            $covered = $discount >= $locked->amount;
+            $amountOff = $covered ? (int) $locked->amount : $discount;
 
             CouponRedemption::create([
                 'coupon_id' => $coupon->id,
@@ -126,11 +130,21 @@ class ApplyCoupon
                 'student_id' => $locked->student_id,
                 'course_id' => $locked->course_id,
                 'code' => $coupon->code,
-                'amount_off' => $discount,
+                // What the fee actually lost: a code worth more than the fee
+                // takes off the fee and no more, so the record never claims a
+                // discount that was not given.
+                'amount_off' => $amountOff,
             ]);
 
-            $locked->amount = $locked->amount - $discount;
+            $locked->amount = $locked->amount - $amountOff;
             $locked->save();
+
+            if ($covered) {
+                // Settled by the coupon, and the reference says so: this row is
+                // not money the gateway took, and a report that counted it as a
+                // payment would be counting nothing.
+                app(SettlePayment::class)->markPaid($locked, 'coupon:'.$coupon->code);
+            }
 
             return self::APPLIED;
         }, 3);
