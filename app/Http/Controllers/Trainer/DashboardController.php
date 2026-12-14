@@ -79,6 +79,7 @@ class DashboardController extends Controller
                 [
                     'name' => 'course',
                     'label' => __('trainer.dashboard.filter_course'),
+                    'search' => route('trainer.search.courses'),
                     'all' => __('common.filter.all_courses'),
                     'value' => $course,
                     'options' => $courseOptions,

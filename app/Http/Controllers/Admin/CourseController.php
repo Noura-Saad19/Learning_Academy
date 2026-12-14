@@ -50,6 +50,7 @@ class CourseController extends Controller
         $filters = [
             [
                 'name' => 'category',
+                'search' => route('admin.search.categories'),
                 'label' => __('admin.courses.category'),
                 'all' => __('common.filter.all_categories'),
                 'value' => $category,

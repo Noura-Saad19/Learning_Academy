@@ -19,10 +19,13 @@
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
     {{-- The bell in the top bar and the notifications page. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}">
     {{-- The codes on the certificates this course has issued. --}}
     <link rel="stylesheet" href="{{ asset('css/certificates.css') }}">
 </head>
-<body>
+<body data-select-loading="{{ __('common.select.loading') }}"
+      data-select-empty="{{ __('common.select.empty') }}"
+      data-select-failed="{{ __('common.select.failed') }}">
 <a class="skip-link" href="#main">{{ __('trainer.layout.skip') }}</a>
 <header class="topbar">
     <div class="shell topbar-inner">
@@ -48,5 +51,6 @@
     @yield('content')
 </main>
 <footer class="shell footer">{{ $academyName }} <span>{{ __('trainer.layout.title') }}</span></footer>
+<script src="{{ asset('js/searchable-select.js') }}"></script>
 </body>
 </html>
