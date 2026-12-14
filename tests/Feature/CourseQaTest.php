@@ -211,9 +211,11 @@ class CourseQaTest extends TestCase
             ->assertOk()
             ->assertSee('Does the course cover queues?')
             ->assertSee('Two lessons on queues, and a third on failed jobs.')
-            // The classmate sees the first name, not the whole name.
-            ->assertSee(__('student.course_qa.asked_by', ['name' => 'Mona']))
-            ->assertSee(__('student.course_qa.title'));
+            // The words themselves, not the key: a page that prints
+            // student.course_qa.title has a lang block in the wrong place.
+            ->assertSee('Asked by Mona')
+            ->assertSee('Questions and answers')
+            ->assertDontSee('student.course_qa.');
     }
 
     public function test_the_trainers_course_page_shows_the_questions_to_answer(): void
@@ -235,7 +237,8 @@ class CourseQaTest extends TestCase
         $this->get(route('trainer.courses.show', $course->id))
             ->assertOk()
             ->assertSee('When is the next live session?')
-            ->assertSee(__('trainer.course_qa.title'));
+            ->assertSee('Questions from the course')
+            ->assertDontSee('trainer.course_qa.');
     }
 
     public function test_the_academy_opens_the_moderation_list_and_reads_it_in_arabic(): void
@@ -257,11 +260,13 @@ class CourseQaTest extends TestCase
         $this->get(route('admin.questions.index'))
             ->assertOk()
             ->assertSee('Is the certificate free?')
-            ->assertSee(__('admin.course_qa.title'));
+            ->assertSee('Course questions')
+            ->assertDontSee('admin.course_qa.');
 
         $this->withSession(['locale' => 'ar'])->get(route('admin.questions.index'))
             ->assertOk()
-            ->assertSee('أسئلة الدورات');
+            ->assertSee('أسئلة الدورات')
+            ->assertDontSee('admin.course_qa.');
     }
 
     private function enrol(Course $course, Student $student, string $status): void
