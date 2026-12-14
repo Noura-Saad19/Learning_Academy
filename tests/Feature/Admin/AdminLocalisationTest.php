@@ -76,6 +76,7 @@ class AdminLocalisationTest extends TestCase
             'trainers' => route('admin.trainers.index'),
             'requests' => route('admin.requests.index'),
             'reviews' => route('admin.reviews.index'),
+            'activity' => route('admin.activity.index'),
             'profile' => route('admin.profile.edit'),
             'a student courses' => route('admin.students.showCourses', $student->id),
             'a student add course' => route('admin.students.addCourse', $student->id),

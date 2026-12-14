@@ -120,6 +120,7 @@ The pay routes carry no guard because the link itself is the credential: it is s
 | `POST` | `/dashboard/coupons/{id}/toggle` | `admin.coupons.toggle` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/coupons/{id}/delete` | `admin.coupons.delete` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/reviews` | `admin.reviews.index` | `AdminAuth:admin` | None |
+| `GET` | `/dashboard/activity` | `admin.activity.index` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/approve` | `admin.reviews.approve` | `AdminAuth:admin` | None |
 | `POST` | `/dashboard/reviews/{id}/reject` | `admin.reviews.reject` | `AdminAuth:admin` | None |
 | `GET` | `/dashboard/students` | `admin.students.index` | `AdminAuth:admin` | None |
