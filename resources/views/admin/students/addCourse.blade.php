@@ -79,18 +79,32 @@
             var modalElement = document.querySelector('[data-course-rejected-modal]');
             var approveButton = document.querySelector('[data-course-rejected-approve]');
 
-            if (! select || ! confirmField || ! modalElement || ! approveButton || ! window.bootstrap) {
-                // Without the script the form still posts, and the server asks
-                // for the confirmation in words instead of a box.
+            if (! select || ! confirmField || ! modalElement || ! approveButton) {
                 return;
             }
 
-            var modal = new window.bootstrap.Modal(modalElement);
+            // The bootstrap bundle is loaded at the foot of the page, after this
+            // script, so the box is built when it is first needed rather than
+            // here. Without it the form still posts and the server asks for the
+            // confirmation in words instead of a box.
+            function box() {
+                if (! window.bootstrap) {
+                    return null;
+                }
+
+                return window.bootstrap.Modal.getOrCreateInstance(modalElement);
+            }
 
             form.addEventListener('submit', function (event) {
                 // Only a rejection is asked about: an approved course says so in
                 // words, and a request still waiting is answered in the queue.
                 if (statuses[select.value] !== 'reject' || confirmField.value === '1') {
+                    return;
+                }
+
+                var modal = box();
+
+                if (! modal) {
                     return;
                 }
 
@@ -100,7 +114,13 @@
 
             approveButton.addEventListener('click', function () {
                 confirmField.value = '1';
-                modal.hide();
+
+                var modal = box();
+
+                if (modal) {
+                    modal.hide();
+                }
+
                 form.submit();
             });
         })();
