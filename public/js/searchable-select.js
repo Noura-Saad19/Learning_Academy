@@ -185,12 +185,28 @@
 
         function open() {
             if (!list.hidden) return;
+            // The box shows the row that is chosen, so typing has to replace it
+            // rather than land after it: selecting the text means the first
+            // letter typed is the first letter of the search.
+            if (input.value === label(select)) {
+                input.select();
+            }
             message(loading);
             load(input.value === label(select) ? '' : input.value.trim());
         }
 
         input.addEventListener('focus', open);
-        input.addEventListener('mousedown', open);
+
+        // A click would put the caret at the end of the chosen row's name and
+        // collapse the selection, so the first letter typed would land after
+        // it. Taking the mousedown means the box opens with its text selected
+        // and the next key replaces it.
+        input.addEventListener('mousedown', function (event) {
+            if (document.activeElement === input) return;
+            event.preventDefault();
+            input.focus();
+            input.select();
+        });
 
         input.addEventListener('input', function () {
             window.clearTimeout(timer);
