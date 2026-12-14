@@ -296,6 +296,24 @@ class StudentController extends Controller
         return back()->with('status', __('payments.refunds.recorded').' '.$outcome['refund']->number);
     }
 
+    /**
+     * The refund document, as a download.
+     *
+     * Drawn when it is asked for, from the row that holds the facts, so the
+     * paper always says what the record says.
+     */
+    public function refundDocument($id)
+    {
+        $refund = \App\Models\PaymentRefund::findOrFail($id);
+        $this->authorize('viewAny', Student::class);
+
+        return response()->streamDownload(function () use ($refund) {
+            echo \App\Support\RefundDocument::render($refund);
+        }, \App\Support\RefundDocument::fileName($refund), [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
     public function showCourses(Request $request, $id)
     {
         $this->authorize('view', Student::findOrFail($id));
@@ -313,6 +331,13 @@ class StudentController extends Controller
         $data['payments'] = Payment::whereIn('course_student_id', $data['courses']->pluck('pivot.id')->filter())
             ->get()
             ->keyBy('course_student_id');
+
+        // A refund already recorded for one of these payments, so the row can
+        // offer the document instead of the form.
+        $data['refunds'] = \App\Models\PaymentRefund::query()
+            ->whereIn('payment_id', $data['payments']->pluck('id'))
+            ->get()
+            ->keyBy('payment_id');
         $data['filters'] = [
             [
                 'name' => 'status',

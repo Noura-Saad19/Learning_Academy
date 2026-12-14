@@ -111,6 +111,65 @@ class RefundTest extends PaymentScenario
         $this->assertSame('reject', $this->requestStatus($student, $course));
     }
 
+    public function test_the_students_course_row_offers_the_refund_control_only_where_there_is_money_to_give_back(): void
+    {
+        Mail::fake();
+
+        [$student, $course] = $this->paid();
+        $this->admin();
+
+        $this->get(route('admin.students.showCourses', $student->id))
+            ->assertOk()
+            ->assertSee(__('payments.refunds.button'))
+            ->assertSee(route('admin.students.refundCourse', [$student->id, $course->id]));
+
+        // an unpaid request has nothing to give back, so no control
+        $other = $this->student('Other Student', 'other@example.com');
+        $this->requestPlace($other, $this->course(['name' => 'Another Course']));
+
+        $this->get(route('admin.students.showCourses', $other->id))
+            ->assertOk()
+            ->assertDontSee(__('payments.refunds.button'));
+    }
+
+    public function test_the_refund_document_downloads_as_a_pdf_with_the_academy_on_it(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$student, $course] = $this->paid();
+        $this->admin();
+
+        $this->post(route('admin.students.refundCourse', [$student->id, $course->id]), [
+            'amount' => 1500,
+            'method' => PaymentRefund::BANK,
+            'reference' => 'TRX-99881',
+            'note' => 'Returned to the account it came from.',
+        ])->assertSessionHasNoErrors();
+
+        $refund = PaymentRefund::firstOrFail();
+
+        $response = $this->get(route('admin.refunds.document', $refund->id))->assertOk();
+
+        $this->assertSame('application/pdf', $response->headers->get('content-type'));
+        $this->assertStringContainsString('refund-'.$refund->number.'.pdf', (string) $response->headers->get('content-disposition'));
+
+        $pdf = $response->streamedContent();
+
+        $this->assertStringStartsWith('%PDF', $pdf);
+        $this->assertGreaterThan(2000, strlen($pdf));
+
+        // the row is what the paper is drawn from
+        $this->assertSame('RF-'.now()->format('Y').'-0001', $refund->number);
+        $this->assertSame('TRX-99881', $refund->reference);
+
+        // and the row now offers the document instead of the form
+        $this->get(route('admin.students.showCourses', $student->id))
+            ->assertOk()
+            ->assertSee(route('admin.refunds.document', $refund->id))
+            ->assertDontSee(__('payments.refunds.button'));
+    }
+
     public function test_a_payment_that_was_never_taken_has_nothing_to_give_back(): void
     {
         Mail::fake();
