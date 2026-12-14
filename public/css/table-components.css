@@ -89,6 +89,23 @@
 }
 
 .enrollment-table tbody td { vertical-align: middle; }
+
+/* A row's actions read as one group: the small table buttons side by side on
+   one line, wrapping only when the column is too narrow for their words. The
+   group sits at the end of the row on a table, and at the start of the cell
+   once the table is stacked on a phone. */
+.enrollment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .375rem .5rem;
+}
+.enrollment-actions form { margin: 0; }
+
+@media (max-width: 640px) {
+    .enrollment-actions { justify-content: flex-start; }
+}
 .enrollment-table .enrollment-review {
     display: flex;
     flex-wrap: wrap;
