@@ -25,6 +25,7 @@ use App\Models\Testmonial;
 use App\Models\Trainer;
 use App\Models\TrainerPermission;
 use App\Models\User;
+use App\Models\WaitingListEntry;
 use App\Observers\AuditObserver;
 use Illuminate\Support\ServiceProvider;
 
@@ -62,6 +63,7 @@ class AuditServiceProvider extends ServiceProvider
         Setting::class,
         Student::class,
         Trainer::class,
+        WaitingListEntry::class,
     ];
 
     /**
