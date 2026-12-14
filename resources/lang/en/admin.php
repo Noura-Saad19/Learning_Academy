@@ -461,6 +461,30 @@ return [
         ],
     ],
 
+    // Money the academy took at the desk.
+    'payments' => [
+        'record' => 'Record a payment',
+        'record_intro' => 'Money taken outside the gateway: cash at the desk, or a transfer that has arrived. The student\'s row reads paid once you save it.',
+        'amount' => 'Amount received',
+        'method' => 'How it came in',
+        'methods' => [
+            'cash' => 'Cash',
+            'bank_transfer' => 'Bank transfer',
+        ],
+        'received_on' => 'The day it came in',
+        'reference' => 'Reference',
+        'save' => 'Record it',
+        'flash' => [
+            'recorded' => 'The payment is recorded, and the student\'s row reads paid.',
+            'already_paid' => 'That request is already paid, so nothing was recorded.',
+            'no_request' => 'This student has no request on that course.',
+        ],
+        'errors' => [
+            'amount' => 'Write the amount that actually came in, in whole pounds.',
+            'received_on' => 'The day it came in cannot be in the future.',
+        ],
+    ],
+
     'cats' => [
         'title' => 'Categories',
         'add' => 'Add New',
