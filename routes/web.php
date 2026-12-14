@@ -427,6 +427,9 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // student be rejected or removed.
         Route::post('/students/{id}/courses/{c_id}/refund', [StudentController::class, 'refundCourse'])
             ->whereNumber(['id', 'c_id'])->name('students.refundCourse');
+        // The document a refund produces, downloaded when it is asked for.
+        Route::get('/refunds/{id}/document', [StudentController::class, 'refundDocument'])
+            ->whereNumber('id')->name('refunds.document');
 
         Route::get('/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('students.addCourse');
         Route::post('/students/{id}/addCourse', [StudentController::class, 'storeCourse'])->name('students.storeCourse');

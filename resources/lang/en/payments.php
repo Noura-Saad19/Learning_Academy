@@ -110,6 +110,15 @@ return [
     // Money the academy gave back, and the document that records it.
     'refunds' => [
         'title' => 'Refund',
+        'button' => 'Record a refund',
+        'form_intro' => 'Record money you have already returned. The payment is marked refunded and the student is given the document number.',
+        'amount' => 'Amount returned',
+        'method' => 'How it went back',
+        'reference' => 'Reference (optional)',
+        'note' => 'Note (optional)',
+        'submit' => 'Record the refund',
+        'document_link' => 'Refund document :number',
+
         'recorded' => 'The refund was recorded.',
         'methods' => [
             'cash' => 'cash',
@@ -118,6 +127,25 @@ return [
         ],
         'not_paid' => 'This payment was never taken, so there is nothing to give back.',
         'already' => 'A refund is already recorded for this payment.',
-        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the payment is refunded. Record the refund first, then try again.',
+        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the money is given back. Use "Record a refund" on this course row, then try again.',
     ],
+
+        // The refund document itself.
+        'document' => [
+            'title' => 'Refund document',
+            'number_label' => 'Document number',
+            'heading' => 'Refund of a course fee',
+            'intro' => 'This document records money the academy returned. The payment it reverses is named below.',
+            'student' => 'Student',
+            'course' => 'Course',
+            'paid' => 'Amount paid',
+            'returned' => 'Amount returned',
+            'method' => 'Returned by',
+            'reference' => 'Reference',
+            'recorded_by' => 'Recorded by',
+            'reverses' => 'Reverses',
+            'payment_row' => 'Payment #:id',
+            'note' => 'Note',
+            'foot' => 'Issued by :academy. Keep this document with your records.',
+        ],
 ];

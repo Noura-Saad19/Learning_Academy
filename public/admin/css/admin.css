@@ -1804,3 +1804,24 @@ body.admin-body {
     white-space: nowrap;
     max-inline-size: min(52ch, 70vw);
 }
+
+/* The refund control on a student's course row: a summary that reads like the
+   row's other actions, and the form it opens underneath. It sits in the same
+   cell as reject and remove because recording a refund is what lets those two
+   work for a student who paid. */
+.refund-control { display: inline-block; text-align: start; }
+.refund-control > summary { cursor: pointer; list-style: none; }
+.refund-control > summary::-webkit-details-marker { display: none; }
+.refund-control[open] > summary { border-color: #b42318; color: #b42318; }
+.refund-form {
+    margin-top: .5rem;
+    padding: .75rem;
+    min-width: 15rem;
+    display: grid;
+    gap: .3rem;
+    text-align: start;
+    background: #fff;
+    border: 1px solid #dfe3e8;
+    border-radius: .5rem;
+    box-shadow: 0 10px 24px rgba(16, 24, 40, .08);
+}
