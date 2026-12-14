@@ -38,6 +38,9 @@ return [
         'full_fee' => 'Fee before the code',
         'discount' => 'Code :code',
         'applied' => 'The code :code is applied.',
+        // A code that covers the whole fee is the answer as well as the money.
+        'enrolled' => 'The code :code covered the whole fee, so you are enrolled on this course now and your place is taken.',
+        'waiting' => 'The code covers the whole fee, but the course is full, so the code has not been used and nothing was charged. You are on this course\'s waiting list now.',
         'removed' => 'The code was taken off, so the full fee is due again.',
 
         'errors' => [
@@ -51,6 +54,7 @@ return [
             'stacked' => 'Only one code can be used on a payment. Remove the current one first.',
             'settled' => 'This payment is already settled, so a code cannot be applied to it.',
             'covers_all' => 'This code covers the whole fee, which cannot be paid through the site. Please contact the academy.',
+            'course_closed' => 'This course is not open for enrolment, so the code cannot be used on it. Nothing was charged.',
             'not_applied' => 'There is no code on this payment.',
         ],
     ],

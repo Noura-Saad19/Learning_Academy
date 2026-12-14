@@ -3,7 +3,9 @@
 namespace Tests\Feature\Payments;
 
 use App\Models\Coupon;
+use App\Models\CouponRedemption;
 use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 
@@ -284,8 +286,9 @@ class CouponTest extends PaymentScenario
         // and the use is written against the fee it actually took off
         $this->assertSame(150000, (int) $settled->redemption->amount_off);
 
-        // the request is still the academy's to answer
-        $this->assertSame('pending', $this->requestStatus($student, $course));
+        // the code is the answer as well as the money: the student is on the
+        // course now, and the row does not read as a request waiting for anybody
+        $this->assertSame('approve', $this->requestStatus($student, $course));
 
         // and the page says it is settled rather than offering a card
         $this->get($this->payUrl($settled))->assertOk()->assertSee('This place is paid for');
@@ -315,7 +318,117 @@ class CouponTest extends PaymentScenario
             ->assertSessionHas('status', fn ($message) => str_contains($message, 'is full'));
 
         $this->assertSame('pending', $this->requestStatus($second, $course));
-        $this->assertSame('pending', $this->requestStatus($covered, $course));
+        // the first student's place was taken by the code, not merely held
+        $this->assertSame('approve', $this->requestStatus($covered, $course));
+    }
+
+    public function test_a_covering_code_enrols_at_once_and_takes_the_place(): void
+    {
+        Mail::fake();
+
+        $this->coupon(['type' => Coupon::TYPE_FIXED, 'value' => 1500]);
+
+        $course = $this->course(['price' => 1500, 'capacity' => 1]);
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $course);
+
+        $this->from($this->payUrl($payment))
+            ->post($this->couponUrl($payment), ['code' => 'LAUNCH20'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', fn ($message) => str_contains($message, 'enrolled'));
+
+        // the academy did not answer: the code did, and the row says so
+        $this->assertSame('approve', $this->requestStatus($student, $course));
+        $this->assertSame(1, $course->fresh()->approvedStudentCount());
+
+        // nothing is left waiting for an admin anywhere
+        $this->assertSame(0, DB::table('course_student')->where('course_id', $course->id)->where('status', 'pending')->count());
+
+        // the money row is the coupon's, and the use is written against it
+        $settled = $payment->fresh();
+        $this->assertSame(Payment::PAID, $settled->status);
+        $this->assertSame('coupon:LAUNCH20', $settled->gateway_reference);
+        $this->assertSame(150000, (int) $settled->redemption->amount_off);
+        $this->assertSame(1, CouponRedemption::count());
+    }
+
+    public function test_a_covering_code_on_a_full_course_puts_the_student_on_the_waiting_list(): void
+    {
+        Mail::fake();
+
+        $this->coupon(['type' => Coupon::TYPE_FIXED, 'value' => 1500]);
+
+        $course = $this->course(['price' => 1500, 'capacity' => 1]);
+        $first = $this->student('First Student', 'first@example.com');
+        $second = $this->student('Second Student', 'second@example.com');
+
+        $this->requestPlace($first, $course);
+        $this->admin();
+        $this->post(route('admin.students.approveCourses', [$first->id, $course->id]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $course->fresh()->approvedStudentCount());
+
+        $payment = $this->requestPlace($second, $course);
+
+        $this->from($this->payUrl($payment))
+            ->post($this->couponUrl($payment), ['code' => 'LAUNCH20'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', fn ($message) => str_contains($message, 'waiting list'));
+
+        // the place is not conjured: the course still holds one student
+        $this->assertSame(1, $course->fresh()->approvedStudentCount());
+        $this->assertSame('approve', $this->requestStatus($first, $course));
+
+        // and the second student waits where everybody else waits
+        $this->assertDatabaseHas('course_waiting_list', [
+            'course_id' => $course->id,
+            'student_id' => $second->id,
+            'status' => 'waiting',
+            'source' => 'coupon',
+        ]);
+
+        // the request left the academy's queue, nothing was charged, and the
+        // code was not spent
+        $this->assertNull($this->requestStatus($second, $course));
+        $this->assertSame(0, CouponRedemption::count());
+        $this->assertNull(Payment::where('student_id', $second->id)->where('course_id', $course->id)->first());
+    }
+
+    public function test_a_covering_code_cannot_open_a_course_that_is_shut(): void
+    {
+        Mail::fake();
+
+        $this->coupon(['type' => Coupon::TYPE_FIXED, 'value' => 1500]);
+
+        // archived after the place was asked for
+        $course = $this->course(['price' => 1500]);
+        $student = $this->student();
+        $payment = $this->requestPlace($student, $course);
+
+        $course->archive();
+
+        $this->from($this->payUrl($payment))
+            ->post($this->couponUrl($payment), ['code' => 'LAUNCH20'])
+            ->assertSessionHasErrors(['code' => __('payments.coupon.errors.course_closed')]);
+
+        $this->assertSame('pending', $this->requestStatus($student, $course));
+        $this->assertSame(Payment::UNPAID, $payment->fresh()->status);
+        $this->assertSame(0, CouponRedemption::count());
+
+        // and the same for a course still waiting for the academy
+        $waitingCourse = $this->course(['price' => 1500]);
+        $other = $this->student('Other Student', 'other@example.com');
+        $otherPayment = $this->requestPlace($other, $waitingCourse);
+
+        $waitingCourse->forceFill(['approved_at' => null])->save();
+
+        $this->from($this->payUrl($otherPayment))
+            ->post($this->couponUrl($otherPayment), ['code' => 'LAUNCH20'])
+            ->assertSessionHasErrors(['code' => __('payments.coupon.errors.course_closed')]);
+
+        $this->assertSame(Payment::UNPAID, $otherPayment->fresh()->status);
+        $this->assertSame(0, CouponRedemption::count());
     }
 
     public function test_a_payment_that_is_already_paid_cannot_take_a_code(): void
