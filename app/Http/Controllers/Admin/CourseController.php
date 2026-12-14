@@ -71,7 +71,7 @@ class CourseController extends Controller
             ],
         ];
 
-        return view('admin.courses.index', compact('courses', 'search', 'filters'));
+        return view('admin.courses.index', compact('courses', 'search', 'filters', 'places'));
     }
 
     public function create()
