@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Support\CouponAllocation;
 use App\Support\CourseFee;
 use App\Support\Money;
 use Illuminate\Support\Carbon;
@@ -108,13 +109,20 @@ class CommissionTest extends PaymentScenario
         $this->assertSame(30.0, (float) $later->commission_rate);
     }
 
+    public function test_the_coupon_allocation_in_force_is_the_one_the_academy_chose(): void
+    {
+        // One line in App\Support\CouponAllocation decides this. Until the
+        // academy picks a policy, the default is that the academy carries it.
+        $this->assertSame(CouponAllocation::ACADEMY_ABSORBS, CouponAllocation::policy());
+    }
+
     public function test_a_coupon_comes_out_of_the_academys_share_and_leaves_the_trainer_whole(): void
     {
         $category = $this->category(15);
         $course = $this->courseIn($category, 1500);
         $payment = $this->requestPlace($this->student(), $course);
 
-        $coupon = Coupon::create([
+        Coupon::create([
             'code' => 'TENOFF',
             'type' => 'fixed',
             'value' => 100,
@@ -143,12 +151,11 @@ class CommissionTest extends PaymentScenario
         $this->assertSame(12500, $split['academy']);
     }
 
-    public function test_a_coupon_larger_than_the_commission_is_carried_by_the_academy(): void
+    public function test_a_discount_larger_than_the_commission_is_carried_by_the_academy(): void
     {
-        // A 300.00 code against a 225.00 commission: the academy's share goes
-        // negative and the trainer is still whole. Reported as a negative number
-        // rather than clamped, so nobody pays the trainer out of another course's
-        // income without it being visible.
+        // 300.00 off against a 225.00 share: the academy's figure goes negative
+        // rather than being clamped, so nobody pays the trainer out of another
+        // course's income without it being visible.
         $split = CourseFee::split(150000, 22500, 30000, 142500);
 
         $this->assertSame(150000, $split['trainer']);
@@ -167,6 +174,33 @@ class CommissionTest extends PaymentScenario
         $this->assertSame(0, $split['total']);
         $this->assertSame(150000, $split['trainer']);
         $this->assertSame(-150000, $split['academy']);
+    }
+
+    public function test_the_other_two_allocations_are_ready_and_add_up(): void
+    {
+        // The academy has not chosen between the three yet, so all three are
+        // proven here: whichever she picks is one line in CouponAllocation, and
+        // no stored payment changes when it is switched.
+        try {
+            CouponAllocation::usePolicy(CouponAllocation::PRO_RATA);
+            $proRata = CourseFee::split(150000, 22500, 10000, 162500);
+            // 100.00 off across 1,725.00: the trainer gives up 86.96 and the
+            // academy 13.04, in proportion to what each was going to be paid
+            $this->assertSame(141304, $proRata['trainer']);
+            $this->assertSame(21196, $proRata['academy']);
+            $this->assertSame(162500, $proRata['trainer'] + $proRata['academy']);
+
+            CouponAllocation::usePolicy(CouponAllocation::ACADEMY_CAPPED);
+            $capped = CourseFee::split(150000, 22500, 30000, 142500);
+            // the academy gives up its whole 225.00 and the trainer the other 75.00
+            $this->assertSame(142500, $capped['trainer']);
+            $this->assertSame(0, $capped['academy']);
+            $this->assertSame(142500, $capped['trainer'] + $capped['academy']);
+        } finally {
+            CouponAllocation::usePolicy(null);
+        }
+
+        $this->assertSame(CouponAllocation::ACADEMY_ABSORBS, CouponAllocation::policy());
     }
 
     public function test_a_price_below_the_category_minimum_is_refused(): void

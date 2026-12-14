@@ -129,27 +129,28 @@ class CourseFee
     }
 
     /**
-     * The split of one payment, as the academy's books need it: the trainer's
-     * price whole, the academy's share less whatever a coupon took off, and the
-     * total that was actually charged.
+     * The split of one payment, as the academy's books need it: what the trainer
+     * is paid, what the academy keeps, and the total that was actually charged.
      *
-     * A coupon larger than the commission is carried by the academy: the
-     * trainer's price stays whole and the academy's share goes negative, which
-     * is what "the academy absorbs the discount" means in figures. It is
-     * reported as a negative number rather than clamped to zero, because a
-     * clamped figure would silently pay the trainer out of the academy's other
-     * income without saying so.
+     * The coupon's share is decided in one place, App\Support\CouponAllocation,
+     * so which side gives up the discount is a policy and not a scattering of
+     * arithmetic. The figures are reported as they come out, negatives included:
+     * a clamped zero would pay the trainer out of another course's income without
+     * saying so.
      *
-     * @return array{trainer: int, commission: int, academy: int, discount: int, total: int}
+     * @return array{trainer: int, commission: int, discount: int, academy: int, total: int, policy: string}
      */
     public static function split(int $trainer, int $commission, int $discount, int $total): array
     {
+        $allocation = CouponAllocation::allocate($trainer, $commission, $discount);
+
         return [
-            'trainer' => $trainer,
+            'trainer' => $allocation['trainer'],
             'commission' => $commission,
             'discount' => $discount,
-            'academy' => $commission - $discount,
+            'academy' => $allocation['academy'],
             'total' => $total,
+            'policy' => $allocation['policy'],
         ];
     }
 }
