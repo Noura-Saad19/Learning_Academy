@@ -249,9 +249,62 @@ class CourseController extends Controller
         $course = Course::findOrFail($id);
         $this->authorize('archive', $course);
 
+        // A course cannot be archived while somebody on it has not finished.
+        // Archiving takes it off the catalogue, and a student still working
+        // through it must not have it closed over their head: the certificate
+        // waits for every lesson, so the course waits for every student. There
+        // is no override; the way forward is to let them finish, or to remove
+        // them from the course, which is the existing action and, for a student
+        // who has paid, the refund rule applies.
+        $unfinished = $this->unfinishedStudents($course);
+
+        if ($unfinished->isNotEmpty()) {
+            return back()
+                ->with('error', __('admin.courses.archive_refused', [
+                    'names' => $unfinished->pluck('name')->implode('، '),
+                    'count' => $unfinished->count(),
+                ]))
+                ->with('unfinished_students', $unfinished->all());
+        }
+
         $course->archive();
 
         return back()->with('status', __('admin.flash.courses.archived', ['name' => $course->name]));
+    }
+
+    /**
+     * The students on this course who have not finished it, with a link to each
+     * one's own page.
+     *
+     * Finished means what the certificate means: every visible lesson completed.
+     * A course with no lessons has nobody who can be finished, and archiving it
+     * is allowed - there is nothing to close.
+     *
+     * @return \Illuminate\Support\Collection<int, array{name: string, url: string}>
+     */
+    private function unfinishedStudents(Course $course): \Illuminate\Support\Collection
+    {
+        $lessons = $course->visibleLessons()->get();
+
+        if ($lessons->isEmpty()) {
+            return collect();
+        }
+
+        $students = $course->students()
+            ->wherePivot('status', 'approve')
+            ->get(['students.id', 'students.name']);
+
+        if ($students->isEmpty()) {
+            return collect();
+        }
+
+        return \App\Support\CourseProgress::forStudents($course, $students, $lessons)
+            ->reject(fn ($row) => $row['complete'])
+            ->map(fn ($row) => [
+                'name' => $row['student']->name,
+                'url' => route('admin.students.showCourses', $row['student']->id),
+            ])
+            ->values();
     }
 
     public function unarchive($id)
