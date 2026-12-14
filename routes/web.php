@@ -185,6 +185,8 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [StudentProfileController::class, 'updatePassword'])->name('profile.password');
+        // The student's own photo, set, changed and removed from this page.
+        Route::post('/profile/photo', [StudentProfileController::class, 'updatePhoto'])->name('profile.photo');
 
         // What the academy has told this student, and the bell that points at
         // it. Opening the page marks what it shows as read.

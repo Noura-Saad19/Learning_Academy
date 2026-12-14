@@ -564,6 +564,13 @@ return [
         'matching' => ':count matching student|:count matching students',
         'no_courses_yet' => 'This student has not asked for a course.',
         'remove_confirm' => 'Remove this student from the course? The enrolment is deleted and the removal is recorded.',
+        // The student's photo, on the edit form and in the list.
+        'image' => 'Image',
+        'current_image' => 'Current image',
+        'replace_image' => 'Replace image',
+        'keep_image' => 'Leave this empty to keep the photo above. A JPG or PNG.',
+        'remove_image' => 'Remove the current image',
+        'remove_image_hint' => 'Ticked, the photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
     ],
 
     'lessons' => [

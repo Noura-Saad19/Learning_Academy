@@ -196,6 +196,14 @@ return [
         'confirm_password' => 'Confirm new password',
         'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'update_password' => 'Change password',
+        // The student's own photo, on their profile page.
+        'photo_heading' => 'Your photo',
+        'photo_hint' => 'A photo of you helps the academy put a face to your name.',
+        'photo' => 'Photo',
+        'photo_keep' => 'A JPG or PNG. Leave it empty to keep the photo you already have.',
+        'remove_photo' => 'Remove my photo',
+        'remove_photo_hint' => 'Ticked, your photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
+        'save_photo' => 'Save photo',
     ],
 
     'forgot' => [

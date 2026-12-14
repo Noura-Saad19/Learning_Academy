@@ -12,6 +12,7 @@ use App\Models\Student;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\ListPage;
+use App\Support\PhotoUpload;
 use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use Illuminate\Http\Request;
@@ -31,7 +32,9 @@ class StudentController extends Controller
         $specialities = ListFilters::distinct('students', 'speciality');
         $speciality = ListFilters::value($request, 'speciality', array_keys($specialities));
 
-        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at')
+        // img comes along because the list shows the student's face in the same
+        // column the trainers list uses.
+        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at', 'img')
             ->orderBy('id', 'DESC');
 
         // The dashboard links here with ?pending=1 to show only the students
@@ -131,7 +134,38 @@ class StudentController extends Controller
             $data['name'] = $student->name;
         }
 
-        $student->update($data);
+        // The photo is a file, not a column value, so it is taken out of the
+        // validated array and handled here: a new upload wins over the remove
+        // box, the box on its own clears the column, and neither leaves the
+        // picture the student already has.
+        unset($data['img'], $data['remove_img']);
+
+        $oldPhoto = $student->img;
+        $newPhoto = null;
+        $cleared = false;
+
+        if ($request->hasFile('img')) {
+            $newPhoto = PhotoUpload::store($request->file('img'), 'students');
+            $data['img'] = $newPhoto;
+        } elseif ($request->boolean('remove_img')) {
+            $data['img'] = '';
+            $cleared = true;
+        }
+
+        try {
+            $student->update($data);
+        } catch (\Throwable $exception) {
+            // The record still points at the old photo, so the new one is the
+            // only file that can go.
+            PhotoUpload::delete($newPhoto, 'students');
+
+            throw $exception;
+        }
+
+        // The old file goes once the record has stopped pointing at it.
+        if ($newPhoto !== null || $cleared) {
+            PhotoUpload::delete($oldPhoto, 'students');
+        }
 
         return back()->with('status', __('admin.flash.students.updated'));
     }

@@ -324,16 +324,4 @@ class RemoveImageTest extends TestCase
         $this->assertFileExists(public_path('uploads/settings/' . $saved));
         $this->assertFileDoesNotExist(public_path('uploads/settings/' . $old));
     }
-
-    // ---- the forms that carry no picture get no box
-
-    public function test_the_students_form_carries_no_photo_and_no_remove_box(): void
-    {
-        $this->signInAsAdmin();
-        $student = \App\Models\Student::factory()->create();
-
-        $html = $this->get(route('admin.students.edit', $student->id))->assertOk()->getContent();
-
-        $this->assertStringNotContainsString('remove_img', $html);
-    }
 }
