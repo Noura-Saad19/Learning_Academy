@@ -16,6 +16,7 @@ return [
     'review_count' => '{0} no reviews|{1} :count review|[2,*] :count reviews',
     'no_reviews' => 'No reviews yet.',
     'no_reviews_hint' => 'A student can review this course once their enrolment is approved. Their words appear here after the academy has read them.',
+    'course_rating' => 'Course rating',
     'trainer_rating' => 'Trainer rating',
     'trainer_no_rating' => 'No reviews yet',
     'rating_label_of_five' => ':rating out of 5',

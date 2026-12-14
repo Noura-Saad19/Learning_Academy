@@ -82,8 +82,19 @@
                                     <span class="color">{{$course->languageLabel()}}</span>
                                 </a>
                             </li>
+                            {{-- The course's own rating and the trainer's sit
+                                 together, because they answer two different
+                                 questions: how this course was received, and how
+                                 this person teaches. Both are published reviews
+                                 only, and each says so when it has none. --}}
                             <li>
-                                <a class="justify-content-between d-flex" href="#">
+                                <a class="justify-content-between d-flex" href="#reviews">
+                                    <p>{{ __('reviews.course_rating') }}</p>
+                                    <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $courseRatings[$course->id] ?? null])</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#reviews">
                                     <p>{{ __('reviews.trainer_rating') }}</p>
                                     <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$course->trainer_id] ?? null])</span>
                                 </a>
