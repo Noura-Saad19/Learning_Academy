@@ -69,7 +69,10 @@
                             </td>
                             <td data-label="{{ __('common.actions') }}" class="actions-cell">
                                 <div class="action-group flex-column align-items-stretch">
-                                    <form method="POST" action="{{ route('admin.questions.answer', $question->id) }}" class="d-flex gap-1 mb-1">
+                                    {{-- The box sits above its button so the
+                                         placeholder reads in full; a row of box
+                                         and button truncated it. --}}
+                                    <form method="POST" action="{{ route('admin.questions.answer', $question->id) }}" class="d-flex flex-column gap-1 mb-1">
                                         @csrf
                                         <label class="visually-hidden" for="answer-{{ $question->id }}">{{ __('admin.course_qa.answer') }}</label>
                                         <input class="form-control form-control-sm" id="answer-{{ $question->id }}" name="body"
