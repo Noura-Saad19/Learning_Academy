@@ -220,7 +220,10 @@ class Course extends Model
      */
     public function scopeActive($query)
     {
-        return $query->whereNull('archived_at');
+        // On the public site means two things: the academy has approved it, and
+        // nobody has archived it since. A course a trainer has written and an
+        // admin has not read yet is neither.
+        return $query->whereNull('archived_at')->whereNotNull('approved_at');
     }
 
     /**
@@ -235,6 +238,27 @@ class Course extends Model
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
+    }
+
+    /**
+     * A course the academy has not approved yet: off the catalogue and taking
+     * no requests, whatever else is true of it.
+     */
+    public function isPending(): bool
+    {
+        return $this->approved_at === null;
+    }
+
+    /**
+     * Let the course out of the door. Archiving is a separate decision and this
+     * never clears it: a pending course that was archived stays archived until
+     * somebody unarchives it.
+     */
+    public function approve(): void
+    {
+        if ($this->approved_at === null) {
+            $this->approved_at = now();
+        }
     }
 
     public function archive(): void

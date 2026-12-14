@@ -90,7 +90,7 @@
             </div>
         </section>
         <section id="courses" aria-labelledby="courses-heading" data-ajax-list>
-            <div class="section-heading" data-list-part="heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div></div>
+            <div class="section-heading" data-list-part="heading"><div><p class="eyebrow">{{ __('trainer.dashboard.classroom_eyebrow') }}</p><h2 id="courses-heading">{{ __('trainer.dashboard.my_courses') }}</h2></div><a class="button button-primary" href="{{ route('trainer.courses.create') }}">{{ __('trainer.courses.create_title') }}</a></div>
             {{-- Find one course by name in a long list. --}}
             <form class="list-filter" method="get" action="{{ route('trainer.dashboard') }}" data-list-form>
                 {{-- the requests filter rides along, for the same reason --}}

@@ -323,6 +323,14 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/trainers/delete/{id}', [TrainerController::class, 'delete'])->name('trainers.delete');
         Route::post('/trainers/update', [TrainerController::class, 'update'])->name('trainers.update');
 
+        // The searchable selects ask these as somebody types. One endpoint per
+        // kind of thing, each behind the ability of the page that shows it.
+
+        // The courses a trainer wrote that the academy has not read yet, and
+        // the approval that also sets what the course costs.
+        Route::get('/courses/pending', [\App\Http\Controllers\Admin\CourseApprovalController::class, 'index'])->name('courses.pending');
+        Route::post('/courses/{id}/approve', [\App\Http\Controllers\Admin\CourseApprovalController::class, 'approve'])
+            ->whereNumber('id')->name('courses.approvePending');
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
         Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
         Route::get('/courses/edit/{id}', [CourseController::class, 'edit'])->name('courses.edit');

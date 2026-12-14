@@ -277,4 +277,23 @@ return [
         'aria' => ':label pagination',
         'page' => 'Page :page',
     ],
+
+    // A trainer writing a course of their own, which waits for the academy.
+    'courses' => [
+        'create_title' => 'Write a new course',
+        'eyebrow' => 'new course',
+        'intro' => 'Write the course here. The academy sets the price and reads it before it goes on the site, and you can add lessons once it is approved.',
+        'name' => 'Course name',
+        'name_ar' => 'Name in Arabic (optional)',
+        'name_ar_hint' => 'Left empty, the course keeps the name above on Arabic pages too.',
+        'category' => 'Category',
+        'language' => 'Language',
+        'small_desc' => 'One line about the course',
+        'desc' => 'What the course covers',
+        'image' => 'Course image (optional)',
+        'image_hint' => 'A JPEG or PNG. You can add it later.',
+        'price_note' => 'The price is the academy\'s: it is set when your course is approved.',
+        'submit' => 'Send for approval',
+        'submitted' => 'Your course was sent to the academy. It is not on the site until they approve it.',
+    ],
 ];
