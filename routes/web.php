@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\front\ContactController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CouponController;
+use App\Http\Controllers\Admin\KpiController;
 use App\Http\Controllers\Admin\EnrollmentRequestController;
 use App\Http\Controllers\front\CoursesController;
 use App\Http\Controllers\front\HomepageController;
@@ -349,6 +350,11 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // What the academy earned, and the codes it gives off a fee. Both read
         // or write the same money the pay page does, through the same classes.
         Route::get('/revenue', [RevenueController::class, 'index'])->name('revenue.index');
+
+        // One page that answers "how are we doing" without opening five
+        // screens: the money, the people, the places and who has gone quiet,
+        // each counted from the record it came from. Read-only.
+        Route::get('/kpis', [KpiController::class, 'index'])->name('kpis.index');
 
         Route::prefix('coupons')->name('coupons.')->group(function () {
             Route::get('/', [CouponController::class, 'index'])->name('index');

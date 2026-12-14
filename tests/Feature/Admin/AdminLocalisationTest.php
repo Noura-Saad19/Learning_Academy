@@ -69,6 +69,7 @@ class AdminLocalisationTest extends TestCase
 
         return [
             'dashboard' => route('admin.home'),
+            'key numbers' => route('admin.kpis.index'),
             'students' => route('admin.students.index'),
             'courses' => route('admin.courses.index'),
             'categories' => route('admin.cats.index'),
