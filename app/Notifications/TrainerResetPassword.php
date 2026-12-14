@@ -6,6 +6,18 @@ use App\Mail\TrainerResetPasswordLink;
 use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\Notification;
 
+/**
+ * The link that lets a trainer set a new password.
+ *
+ * The mail is the only place the link may travel: it is a one-time token, and a
+ * bell row is read on a page a shared or borrowed machine may be sitting on. So
+ * the row the bell gets says a reset was asked for and nothing more - no token,
+ * no link - and it leads to the page where another one can be asked for.
+ *
+ * The row is written first and the mail after it, the same order the rest of the
+ * academy's notices use, so a mail server that is down still leaves the trainer
+ * something to read when they sign in.
+ */
 class TrainerResetPassword extends Notification
 {
     private $token;
@@ -17,7 +29,7 @@ class TrainerResetPassword extends Notification
 
     public function via($notifiable): array
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     public function toMail($notifiable): Mailable
@@ -32,5 +44,17 @@ class TrainerResetPassword extends Notification
         // layout, logo and footer as every other message the academy sends.
         return (new TrainerResetPasswordLink($url, (int) config('auth.passwords.trainers.expire')))
             ->to($notifiable->getEmailForPasswordReset());
+    }
+
+    public function toArray($notifiable): array
+    {
+        return [
+            'kind' => 'trainer_password_reset',
+            'title' => __('notifications.trainer_reset.title'),
+            'body' => __('notifications.trainer_reset.body'),
+            // Deliberately the request page, not the reset link: the token
+            // stays in the email it was sent in.
+            'url' => route('trainer.password.request'),
+        ];
     }
 }
