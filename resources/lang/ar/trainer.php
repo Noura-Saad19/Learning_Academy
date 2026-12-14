@@ -155,6 +155,7 @@ return [
             'upload_type' => 'هذا الملف ليس من الصيغ المقبولة: :extensions.',
             'upload_over_server_limit' => 'رفض الخادم هذا الملف لأنه أكبر من الحد الذي يقبله (:ceiling). حد الدرس :limit. لم يُحفظ شيء.',
             'upload_ceiling_unknown' => 'الحد الذي يسمح به الخادم',
+            'upload_failed' => 'لم يصل الملف إلى الخادم. اختره مرة أخرى ثم احفظ.',
         ],
     ],
     /*
