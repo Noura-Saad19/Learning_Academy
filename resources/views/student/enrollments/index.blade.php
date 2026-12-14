@@ -77,7 +77,7 @@
                                     @endif
                                 </td>
                                 <td class="text-end actions-cell" data-label="{{ __('common.actions') }}">
-                                    <div class="action-group">
+                                    <div class="enrollment-actions">
                                         @if($entry->isLiveOffer())
                                             <form method="post" action="{{ route('student.waiting-list.claim', $entry->course_id) }}">
                                                 @csrf
@@ -190,7 +190,7 @@
                                 <th scope="col">{{ __('student.enrollments.status') }}</th>
                                 <th scope="col">{{ __('student.enrollments.payment') }}</th>
                                 <th scope="col">{{ __('reviews.column_heading') }}</th>
-                                <th scope="col"><span class="sr-only">{{ __('common.actions') }}</span></th>
+                                <th scope="col" class="actions-cell">{{ __('common.actions') }}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -214,24 +214,11 @@
                                         <span class="academy-status academy-status--{{ $course->pivot->status }}">
                                             {{$statusLabels[$course->pivot->status] ?? $course->pivot->status}}
                                         </span>
-                                    @if($course->pivot->status === 'reject')
-                                        {{-- the reason the academy gave, in a box instead of a
-                                             column: it is a sentence, and only a refused row has one --}}
-                                        <button type="button" class="academy-table-action"
-                                                data-reason-open
-                                                data-reason-course="{{ $course->name }}"
-                                                data-reason-text="{{ \App\Models\RejectionReason::labelFor($course->pivot->rejection_reason_en, $course->pivot->rejection_reason_ar, $course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
-                                                data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
-                                                aria-haspopup="dialog">{{ __('rejection.why') }}</button>
-                                    @endif
                                     </td>
                                 <td data-label="{{ __('student.enrollments.payment') }}">
                                     @php($money = $payments[$course->pivot->id] ?? null)
                                     @if ($money)
                                         <span class="academy-status academy-status--{{ $money->state() }}">{{ $money->stateLabel() }}</span>
-                                        @if ($money->canBePaid())
-                                            <a class="academy-table-action" href="{{ $money->payUrl() }}">{{ __('student.enrollments.pay_now') }}</a>
-                                        @endif
                                     @else
                                         <span class="text-muted">&mdash;</span>
                                     @endif
@@ -241,43 +228,63 @@
                                         @if($course->pivot->status !== 'approve')
                                             <span class="text-muted">&mdash;</span>
                                         @else
-                                            <div class="enrollment-review">
-                                                @if($ownReview)
-                                                    <span class="academy-status academy-status--{{ $ownReview->status }}">
-                                                        {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
-                                                    </span>
-                                                @endif
+                                            @if($ownReview)
+                                                <span class="academy-status academy-status--{{ $ownReview->status }}">
+                                                    {{ $reviewLabels[$ownReview->status] ?? $ownReview->status }}
+                                                </span>
+                                            @else
+                                                <span class="text-muted">&mdash;</span>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    {{-- Every action this row offers, in one cell and on one
+                                         line: the state of the request stays in the columns
+                                         above it, and the row does not grow tall because a
+                                         button landed under a badge. --}}
+                                    <td class="actions-cell" data-label="{{ __('common.actions') }}">
+                                        <div class="enrollment-actions">
+                                            @if ($money !== null && $money->canBePaid())
+                                                <a class="academy-table-action" href="{{ $money->payUrl() }}">{{ __('student.enrollments.pay_now') }}</a>
+                                            @endif
+
+                                            @if($course->pivot->status === 'reject')
+                                                {{-- the reason the academy gave, in a box instead of a
+                                                     column: it is a sentence, and only a refused row has one --}}
+                                                <button type="button" class="academy-table-action"
+                                                        data-reason-open
+                                                        data-reason-course="{{ $course->name }}"
+                                                        data-reason-text="{{ \App\Models\RejectionReason::labelFor($course->pivot->rejection_reason_en, $course->pivot->rejection_reason_ar, $course->pivot->rejection_reason) ?? __('rejection.no_reason') }}"
+                                                        data-reason-date="{{ $course->decided_at ? $course->decided_at->translatedFormat('d M Y') : '' }}"
+                                                        aria-haspopup="dialog">{{ __('rejection.why') }}</button>
+                                            @elseif($course->pivot->status === 'approve')
                                                 <a class="academy-table-action" href="{{ route('student.reviews.edit', $course->id) }}">
                                                     {{ $ownReview ? __('reviews.edit_review') : __('reviews.write_review') }}
                                                 </a>
-                                            </div>
-                                        @endif
-                                    </td>
-                                    @if($course->pivot->status === 'pending')
-                                        <td data-label="" class="actions-cell">
-                                            {{-- posted without leaving the page
-                                                 (public/front/js/form-ajax.js); the question
-                                                 before it is the page's own modal
-                                                 (public/front/js/confirm-cancel.js) --}}
-                                            <form method="post" class="enrollment-action"
-                                                  action="{{route('student.enrollments.cancel', $course->id)}}"
-                                                  data-confirm-cancel data-course="{{ $course->name }}"
-                                                  data-ajax-form data-ajax-notice="enrollment-notice"
-                                                  data-ajax-remove="tr"
-                                                  data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
-                                                @csrf
-                                                <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('student.enrollments.cancel') }}</button>
-                                            </form>
-                                        </td>
-                                    @else
-                                        <td data-label="" class="actions-cell">
-                                            {{-- The lessons are for a place that is confirmed,
-                                                 and for a course that is still on the site. --}}
-                                            @if($course->pivot->status === 'approve' && ! $course->archived_at)
-                                                <a class="academy-table-action" href="{{ route('student.courses.show', $course->id) }}">{{ __('student.lessons.heading') }}</a>
+
+                                                {{-- The lessons are for a place that is confirmed,
+                                                     and for a course that is still on the site. --}}
+                                                @if(! $course->archived_at)
+                                                    <a class="academy-table-action" href="{{ route('student.courses.show', $course->id) }}">{{ __('student.lessons.heading') }}</a>
+                                                @endif
                                             @endif
-                                        </td>
-                                    @endif
+
+                                            @if($course->pivot->status === 'pending')
+                                                {{-- posted without leaving the page
+                                                     (public/front/js/form-ajax.js); the question
+                                                     before it is the page's own modal
+                                                     (public/front/js/confirm-cancel.js) --}}
+                                                <form method="post" class="enrollment-action"
+                                                      action="{{route('student.enrollments.cancel', $course->id)}}"
+                                                      data-confirm-cancel data-course="{{ $course->name }}"
+                                                      data-ajax-form data-ajax-notice="enrollment-notice"
+                                                      data-ajax-remove="tr"
+                                                      data-msg-failed="{{ __('student.enrollments.cancel_failed') }}">
+                                                    @csrf
+                                                    <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('student.enrollments.cancel') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                             </tbody>

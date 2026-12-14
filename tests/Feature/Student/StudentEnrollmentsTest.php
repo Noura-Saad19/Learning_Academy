@@ -402,6 +402,45 @@ class StudentEnrollmentsTest extends TestCase
         $response->assertSee('aria-label="إغلاق"', false);
     }
 
+    public function test_the_actions_column_has_a_heading_of_its_own(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Approved Course']);
+        $student->courses()->attach($course->id, ['status' => 'approve']);
+
+        $english = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+        $english->assertOk();
+        // The last column used to be a heading with nothing in it, so the
+        // buttons sat under an empty cell.
+        $english->assertSee('<th scope="col" class="actions-cell">Actions</th>', false);
+
+        $arabic = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get(route('student.enrollments'));
+        $arabic->assertOk();
+        $arabic->assertSee('<th scope="col" class="actions-cell">الإجراءات</th>', false);
+    }
+
+    public function test_a_row_puts_all_of_its_actions_in_one_cell(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Approved Course']);
+        $student->courses()->attach($course->id, ['status' => 'approve']);
+
+        $response = $this->actingAs($student, 'student')->get(route('student.enrollments'));
+        $response->assertOk();
+
+        $html = $response->getContent();
+
+        // Lessons and the review link belong to the row's action group, not to
+        // the columns that report the state of the request.
+        $this->assertSame(1, substr_count($html, 'class="enrollment-actions"'));
+
+        $group = substr($html, (int) strpos($html, 'class="enrollment-actions"'));
+        $group = substr($group, 0, (int) strpos($group, '</td>'));
+        $this->assertStringContainsString('Lessons', $group);
+        $this->assertStringContainsString('Write a review', $group);
+    }
+
     private function student(): Student
     {
         return Student::create([
