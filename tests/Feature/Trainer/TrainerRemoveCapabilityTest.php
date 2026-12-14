@@ -281,13 +281,16 @@ class TrainerRemoveCapabilityTest extends TestCase
 
         $this->get(route('admin.trainers.create'))
             ->assertOk()
-            ->assertSee('May remove students from their courses')
-            ->assertSee('Off unless you tick it.');
+            // The label says which courses: their own, and no others.
+            ->assertSee('May remove students, from the courses they teach and no others')
+            ->assertSee('Off unless you tick it.')
+            ->assertSee('no power over another trainer');
 
         $this->withSession(['locale' => 'ar'])->get(route('admin.trainers.create'))
             ->assertOk()
-            ->assertSee('يمكنه إزالة الطلاب من دوراته')
-            ->assertSee('مغلقة ما لم تُفعّلها.');
+            ->assertSee('يمكنه إزالة الطلاب، من الدورات التي يدرّسها هو فقط')
+            ->assertSee('مغلقة ما لم تُفعّلها.')
+            ->assertSee('ولا تمنحه سلطة على دورة مدرّب آخر');
     }
 
     public function test_the_demo_trainer_holds_the_ability_and_no_other_seeded_trainer_does(): void
