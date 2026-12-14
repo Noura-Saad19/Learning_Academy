@@ -36,6 +36,10 @@ A course is made of lessons. A trainer writes them for their own courses, the da
 | GET | `/student/courses/{course}` | `student.courses.show` | An approved student |
 | GET | `/student/lessons/{lesson}` | `student.lessons.show` | An approved student |
 | GET | `/student/lessons/{lesson}/content` | `student.lessons.content` | An approved student |
+| POST | `/student/lessons/{lesson}/{complete,incomplete}` | `student.lessons.complete`, `.incomplete` | An approved student |
+| POST | `/student/lessons/{lesson}/position` | `student.lessons.position` | An approved student, videos only |
+| GET | `/trainer/courses/{course}/progress` | `trainer.courses.progress` | The trainer who owns the course |
+| GET | `/trainer/courses/{course}/lessons/{lesson}/progress` | `trainer.lessons.progress` | Same |
 
 The dashboard routes mirror the trainer ones under `/dashboard`. Both areas are served by `App\Http\Controllers\LessonController`, because the eight actions are the same and `App\Policies\LessonPolicy` answers for both roles.
 
@@ -59,4 +63,6 @@ Uploads live on the `lessons` disk: `storage/app/lessons`, outside `public/`. `A
 
 ## What a student sees
 
-`lesson_opens` holds one row per student per lesson: when it was first opened and when it was last opened. The course page uses it to say what is still unopened. It is a timestamp, not progress tracking: no percentages, no completion, no certificates.
+`lesson_progress` holds one row per student per lesson: when it was first opened, when they were last there, how far into a video they got, and when they said they had finished it. The course page uses it to say what is unopened and what is finished.
+
+Completion is the student's own mark, not a page view, and it is the fact a certificate will be built on. [Progress, completion and the stalled list](progress.md) has the rule in full.

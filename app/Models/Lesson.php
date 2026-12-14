@@ -67,9 +67,9 @@ class Lesson extends Model
         return $this->belongsTo(Course::class);
     }
 
-    public function opens()
+    public function progress()
     {
-        return $this->hasMany(LessonOpen::class);
+        return $this->hasMany(LessonProgress::class);
     }
 
     /**

@@ -282,3 +282,26 @@ h3 { font-size: 1rem; }
 /* Save and cancel sit together at the end of the form, not on two lines. */
 .form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
 .form-actions .button { margin-top: 16px; }
+
+/* ---- Progress ------------------------------------------------------- */
+
+/* A course's completion as a bar, so a trainer reads a class at a glance
+   instead of comparing two numbers on every row. The width is the only thing
+   that changes, and the page sets it inline. */
+.progress-bar {
+    height: 8px;
+    /* One width for every row: a bar that shrank with the length of the pill
+       beside it would make two students look like they were measured against
+       two different courses. */
+    width: min(320px, 100%);
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #e3eaf5;
+    overflow: hidden;
+}
+.progress-bar span { display: block; height: 100%; border-radius: 999px; background: var(--blue); }
+.progress-bar--done span { background: #2f8a5b; }
+
+/* The report's own filter select: room for the longest answer the page offers
+   ("Stalled only", "المتوقفون فقط") instead of a box the width of its text. */
+.list-filter--progress select.filter-control { min-inline-size: 190px; }
