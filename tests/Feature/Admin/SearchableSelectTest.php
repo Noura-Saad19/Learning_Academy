@@ -53,4 +53,21 @@ class SearchableSelectTest extends TestCase
             ->assertSee('Laravel From Scratch')
             ->assertSee(e(route('admin.search.courses')), false);
     }
+
+    public function test_a_list_filter_bar_searches_its_own_column(): void
+    {
+        $this->signInAsAdmin();
+
+        Category::factory()->create(['name' => 'Design']);
+        Course::factory()->create(['name' => 'Laravel From Scratch']);
+
+        // the courses list filters by category, the requests queue by course
+        $this->get(route('admin.courses.index'))
+            ->assertOk()
+            ->assertSee(e(route('admin.search.categories')), false);
+
+        $this->get(route('admin.requests.index'))
+            ->assertOk()
+            ->assertSee(e(route('admin.search.courses')), false);
+    }
 }
