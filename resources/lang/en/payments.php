@@ -74,7 +74,7 @@ return [
         'refunded_title' => 'This payment was refunded',
         'refunded_body' => 'The academy returned :amount. Please contact them if you were not expecting this.',
         'expired_title' => 'The place was released',
-        'expired_body' => 'This request was not paid for within :hours hours, so its place went back to the course. You can still pay below, and the academy will confirm a place if one is free, or contact them about the next intake.',
+        'expired_body' => 'This request was not paid for within :hours hours, so its place went back to the course. Nothing has been charged, and there is nothing to pay here now. If you still want a place, contact the academy.',
         'no_link' => 'This payment link can no longer be used. Please contact the academy for a new one.',
         'back' => 'Back to the site',
         'test_title' => 'Test mode',
@@ -101,6 +101,9 @@ return [
     'errors' => [
         'not_configured' => 'Online payment is not set up on this site yet, so nothing was charged. Please contact the academy.',
         'start_failed' => 'We could not start the payment just now. Nothing was charged; please try again.',
+        // The place went back to the course before this payment was made, so
+        // there is nothing here to pay for.
+        'place_released' => 'The place on this request has been released, so it cannot be paid for now. Nothing was charged. Contact the academy if you still want a place.',
     ],
 
 ];
