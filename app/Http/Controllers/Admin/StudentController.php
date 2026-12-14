@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignCourseRequest;
+use App\Http\Requests\Admin\ManualPaymentRequest;
 use App\Http\Requests\Admin\StudentRequest;
 use App\Mail\StudentPasswordSetup;
 use App\Services\Payments\ReissuePaymentLink;
@@ -16,6 +17,7 @@ use App\Support\ListSearch;
 use App\Support\ListPage;
 use App\Support\PhotoUpload;
 use App\Services\DecideEnrollment;
+use App\Services\Payments\RecordManualPayment;
 use App\Services\RemoveEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -336,6 +338,39 @@ class StudentController extends Controller
             'student' => $student->name,
             'course' => $course->name,
         ]));
+    }
+
+    /**
+     * Record money the academy took outside the gateway: cash at the desk, or a
+     * transfer that arrived.
+     *
+     * It writes the same payment row a gateway payment writes, so the student's
+     * row, the revenue report and the refund control read one answer to "has
+     * this student paid" rather than a second one.
+     */
+    public function recordPayment($id, $c_id, ManualPaymentRequest $request, RecordManualPayment $payments)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('recordPayment', $student);
+
+        $course = Course::findOrFail($c_id);
+        $data = $request->validated();
+
+        $result = $payments->handle($student, $course, [
+            // The form takes whole pounds; the row keeps the smallest unit,
+            // like every other amount in this table.
+            'amount' => (int) $data['amount'] * 100,
+            'method' => $data['method'],
+            'received_on' => $data['received_on'],
+            'reference' => $data['reference'] ?? null,
+        ], auth('admin')->user());
+
+        $key = $result['outcome'] === RecordManualPayment::RECORDED ? 'recorded' : $result['outcome'];
+
+        return back()->with(
+            $result['outcome'] === RecordManualPayment::RECORDED ? 'status' : 'error',
+            __('admin.payments.flash.'.$key)
+        );
     }
 
     /**

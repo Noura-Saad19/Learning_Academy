@@ -169,6 +169,29 @@
                 </div>
             </div>
 
+            <h2 class="form-block-title">{{ __('admin.academy.tax') }}</h2>
+            <p class="form-hint mb-3">{{ __('admin.academy.tax_hint') }}</p>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="tax_number">{{ __('admin.academy.tax_number') }}</label>
+                    <input class="form-control @error('tax_number') is-invalid @enderror" id="tax_number" name="tax_number" type="text"
+                           value="{{ old('tax_number', $settings->tax_number) }}" maxlength="60" dir="ltr"
+                           aria-describedby="tax_number-hint tax_number-error">
+                    <p class="form-hint" id="tax_number-hint">{{ __('admin.academy.tax_number_hint') }}</p>
+                    <div class="invalid-feedback" id="tax_number-error">@error('tax_number'){{ implode(' ', $errors->get('tax_number')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="tax_rate">{{ __('admin.academy.tax_rate') }}</label>
+                    <input class="form-control @error('tax_rate') is-invalid @enderror" id="tax_rate" name="tax_rate" type="number"
+                           value="{{ old('tax_rate', $settings->tax_rate) }}" min="0" max="100" step="0.01" dir="ltr"
+                           aria-describedby="tax_rate-hint tax_rate-error">
+                    <p class="form-hint" id="tax_rate-hint">{{ __('admin.academy.tax_rate_hint') }}</p>
+                    <div class="invalid-feedback" id="tax_rate-error">@error('tax_rate'){{ implode(' ', $errors->get('tax_rate')) }}@enderror</div>
+                </div>
+            </div>
+
             <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
             <p class="form-hint mb-3">{{ __('admin.academy.lessons_hint') }}</p>
 
