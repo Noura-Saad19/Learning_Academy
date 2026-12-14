@@ -99,6 +99,10 @@
                         <button type="submit" class="btn btn-sm btn-warning">{{ __('common.archive') }}</button>
                     </form>
                     @endif
+                    {{-- The lessons of this course. Without this the page existed and
+                         nothing led to it: the content was reachable by typing the
+                         address and by nothing else. --}}
+                    <a class="btn btn-sm btn-secondary" href="{{route('admin.lessons.index',$course->id)}}">{{ __('admin.courses.lessons') }}</a>
                     <a class="btn btn-sm btn-info" href="{{route('admin.courses.edit',$course->id)}}">{{ __('common.edit') }}</a>
                     <form method="POST" action="{{route('admin.courses.delete',$course->id)}}" class="d-inline"
                           data-confirm="{{ __('admin.courses.delete_confirm', ['name' => $course->name]) }}">

@@ -126,6 +126,12 @@
                 </div>
             </div>
 
+            <div class="form-block">
+                <h2 class="form-block-title">{{ __('admin.courses.lessons') }}</h2>
+                <p class="form-text">{{ __('admin.courses.lessons_hint') }}</p>
+                <a class="btn btn-outline-primary" href="{{route('admin.lessons.index',$courses->id)}}">{{ __('admin.courses.lessons') }}</a>
+            </div>
+
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">{{ __('admin.courses.submit') }}</button>
                 <a class="btn btn-outline-primary" href="{{route('admin.courses.index')}}">{{ __('common.cancel') }}</a>

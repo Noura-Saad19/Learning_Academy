@@ -532,6 +532,10 @@ return [
         // already on the course.
         'archive_confirm' => 'Archive :name? :count students are on it, and they keep their access and can finish the course and get their certificate. It comes off the public site and stops taking new enrolments.',
         'archive_confirm_empty' => 'Archive :name? Nobody is enrolled on it yet. It comes off the public site and stops taking new enrolments.',
+        // The way in to a course's lessons, which used to exist with nothing
+        // linking to it.
+        'lessons' => 'Lessons',
+        'lessons_hint' => 'The lessons students read, and the files that go with them.',
     ],
 
     'students' => [
