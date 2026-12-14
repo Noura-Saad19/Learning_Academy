@@ -63,7 +63,8 @@ class LocalisedFlashTest extends TestCase
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.com',
             'speciality' => 'Backend',
-        ])->assertSessionHas('status', 'تمت إضافة الطالب.');
+        // the sentence now says the link that sets the password went with it
+        ])->assertSessionHas('status', 'أُضيف الطالب، وأُرسل إليه رابط لتعيين كلمة المرور.');
 
         $student = Student::where('email', 'mona@example.com')->firstOrFail();
 

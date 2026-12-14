@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignCourseRequest;
 use App\Http\Requests\Admin\StudentRequest;
+use App\Mail\StudentPasswordSetup;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Payment;
@@ -17,6 +18,7 @@ use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class StudentController extends Controller
@@ -105,9 +107,63 @@ class StudentController extends Controller
             $data['name'] = Str::before($data['email'], '@');
         }
 
-        Student::create($data);
+        $student = Student::create($data);
 
-        return redirect(route('admin.students.index'))->with('status', __('admin.flash.students.created'));
+        // The academy never types a password and never sees one: the account
+        // is handed to its owner by a link that sets one, and that link is the
+        // only way in. A mail server that is down is reported, and the account
+        // is still created, so the admin can send the link again from the
+        // student's page.
+        $sent = $this->sendSetPasswordLink($student);
+
+        return redirect(route('admin.students.index'))->with(
+            'status',
+            __($sent ? 'admin.flash.students.created_and_invited' : 'admin.flash.students.created_not_invited')
+        );
+    }
+
+    /**
+     * Send the set-password link again: for a student whose message never
+     * arrived, and for a link that has expired. A student who has a password
+     * already is not sent one, because that would be a way to take the account
+     * over without their address.
+     */
+    public function sendPasswordLink($id)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        if ($student->hasPassword()) {
+            return back()->with('error', __('admin.flash.students.has_password'));
+        }
+
+        $sent = $this->sendSetPasswordLink($student);
+
+        return back()->with(
+            $sent ? 'status' : 'error',
+            __($sent ? 'admin.flash.students.invited' : 'admin.flash.students.not_invited')
+        );
+    }
+
+    /**
+     * The one place the set-password message is sent from, so the form and the
+     * resend button cannot send different things.
+     */
+    private function sendSetPasswordLink(Student $student): bool
+    {
+        if ($student->hasPassword()) {
+            return false;
+        }
+
+        try {
+            Mail::to($student->email)->send(new StudentPasswordSetup($student));
+
+            return true;
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     public function edit($id)
