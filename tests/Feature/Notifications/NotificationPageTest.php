@@ -76,6 +76,69 @@ class NotificationPageTest extends TestCase
         $this->assertStringNotContainsString('notification-bell__count', $html);
     }
 
+    public function test_the_bell_opens_a_panel_of_the_newest_notices(): void
+    {
+        $student = $this->student();
+
+        // One a minute apart, so "newest" is a fact rather than a tie.
+        foreach (range(1, 8) as $n) {
+            $this->notify($student, ['title' => 'Notice number '.$n], null, now()->subMinutes(9 - $n));
+        }
+
+        $html = $this->actingAs($student, 'student')->get(route('student.enrollments'))->assertOk()->getContent();
+
+        // The bell is still an ordinary link to the page, so the panel is not
+        // the only way to reach the notices.
+        $this->assertStringContainsString('href="'.route('student.notifications.index').'"', $html);
+        $this->assertStringContainsString('data-notification-toggle', $html);
+        $this->assertStringContainsString('aria-expanded="false"', $html);
+        $this->assertStringContainsString('data-notification-panel', $html);
+        $this->assertStringContainsString(__('notifications.page.show_all'), $html);
+
+        // Six newest, newest first, and the older ones are only on the page.
+        $this->assertStringContainsString('Notice number 8', $html);
+        $this->assertStringContainsString('Notice number 3', $html);
+        $this->assertStringNotContainsString('Notice number 2', $html);
+        $this->assertSame(6, substr_count($html, 'notification-panel__item'));
+    }
+
+    public function test_the_panel_marks_the_unread_ones_and_keeps_the_read_ones_plain(): void
+    {
+        $student = $this->student();
+        $this->notify($student, ['title' => 'Already read'], now());
+        $this->notify($student, ['title' => 'Still unread']);
+
+        $html = $this->actingAs($student, 'student')->get(route('student.enrollments'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/notification-panel__item is-new[^>]*>.*?Still unread/s', $html);
+        $this->assertMatchesRegularExpression('/notification-panel__item (?!is-new)[^>]*>.*?Already read/s', $html);
+        $this->assertStringContainsString(__('notifications.page.unread_count', ['count' => 1]), $html);
+    }
+
+    public function test_the_panel_speaks_the_language_of_the_page(): void
+    {
+        $student = $this->student();
+        $this->notify($student);
+
+        $html = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+            ->get(route('student.enrollments'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('اعرض كل الإشعارات', $html);
+        $this->assertStringContainsString('غير مقروء', $html);
+    }
+
+    public function test_the_trainer_header_carries_the_bell_and_not_a_second_notifications_link(): void
+    {
+        $trainer = $this->trainer();
+        $this->signInTrainer($trainer);
+
+        $html = $this->get(route('trainer.dashboard'))->assertOk()->getContent();
+
+        $this->assertStringContainsString('notification-bell', $html);
+        // The bell is the way in; the nav no longer repeats the word beside it.
+        $this->assertStringNotContainsString('>'.__('trainer.nav.notifications').'</a>', $html);
+    }
+
     public function test_opening_the_page_marks_what_it_shows_as_read(): void
     {
         $student = $this->student();
@@ -193,7 +256,7 @@ class NotificationPageTest extends TestCase
      * A row in a reader's bell, written the way the database channel writes it,
      * so these tests can count and open notices without inventing an event.
      */
-    private function notify($notifiable, array $data = [], $readAt = null): void
+    private function notify($notifiable, array $data = [], $readAt = null, $createdAt = null): void
     {
         $notifiable->notifications()->create([
             'id' => (string) Str::uuid(),
@@ -205,6 +268,8 @@ class NotificationPageTest extends TestCase
                 'url' => route('student.enrollments'),
             ], $data),
             'read_at' => $readAt,
+            'created_at' => $createdAt ?? now(),
+            'updated_at' => $createdAt ?? now(),
         ]);
     }
 }

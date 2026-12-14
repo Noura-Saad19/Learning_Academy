@@ -23,6 +23,9 @@ return [
         'new' => 'New',
         'bell' => 'Notifications',
         'bell_count' => 'Notifications, :count unread',
+        'show_all' => 'Show all notifications',
+        'unread_count' => ':count unread',
+        'empty_short' => 'Nothing yet.',
     ],
 
     'enrollment_requested' => [

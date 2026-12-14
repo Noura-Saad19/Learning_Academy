@@ -21,6 +21,9 @@ return [
         'new' => 'جديد',
         'bell' => 'الإشعارات',
         'bell_count' => 'الإشعارات، :count غير مقروء',
+        'show_all' => 'اعرض كل الإشعارات',
+        'unread_count' => ':count غير مقروء',
+        'empty_short' => 'لا شيء بعد.',
     ],
 
     'enrollment_requested' => [
