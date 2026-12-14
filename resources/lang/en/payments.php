@@ -49,6 +49,8 @@ return [
             'not_started' => 'This code is not active yet.',
             'expired' => 'This code has expired.',
             'wrong_course' => 'This code is not valid for this course.',
+            'not_approved' => 'This code is not available yet.',
+            'another_trainers_course' => 'This code is not valid for this course.',
             'used_up' => 'This code has been used the maximum number of times.',
             'already_used' => 'You have already used this code.',
             'stacked' => 'Only one code can be used on a payment. Remove the current one first.',

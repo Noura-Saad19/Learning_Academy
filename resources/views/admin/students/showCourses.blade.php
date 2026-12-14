@@ -85,7 +85,8 @@
                                 (int) $money->trainer_amount,
                                 (int) $money->commission_amount,
                                 $money->couponDiscount(),
-                                (int) $money->amount))
+                                (int) $money->amount,
+                                optional(optional($money->redemption)->coupon)->issuer() ?? 'academy'))
                             <span class="cell-muted d-block">
                                 {{ __('admin.commission.split', [
                                     'trainer' => \App\Support\Money::minor($split['trainer']),
