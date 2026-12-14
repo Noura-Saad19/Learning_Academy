@@ -193,10 +193,21 @@ class OneNameIsEnoughTest extends TestCase
             ->assertSee('Laravel From Scratch')
             ->assertSee('لارافيل من الصفر');
 
-        // The searchable selects are their own branch now, so the Arabic name
-        // inside their two endpoints is proved there, once that branch has the
-        // Arabic name column. What is left here is the list, which is this
-        // branch's own page.
+        // the searchable selects answer to the Arabic name too, now that the
+        // select branch and the Arabic name column are on the same branch
+        $this->get(route('admin.search.courses', ['q' => 'لارافيل']))
+            ->assertOk()
+            ->assertJsonFragment(['value' => (string) $course->id, 'label' => 'Laravel From Scratch']);
+
+        $this->get(route('admin.search.categories', ['q' => 'البرمجة']))
+            ->assertOk()
+            ->assertJsonFragment(['value' => (string) $category->id]);
+
+        // the English name still finds them
+        $this->get(route('admin.search.courses', ['q' => 'Laravel']))
+            ->assertOk()
+            ->assertJsonFragment(['value' => (string) $course->id]);
+
         $this->get(route('admin.courses.index', ['q' => 'Laravel']))
             ->assertOk()
             ->assertSee('Laravel From Scratch');

@@ -28,6 +28,9 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
     Route::post('/reset-password', [PasswordController::class, 'reset'])->middleware('throttle:10,1,trainer-reset-submit:')->name('password.update');
 
     Route::middleware(TrainerAuth::class)->group(function () {
+        // The lists the workspace's searchable selects ask for. Scoped to the
+        // signed-in trainer, never to a value from the request.
+        Route::get('/search/courses', [\App\Http\Controllers\Trainer\SearchController::class, 'courses'])->name('search.courses');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         // A trainer writes a course. It waits for the academy before it is on
         // the site, so this is the only place it can be seen until then.
