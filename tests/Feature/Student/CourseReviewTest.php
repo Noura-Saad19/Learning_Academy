@@ -77,6 +77,77 @@ class CourseReviewTest extends TestCase
         $response->assertSee('value="1" required', false);
     }
 
+    public function test_a_review_the_academy_rejected_stays_editable_until_it_is_published(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $this->enroll($student, $course, 'approve');
+
+        $review = Review::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'rating' => 2,
+            'body' => 'First words, which the academy turned down.',
+            'status' => Review::REJECTED,
+        ]);
+
+        // the form opens with the rejected words in it, so they can be rewritten
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertOk()
+            ->assertSee('First words, which the academy turned down.');
+
+        // and the list offers the way back in
+        $this->actingAs($student, 'student')
+            ->get(route('student.enrollments'))
+            ->assertOk()
+            ->assertSee(route('student.reviews.edit', $course->id));
+
+        // saving goes back to pending: the academy reads the new words
+        $this->actingAs($student, 'student')
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => 4,
+                'body' => 'Second words, with the parts they asked me to explain.',
+            ])->assertRedirect(route('student.enrollments'));
+
+        $rewritten = $review->fresh();
+
+        $this->assertSame(Review::PENDING, $rewritten->status);
+        $this->assertSame(4, (int) $rewritten->rating);
+        $this->assertSame('Second words, with the parts they asked me to explain.', $rewritten->body);
+    }
+
+    public function test_a_published_review_is_locked_to_the_student(): void
+    {
+        $student = $this->student();
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $this->enroll($student, $course, 'approve');
+
+        $review = Review::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'rating' => 5,
+            'body' => 'The words the academy published.',
+            'status' => Review::PUBLISHED,
+        ]);
+
+        $this->actingAs($student, 'student')
+            ->get(route('student.reviews.edit', $course->id))
+            ->assertForbidden();
+
+        $this->actingAs($student, 'student')
+            ->post(route('student.reviews.store', $course->id), [
+                'rating' => 1,
+                'body' => 'Trying to change what was published.',
+            ])->assertForbidden();
+
+        $locked = $review->fresh();
+
+        $this->assertSame(Review::PUBLISHED, $locked->status);
+        $this->assertSame(5, (int) $locked->rating);
+        $this->assertSame('The words the academy published.', $locked->body);
+    }
+
     public function test_a_student_whose_enrolment_is_still_waiting_cannot_review(): void
     {
         $student = $this->student();
