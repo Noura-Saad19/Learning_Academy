@@ -17,10 +17,11 @@
             <p class="form-note">{{ __('common.all_fields_required') }}</p>
 
             <div class="mb-3">
-                <label class="form-label" for="name">{{ __('admin.courses.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                <label class="form-label" for="name">{{ __('admin.courses.name') }}</label>
                 <input type="text" name="name" id="name" placeholder="{{ __('placeholders.course_name') }}" class="form-control @error('name') is-invalid @enderror"
-                       value="{{old('name')}}" maxlength="50" aria-required="true" required
-                       aria-describedby="name-error">
+                       value="{{old('name')}}" maxlength="50"
+                       aria-describedby="name-hint name-error">
+                <p class="form-hint" id="name-hint">{{ __('admin.courses.name_hint') }}</p>
                 <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
             </div>
 
@@ -38,7 +39,7 @@
                 <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="category_id-error">
                     @foreach($cats as $cat)
-                        <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
+                        <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->displayName()}}</option>
                     @endforeach
                 </select>
                 <div class="invalid-feedback" id="category_id-error">@error('category_id'){{ implode(' ', $errors->get('category_id')) }}@enderror</div>

@@ -63,7 +63,8 @@ class EnrollmentController extends Controller
         }
 
         if ($search !== '') {
-            $courses = $courses->filter(fn ($course) => mb_stripos((string) $course->name, $search) !== false);
+            $courses = $courses->filter(fn ($course) => mb_stripos((string) $course->name, $search) !== false
+                || mb_stripos((string) $course->name_ar, $search) !== false);
         }
 
         $data['courses'] = $courses->values();

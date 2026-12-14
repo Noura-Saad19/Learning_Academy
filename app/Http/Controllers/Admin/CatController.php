@@ -50,7 +50,7 @@ class CatController extends Controller
             $query->doesntHave('courses');
         }
 
-        $cats = ListSearch::apply($query, $search, ['name'])->paginate(ListPage::SIZE)->withQueryString();
+        $cats = ListSearch::apply($query, $search, ['name', 'name_ar'])->paginate(ListPage::SIZE)->withQueryString();
 
         $filters = [
             [

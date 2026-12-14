@@ -25,9 +25,10 @@
         @csrf
 
         <div class="mb-3">
-            <label class="form-label" for="name">{{ __('trainer.courses.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+            <label class="form-label" for="name">{{ __('trainer.courses.name') }}</label>
             <input class="form-control @error('name') is-invalid @enderror" id="name" name="name" type="text"
-                   value="{{ old('name') }}" maxlength="50" required>
+                   value="{{ old('name') }}" maxlength="50" aria-describedby="name-hint name-error">
+            <p class="form-hint" id="name-hint">{{ __('trainer.courses.name_hint') }}</p>
             <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
         </div>
 

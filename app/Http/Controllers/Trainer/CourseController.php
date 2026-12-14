@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Trainer;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Course;
+use App\Support\BilingualName;
 use App\Support\PhotoUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -33,9 +34,7 @@ class CourseController extends Controller
     {
         $trainer = Auth::guard('trainer')->user();
 
-        $data = $request->validate([
-            'name' => 'required|string|max:50',
-            'name_ar' => 'nullable|string|max:50',
+        $data = $request->validate(BilingualName::rules(50) + [
             'small_desc' => 'required|string|max:191',
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
@@ -43,7 +42,7 @@ class CourseController extends Controller
             // The photo is the trainer's own choice: a course can be written
             // and sent for approval before there is a picture for it.
             'img' => 'nullable|image|mimetypes:image/jpeg,image/png',
-        ]);
+        ], BilingualName::messages());
 
         if ($request->hasFile('img')) {
             $data['img'] = PhotoUpload::store($request->file('img'), 'Courses');

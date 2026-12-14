@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsAPlainName;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 class Course extends Model
 {
     use HasFactory;
+    use KeepsAPlainName;
 
     /**
      * The languages a course can be taught in. A course is taught in one of

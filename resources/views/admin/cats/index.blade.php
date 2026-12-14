@@ -53,7 +53,7 @@
         @forelse($cats as $cat)
             <tr>
                 <th scope="row">{{ $cats->firstItem() + $loop->index }}</th>
-                <td data-label="{{ __('admin.cats.name') }}">{{ $cat->name }}@if (trim((string) $cat->name_ar) !== '') <span class="cell-muted" dir="rtl">· {{ $cat->name_ar }}</span>@endif</td>
+                <td data-label="{{ __('admin.cats.name') }}">{{ $cat->name }}@if (trim((string) $cat->name_ar) !== '' && trim((string) $cat->name_ar) !== trim((string) $cat->name)) <span class="cell-muted" dir="rtl">· {{ $cat->name_ar }}</span>@endif</td>
                 <td data-label="{{ __('admin.cats.actions') }}" class="actions-cell">
                     <div class="action-group">
                     {{-- One modal for the whole page: the button carries the row it
@@ -102,13 +102,13 @@
                     <div class="modal-body">
                         <p class="form-note">{{ __('common.all_fields_required') }}</p>
                         <div class="mb-3">
-                            <label class="form-label" for="create-name">{{ __('admin.cats.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="create-name">{{ __('admin.cats.name') }}</label>
                             <input type="text" name="name" id="create-name"
                                    class="form-control @if($openCreate && $errors->has('name')) is-invalid @endif"
                                    value="{{ $openCreate ? old('name') : '' }}" maxlength="20"
                                    placeholder="{{ __('placeholders.category_name') }}"
-                                   aria-required="true" required
-                                   aria-describedby="create-name-error" data-autofocus>
+                                   aria-describedby="create-name-hint create-name-error" data-autofocus>
+                            <p class="form-hint" id="create-name-hint">{{ __('admin.cats.name_hint') }}</p>
                             <div class="invalid-feedback d-block" id="create-name-error">@if($openCreate){{ implode(' ', $errors->get('name')) }}@endif</div>
                         </div>
                         <div class="mb-3">
@@ -148,13 +148,13 @@
                     <div class="modal-body">
                         <p class="form-note">{{ __('common.all_fields_required') }}</p>
                         <div class="mb-3">
-                            <label class="form-label" for="edit-name">{{ __('admin.cats.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <label class="form-label" for="edit-name">{{ __('admin.cats.name') }}</label>
                             <input type="text" name="name" id="edit-name"
                                    class="form-control @if($openEdit && $errors->has('name')) is-invalid @endif"
                                    value="{{ $openEdit ? $editName : '' }}" maxlength="20"
                                    placeholder="{{ __('placeholders.category_name') }}"
-                                   aria-required="true" required
-                                   aria-describedby="edit-name-error" data-edit-field="name" data-autofocus>
+                                   aria-describedby="edit-name-hint edit-name-error" data-edit-field="name" data-autofocus>
+                            <p class="form-hint" id="edit-name-hint">{{ __('admin.cats.name_hint') }}</p>
                             <div class="invalid-feedback d-block" id="edit-name-error">@if($openEdit){{ implode(' ', $errors->get('name')) }}@endif</div>
                         </div>
                         <div class="mb-3">
