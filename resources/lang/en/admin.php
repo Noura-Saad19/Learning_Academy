@@ -493,6 +493,24 @@ return [
         ],
     ],
 
+    // What the academy takes from a course, and the range a price may fall in.
+    'commission' => [
+        'title' => 'Commission per category',
+        'intro' => 'The academy\'s share of every place sold, as a percentage of the trainer\'s price, and the range a price in that category may fall in. A change here applies to the requests made after it: an amount already quoted, charged, refunded or invoiced keeps the rate it was quoted at.',
+        'no_categories' => 'There are no categories yet.',
+        'category' => 'Category',
+        'rate' => 'Commission (%)',
+        'min_price' => 'Lowest price',
+        'max_price' => 'Highest price',
+        'save' => 'Save',
+        'no_range' => 'No range: any price the form accepts',
+        'rate_invalid' => 'Write the commission as a percentage between 0 and 100.',
+        'range_invalid' => 'Write the price as a whole number, or leave it empty for no bound.',
+        'range_reversed' => 'The lowest price cannot be higher than the highest price.',
+        'saved' => 'The commission for :name is saved.',
+        'split' => 'Trainer :trainer · academy :academy',
+    ],
+
     // The four lists, and the forms behind them.
     // The academy writing to one person or to a class.
     'mail' => [
@@ -820,6 +838,7 @@ return [
             'password_changed' => 'Changed their own password',
             'manual_payment_recorded' => 'Recorded a payment',
             'invoice_issued' => 'Issued an invoice',
+            'commission_updated' => 'Changed a commission',
         ],
         'subjects' => [
             'student' => 'Student',
@@ -832,6 +851,9 @@ return [
             'admin' => 'Admin account',
         ],
         'fields' => [
+            'commission_rate' => 'Commission',
+            'min_price' => 'Lowest price',
+            'max_price' => 'Highest price',
             'name' => 'Name',
             'email' => 'Email address',
             'phone' => 'Phone',

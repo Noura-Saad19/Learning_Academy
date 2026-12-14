@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\front\ContactController;
+use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\KpiController;
@@ -316,6 +317,11 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // Writing to a reader: one student, a course's students, or a trainer.
         Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
         Route::post('/mail', [\App\Http\Controllers\Admin\MailController::class, 'send'])->name('mail.send');
+
+        // What the academy takes from a course, and the range a price may fall
+        // in, per category.
+        Route::post('/settings/commission/{id}', [CommissionController::class, 'update'])
+            ->whereNumber('id')->name('settings.commission.update');
 
         Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
             Route::get('/', [ReasonController::class, 'index'])->name('index');

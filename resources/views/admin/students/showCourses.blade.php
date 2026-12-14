@@ -77,6 +77,22 @@
                                 {{ __('admin.payments.methods.'.$money->method) }}@if (filled($money->reference)) &middot; {{ $money->reference }}@endif
                             </span>
                         @endif
+                        @if ($money->trainer_amount !== null)
+                            {{-- Who the money belongs to, as it was quoted for this
+                                 place: the trainer's price whole, the academy's
+                                 share less whatever a code took off. --}}
+                            @php($split = \App\Support\CourseFee::split(
+                                (int) $money->trainer_amount,
+                                (int) $money->commission_amount,
+                                $money->couponDiscount(),
+                                (int) $money->amount))
+                            <span class="cell-muted d-block">
+                                {{ __('admin.commission.split', [
+                                    'trainer' => \App\Support\Money::minor($split['trainer']),
+                                    'academy' => \App\Support\Money::minor($split['academy']),
+                                ]) }}
+                            </span>
+                        @endif
                     @else
                         <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
                     @endif

@@ -25,11 +25,11 @@ class CurrencyTest extends PaymentScenario
 
         $this->get(route('front.courses.category', $category->id))
             ->assertOk()
-            ->assertSee('4,299 EGP');
+            ->assertSee('4,299.00 EGP');
 
         $this->get(route('front.show', [$category->id, $course->id]))
             ->assertOk()
-            ->assertSee('4,299 EGP');
+            ->assertSee('4,299.00 EGP');
     }
 
     public function test_the_admin_course_list_and_form_speak_in_pounds(): void
@@ -41,7 +41,7 @@ class CurrencyTest extends PaymentScenario
 
         $this->get(route('admin.courses.index'))
             ->assertOk()
-            ->assertSee('4,299 EGP')
+            ->assertSee('4,299.00 EGP')
             ->assertDontSee('$4,299');
 
         $this->get(route('admin.courses.create'))
@@ -125,6 +125,7 @@ class CurrencyTest extends PaymentScenario
 
         $course = $this->course(['price' => 4299]);
 
-        $this->assertSame('4,299 USD', $course->formatted_price);
+        // the price on a page is the total a student pays, printed exactly
+        $this->assertSame('4,299.00 USD', $course->formatted_price);
     }
 }

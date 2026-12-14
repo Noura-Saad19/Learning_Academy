@@ -60,9 +60,14 @@ class Course extends Model
      * bare string or as somebody else's currency. App\Support\Money is the one
      * place that decides both.
      */
+    /**
+     * The price a student reads: one figure, the total, with the academy's share
+     * already in it. The split between the trainer and the academy is on the
+     * payment row and in the dashboard, never on a page a student opens.
+     */
     public function getFormattedPriceAttribute(): string
     {
-        return Money::whole($this->price);
+        return Money::minor(\App\Support\CourseFee::full($this));
     }
 
     /**

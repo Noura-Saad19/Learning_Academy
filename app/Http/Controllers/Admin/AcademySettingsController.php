@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AcademySettingsRequest;
+use App\Models\Category;
 use App\Models\Setting;
 use App\Support\Academy;
 use App\Support\LessonLimits;
@@ -30,6 +31,9 @@ class AcademySettingsController extends Controller
     {
         return view('admin.settings.academy', [
             'settings' => Academy::settings(),
+            // The academy's share, per category, and the range a price in that
+            // category may fall in.
+            'categories' => Category::orderBy('name')->get(),
             'paymentRules' => PaymentRules::all(),
             'lessonLimits' => [
                 'video_mb' => LessonLimits::videoMegabytes(),
