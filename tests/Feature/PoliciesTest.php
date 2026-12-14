@@ -85,6 +85,7 @@ class PoliciesTest extends TestCase
         $this->assertTrue($gate->allows('archive', $student));
         $this->assertTrue($gate->allows('unarchive', $student));
         $this->assertTrue($gate->allows('removeCourse', $student));
+        $this->assertTrue($gate->allows('recordPayment', $student));
         $this->assertTrue($gate->allows('assignCourses', Student::class));
         $this->assertTrue($gate->allows('decideEnrollment', Student::class));
         $this->assertTrue($gate->allows('viewEnrollmentQueue', Student::class));

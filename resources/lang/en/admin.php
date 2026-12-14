@@ -163,6 +163,13 @@ return [
         'payments_hint' => 'They apply to requests made from now on. A payment already created keeps the window it was given.',
         'currency' => 'Currency',
         'currency_hint' => 'The three-letter code the academy charges in, for example EGP.',
+        'tax' => 'Tax on the invoice',
+        'tax_hint' => 'The invoice prints a tax line only when both of these are filled in. Until then every invoice is issued without one.',
+        'tax_number' => 'Tax registration number',
+        'tax_number_hint' => 'As it appears on the academy\'s tax card. It is printed on every invoice issued from now on.',
+        'tax_rate' => 'Tax rate (%)',
+        'tax_rate_hint' => 'The rate the tax is charged at. The tax line states the part of the total that is tax, so the total a student paid never changes.',
+        'tax_rate_invalid' => 'Write the tax rate as a number between 0 and 100.',
         'currency_invalid' => 'The currency is a three-letter code, for example EGP.',
         'seat_hold_hours' => 'Seat hold (hours)',
         'seat_hold_hours_hint' => 'How long an unpaid request keeps its place. 0 keeps no place at all.',
@@ -460,6 +467,30 @@ return [
         'course_already_enrolled' => 'The student is already enrolled on :course, so nothing changed.',
         'course_already_waiting' => 'The student already has a request waiting for an answer on :course. Answer it from the requests queue.',
         'course_rejected_needs_confirm' => 'The student was rejected from :course before. Confirm that you want to approve it.',
+    ],
+
+    // Money the academy took at the desk.
+    'payments' => [
+        'record' => 'Record a payment',
+        'record_intro' => 'Money taken outside the gateway: cash at the desk, or a transfer that has arrived. The student\'s row reads paid once you save it.',
+        'amount' => 'Amount received',
+        'method' => 'How it came in',
+        'methods' => [
+            'cash' => 'Cash',
+            'bank_transfer' => 'Bank transfer',
+        ],
+        'received_on' => 'The day it came in',
+        'reference' => 'Reference',
+        'save' => 'Record it',
+        'flash' => [
+            'recorded' => 'The payment is recorded, and the student\'s row reads paid.',
+            'already_paid' => 'That request is already paid, so nothing was recorded.',
+            'no_request' => 'This student has no request on that course.',
+        ],
+        'errors' => [
+            'amount' => 'Write the amount that actually came in, in whole pounds.',
+            'received_on' => 'The day it came in cannot be in the future.',
+        ],
     ],
 
     // The four lists, and the forms behind them.
@@ -787,6 +818,8 @@ return [
             'permission_granted' => 'Granted a trainer a capability',
             'permission_revoked' => 'Took a capability from a trainer',
             'password_changed' => 'Changed their own password',
+            'manual_payment_recorded' => 'Recorded a payment',
+            'invoice_issued' => 'Issued an invoice',
         ],
         'subjects' => [
             'student' => 'Student',
@@ -844,6 +877,9 @@ return [
             'insta' => 'Instagram',
             'logo' => 'Logo',
             'favicon' => 'Favicon',
+            'amount' => 'Amount',
+            'invoice' => 'Invoice',
+            'method' => 'How it came in',
             'currency' => 'Currency',
             'seat_hold_hours' => 'Seat hold (hours)',
             'link_hours' => 'Pay link lifetime (hours)',
@@ -860,6 +896,8 @@ return [
             'paid' => 'Paid',
             'refunded' => 'Refunded',
             'failed' => 'Failed',
+            'cash' => 'Cash',
+            'bank_transfer' => 'Bank transfer',
         ],
     ],
 
