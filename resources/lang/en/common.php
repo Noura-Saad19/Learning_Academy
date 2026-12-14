@@ -102,6 +102,12 @@ return [
 
 
     // The words the live list update writes into its status line.
+    'select' => [
+        'loading' => 'Loading…',
+        'empty' => 'Nothing matches that.',
+        'failed' => 'Could not load the list. Type again to retry.',
+    ],
+
     'list' => [
         'loading' => 'Loading results…',
         'updated' => 'Results updated.',
