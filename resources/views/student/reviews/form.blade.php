@@ -14,7 +14,7 @@
 
 @section('content')
     @include('student.partials.breadcrumb', [
-        'heading' => __('reviews.form_heading', ['course' => $course->name]),
+        'heading' => __('reviews.form_heading', ['course' => $course->displayName()]),
         'crumbs' => [
             ['label' => __('student.crumb_enrollments'), 'url' => route('student.enrollments')],
             ['label' => __('reviews.column_heading')],
@@ -28,7 +28,7 @@
                     @include('front.inc.errors')
 
                     <div class="mb-4">
-                        <h3 class="mb-1">{{ $course->name }}</h3>
+                        <h3 class="mb-1">{{ $course->displayName() }}</h3>
                         <p class="mb-0">{{ __('reviews.taught_by', ['trainer' => $course->Trainer->name]) }}</p>
                     </div>
 

@@ -27,6 +27,9 @@ class CourseRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:50',
+            // Optional, and empty means the course keeps one name in both
+            // languages.
+            'name_ar' => 'nullable|string|max:50',
             'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.Course::CAPACITY_MAX],
             'small_desc' => 'required|string|max:191',

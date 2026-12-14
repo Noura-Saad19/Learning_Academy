@@ -453,6 +453,8 @@ return [
         'close' => 'Close',
         'name' => 'Name',
         'actions' => 'Actions',
+        'name_ar' => 'Name in Arabic (optional)',
+        'name_ar_hint' => 'Left empty, the category keeps the name above on Arabic pages too.',
         'edit' => 'Edit',
         'delete' => 'Delete',
         'delete_confirm' => 'Delete the category ":name"? This cannot be undone.',
@@ -505,6 +507,9 @@ return [
         'capacity_warning' => 'Warning: :count students are currently enrolled. Lowering capacity will not remove anyone, but no new student can be approved until the enrolled count falls below the new capacity.',
         'name' => 'Name',
         'price' => 'Price',
+        // Optional: an Arabic name of its own, printed on Arabic pages.
+        'name_ar' => 'Name in Arabic (optional)',
+        'name_ar_hint' => 'Left empty, the course keeps the name above on Arabic pages too.',
         'places_left' => 'Places left',
         'actions' => 'Actions',
         'view' => 'View',

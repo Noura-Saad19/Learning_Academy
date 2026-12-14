@@ -42,7 +42,7 @@ class CatController extends Controller
         // one that can be deleted, so this is how an admin finds it.
         $courses = ListFilters::value($request, 'courses', ['with', 'without']);
 
-        $query = Category::select('id', 'name')->withCount('courses')->orderByDesc('id');
+        $query = Category::select('id', 'name', 'name_ar')->withCount('courses')->orderByDesc('id');
 
         if ($courses === 'with') {
             $query->has('courses');

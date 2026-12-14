@@ -107,7 +107,7 @@
             <div class="card roster">
                 @forelse($courses as $course)
                     <article class="course-row">
-                        <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->name }}</bdi><span aria-hidden="true">↗</span></a></h3>
+                        <h3><a href="{{ route('trainer.courses.show', $course) }}"><bdi>{{ $course->displayName() }}</bdi><span aria-hidden="true">↗</span></a></h3>
                         <div class="course-tags"><span class="pill">{{ __('trainer.dashboard.enrolled_pill', ['count' => $course->enrolled_count]) }}</span><span class="pill {{ $course->pending_count ? 'pill-pending' : '' }}">{{ __('trainer.dashboard.pending_pill', ['count' => $course->pending_count]) }}</span>
                             @if($course->capacity !== null)
                                 @php($placesLeft = max(0, $course->capacity - $course->enrolled_count))

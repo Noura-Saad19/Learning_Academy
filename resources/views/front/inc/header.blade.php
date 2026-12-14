@@ -108,7 +108,7 @@
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                     @foreach($Category as $cat)
-                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->name}}</a>
+                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->displayName()}}</a>
                                     @endforeach
                                 </div>
                             </li>

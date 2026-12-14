@@ -27,7 +27,7 @@
 
                     @if($course)
                         <p class="alert alert-info text-center">
-                            {{ __('student.register.for_course', ['course' => $course->name]) }}
+                            {{ __('student.register.for_course', ['course' => $course->displayName()]) }}
                         </p>
                     @endif
 

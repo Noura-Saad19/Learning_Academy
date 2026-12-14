@@ -283,4 +283,15 @@ class Course extends Model
         return $this->hasMany('App\Models\Review')->published();
     }
 
+    /**
+     * The name to print: the Arabic one on an Arabic page, the plain one
+     * everywhere else, and the plain one as the fallback when the Arabic name
+     * was never written.
+     */
+    public function displayName(): string
+    {
+        $arabic = trim((string) $this->name_ar);
+
+        return app()->getLocale() === 'ar' && $arabic !== '' ? $arabic : (string) $this->name;
+    }
 }
