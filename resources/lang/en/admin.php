@@ -553,6 +553,8 @@ return [
         'language_help' => 'The language the course is taught in. An Arabic course is a separate course with its own title and description.',
         'price_help' => 'Whole pounds, from 0 to :max.',
         'capacity' => 'Capacity',
+        'completion_threshold' => 'How much of the video must be watched (%)',
+        'completion_threshold_help' => 'Before a student can mark a lesson with a video as finished, they must have watched this much of it. Lessons that are a file or a text have nothing to measure, so the button works there as it always did. 0 turns the rule off.',
         'capacity_help' => 'How many students the course takes, up to :max. Leave it empty for no limit.',
         'capacity_warning' => 'Warning: :count students are currently enrolled. Lowering capacity will not remove anyone, but no new student can be approved until the enrolled count falls below the new capacity.',
         'name' => 'Name',

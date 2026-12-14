@@ -164,6 +164,7 @@ return [
         'watched_to' => 'You watched up to :position of :duration',
         'position_video_only' => 'Only a video lesson reports a position.',
         'flash' => [
+            'watch_first' => 'Watch :percent% of the video before marking this lesson as finished.',
             'completed' => 'Lesson marked as finished.',
             'reopened' => 'Lesson marked as not finished.',
         ],

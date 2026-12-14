@@ -29,6 +29,12 @@ class CourseRequest extends FormRequest
         return BilingualName::rules(50) + [
             'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.Course::CAPACITY_MAX],
+            // How much of a lesson's video a student must watch before the
+            // "mark as complete" button works. A percentage; 0 turns it off.
+            // Optional on the form: a form that does not carry the field - the
+            // trainer's course form, for one - leaves the course's own number
+            // alone, and a new course starts at the column's default.
+            'completion_threshold' => ['nullable', 'integer', 'min:0', 'max:100'],
             'small_desc' => 'required|string|max:191',
             'desc' => 'required|string',
             'category_id' => 'required|exists:categories,id',
@@ -54,6 +60,9 @@ class CourseRequest extends FormRequest
             'price.integer' => 'The price has to be a whole number of dollars, with no cents.',
             'price.min' => 'The price cannot be negative.',
             'price.max' => 'The price cannot be more than '.number_format(Course::PRICE_MAX).'.',
+            'completion_threshold.integer' => 'The watch threshold is a whole percentage between 0 and 100.',
+            'completion_threshold.min' => 'The watch threshold is a whole percentage between 0 and 100.',
+            'completion_threshold.max' => 'The watch threshold is a whole percentage between 0 and 100.',
             'capacity.integer' => 'The capacity has to be a whole number of students, with no decimals.',
             'capacity.min' => 'A course that has a capacity takes at least one student. Leave it empty for no limit.',
             'capacity.max' => 'The capacity cannot be more than '.number_format(Course::CAPACITY_MAX).'.',

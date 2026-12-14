@@ -159,6 +159,7 @@ return [
         'watched_to' => 'شاهدت حتى :position من :duration',
         'position_video_only' => 'الفيديو وحده هو ما يُسجَّل له موضع.',
         'flash' => [
+            'watch_first' => 'شاهد :percent% من الفيديو قبل تعليم هذا الدرس على أنه منتهٍ.',
             'completed' => 'تم تعليم الدرس كمكتمل.',
             'reopened' => 'أُلغي تعليم الدرس كمكتمل.',
         ],
