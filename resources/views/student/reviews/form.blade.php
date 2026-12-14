@@ -29,7 +29,7 @@
 
                     <div class="mb-4">
                         <h3 class="mb-1">{{ $course->name }}</h3>
-                        <p class="mb-0">Conduct by {{ $course->Trainer->name }}</p>
+                        <p class="mb-0">{{ __('reviews.taught_by', ['trainer' => $course->Trainer->name]) }}</p>
                     </div>
 
                     @if ($review)
