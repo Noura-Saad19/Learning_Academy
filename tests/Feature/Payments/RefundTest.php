@@ -186,6 +186,55 @@ class RefundTest extends PaymentScenario
             ->assertDontSee(__('payments.refunds.button'));
     }
 
+    public function test_the_document_is_drawn_in_the_language_of_the_page_it_was_asked_for_from(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        [$student, $course] = $this->paid();
+        $this->admin();
+
+        $this->post(route('admin.students.refundCourse', [$student->id, $course->id]), [
+            'amount' => 1500,
+            'method' => PaymentRefund::BANK,
+            'reference' => 'TRX-99881',
+        ])->assertSessionHasNoErrors();
+
+        $refund = PaymentRefund::firstOrFail();
+
+        // English interface: an English paper, reading left to right
+        $english = view('payments.refund-document', [
+            'refund' => $refund->fresh(['payment']),
+            'academy' => \App\Support\Academy::settings(),
+        ])->render();
+
+        $this->assertStringContainsString('dir="ltr"', $english);
+        $this->assertStringContainsString('Refund of a course fee', $english);
+
+        // Arabic interface: the same refund, on an Arabic paper, right to left.
+        // The locale middleware sets the application's language from the admin's
+        // session on every request, so that is what a request in Arabic looks like.
+        $this->withSession(['locale' => 'ar']);
+        app()->setLocale('ar');
+
+        $arabic = view('payments.refund-document', [
+            'refund' => $refund->fresh(['payment']),
+            'academy' => \App\Support\Academy::settings(),
+        ])->render();
+
+        $this->assertStringContainsString('dir="rtl"', $arabic);
+        $this->assertStringContainsString(__('payments.refunds.document.heading'), $arabic);
+        $this->assertStringNotContainsString('Refund of a course fee', $arabic);
+        // and it is still the same facts on both
+        $this->assertStringContainsString($refund->number, $arabic);
+        $this->assertStringContainsString('TRX-99881', $arabic);
+
+        // the download follows the page too, not a fixed language
+        $this->get(route('admin.refunds.document', $refund->id))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+    }
+
     public function test_a_payment_that_was_never_taken_has_nothing_to_give_back(): void
     {
         Mail::fake();

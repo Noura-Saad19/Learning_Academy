@@ -92,6 +92,15 @@
         @endif
     </table>
 
-    <p class="foot">{{ __('payments.refunds.document.foot', ['academy' => $academy->name]) }}</p>
+    @php($foot = explode('|', __('payments.refunds.document.foot', ['academy' => $academy->name])))
+    {{-- Two lines rather than one: a full stop between the academy's Latin name
+         and the Arabic words around it is reordered by a right-to-left page, and
+         a document that reads badly is a document that looks careless. The
+         English sentence has no separator and stays one line. --}}
+    <p class="foot">
+        @foreach ($foot as $line)
+            <span style="display: block;">{{ $line }}</span>
+        @endforeach
+    </p>
 </body>
 </html>
