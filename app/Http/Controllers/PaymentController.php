@@ -6,9 +6,11 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Setting;
+use App\Models\WaitingListEntry;
 use App\Services\Payments\ApplyCoupon;
 use App\Services\Payments\PaymobGateway;
 use App\Services\Payments\SettlePayment;
+use App\Services\WaitingList\WaitingList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -29,6 +31,13 @@ class PaymentController extends Controller
     public function show(Payment $payment)
     {
         $payment->loadMissing(['course', 'student', 'redemption']);
+
+        // Money that has not been taken yet follows the course: if the price
+        // moved while the link was waiting, the page asks for the price it
+        // stands at now. A payment already paid is never touched.
+        if ($payment->course !== null) {
+            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+        }
 
         return view('payments.show')->with($this->page() + [
             'payment' => $payment,
@@ -60,13 +69,22 @@ class PaymentController extends Controller
 
         $outcome = $coupons->apply($payment, $data['code'], $payment->student);
 
-        if ($outcome !== ApplyCoupon::APPLIED) {
+        // A course with no free place: the code is unspent and the student waits
+        // in the same queue as everybody else, on the page that says so.
+        if ($outcome === ApplyCoupon::WAITING) {
+            app(WaitingList::class)->join($payment->course, $payment->student, WaitingListEntry::SOURCE_COUPON);
+
+            return back()->with('status', __('payments.coupon.waiting'));
+        }
+
+        if (! in_array($outcome, [ApplyCoupon::APPLIED, ApplyCoupon::ENROLLED], true)) {
             return back()->withErrors(['code' => __('payments.coupon.errors.'.$outcome)]);
         }
 
-        return back()->with('status', __('payments.coupon.applied', [
-            'code' => (string) $payment->fresh()->couponCode(),
-        ]));
+        return back()->with('status', __(
+            $outcome === ApplyCoupon::ENROLLED ? 'payments.coupon.enrolled' : 'payments.coupon.applied',
+            ['code' => (string) $payment->fresh()->couponCode()]
+        ));
     }
 
     /**
@@ -92,8 +110,25 @@ class PaymentController extends Controller
             return redirect(route('payments.return', ['payment' => $payment->id]));
         }
 
+        // The place this payment was holding has gone back to the course. Its
+        // link can still be alive, because the link window is the longer of the
+        // two settings, so this is the rule that stops money being taken for a
+        // place that no longer exists. The page has already stopped offering
+        // the button; this is the same answer for anyone posting the address
+        // directly.
+        if ($payment->hasExpired()) {
+            return back()->withErrors(['payment' => __('payments.errors.place_released')]);
+        }
+
         if (! $gateway->isConfigured()) {
             return back()->withErrors(['payment' => __('payments.errors.not_configured')]);
+        }
+
+        // The intention is built from the row, so the row is brought to today's
+        // price first: the gateway must never be asked for a figure the course
+        // no longer costs.
+        if ($payment->course !== null) {
+            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
         }
 
         try {
@@ -140,6 +175,17 @@ class PaymentController extends Controller
     public function simulate(Request $request, Payment $payment, PaymobGateway $gateway, SettlePayment $settle)
     {
         abort_unless($gateway->isTest(), 404);
+
+        // A payment of nothing is not a payment. The test button stands in for
+        // the bank's confirmation, and there is no bank and no money here: a
+        // zero-amount row must never be settled, by this route or any other.
+        abort_if((int) $payment->amount <= 0, 404);
+
+        // And a released place is not a place. The button that leads here is
+        // not shown on an expired payment, so this is the same rule for a
+        // stored address: settling one would record money for a place that went
+        // back to the course.
+        abort_if($payment->hasExpired(), 404);
 
         $payment->loadMissing('course');
 

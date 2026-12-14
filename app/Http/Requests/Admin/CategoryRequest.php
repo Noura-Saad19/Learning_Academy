@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Support\BilingualName;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -21,8 +22,14 @@ class CategoryRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => 'required|string|max:20',
-        ];
+        return BilingualName::rules(20);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return BilingualName::messages();
     }
 }

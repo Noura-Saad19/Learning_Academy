@@ -27,7 +27,12 @@ class CourseAnnouncement extends Mailable
 
     public $announcementBody;
 
-    public function __construct(Student $student, Course $course, string $subject, string $body)
+    /**
+     * A reader is anybody the academy writes to: a student, or a trainer. The
+     * course is there when the message is about one, which is why a message to
+     * a trainer has none.
+     */
+    public function __construct($student, ?Course $course, string $subject, string $body)
     {
         $this->student = $student;
         $this->course = $course;

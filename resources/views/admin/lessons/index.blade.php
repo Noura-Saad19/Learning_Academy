@@ -11,7 +11,6 @@
 
     <a class="btn btn-link btn-sm px-0 mb-2" href="{{ route('admin.courses.index') }}">{{ __('admin.lessons.back') }}</a>
 
-    @include('admin.inc.flash')
     @include('admin.inc.errors')
 
     <div class="table-responsive">

@@ -72,9 +72,12 @@ class EnrollmentRequested extends AcademyNotification
 
         return [
             'kind' => 'enrollment_requested',
-            'title' => $forTrainer
-                ? __('notifications.enrollment_requested.trainer_title', ['course' => $this->course->name])
-                : __('notifications.enrollment_requested.admin_title', ['course' => $this->course->name]),
+            ...$this->title(
+                $forTrainer
+                    ? 'notifications.enrollment_requested.trainer_title'
+                    : 'notifications.enrollment_requested.admin_title',
+                ['course' => $this->course->name]
+            ),
             'body' => __('notifications.enrollment_requested.body', [
                 'student' => $this->student->name,
                 'course' => $this->course->name,

@@ -33,17 +33,29 @@ class ModerateReview
      */
     public const DECIDED = 'decided';
 
-    public function decide(Review $review, string $status): string
+    /**
+     * @param  string|null  $reason  The academy's own words for a refusal, which
+     *                               the student reads. Required when refusing -
+     *                               the form holds it - and cleared when a refusal
+     *                               is taken back by a publication, so a published
+     *                               review never carries a reason it was once
+     *                               refused for.
+     */
+    public function decide(Review $review, string $status, ?string $reason = null): string
     {
         if (! in_array($status, [Review::PUBLISHED, Review::REJECTED], true)) {
             throw new InvalidArgumentException('Unknown review decision.');
         }
 
-        if ($review->status === $status) {
+        $reason = $status === Review::REJECTED ? trim((string) $reason) : null;
+        $reason = $reason === '' ? null : $reason;
+
+        if ($review->status === $status && (string) $review->rejection_reason === (string) $reason) {
             return self::UNCHANGED;
         }
 
         $review->status = $status;
+        $review->rejection_reason = $reason;
         $review->save();
 
         $student = $review->student;

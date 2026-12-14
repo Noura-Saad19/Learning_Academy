@@ -36,6 +36,14 @@ class AdminLocalisationTest extends TestCase
         'Pending',
         'Approved',
         'Rejected',
+        // the refund control and its form
+        'Record a refund',
+        'Record the refund',
+        'Amount returned',
+        'How it went back',
+        'Reference (optional)',
+        'Note (optional)',
+        'bank transfer',
     ];
 
     private function studentWithHistory(): array
@@ -43,6 +51,22 @@ class AdminLocalisationTest extends TestCase
         $course = Course::factory()->create(['name' => 'Arabic Course']);
         $student = Student::factory()->create(['name' => 'Arabic Student']);
         $student->courses()->attach($course->id, ['status' => 'pending']);
+
+        // A paid request as well, so the refund control is on the page this test
+        // reads: it is a control an admin uses, and its words are the page's.
+        $enrollmentId = (int) \DB::table('course_student')
+            ->where('student_id', $student->id)->where('course_id', $course->id)->value('id');
+
+        \App\Models\Payment::create([
+            'course_student_id' => $enrollmentId,
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'amount' => 150000,
+            'currency' => 'EGP',
+            'status' => \App\Models\Payment::PAID,
+            'paid_at' => now(),
+            'gateway' => 'paymob',
+        ]);
 
         EnrollmentRemoval::create([
             'student_id' => $student->id,

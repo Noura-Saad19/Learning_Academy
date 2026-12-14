@@ -42,7 +42,7 @@ class PaymentLinkExpired extends AcademyNotification
     {
         return [
             'kind' => 'payment_link_expired',
-            'title' => __('notifications.payment_link_expired.title', ['course' => $this->courseName()]),
+            ...$this->title('notifications.payment_link_expired.title', ['course' => $this->courseName()]),
             'body' => __('notifications.payment_link_expired.body'),
             'url' => route('student.enrollments'),
         ];

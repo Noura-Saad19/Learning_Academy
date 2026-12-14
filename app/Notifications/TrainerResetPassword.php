@@ -51,6 +51,10 @@ class TrainerResetPassword extends Notification
         return [
             'kind' => 'trainer_password_reset',
             'title' => __('notifications.trainer_reset.title'),
+            // this one does not extend the academy's base notice, so the key is
+            // written out rather than taken from the shared helper
+            'title_key' => 'notifications.trainer_reset.title',
+            'title_params' => [],
             'body' => __('notifications.trainer_reset.body'),
             // Deliberately the request page, not the reset link: the token
             // stays in the email it was sent in.

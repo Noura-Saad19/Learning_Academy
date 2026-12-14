@@ -27,20 +27,25 @@ class CourseController extends Controller
         // Category, language and whether the course is on the site. The
         // category answers are the ones the table holds, so an empty category
         // is not offered as a filter that would return nothing.
-        $categories = Category::select('id', 'name')->orderBy('name')->pluck('name', 'id')->all();
+        $categories = Category::select('id', 'name', 'name_ar')->orderBy('name')->get()
+            ->mapWithKeys(fn ($category) => [$category->id => $category->displayName()])->all();
         $category = ListFilters::value($request, 'category', array_keys($categories));
         $languages = Course::LANGUAGES;
         $language = ListFilters::value($request, 'language', array_keys($languages));
         $status = ListFilters::value($request, 'status', ['active', 'archived']);
 
-        $query = Course::select('id', 'name', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
+        $query = Course::select('id', 'name', 'name_ar', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
             ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')])
             ->orderByDesc('id');
         $query = ListFilters::equals($query, 'category_id', $category);
         $query = ListFilters::equals($query, 'language', $language);
         $query = ListFilters::archived($query, 'archived_at', $status);
 
-        $courses = ListSearch::apply($query, $search, ['name'])->paginate(ListPage::SIZE)->withQueryString();
+        $courses = ListSearch::apply($query, $search, ['name', 'name_ar'])->paginate(ListPage::SIZE)->withQueryString();
+
+        // How full each course is, counted the same way the course page counts
+        // it: one query per kind of holder for the whole page, not per row.
+        $places = Course::placeCounts($courses->pluck('id')->all());
 
         $filters = [
             [
@@ -67,7 +72,7 @@ class CourseController extends Controller
             ],
         ];
 
-        return view('admin.courses.index', compact('courses', 'search', 'filters'));
+        return view('admin.courses.index', compact('courses', 'search', 'filters', 'places'));
     }
 
     public function create()
@@ -94,9 +99,19 @@ class CourseController extends Controller
 
         // A form that does not carry the field at all leaves the limit alone;
         // an empty box is a course with no limit.
+        // The watch threshold is a percentage the form always posts.
+        if (array_key_exists('completion_threshold', $data)) {
+            $data['completion_threshold'] = (int) $data['completion_threshold'];
+        }
+
         if (array_key_exists('capacity', $data)) {
             $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
         }
+
+        // The academy is the one that approves a course, so a course it writes
+        // itself is approved by the writing: without this the admin's own form
+        // left the course waiting in the admin's own queue, off the site.
+        $data['approved_at'] = now();
 
         $photo = null;
 
@@ -140,6 +155,10 @@ class CourseController extends Controller
         // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
 
+        if (array_key_exists('completion_threshold', $data)) {
+            $data['completion_threshold'] = (int) $data['completion_threshold'];
+        }
+
         // A form that does not carry the field at all leaves the limit alone;
         // an empty box is a course with no limit.
         if (array_key_exists('capacity', $data)) {
@@ -151,10 +170,16 @@ class CourseController extends Controller
 
         $oldPhoto = $course->img;
         $newPhoto = null;
+        $cleared = false;
 
         if ($request->hasFile('img')) {
+            // A new photo wins over the remove box, for the same reason it does
+            // on the trainer form.
             $newPhoto = PhotoUpload::store($request->file('img'), 'Courses');
             $data['img'] = $newPhoto;
+        } elseif ($request->boolean('remove_img')) {
+            $data['img'] = '';
+            $cleared = true;
         } else {
             $data['img'] = $oldPhoto;
         }
@@ -171,7 +196,7 @@ class CourseController extends Controller
 
         // The old photo goes once the record has stopped pointing at it, so a
         // failed save never leaves a course with no picture at all.
-        if ($newPhoto !== null) {
+        if ($newPhoto !== null || $cleared) {
             PhotoUpload::delete($oldPhoto, 'Courses');
         }
 
@@ -224,9 +249,62 @@ class CourseController extends Controller
         $course = Course::findOrFail($id);
         $this->authorize('archive', $course);
 
+        // A course cannot be archived while somebody on it has not finished.
+        // Archiving takes it off the catalogue, and a student still working
+        // through it must not have it closed over their head: the certificate
+        // waits for every lesson, so the course waits for every student. There
+        // is no override; the way forward is to let them finish, or to remove
+        // them from the course, which is the existing action and, for a student
+        // who has paid, the refund rule applies.
+        $unfinished = $this->unfinishedStudents($course);
+
+        if ($unfinished->isNotEmpty()) {
+            return back()
+                ->with('error', __('admin.courses.archive_refused', [
+                    'names' => $unfinished->pluck('name')->implode('، '),
+                    'count' => $unfinished->count(),
+                ]))
+                ->with('unfinished_students', $unfinished->all());
+        }
+
         $course->archive();
 
         return back()->with('status', __('admin.flash.courses.archived', ['name' => $course->name]));
+    }
+
+    /**
+     * The students on this course who have not finished it, with a link to each
+     * one's own page.
+     *
+     * Finished means what the certificate means: every visible lesson completed.
+     * A course with no lessons has nobody who can be finished, and archiving it
+     * is allowed - there is nothing to close.
+     *
+     * @return \Illuminate\Support\Collection<int, array{name: string, url: string}>
+     */
+    private function unfinishedStudents(Course $course): \Illuminate\Support\Collection
+    {
+        $lessons = $course->visibleLessons()->get();
+
+        if ($lessons->isEmpty()) {
+            return collect();
+        }
+
+        $students = $course->students()
+            ->wherePivot('status', 'approve')
+            ->get(['students.id', 'students.name']);
+
+        if ($students->isEmpty()) {
+            return collect();
+        }
+
+        return \App\Support\CourseProgress::forStudents($course, $students, $lessons)
+            ->reject(fn ($row) => $row['complete'])
+            ->map(fn ($row) => [
+                'name' => $row['student']->name,
+                'url' => route('admin.students.showCourses', $row['student']->id),
+            ])
+            ->values();
     }
 
     public function unarchive($id)

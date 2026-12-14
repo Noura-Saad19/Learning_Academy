@@ -221,12 +221,21 @@ class Payment extends Model
     }
 
     /**
-     * Whether the pay page still has something to offer: a link that works and
-     * money that is still owed.
+     * Whether the pay page still has something to offer: a link that works,
+     * money that is still owed, and a place that is still held.
+     *
+     * The link window and the hold window are separate settings, and the link
+     * is normally the longer of the two. So a payment can have a working link
+     * after its place has already gone back to the course: paying on it would
+     * take money for a place that does not exist. An expired payment is
+     * therefore not payable, whatever its link still says.
      */
     public function canBePaid(): bool
     {
-        return ! $this->isSettled() && $this->pay_link_expires_at !== null && $this->pay_link_expires_at->isFuture();
+        return ! $this->isSettled()
+            && ! $this->hasExpired()
+            && $this->pay_link_expires_at !== null
+            && $this->pay_link_expires_at->isFuture();
     }
 
     public function courseName(): string

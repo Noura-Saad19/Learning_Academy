@@ -46,14 +46,19 @@ class SearchController extends Controller
         $courses = Course::query()
             ->active()
             ->when($term !== '', function ($query) use ($term) {
-                $query->where('name', 'like', '%'.$term.'%');
+                // Either name: a course written in Arabic is found by typing
+                // its Arabic name, and one with both is found by either.
+                $query->where(function ($matches) use ($term) {
+                    $matches->where('name', 'like', '%'.$term.'%')
+                        ->orWhere('name_ar', 'like', '%'.$term.'%');
+                });
             })
             ->orderBy('name')
             ->limit(self::LIMIT)
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'name_ar']);
 
         return $this->answer($courses->map(function ($course) {
-            return ['value' => (string) $course->id, 'label' => (string) $course->name];
+            return ['value' => (string) $course->id, 'label' => $course->displayName()];
         }));
     }
 
@@ -68,14 +73,17 @@ class SearchController extends Controller
 
         $categories = Category::query()
             ->when($term !== '', function ($query) use ($term) {
-                $query->where('name', 'like', '%'.$term.'%');
+                $query->where(function ($matches) use ($term) {
+                    $matches->where('name', 'like', '%'.$term.'%')
+                        ->orWhere('name_ar', 'like', '%'.$term.'%');
+                });
             })
             ->orderBy('name')
             ->limit(self::LIMIT)
-            ->get(['id', 'name']);
+            ->get(['id', 'name', 'name_ar']);
 
         return $this->answer($categories->map(function ($category) {
-            return ['value' => (string) $category->id, 'label' => (string) $category->name];
+            return ['value' => (string) $category->id, 'label' => $category->displayName()];
         }));
     }
 

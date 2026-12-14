@@ -19,7 +19,7 @@
             <h1>{{ $lesson === null ? __('trainer.lessons.create_title') : __('trainer.lessons.edit_title') }}</h1>
             <p>{{ __('trainer.lessons.form_intro') }}</p>
         </div>
-        <span class="pill pill-light"><bdi>{{ $course->name }}</bdi></span>
+        <span class="pill pill-light"><bdi>{{ $course->displayName() }}</bdi></span>
     </section>
     {{-- enctype, because two of the four kinds carry a file. Every state change
          on this page is a POST with the CSRF token, like the rest of the site. --}}

@@ -4,9 +4,12 @@
 
     if (!window.fetch || !window.URLSearchParams || !window.DOMParser || !history.pushState) return;
 
-    const root = document.querySelector('[data-ajax-list]');
-    if (!root) return;
-
+    // One page can carry more than one list, each with its own filters and its
+    // own region to replace: the trainer's overview has the requests queue and
+    // the course list side by side. Every list marked data-ajax-list is set up
+    // on its own, so one mechanism serves them all and neither form reloads the
+    // page to filter the other.
+    function enhance(root) {
     const form = root.querySelector('[data-list-form]');
     const notice = root.querySelector('[data-list-notice]');
     const results = root.querySelector('[data-list-part="results"]');
@@ -138,4 +141,7 @@
         load(url, {focus: true});
     });
     window.addEventListener('popstate', () => load(new URL(location.href), {fromHistory: true}));
+    }
+
+    document.querySelectorAll('[data-ajax-list]').forEach(enhance);
 })();

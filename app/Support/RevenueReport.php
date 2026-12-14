@@ -96,19 +96,22 @@ class RevenueReport
             ->whereIn('status', [Payment::PAID, Payment::REFUNDED])
             ->whereBetween('paid_at', [$this->from, $this->to])
             ->selectRaw('coalesce(sum(amount), 0) as collected')
-            ->selectRaw('count(*) as paid_count')
+            // Money taken, so a payment of nothing is not counted: a coupon
+            // that covered the whole fee settles a row of zero, and a count
+            // that included it would disagree with the sum beside it.
+            ->selectRaw('sum(case when amount > 0 then 1 else 0 end) as paid_count')
             ->selectRaw('coalesce(sum(case when status = ? then amount else 0 end), 0) as refunded', [Payment::REFUNDED])
             ->selectRaw('sum(case when status = ? then 1 else 0 end) as refunded_count', [Payment::REFUNDED])
             ->first();
 
         $outstanding = $this->stillOwed()
             ->selectRaw('coalesce(sum(amount), 0) as amount')
-            ->selectRaw('count(*) as rows')
+            ->selectRaw('count(*) as entry_count')
             ->first();
 
         $lapsed = $this->lapsed()
             ->selectRaw('coalesce(sum(amount), 0) as amount')
-            ->selectRaw('count(*) as rows')
+            ->selectRaw('count(*) as entry_count')
             ->first();
 
         $collected = (int) ($settled->collected ?? 0);
@@ -122,9 +125,9 @@ class RevenueReport
             // What the academy kept from what came in during the period.
             'net' => $collected - $refunded,
             'outstanding' => (int) ($outstanding->amount ?? 0),
-            'outstanding_count' => (int) ($outstanding->rows ?? 0),
+            'outstanding_count' => (int) ($outstanding->entry_count ?? 0),
             'lapsed' => (int) ($lapsed->amount ?? 0),
-            'lapsed_count' => (int) ($lapsed->rows ?? 0),
+            'lapsed_count' => (int) ($lapsed->entry_count ?? 0),
             // What the codes took off the fees that were actually paid in the
             // period, so the report shows what a discount cost.
             'discounts' => (int) DB::table('coupon_redemptions')
@@ -191,7 +194,10 @@ class RevenueReport
             ->groupBy($key)
             ->selectRaw($key.' as bucket')
             ->selectRaw('coalesce(sum(payments.amount), 0) as collected')
-            ->selectRaw('count(*) as paid_count')
+            // Money taken, so a payment of nothing is not counted: a coupon
+            // that covered the whole fee settles a row of zero, and a count
+            // that included it would disagree with the sum beside it.
+            ->selectRaw('sum(case when amount > 0 then 1 else 0 end) as paid_count')
             ->selectRaw('coalesce(sum(case when payments.status = ? then payments.amount else 0 end), 0) as refunded', [Payment::REFUNDED])
             ->get();
 

@@ -31,6 +31,9 @@ class TrainerRequest extends FormRequest
             // browser sent, and PhotoUpload names the file from that same
             // reading.
             'img' => ($this->routeIs('admin.trainers.update') ? 'nullable' : 'required').'|image|mimetypes:image/jpeg,image/png',
+            // Ticking the remove box is a request in its own right, and a
+            // new upload beside it still wins.
+            'remove_img' => ['nullable', 'boolean'],
             // The capability checkbox. Its hidden field makes an unticked box
             // arrive as 0, so the value is always one of the two answers.
             'can_remove_students' => 'nullable|boolean',

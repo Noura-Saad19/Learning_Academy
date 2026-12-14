@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AssignCourseRequest;
 use App\Http\Requests\Admin\ManualPaymentRequest;
 use App\Http\Requests\Admin\StudentRequest;
+use App\Mail\StudentPasswordSetup;
+use App\Services\Payments\ReissuePaymentLink;
 use App\Models\Course;
 use App\Models\EnrollmentRemoval;
 use App\Models\Payment;
@@ -13,11 +15,13 @@ use App\Models\Student;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
 use App\Support\ListPage;
+use App\Support\PhotoUpload;
 use App\Services\DecideEnrollment;
 use App\Services\Payments\RecordManualPayment;
 use App\Services\RemoveEnrollment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class StudentController extends Controller
@@ -33,7 +37,9 @@ class StudentController extends Controller
         $specialities = ListFilters::distinct('students', 'speciality');
         $speciality = ListFilters::value($request, 'speciality', array_keys($specialities));
 
-        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at')
+        // img comes along because the list shows the student's face in the same
+        // column the trainers list uses.
+        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at', 'img')
             ->orderBy('id', 'DESC');
 
         // The dashboard links here with ?pending=1 to show only the students
@@ -105,9 +111,97 @@ class StudentController extends Controller
             $data['name'] = Str::before($data['email'], '@');
         }
 
-        Student::create($data);
+        $student = Student::create($data);
 
-        return redirect(route('admin.students.index'))->with('status', __('admin.flash.students.created'));
+        // The academy never types a password and never sees one: the account
+        // is handed to its owner by a link that sets one, and that link is the
+        // only way in. A mail server that is down is reported, and the account
+        // is still created, so the admin can send the link again from the
+        // student's page.
+        $sent = $this->sendSetPasswordLink($student);
+
+        return redirect(route('admin.students.index'))->with(
+            'status',
+            __($sent ? 'admin.flash.students.created_and_invited' : 'admin.flash.students.created_not_invited')
+        );
+    }
+
+    /**
+     * Send a fresh pay link for one course, by hand. The site's cap does not
+     * apply to a person deciding, and the expiry count is not touched: what the
+     * site did stays on record beside what the academy allowed.
+     */
+    public function issueLink($id, $c_id, ReissuePaymentLink $links)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        $outcome = $links->issue($student, (int) $c_id, auth('admin')->user());
+
+        return back()->with(
+            in_array($outcome, [ReissuePaymentLink::ISSUED, ReissuePaymentLink::GRANTED], true) ? 'status' : 'error',
+            __('admin.flash.students.link_'.$outcome)
+        );
+    }
+
+    /**
+     * Allow one more expiry for this course, past the cap.
+     */
+    public function grantExpiry($id, $c_id, ReissuePaymentLink $links)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        $outcome = $links->grant($student, (int) $c_id, auth('admin')->user());
+
+        return back()->with(
+            in_array($outcome, [ReissuePaymentLink::ISSUED, ReissuePaymentLink::GRANTED], true) ? 'status' : 'error',
+            __('admin.flash.students.grant_'.$outcome)
+        );
+    }
+
+    /**
+     * Send the set-password link again: for a student whose message never
+     * arrived, and for a link that has expired. A student who has a password
+     * already is not sent one, because that would be a way to take the account
+     * over without their address.
+     */
+    public function sendPasswordLink($id)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('update', $student);
+
+        if ($student->hasPassword()) {
+            return back()->with('error', __('admin.flash.students.has_password'));
+        }
+
+        $sent = $this->sendSetPasswordLink($student);
+
+        return back()->with(
+            $sent ? 'status' : 'error',
+            __($sent ? 'admin.flash.students.invited' : 'admin.flash.students.not_invited')
+        );
+    }
+
+    /**
+     * The one place the set-password message is sent from, so the form and the
+     * resend button cannot send different things.
+     */
+    private function sendSetPasswordLink(Student $student): bool
+    {
+        if ($student->hasPassword()) {
+            return false;
+        }
+
+        try {
+            Mail::to($student->email)->send(new StudentPasswordSetup($student));
+
+            return true;
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     public function edit($id)
@@ -134,7 +228,38 @@ class StudentController extends Controller
             $data['name'] = $student->name;
         }
 
-        $student->update($data);
+        // The photo is a file, not a column value, so it is taken out of the
+        // validated array and handled here: a new upload wins over the remove
+        // box, the box on its own clears the column, and neither leaves the
+        // picture the student already has.
+        unset($data['img'], $data['remove_img']);
+
+        $oldPhoto = $student->img;
+        $newPhoto = null;
+        $cleared = false;
+
+        if ($request->hasFile('img')) {
+            $newPhoto = PhotoUpload::store($request->file('img'), 'students');
+            $data['img'] = $newPhoto;
+        } elseif ($request->boolean('remove_img')) {
+            $data['img'] = '';
+            $cleared = true;
+        }
+
+        try {
+            $student->update($data);
+        } catch (\Throwable $exception) {
+            // The record still points at the old photo, so the new one is the
+            // only file that can go.
+            PhotoUpload::delete($newPhoto, 'students');
+
+            throw $exception;
+        }
+
+        // The old file goes once the record has stopped pointing at it.
+        if ($newPhoto !== null || $cleared) {
+            PhotoUpload::delete($oldPhoto, 'students');
+        }
 
         return back()->with('status', __('admin.flash.students.updated'));
     }
@@ -205,6 +330,10 @@ class StudentController extends Controller
             abort(404);
         }
 
+        if ($status === RemoveEnrollment::PAID_UNREFUNDED) {
+            return back()->withErrors(['payment' => __('payments.refunds.blocked_by_refund')]);
+        }
+
         return back()->with('status', __('admin.flash.students.course_removed', [
             'student' => $student->name,
             'course' => $course->name,
@@ -244,6 +373,74 @@ class StudentController extends Controller
         );
     }
 
+    /**
+     * The academy gave the money back, and this is the record of it.
+     *
+     * The money itself moves outside the site, so this asks for what happened:
+     * how much, how it went back, a reference if there is one, and a note. The
+     * refund then marks the payment refunded and writes the document number the
+     * student is given.
+     */
+    public function refundCourse($id, $c_id, Request $request, \App\Services\Payments\RecordRefund $refunds)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('removeCourse', $student);
+
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+            'method' => ['required', \Illuminate\Validation\Rule::in(\App\Models\PaymentRefund::METHODS)],
+            'reference' => ['nullable', 'string', 'max:191'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $payment = \App\Models\Payment::query()
+            ->where('student_id', $student->id)
+            ->where('course_id', (int) $c_id)
+            ->where('status', \App\Models\Payment::PAID)
+            ->latest('id')
+            ->first();
+
+        if ($payment === null) {
+            return back()->withErrors(['amount' => __('payments.refunds.not_paid')]);
+        }
+
+        // The form asks in whole pounds, like every other amount a person
+        // types on this site; the payment and the refund are stored in minor
+        // units, so the conversion happens once, here.
+        $outcome = $refunds->handle(
+            $payment,
+            (int) round(((float) $data['amount']) * 100),
+            $data['method'],
+            $data['reference'] ?? null,
+            $data['note'] ?? null,
+            auth('admin')->user()
+        );
+
+        if ($outcome['outcome'] !== \App\Services\Payments\RecordRefund::RECORDED) {
+            return back()->withErrors(['amount' => __('payments.refunds.'.$outcome['outcome'])]);
+        }
+
+        return back()->with('status', __('payments.refunds.recorded').' '.$outcome['refund']->number);
+    }
+
+    /**
+     * The refund document, as a download.
+     *
+     * Drawn when it is asked for, from the row that holds the facts, so the
+     * paper always says what the record says.
+     */
+    public function refundDocument($id)
+    {
+        $refund = \App\Models\PaymentRefund::findOrFail($id);
+        $this->authorize('viewAny', Student::class);
+
+        return response()->streamDownload(function () use ($refund) {
+            echo \App\Support\RefundDocument::render($refund);
+        }, \App\Support\RefundDocument::fileName($refund), [
+            'Content-Type' => 'application/pdf',
+        ]);
+    }
+
     public function showCourses(Request $request, $id)
     {
         $this->authorize('view', Student::findOrFail($id));
@@ -261,6 +458,13 @@ class StudentController extends Controller
         $data['payments'] = Payment::whereIn('course_student_id', $data['courses']->pluck('pivot.id')->filter())
             ->get()
             ->keyBy('course_student_id');
+
+        // A refund already recorded for one of these payments, so the row can
+        // offer the document instead of the form.
+        $data['refunds'] = \App\Models\PaymentRefund::query()
+            ->whereIn('payment_id', $data['payments']->pluck('id'))
+            ->get()
+            ->keyBy('payment_id');
         $data['filters'] = [
             [
                 'name' => 'status',
@@ -302,6 +506,15 @@ class StudentController extends Controller
         $data['student_id'] = $id;
         // An archived course takes no new enrolments, so it is not offered here.
         $data['courses'] = Course::active()->select('id', 'name')->get();
+
+        // What this student already holds, course by course. The form reads it
+        // so a course the student was rejected from is asked about before it is
+        // approved, and a course they already hold is not offered as a decision
+        // at all.
+        $data['existing'] = DB::table('course_student')
+            ->where('student_id', $id)
+            ->pluck('status', 'course_id');
+
         return view('admin.students.addCourse')->with($data);
     }
 
@@ -329,11 +542,31 @@ class StudentController extends Controller
             ->where('student_id', $id)
             ->where('course_id', $course_id);
 
-        if ($existing->exists()) {
-            // A row is already there, so this is a decision on it: it goes
-            // through the same path the queue uses, which emails the student
-            // and leaves a date on the change. Writing the row here instead
-            // used to approve a pending or rejected request in silence.
+        $existingRow = $existing->first();
+
+        if ($existingRow && $existingRow->status === 'approve') {
+            // The student is on the roster. Re-approving would say a change
+            // happened that did not, and would mail the student about it.
+            $status = __('admin.decisions.course_already_enrolled', ['course' => $course->name]);
+        } elseif ($existingRow && $existingRow->status === 'pending') {
+            // The student asked for this place and is waiting for an answer.
+            // Assigning the course is not that answer: the queue keeps it, so
+            // nothing is decided here.
+            $status = __('admin.decisions.course_already_waiting', ['course' => $course->name]);
+        } elseif ($existingRow) {
+            // The row is a rejection, which was the admin's own earlier
+            // decision. Reversing it is asked for on the form, in a box that
+            // names the course. Without that answer the row keeps its rejection
+            // and the student is told nothing: assigning a course is not a way
+            // to overturn a rejection by accident.
+            if (! $request->boolean('confirm_approve')) {
+                return back()->withErrors([
+                    'course_id' => __('admin.decisions.course_rejected_needs_confirm', ['course' => $course->name]),
+                ]);
+            }
+
+            // Confirmed, so the decision goes through the same path the queue
+            // uses, which emails the student and leaves a date on the change.
             $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
 
             if ($result === DecideEnrollment::FULL) {
@@ -383,6 +616,12 @@ class StudentController extends Controller
         // Missing or unavailable reasons leave the enrollment unchanged.
         if ($result === DecideEnrollment::NO_REASON) {
             return back()->withErrors(['rejection_reason' => __('rejection.required')]);
+        }
+
+        // Money that was taken and not given back holds the decision. The
+        // message names the way forward rather than only refusing.
+        if ($result === DecideEnrollment::PAID_UNREFUNDED) {
+            return back()->withErrors(['payment' => __('payments.refunds.blocked_by_refund')]);
         }
 
         // A course that is already full keeps the request waiting instead of

@@ -43,8 +43,14 @@ class SeatHoldTest extends PaymentScenario
         // the money was never taken, so it is not a failed payment
         $this->assertSame(Payment::UNPAID, $released->status);
 
-        // the request is still there, waiting, and nobody was quietly rejected
-        $this->assertSame('pending', $this->requestStatus($first, $course));
+        // the request is still there and it is closed, with the reason on the
+        // row: the place went back because the link ran out, and the student is
+        // told once so they can ask again. It is not a rejection by the academy.
+        $this->assertSame('reject', $this->requestStatus($first, $course));
+        $this->assertNotNull(DB::table('course_student')
+            ->where('student_id', $first->id)
+            ->where('course_id', $course->id)
+            ->value('expired_at'));
 
         // and the place is free for the request that was next in line
         $this->admin();
