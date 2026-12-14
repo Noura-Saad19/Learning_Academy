@@ -9,6 +9,8 @@ use App\Models\Certificate;
 use App\Models\Coupon;
 use App\Models\CouponRedemption;
 use App\Models\Course;
+use App\Models\CourseAnswer;
+use App\Models\CourseQuestion;
 use App\Models\CourseStudent;
 use App\Models\EnrollmentRemoval;
 use App\Models\Invoice;
@@ -80,6 +82,8 @@ class AuditServiceProvider extends ServiceProvider
         AuditEntry::class => 'The log itself: it is append-only, and an entry about an entry would never end.',
         Certificate::class => 'Issued and withdrawn by App\Support\Certificates when a course is finished or a lesson is taken back: the student\'s own progress writes it, and no dashboard screen does.',
         CouponRedemption::class => 'Written by the payment path when a code is used, never by the dashboard.',
+        CourseQuestion::class => 'A question a student asked on a course page. The student writes it, and hiding it is recorded on the row itself with the reason.',
+        CourseAnswer::class => 'The answer to a course question, written by the course trainer or by an admin moderating. One row per question, replaced in place rather than edited from a dashboard form.',
         CourseStudent::class => 'The enrolment row. Its changes are recorded where they are made, by the service that decides or removes an enrolment.',
         LessonProgress::class => 'The student\'s own record of how far they got. Their lesson page writes it and the trainer reads it, so it is not a change the dashboard makes.',
         Message::class => 'A message from the public contact form. The visitor wrote it, not an admin.',

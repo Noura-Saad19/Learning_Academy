@@ -114,9 +114,17 @@ class DashboardController extends Controller
             return redirect()->to(route('trainer.courses.show', ['course' => $ownCourse->id] + $query));
         }
 
+        // Every question on this course, hidden ones included: the trainer is the
+        // one who hid them, and the reason is what they read back.
+        $questions = \App\Models\CourseQuestion::with(['student:id,name', 'lesson:id,title', 'answer.trainer:id,name', 'answer.admin:id,name'])
+            ->where('course_id', $ownCourse->id)
+            ->orderBy('id')
+            ->get();
+
         return view('trainer.course', [
             'trainer' => $trainer,
             'course' => $ownCourse,
+            'questions' => $questions,
             'students' => $students,
             'search' => ListSearch::term($request),
             // The work this course still has waiting, so the page can point at

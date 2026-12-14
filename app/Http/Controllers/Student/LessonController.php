@@ -55,8 +55,25 @@ class LessonController extends Controller
         // first, and the per-lesson marks below them, cannot disagree.
         $summary = CourseProgress::summary($ownCourse, $student, $lessons, $progress->values());
 
+        // The course's questions, in the order they were asked. A hidden one is
+        // shown to the student who asked it, so they are not left wondering
+        // where their question went; everybody else stops seeing it.
+        $questions = \App\Models\CourseQuestion::with([
+            'student:id,name',
+            'lesson:id,title',
+            'answer.trainer:id,name',
+            'answer.admin:id,name',
+        ])
+            ->where('course_id', $ownCourse->id)
+            ->where(function ($query) use ($student) {
+                $query->whereNull('hidden_at')->orWhere('student_id', $student->getKey());
+            })
+            ->orderBy('id')
+            ->get();
+
         return view('student.lessons.course', [
             'course' => $ownCourse,
+            'questions' => $questions,
             'lessons' => $lessons,
             'progress' => $progress,
             'summary' => $summary,
