@@ -55,6 +55,7 @@ return [
     'review_rejected' => [
         'title' => 'لم تُنشر مراجعتك على :course',
         'body' => 'ولم يبقَ تعديلها متاحًا. وإذا أردت أن تقول شيئًا عن الدورة فاكتب إلى الأكاديمية.',
+        'body_with_reason' => 'ولم يبقَ تعديلها متاحًا. وسبب الأكاديمية: :reason',
     ],
 
     'review_awaiting_moderation' => [

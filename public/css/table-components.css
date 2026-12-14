@@ -148,3 +148,35 @@
 }
 
 .academy-table-action:disabled { opacity: .6; cursor: wait; }
+
+/* Refusing a review asks why before it refuses: the box opens under the row's
+   own words rather than widening the table. */
+.review-refusal {
+    margin-top: .35rem;
+    text-align: start;
+}
+
+.review-refusal > summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.review-refusal > summary::-webkit-details-marker {
+    display: none;
+}
+
+.review-refusal form {
+    width: 18rem;
+    margin-top: .4rem;
+    padding: .75rem;
+    border: 1px solid #e3e7ef;
+    border-radius: .5rem;
+    background: #fbfcfe;
+}
+
+.review-refusal .form-label {
+    margin-bottom: .2rem;
+    font-size: 11.5px;
+    font-weight: 600;
+}

@@ -13,6 +13,14 @@
     <p>{{ __('emails.review.published_next') }}</p>
 @else
     <p>{{ __('emails.review.rejected_before') }} <strong>{{ $course->name }}</strong> {{ __('emails.review.rejected_after') }}</p>
+    @if (filled($review->rejection_reason))
+        {{-- The academy's own words, in a box of their own so they read as a
+             quoted reason rather than as part of the letter. --}}
+        <p style="margin: 1em 0; padding: 12px 14px; border-{{ app()->getLocale() === 'ar' ? 'right' : 'left' }}: 3px solid #c9a227; background: #fbf7ea;">
+            <strong>{{ __('emails.review.rejected_reason_label') }}</strong><br>
+            {{ $review->rejection_reason }}
+        </p>
+    @endif
     <p>{{ __('emails.review.rejected_next') }}</p>
 @endif
 

@@ -133,6 +133,7 @@ return [
         'published_next' => 'It is on the course page now, under the other reviews.',
         'rejected_before' => 'Your review of',
         'rejected_after' => 'was not published this time.',
+        'rejected_reason_label' => 'The academy\'s reason',
         'rejected_next' => 'It is closed to editing now. If you want to say something about the course, write to the academy.',
     ],
 
