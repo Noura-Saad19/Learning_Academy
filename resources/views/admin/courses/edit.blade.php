@@ -114,6 +114,14 @@
                            accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help img-error"
                            data-image-preview-input>
                     <small class="form-text text-muted" id="img-help">{{ __('admin.courses.keep_image') }}</small>
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_img" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_img" id="remove_img" value="1"
+                               @if(old('remove_img')) checked @endif>
+                        <label class="form-check-label" for="remove_img">{{ __('admin.courses.remove_image') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.courses.remove_image_hint') }}</p>
+                    </div>
+
                     <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
                 </div>
             </div>
