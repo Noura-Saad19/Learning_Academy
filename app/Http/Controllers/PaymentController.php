@@ -92,6 +92,16 @@ class PaymentController extends Controller
             return redirect(route('payments.return', ['payment' => $payment->id]));
         }
 
+        // The place this payment was holding has gone back to the course. Its
+        // link can still be alive, because the link window is the longer of the
+        // two settings, so this is the rule that stops money being taken for a
+        // place that no longer exists. The page has already stopped offering
+        // the button; this is the same answer for anyone posting the address
+        // directly.
+        if ($payment->hasExpired()) {
+            return back()->withErrors(['payment' => __('payments.errors.place_released')]);
+        }
+
         if (! $gateway->isConfigured()) {
             return back()->withErrors(['payment' => __('payments.errors.not_configured')]);
         }
@@ -145,6 +155,12 @@ class PaymentController extends Controller
         // the bank's confirmation, and there is no bank and no money here: a
         // zero-amount row must never be settled, by this route or any other.
         abort_if((int) $payment->amount <= 0, 404);
+
+        // And a released place is not a place. The button that leads here is
+        // not shown on an expired payment, so this is the same rule for a
+        // stored address: settling one would record money for a place that went
+        // back to the course.
+        abort_if($payment->hasExpired(), 404);
 
         $payment->loadMissing('course');
 

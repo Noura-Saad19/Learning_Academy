@@ -91,6 +91,10 @@
                                 <p class="mb-0">{{ __('payments.show.refunded_body', ['amount' => $payment->formattedAmount()]) }}</p>
                             </div>
                         @else
+                            {{-- A released place is one state, said once. The place
+                                 went back to the course, so there is nothing here to
+                                 pay for: no button, no hint about paying, and no
+                                 second sentence contradicting the first. --}}
                             @if ($payment->hasExpired())
                                 <div class="payment-result payment-result--warn">
                                     <h4>{{ __('payments.show.expired_title') }}</h4>
@@ -98,9 +102,7 @@
                                         'hours' => \App\Support\PaymentRules::seatHoldHours(),
                                     ]) }}</p>
                                 </div>
-                            @endif
-
-                            @if (! $payUrl)
+                            @elseif (! $payUrl)
                                 <p class="payment-note">{{ __('payments.show.no_link') }}</p>
                             @elseif (! $configured)
                                 <p class="payment-note">{{ __('payments.show.not_configured') }}</p>
@@ -113,7 +115,7 @@
                             @endif
                         @endif
 
-                        @if (! $payment->isSettled() && $couponUrl)
+                        @if (! $payment->isSettled() && ! $payment->hasExpired() && $couponUrl)
                             {{-- One code per payment: while one is on, the page
                                  offers to take it off rather than to add a
                                  second. --}}
@@ -148,7 +150,7 @@
                             @endif
                         @endif
 
-                        @if ($testMode && $configured && $simulateUrl && ! $payment->isSettled())
+                        @if ($testMode && $configured && $simulateUrl && ! $payment->isSettled() && ! $payment->hasExpired())
                             <form method="POST" action="{{ $simulateUrl }}" class="payment-actions payment-actions--test">
                                 @csrf
                                 <button type="submit" class="btn btn-outline-secondary">{{ __('payments.show.test_pay') }}</button>
