@@ -69,6 +69,28 @@ class Coupon extends Model
     }
 
     /**
+     * Whether the academy has said no. A refusal carries a reason with it, so a
+     * trainer can write a code the academy can say yes to.
+     */
+    public function isRefused(): bool
+    {
+        return $this->isTrainerOwned() && $this->approved_at === null && filled($this->refusal_reason);
+    }
+
+    /**
+     * Where a trainer's coupon stands with the academy. The academy's own
+     * coupons are not waiting for anybody, so they read as approved.
+     */
+    public function approvalState(): string
+    {
+        if (! $this->isTrainerOwned() || $this->approved_at !== null) {
+            return 'approved';
+        }
+
+        return $this->isRefused() ? 'refused' : 'awaiting';
+    }
+
+    /**
      * Whose money the discount comes out of: the academy's, or the trainer who
      * wrote the code.
      */
