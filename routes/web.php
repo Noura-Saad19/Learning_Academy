@@ -301,6 +301,10 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::post('/', [AcademySettingsController::class, 'update'])->name('update');
         });
 
+        // Writing to a reader: one student, a course's students, or a trainer.
+        Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
+        Route::post('/mail', [\App\Http\Controllers\Admin\MailController::class, 'send'])->name('mail.send');
+
         Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
             Route::get('/', [ReasonController::class, 'index'])->name('index');
             Route::post('/', [ReasonController::class, 'store'])->name('store');

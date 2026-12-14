@@ -113,6 +113,11 @@
                 {{ __('admin.nav.kpis') }}
             </a>
 
+            <a class="{{ request()->routeIs('admin.mail.*') ? 'active' : '' }}" href="{{ route('admin.mail.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                {{ __('admin.nav.mail') }}
+            </a>
+
             <a class="{{ request()->routeIs('admin.cats.*') ? 'active' : '' }}" href="{{ route('admin.cats.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
                 {{ __('admin.nav.categories') }}
