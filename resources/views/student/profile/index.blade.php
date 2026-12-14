@@ -11,13 +11,6 @@
 @section('content')
 
     @php
-        $initials = '';
-
-        foreach (array_slice(preg_split('/\s+/', trim((string) $student->name)), 0, 2) as $word) {
-            $initials .= mb_substr($word, 0, 1);
-        }
-
-        $initials = mb_strtoupper($initials);
         $joined = $student->created_at ? $student->created_at->translatedFormat('d M Y') : null;
     @endphp
 
@@ -43,10 +36,16 @@
 
                     {{-- A field that shows its own message is left out of the box
                          on top, so nothing is said twice. --}}
-                    @include('front.inc.errors', ['inline' => ['name', 'email', 'speciality', 'current_password', 'password']])
+                    @include('front.inc.errors', ['inline' => ['name', 'email', 'speciality', 'img', 'current_password', 'password']])
 
                     <section class="profile_card profile_identity_card">
-                        <span class="profile_avatar" aria-hidden="true">{{ $initials }}</span>
+                        @include('shared.photo', [
+                            'photo' => $student->img,
+                            'name' => $student->name,
+                            'directory' => 'students',
+                            'class' => 'profile_avatar',
+                            'decorative' => true,
+                        ])
 
                         <div class="profile_identity">
                             <h2 class="profile_name">{{ $student->name }}</h2>
@@ -63,6 +62,38 @@
                                 @endif
                             </p>
                         </div>
+                    </section>
+
+                    <section class="profile_card">
+                        <h3 class="profile_card_title">{{ __('student.profile.photo_heading') }}</h3>
+                        <p class="profile_card_sub">{{ __('student.profile.photo_hint') }}</p>
+
+                        <form method="post" action="{{ route('student.profile.photo') }}" enctype="multipart/form-data">
+                            @csrf
+
+                            <div class="form-group">
+                                <label for="img">{{ __('student.profile.photo') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                                <input class="form-control @error('img') is-invalid @enderror" id="img" name="img" type="file"
+                                       accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help"
+                                       @error('img') aria-invalid="true" @enderror>
+                                @error('img')
+                                    <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('img')) }}</div>
+                                @enderror
+                                <p class="form-hint" id="img-help">{{ __('student.profile.photo_keep') }}</p>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="form-check">
+                                    <input type="hidden" name="remove_img" value="0">
+                                    <input class="form-check-input" type="checkbox" name="remove_img" id="remove_img" value="1"
+                                           @if(old('remove_img')) checked @endif>
+                                    <label class="form-check-label" for="remove_img">{{ __('student.profile.remove_photo') }}</label>
+                                </div>
+                                <p class="form-hint">{{ __('student.profile.remove_photo_hint') }}</p>
+                            </div>
+
+                            <button class="btn_1" type="submit">{{ __('student.profile.save_photo') }}</button>
+                        </form>
                     </section>
 
                     <section class="profile_card">

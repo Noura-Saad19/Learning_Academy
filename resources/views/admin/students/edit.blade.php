@@ -12,7 +12,7 @@
 
     {{-- the edit form posts to the update route, which reads the id from the
          hidden field below; it used to post to store and create a second row --}}
-    <form class="form-split" method="post" action="{{route('admin.students.update')}}">
+    <form class="form-split" method="post" action="{{route('admin.students.update')}}" enctype="multipart/form-data">
         @csrf
         <input type="hidden" name="id" value="{{$students->id}}">
 
@@ -54,6 +54,35 @@
         </div>
 
         <aside class="form-side">
+            <div class="form-block">
+                <h2 class="form-block-title">{{ __('admin.students.current_image') }}</h2>
+
+                @php($studentPhotoExists = $students->img && is_file(public_path('uploads/students/'.$students->img)))
+                <div class="image-preview" data-image-preview>
+                    {{-- the frame keeps its image element for the preview script; a
+                         missing file leaves it empty and shows the words instead --}}
+                    <img src="{{ $studentPhotoExists ? asset('uploads/students/'.$students->img) : '' }}"
+                         alt="{{ $students->name }}" data-image-preview-img @if(! $studentPhotoExists) hidden @endif>
+                    <span class="image-preview-empty" data-image-preview-empty @if($studentPhotoExists) hidden @endif>{{ __('common.no_photo') }}</span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="img">{{ __('admin.students.replace_image') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input type="file" name="img" id="img" class="form-control @error('img') is-invalid @enderror"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help img-error"
+                           data-image-preview-input>
+                    <small class="form-text text-muted" id="img-help">{{ __('admin.students.keep_image') }}</small>
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_img" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_img" id="remove_img" value="1"
+                               @if(old('remove_img')) checked @endif>
+                        <label class="form-check-label" for="remove_img">{{ __('admin.students.remove_image') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.students.remove_image_hint') }}</p>
+                    </div>
+                    <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
+                </div>
+            </div>
+
             <div class="form-actions">
                 <button type="submit" class="btn btn-primary">{{ __('admin.students.submit') }}</button>
                 <a class="btn btn-outline-primary" href="{{route('admin.students.index')}}">{{ __('common.cancel') }}</a>
