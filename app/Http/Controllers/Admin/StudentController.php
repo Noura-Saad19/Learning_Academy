@@ -300,6 +300,15 @@ class StudentController extends Controller
         $data['student_id'] = $id;
         // An archived course takes no new enrolments, so it is not offered here.
         $data['courses'] = Course::active()->select('id', 'name')->get();
+
+        // What this student already holds, course by course. The form reads it
+        // so a course the student was rejected from is asked about before it is
+        // approved, and a course they already hold is not offered as a decision
+        // at all.
+        $data['existing'] = DB::table('course_student')
+            ->where('student_id', $id)
+            ->pluck('status', 'course_id');
+
         return view('admin.students.addCourse')->with($data);
     }
 
@@ -327,11 +336,31 @@ class StudentController extends Controller
             ->where('student_id', $id)
             ->where('course_id', $course_id);
 
-        if ($existing->exists()) {
-            // A row is already there, so this is a decision on it: it goes
-            // through the same path the queue uses, which emails the student
-            // and leaves a date on the change. Writing the row here instead
-            // used to approve a pending or rejected request in silence.
+        $existingRow = $existing->first();
+
+        if ($existingRow && $existingRow->status === 'approve') {
+            // The student is on the roster. Re-approving would say a change
+            // happened that did not, and would mail the student about it.
+            $status = __('admin.decisions.course_already_enrolled', ['course' => $course->name]);
+        } elseif ($existingRow && $existingRow->status === 'pending') {
+            // The student asked for this place and is waiting for an answer.
+            // Assigning the course is not that answer: the queue keeps it, so
+            // nothing is decided here.
+            $status = __('admin.decisions.course_already_waiting', ['course' => $course->name]);
+        } elseif ($existingRow) {
+            // The row is a rejection, which was the admin's own earlier
+            // decision. Reversing it is asked for on the form, in a box that
+            // names the course. Without that answer the row keeps its rejection
+            // and the student is told nothing: assigning a course is not a way
+            // to overturn a rejection by accident.
+            if (! $request->boolean('confirm_approve')) {
+                return back()->withErrors([
+                    'course_id' => __('admin.decisions.course_rejected_needs_confirm', ['course' => $course->name]),
+                ]);
+            }
+
+            // Confirmed, so the decision goes through the same path the queue
+            // uses, which emails the student and leaves a date on the change.
             $result = $decisions->handle((int) $course_id, (int) $id, 'approve');
 
             if ($result === DecideEnrollment::FULL) {

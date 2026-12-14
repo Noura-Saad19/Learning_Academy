@@ -439,6 +439,9 @@ return [
         'course_approved' => 'Course approved. The student will be notified.',
         'course_already' => 'The student already has this course, so nothing changed.',
         'course_email_failed' => 'Course approved, but the confirmation email could not be sent.',
+        'course_already_enrolled' => 'The student is already enrolled on :course, so nothing changed.',
+        'course_already_waiting' => 'The student already has a request waiting for an answer on :course. Answer it from the requests queue.',
+        'course_rejected_needs_confirm' => 'The student was rejected from :course before. Confirm that you want to approve it.',
     ],
 
     // The four lists, and the forms behind them.
@@ -571,6 +574,10 @@ return [
         'keep_image' => 'Leave this empty to keep the photo above. A JPG or PNG.',
         'remove_image' => 'Remove the current image',
         'remove_image_hint' => 'Ticked, the photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
+        // Assigning a course the student was rejected from asks first.
+        'rejected_confirm_title' => 'Confirm the approval',
+        'rejected_confirm_body' => 'The student asked for this course before and was rejected. Do you want to approve it now?',
+        'rejected_confirm_approve' => 'Yes, approve it',
     ],
 
     'lessons' => [

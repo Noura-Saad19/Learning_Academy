@@ -156,19 +156,23 @@ class StudentManagementTest extends TestCase
         $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
     }
 
-    public function test_assigning_a_course_answers_a_rejected_request(): void
+    public function test_assigning_a_rejected_course_does_not_answer_it_without_confirmation(): void
     {
         $this->signInAsAdmin();
         $student = Student::factory()->create();
         $course = Course::factory()->create();
         $student->courses()->attach($course->id, ['status' => 'reject']);
 
-        $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id]);
+        // The rejection was the admin's own earlier decision, so the form asks
+        // before it is reversed; this is the post that never answered.
+        $this->from(route('admin.students.addCourse', $student->id))
+            ->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id])
+            ->assertSessionHasErrors('course_id');
 
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,
             'course_id' => $course->id,
-            'status' => 'approve',
+            'status' => 'reject',
         ]);
         $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
     }
@@ -313,7 +317,7 @@ class StudentManagementTest extends TestCase
         $this->assertDatabaseHas('students', ['id' => $student->id]);
     }
 
-    public function test_assigning_a_course_answers_a_pending_request_and_emails_the_student(): void
+    public function test_assigning_a_course_leaves_a_pending_request_to_the_queue(): void
     {
         Notification::fake();
 
@@ -327,25 +331,19 @@ class StudentManagementTest extends TestCase
             'updated_at' => now()->subDays(2),
         ]);
 
+        // The student asked for the place and is waiting for an answer.
+        // Assigning the course is not that answer, so the queue keeps it.
         $this->post(route('admin.students.storeCourse', $student->id), ['course_id' => $course->id])
-            ->assertRedirect(route('admin.students.showCourses', $student->id));
+            ->assertRedirect(route('admin.students.showCourses', $student->id))
+            ->assertSessionHas('status', __('admin.decisions.course_already_waiting', ['course' => $course->name]));
 
-        // the same path the queue uses: the decision is recorded, dated, and
-        // the student is told
         $row = DB::table('course_student')
             ->where('student_id', $student->id)
             ->where('course_id', $course->id)
             ->first();
 
-        $this->assertSame('approve', $row->status);
-        $this->assertTrue(
-            Carbon::parse($row->updated_at)->greaterThan(Carbon::parse($row->created_at)),
-            'the decision should be dated'
-        );
-
-        Notification::assertSentTo($student, EnrollmentDecided::class, function ($notification) use ($course) {
-            return $notification->status === 'approve' && $notification->course->id === $course->id;
-        });
+        $this->assertSame('pending', $row->status);
+        Notification::assertNothingSent();
     }
 
     public function test_assigning_a_course_that_is_already_approved_sends_no_second_email(): void
