@@ -33,7 +33,7 @@
                                 &middot; {{ $question->lesson->title }}
                             @endif
                             @if ($question->isHidden())
-                                &middot; <span class="badge bg-secondary">{{ __('student.course_qa.hidden') }}</span>
+                                &middot; <strong class="text-danger">{{ __('student.course_qa.hidden') }}</strong>
                             @endif
                         </p>
                         @if ($question->answer !== null)
