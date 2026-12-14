@@ -121,7 +121,7 @@
                         <span class="contact-info__icon"><i class="ti-tablet"></i></span>
                         <div class="media-body">
                             <h3>{{$set->phone}}</h3>
-                            <p>{{$set->work_hours}}</p>
+                            <p>{{ \App\Support\Academy::workingHours() }}</p>
                         </div>
                     </div>
                     <div class="media contact-info">

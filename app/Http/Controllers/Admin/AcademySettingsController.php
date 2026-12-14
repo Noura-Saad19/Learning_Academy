@@ -79,6 +79,7 @@ class AcademySettingsController extends Controller
             'address' => $data['address'],
             'phone' => $data['phone'],
             'work_hours' => $data['work_hours'],
+            'work_hours_ar' => (string) ($data['work_hours_ar'] ?? ''),
             'email' => $data['email'],
             'map' => (string) ($data['map'] ?? ''),
             'fb' => (string) ($data['fb'] ?? ''),
