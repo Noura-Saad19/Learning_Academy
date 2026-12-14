@@ -128,6 +128,21 @@ class ReservedSqlWordsTest extends TestCase
         $this->assertTrue(class_exists(RevenueReport::class));
     }
 
+    public function test_the_revenue_report_aliases_its_counts_as_entry_count(): void
+    {
+        // The query her MariaDB refused: the money still owed, and the money a
+        // link let go of, each counting its rows as `rows`. Both count as
+        // entry_count now, which no server reserves.
+        $source = file_get_contents(app_path('Support/RevenueReport.php'));
+
+        $this->assertStringNotContainsString('as rows', $source);
+        $this->assertSame(
+            2,
+            substr_count($source, "selectRaw('count(*) as entry_count')"),
+            'the two count aliases in the revenue report should both read entry_count'
+        );
+    }
+
     /**
      * The string arguments of the helpers that write SQL by hand, with the file
      * and line they came from so a failure says where to look.
@@ -138,16 +153,23 @@ class ReservedSqlWordsTest extends TestCase
     {
         $fragments = [];
 
+        // Every PHP file that can hold hand-written SQL: the application, the
+        // migrations and seeders, and the route files, which can carry a query
+        // of their own just as easily as a controller can.
         $files = array_merge(
             $this->phpFiles(app_path()),
-            $this->phpFiles(database_path())
+            $this->phpFiles(database_path()),
+            $this->phpFiles(base_path('routes'))
         );
 
         foreach ($files as $file) {
             $source = file_get_contents($file);
 
             preg_match_all(
-                '/(?:selectRaw|whereRaw|havingRaw|orderByRaw|groupByRaw|DB::raw)\s*\(\s*([\'"])(.+?)\1/s',
+                // The helpers that take a piece of SQL as a string, including the
+                // ones that run a whole statement: a count aliased in any of them
+                // fails on MariaDB the same way.
+                '/(?:selectRaw|whereRaw|havingRaw|orderByRaw|groupByRaw|DB::raw|DB::select|DB::selectOne|DB::scalar)\s*\(\s*([\'"])(.+?)\1/s',
                 $source,
                 $matches,
                 PREG_OFFSET_CAPTURE
