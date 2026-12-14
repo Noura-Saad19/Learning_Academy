@@ -42,7 +42,7 @@ class PaymentFailed extends AcademyNotification
     {
         return [
             'kind' => 'payment_failed',
-            'title' => __('notifications.payment_failed.title', ['course' => $this->courseName()]),
+            ...$this->title('notifications.payment_failed.title', ['course' => $this->courseName()]),
             'body' => __('notifications.payment_failed.body'),
             'url' => route('student.enrollments'),
         ];

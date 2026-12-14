@@ -40,7 +40,7 @@ class ReviewRejected extends AcademyNotification
     {
         return [
             'kind' => 'review_rejected',
-            'title' => __('notifications.review_rejected.title', ['course' => $this->courseName()]),
+            ...$this->title('notifications.review_rejected.title', ['course' => $this->courseName()]),
             'body' => __('notifications.review_rejected.body'),
             'url' => route('student.reviews.edit', $this->review->course_id),
         ];
