@@ -1,10 +1,10 @@
 
 @extends('front.layout')
 
-@section('title', $course->name)
+@section('title', $course->displayName())
 
 @section('meta_description', __('front.meta.course', [
-    'course' => $course->name,
+    'course' => $course->displayName(),
     'trainer' => $course->Trainer->name,
     'academy' => \App\Support\Academy::name(),
     'summary' => \Illuminate\Support\Str::limit((string) $course->small_desc, 140),
@@ -27,8 +27,8 @@
         'crumbs' => [
             ['label' => __('front.course.crumb_home'), 'url' => route('front.homepage')],
             ['label' => __('front.course.crumb_courses'), 'url' => route('front.homepage').'#courses'],
-            ['label' => $course->Category->name, 'url' => route('front.courses.category', $course->Category->id)],
-            ['label' => $course->name],
+            ['label' => $course->Category->displayName(), 'url' => route('front.courses.category', $course->Category->id)],
+            ['label' => $course->displayName()],
         ],
     ])
 
@@ -82,8 +82,19 @@
                                     <span class="color">{{$course->languageLabel()}}</span>
                                 </a>
                             </li>
+                            {{-- The course's own rating and the trainer's sit
+                                 together, because they answer two different
+                                 questions: how this course was received, and how
+                                 this person teaches. Both are published reviews
+                                 only, and each says so when it has none. --}}
                             <li>
-                                <a class="justify-content-between d-flex" href="#">
+                                <a class="justify-content-between d-flex" href="#reviews">
+                                    <p>{{ __('reviews.course_rating') }}</p>
+                                    <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $courseRatings[$course->id] ?? null])</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a class="justify-content-between d-flex" href="#reviews">
                                     <p>{{ __('reviews.trainer_rating') }}</p>
                                     <span class="color">@include('front.courses.partials.trainer-rating', ['summary' => $trainerRatings[$course->trainer_id] ?? null])</span>
                                 </a>
@@ -188,14 +199,14 @@
                                 <p class="alert {{ session()->has('enrollment_submitted') ? 'alert-success' : 'alert-info' }}" role="status">
                                     @if(session()->has('enrollment_submitted'))
                                         {{ session('enrollment_submitted')
-                                            ? __('messages.front.enroll_thanks', ['course' => $course->name])
-                                            : __('messages.front.enroll_thanks_no_copy', ['course' => $course->name]) }}
+                                            ? __('messages.front.enroll_thanks', ['course' => $course->displayName()])
+                                            : __('messages.front.enroll_thanks_no_copy', ['course' => $course->displayName()]) }}
                                     @elseif($myRequest === 'approve')
-                                        {{ __('messages.front.already_enrolled', ['course' => $course->name]) }}
+                                        {{ __('messages.front.already_enrolled', ['course' => $course->displayName()]) }}
                                     @elseif($myRequest === 'reject')
-                                        {{ __('messages.front.already_rejected', ['course' => $course->name]) }}
+                                        {{ __('messages.front.already_rejected', ['course' => $course->displayName()]) }}
                                     @else
-                                        {{ __('messages.front.already_pending', ['course' => $course->name]) }}
+                                        {{ __('messages.front.already_pending', ['course' => $course->displayName()]) }}
                                     @endif
                                 </p>
                                 <a href="{{ route('student.enrollments') }}" class="btn_1">{{ __('front.course.my_requests') }}</a>

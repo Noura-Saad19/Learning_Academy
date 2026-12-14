@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\Course;
 use App\Models\Payment;
 use App\Models\Student;
 use Illuminate\Support\Carbon;
@@ -133,8 +134,8 @@ class KpiReport
         $asked = DB::table('course_student')
             ->whereBetween('created_at', [$this->from, $this->to])
             ->groupBy('status')
-            ->selectRaw('status, count(*) as rows')
-            ->pluck('rows', 'status')
+            ->selectRaw('status, count(*) as entry_count')
+            ->pluck('entry_count', 'status')
             ->all();
 
         $waiting = (int) ($asked['pending'] ?? 0);
@@ -171,43 +172,28 @@ class KpiReport
             ->orderBy('courses.name')
             ->get(['courses.id', 'courses.name', 'courses.capacity', 'trainers.name as trainer_name']);
 
-        $approved = DB::table('course_student')
-            ->where('status', 'approve')
-            ->groupBy('course_id')
-            ->selectRaw('course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
-            ->all();
+        // Every place is counted the same way here as on the course page and
+        // in the dashboard's lists, because it is counted by the same code.
+        $places = Course::placeCounts($courses->pluck('id')->all());
 
         $pending = DB::table('course_student')
             ->where('status', 'pending')
             ->groupBy('course_id')
-            ->selectRaw('course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
-            ->all();
-
-        // Requests that are waiting and still inside their payment window:
-        // they are holding a place, so they count against the capacity even
-        // though nobody has approved them yet.
-        $held = DB::table('course_student')
-            ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
-            ->where('course_student.status', 'pending')
-            ->where('payments.status', Payment::UNPAID)
-            ->whereNull('payments.expired_at')
-            ->whereNotNull('payments.hold_expires_at')
-            ->where('payments.hold_expires_at', '>', now())
-            ->groupBy('course_student.course_id')
-            ->selectRaw('course_student.course_id as course_id, count(*) as rows')
-            ->pluck('rows', 'course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
             ->all();
 
         $rows = [];
 
         foreach ($courses as $course) {
-            $approvedCount = (int) ($approved[$course->id] ?? 0);
-            $heldCount = (int) ($held[$course->id] ?? 0);
+            $counts = $places[(int) $course->id] ?? ['approved' => 0, 'held' => 0, 'offered' => 0];
+            $approvedCount = $counts['approved'];
+            $heldCount = $counts['held'];
             $waiting = max(0, (int) ($pending[$course->id] ?? 0) - $heldCount);
             $capacity = $course->capacity === null ? null : (int) $course->capacity;
-            $taken = $approvedCount + $heldCount;
+            // An offer to the waiting list holds its place too, so it is part
+            // of what the course has taken, not a note beside it.
+            $taken = $approvedCount + $heldCount + $counts['offered'];
 
             if ($capacity === null) {
                 $fill = null;

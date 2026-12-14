@@ -1,6 +1,11 @@
 @extends('admin.layout')
 @section('content')
 @php view()->share('inlineErrors', ['name','email','speciality']); @endphp
+    @include('admin.inc.breadcrumb', ['trail' => [
+        ['label' => __('admin.students.title'), 'url' => route('admin.students.index')],
+        ['label' => __('admin.students.create_title')],
+    ]])
+
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.students.create_title') }}</h6>
     </div>

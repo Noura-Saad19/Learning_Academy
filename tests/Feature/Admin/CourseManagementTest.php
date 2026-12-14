@@ -17,6 +17,13 @@ class CourseManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->seedSiteWideContent();
+    }
+
     public function test_the_course_list_shows_every_course(): void
     {
         $this->signInAsAdmin();
@@ -72,6 +79,35 @@ class CourseManagementTest extends TestCase
         // land on this file
         $this->assertMatchesRegularExpression('/^\d{14}-[a-z0-9]{12}\.png$/', $course->img);
         $this->assertFileExists(public_path('uploads/Courses/'.$course->img));
+    }
+
+    public function test_a_course_the_academy_writes_is_on_the_site_at_once(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create(['name' => 'Programming']);
+        $trainer = Trainer::factory()->create();
+
+        $this->post(route('admin.courses.store'), [
+            'name' => 'PHP Basics',
+            'price' => '1500',
+            'small_desc' => 'Start with PHP',
+            'desc' => 'A longer description of the course.',
+            'category_id' => $category->id,
+            'trainer_id' => $trainer->id,
+            'language' => 'en',
+            'img' => UploadedFile::fake()->image('course.png'),
+        ])->assertSessionHasNoErrors();
+
+        $course = Course::where('name', 'PHP Basics')->firstOrFail();
+
+        // the academy approves courses, so the form it writes itself does not
+        // leave the course waiting in its own queue
+        $this->assertNotNull($course->approved_at);
+        $this->assertFalse($course->isPending());
+
+        $this->get(route('front.courses.category', $category->id))
+            ->assertOk()
+            ->assertSee('PHP Basics');
     }
 
     public function test_a_course_needs_the_required_fields(): void

@@ -69,9 +69,12 @@ class EnrollmentDecided extends AcademyNotification
 
         return [
             'kind' => $approved ? 'enrollment_approved' : 'enrollment_rejected',
-            'title' => $approved
-                ? __('notifications.enrollment_decided.approved_title', ['course' => $this->course->name])
-                : __('notifications.enrollment_decided.rejected_title', ['course' => $this->course->name]),
+            ...$this->title(
+                $approved
+                    ? 'notifications.enrollment_decided.approved_title'
+                    : 'notifications.enrollment_decided.rejected_title',
+                ['course' => $this->course->name]
+            ),
             'body' => $approved
                 ? __('notifications.enrollment_decided.approved_body')
                 : __('notifications.enrollment_decided.rejected_body'),

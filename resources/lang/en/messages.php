@@ -45,6 +45,11 @@ return [
     ],
 
     'enrollments' => [
+        // The reason on a request whose link ran out. Written on the row when
+        // it is closed, so the student's list can say why.
+        'expired_reason' => 'The place was released because the link we sent was not paid within its time. You can ask for the place again.',
+        // Said when the site has given every link it allows for one course.
+        'links_used_up' => 'This course has used the :count links this site allows. The academy can open it again for you: please contact them.',
         'answered' => 'That request has already been answered, so it cannot be cancelled here.',
         'course_full' => ':course is full, so no place was taken. A request that is still waiting keeps its place in the queue until a seat frees up.',
         'cancelled' => 'Your request was cancelled.',
@@ -60,11 +65,13 @@ return [
         'password_changed' => 'Your password has been changed.',
         'current_password_wrong' => 'That is not your current password.',
         'session_signed_out' => 'Your password was changed, so this session was signed out. Log in with the new password.',
+        'photo_saved' => 'Your photo has been saved.',
     ],
 
     'password' => [
         'breach' => 'This password has appeared in a known data breach. Please choose a different one.',
         'reset_done' => 'Your password is changed. You are signed in with it now.',
+        'set_done' => 'Your password is set, and you are signed in. Welcome.'
     ],
 
 ];

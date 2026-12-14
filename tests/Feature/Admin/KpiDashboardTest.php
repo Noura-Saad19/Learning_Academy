@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\Payment;
 use App\Models\Student;
+use App\Models\WaitingListEntry;
 use App\Services\Payments\SettlePayment;
 use App\Support\KpiReport;
 use Illuminate\Support\Carbon;
@@ -187,6 +188,40 @@ class KpiDashboardTest extends PaymentScenario
                     && $byName['Open Course']['state'] === 'open'
                     && $byName['Open Course']['fill'] === null;
             });
+    }
+
+    public function test_a_course_whose_places_are_held_by_offers_reads_full_on_both_pages(): void
+    {
+        Mail::fake();
+
+        // One place, and it is promised to the front of the waiting list. The
+        // course page has always counted that as taken; the report now counts
+        // it the same way, because it is the same code counting.
+        $course = $this->course(['name' => 'Offered Course', 'capacity' => 1]);
+
+        WaitingListEntry::create([
+            'course_id' => $course->id,
+            'student_id' => Student::factory()->create()->id,
+            'status' => WaitingListEntry::OFFERED,
+            'source' => WaitingListEntry::SOURCE_COURSE_PAGE,
+            'joined_at' => now()->subDay(),
+            'offered_at' => now(),
+            'offer_expires_at' => now()->addDay(),
+        ]);
+
+        $this->admin();
+
+        $this->get(route('admin.kpis.index'))
+            ->assertOk()
+            ->assertViewHas('courses', function ($rows) {
+                $row = collect($rows)->firstWhere('name', 'Offered Course');
+
+                return $row['state'] === 'full' && $row['taken'] === 1 && $row['fill'] === 100;
+            });
+
+        $this->get(route('front.show', [$course->category_id, $course->id]))
+            ->assertOk()
+            ->assertSee(__('common.course_full'));
     }
 
     public function test_a_request_that_holds_nothing_is_waiting_and_a_held_one_is_not(): void

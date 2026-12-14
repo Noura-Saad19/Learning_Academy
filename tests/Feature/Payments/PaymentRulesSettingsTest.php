@@ -109,7 +109,7 @@ class PaymentRulesSettingsTest extends PaymentScenario
         ]);
 
         $this->assertSame(
-            ['currency' => 'USD', 'seat_hold_hours' => 12, 'link_hours' => 6],
+            ['currency' => 'USD', 'seat_hold_hours' => 12, 'link_hours' => 6, 'expiry_cap' => 3],
             PaymentRules::all()
         );
 
@@ -133,7 +133,7 @@ class PaymentRulesSettingsTest extends PaymentScenario
         ]);
 
         $this->assertSame(
-            ['currency' => 'USD', 'seat_hold_hours' => 9, 'link_hours' => 4],
+            ['currency' => 'USD', 'seat_hold_hours' => 9, 'link_hours' => 4, 'expiry_cap' => 3],
             PaymentRules::all()
         );
 

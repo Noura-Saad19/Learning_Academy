@@ -36,6 +36,9 @@ class WaitingListEntry extends Model
     /** Joined from the list of their own enrollments. */
     public const SOURCE_ENROLLMENTS = 'enrollments';
 
+    /** The student was put in the queue by a code that covers the whole fee. */
+    public const SOURCE_COUPON = 'coupon';
+
     /** The states that count as being in the queue, in order. */
     public const IN_QUEUE = [self::WAITING, self::OFFERED];
 

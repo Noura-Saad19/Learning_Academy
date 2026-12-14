@@ -124,6 +124,29 @@ class Student extends Authenticatable implements MustVerifyEmail
     }
 
     /**
+     * The hash a set-password link carries.
+     *
+     * A student the admin writes by hand has no password, so the same rule
+     * gives the same value for every account in that state: the link works
+     * until a password exists, and the moment one does the value changes and
+     * the link is dead.
+     */
+    public function passwordSetupHash(): string
+    {
+        return sha1($this->getEmailForPasswordReset().'|'.(string) $this->password);
+    }
+
+    /**
+     * Whether this account has a password of its own. A row created by an
+     * enrolment request, or by the admin's own form, has none until its owner
+     * sets one from the link we email.
+     */
+    public function hasPassword(): bool
+    {
+        return $this->password !== null && $this->password !== '';
+    }
+
+    /**
      * The default notification builds a link for the "web" guard. Students
      * have their own guard, so the link has to point at the student route.
      */

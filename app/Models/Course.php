@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\KeepsAPlainName;
 use App\Support\Money;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 class Course extends Model
 {
     use HasFactory;
+    use KeepsAPlainName;
 
     /**
      * The languages a course can be taught in. A course is taught in one of
@@ -47,6 +49,7 @@ class Course extends Model
      */
     protected $casts = [
         'price' => 'integer',
+        'completion_threshold' => 'integer',
         'capacity' => 'integer',
         'archived_at' => 'datetime',
     ];
@@ -120,6 +123,89 @@ class Course extends Model
     }
 
     /**
+     * What every place on these courses is spoken for by, in three queries.
+     *
+     * The one definition of a place, used by everything that has to say how
+     * full a course is: the course page, the dashboard's own lists and the KPI
+     * report. They used to count for themselves, and they disagreed the moment
+     * a place could be held by something other than a student.
+     *
+     * A place is taken by a student on the roster, by a request holding it while
+     * the money is arranged, and by an offer made to the front of the waiting
+     * list.
+     *
+     * @param  array<int, int|string>  $courseIds
+     * @return array<int, array{approved: int, held: int, offered: int}>
+     */
+    public static function placeCounts(array $courseIds): array
+    {
+        $ids = array_values(array_unique(array_map('intval', $courseIds)));
+
+        if ($ids === []) {
+            return [];
+        }
+
+        $counts = [];
+
+        foreach ($ids as $id) {
+            $counts[$id] = ['approved' => 0, 'held' => 0, 'offered' => 0];
+        }
+
+        $approved = DB::table('course_student')
+            ->whereIn('course_id', $ids)
+            ->where('status', 'approve')
+            ->groupBy('course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        // A request holding a place: unpaid and inside its payment window, or
+        // settled with nothing to charge, which is what a code that covers the
+        // whole fee leaves while the academy has not answered yet.
+        $held = DB::table('course_student')
+            ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
+            ->whereIn('course_student.course_id', $ids)
+            ->where('course_student.status', 'pending')
+            ->where(function ($holding) {
+                $holding->where(function ($open) {
+                    $open->where('payments.status', 'unpaid')
+                        ->whereNull('payments.expired_at')
+                        ->whereNotNull('payments.hold_expires_at')
+                        ->where('payments.hold_expires_at', '>', now());
+                })->orWhere(function ($covered) {
+                    $covered->where('payments.status', 'paid')
+                        ->where('payments.amount', 0);
+                });
+            })
+            ->groupBy('course_student.course_id')
+            ->selectRaw('course_student.course_id as course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        // An offer to the front of the waiting list holds its place until it
+        // runs out, even before the sweep has closed it.
+        $offered = DB::table('course_waiting_list')
+            ->whereIn('course_id', $ids)
+            ->where('status', 'offered')
+            ->whereNotNull('offer_expires_at')
+            ->where('offer_expires_at', '>', now())
+            ->groupBy('course_id')
+            ->selectRaw('course_id, count(*) as entry_count')
+            ->pluck('entry_count', 'course_id')
+            ->all();
+
+        foreach ($ids as $id) {
+            $counts[$id] = [
+                'approved' => (int) ($approved[$id] ?? 0),
+                'held' => (int) ($held[$id] ?? 0),
+                'offered' => (int) ($offered[$id] ?? 0),
+            ];
+        }
+
+        return $counts;
+    }
+
+    /**
      * How many places a page can honestly say are free.
      *
      * The capacity, less the students on the roster, the requests holding a
@@ -152,6 +238,10 @@ class Course extends Model
      */
     public function offeredWaitingPlaceCount(?int $exceptEntryId = null): int
     {
+        if ($exceptEntryId === null) {
+            return self::placeCounts([$this->id])[$this->id]['offered'];
+        }
+
         return DB::table('course_waiting_list')
             ->where('course_id', $this->id)
             ->where('status', 'offered')
@@ -172,14 +262,31 @@ class Course extends Model
      */
     public function heldPlaceCount(?int $exceptEnrollmentId = null): int
     {
+        if ($exceptEnrollmentId === null) {
+            return self::placeCounts([$this->id])[$this->id]['held'];
+        }
+
         $query = DB::table('course_student')
             ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
             ->where('course_student.course_id', $this->id)
             ->where('course_student.status', 'pending')
-            ->where('payments.status', 'unpaid')
-            ->whereNull('payments.expired_at')
-            ->whereNotNull('payments.hold_expires_at')
-            ->where('payments.hold_expires_at', '>', now());
+            ->where(function ($holding) {
+                // Unpaid, inside its window.
+                $holding->where(function ($open) {
+                    $open->where('payments.status', 'unpaid')
+                        ->whereNull('payments.expired_at')
+                        ->whereNotNull('payments.hold_expires_at')
+                        ->where('payments.hold_expires_at', '>', now());
+                })
+                // Or settled with nothing to charge, which is what a coupon
+                // that covered the whole fee leaves: the money question is
+                // closed and the request still waits for the academy's answer,
+                // so its place is still spoken for.
+                ->orWhere(function ($covered) {
+                    $covered->where('payments.status', 'paid')
+                        ->where('payments.amount', 0);
+                });
+            });
 
         if ($exceptEnrollmentId !== null) {
             $query->where('course_student.id', '!=', $exceptEnrollmentId);
@@ -194,10 +301,7 @@ class Course extends Model
      */
     public function approvedStudentCount(): int
     {
-        return DB::table('course_student')
-            ->where('course_id', $this->id)
-            ->where('status', 'approve')
-            ->count();
+        return self::placeCounts([$this->id])[$this->id]['approved'];
     }
 
     /**
@@ -207,7 +311,10 @@ class Course extends Model
      */
     public function scopeActive($query)
     {
-        return $query->whereNull('archived_at');
+        // On the public site means two things: the academy has approved it, and
+        // nobody has archived it since. A course a trainer has written and an
+        // admin has not read yet is neither.
+        return $query->whereNull('archived_at')->whereNotNull('approved_at');
     }
 
     /**
@@ -222,6 +329,27 @@ class Course extends Model
     public function isArchived(): bool
     {
         return $this->archived_at !== null;
+    }
+
+    /**
+     * A course the academy has not approved yet: off the catalogue and taking
+     * no requests, whatever else is true of it.
+     */
+    public function isPending(): bool
+    {
+        return $this->approved_at === null;
+    }
+
+    /**
+     * Let the course out of the door. Archiving is a separate decision and this
+     * never clears it: a pending course that was archived stays archived until
+     * somebody unarchives it.
+     */
+    public function approve(): void
+    {
+        if ($this->approved_at === null) {
+            $this->approved_at = now();
+        }
     }
 
     public function archive(): void
@@ -270,4 +398,15 @@ class Course extends Model
         return $this->hasMany('App\Models\Review')->published();
     }
 
+    /**
+     * The name to print: the Arabic one on an Arabic page, the plain one
+     * everywhere else, and the plain one as the fallback when the Arabic name
+     * was never written.
+     */
+    public function displayName(): string
+    {
+        $arabic = trim((string) $this->name_ar);
+
+        return app()->getLocale() === 'ar' && $arabic !== '' ? $arabic : (string) $this->name;
+    }
 }

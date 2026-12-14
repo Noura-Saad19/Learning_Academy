@@ -6,6 +6,7 @@ use App\Mail\EnrollmentSubmitted;
 use App\Models\Admin;
 use App\Models\Course;
 use App\Models\Payment;
+use App\Models\PaymentLinkEvent;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Services\Payments\RecordPayment;
@@ -44,6 +45,9 @@ class DecideEnrollment
      */
     public const CLOSED = 'closed';
 
+    /** Every link the site allows for this course has been used up. */
+    public const CAPPED = 'capped';
+
     /**
      * The student is already in this course's waiting list, so they are in line
      * for the place it promises. Asking for the place as well would be a second
@@ -56,6 +60,13 @@ class DecideEnrollment
      * nothing was mailed: the request keeps its place in the queue.
      */
     public const NO_REASON = 'no_reason';
+
+    /**
+     * The student paid for this place and the money has not been given back.
+     * The decision is held until it is: the academy does not keep money for a
+     * place it has taken away.
+     */
+    public const PAID_UNREFUNDED = 'paid_unrefunded';
 
     public function handle(int $courseId, int $studentId, string $status, $reasonChoice = null, $writtenReason = null): string
     {
@@ -81,6 +92,14 @@ class DecideEnrollment
             // Replaying a decision never sends another email.
             if ($enrollment->status === $status) {
                 return null;
+            }
+
+            // Money that was taken and not given back holds the decision. It is
+            // checked under the same lock as the decision itself, so a refund
+            // recorded a moment ago is seen, and a rejection cannot slip past a
+            // payment that is still the academy's.
+            if ($status === 'reject' && $this->paidAndNotRefunded((int) $enrollment->id)) {
+                return self::PAID_UNREFUNDED;
             }
 
             // A rejection has to say why. It is checked here, inside the same
@@ -114,7 +133,7 @@ class DecideEnrollment
             return [$student, $course, $reason, $enrollment->status];
         }, 3);
 
-        if ($details === self::FULL || $details === self::NO_REASON) {
+        if ($details === self::FULL || $details === self::NO_REASON || $details === self::PAID_UNREFUNDED) {
             return $details;
         }
 
@@ -239,7 +258,7 @@ class DecideEnrollment
         $result = DB::transaction(function () use ($courseId, $studentId, $payments, $ownQueueEntryId) {
             $course = Course::whereKey($courseId)->lockForUpdate()->first();
 
-            if ($course === null || $course->isArchived()) {
+            if ($course === null || $course->isArchived() || $course->isPending()) {
                 return ['outcome' => self::CLOSED, 'course' => $course, 'status' => null, 'payment' => null];
             }
 
@@ -250,6 +269,14 @@ class DecideEnrollment
                 ->first();
 
             if ($existing !== null) {
+                // A request closed because its link ran out is one the student
+                // can take up again. The row comes back rather than a second
+                // one being written, so the date they first asked stays on
+                // record, and the audit trail keeps pointing at the same row.
+                if ($existing->expired_at !== null) {
+                    return $this->revive($course, $studentId, $existing, $payments);
+                }
+
                 return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status, 'payment' => null];
             }
 
@@ -311,6 +338,72 @@ class DecideEnrollment
     }
 
     /**
+     * Take up a request that was closed when its link ran out.
+     *
+     * The same row, the same payment, and a fresh link: a second payment row
+     * would be a second charge for the same place. The amount follows the
+     * course, though, because no money has been taken yet: a place that got
+     * dearer while the request was closed costs the price it costs today, and
+     * one that got cheaper costs less. Only money already taken keeps its
+     * figure, and a payment that has been paid never comes back here.
+     *
+     * The site allows a set number of these per student per course, and the
+     * academy can allow one more. Past that the site stops offering links and
+     * says so, because the decision is the academy's, not the site's.
+     *
+     * @param  object  $existing  The course_student row, locked.
+     * @return array{outcome: string, course: ?Course, status: ?string, payment: ?Payment}
+     */
+    private function revive(Course $course, int $studentId, $existing, RecordPayment $payments): array
+    {
+        $allowed = \App\Support\PaymentRules::expiryCap()
+            + PaymentLinkEvent::grantsFor($studentId, $course->id);
+
+        if (PaymentLinkEvent::expiriesFor($studentId, $course->id) >= $allowed) {
+            return ['outcome' => self::CAPPED, 'course' => $course, 'status' => $existing->status, 'payment' => null];
+        }
+
+        DB::table('course_student')
+            ->where('id', $existing->id)
+            ->update([
+                'status' => 'pending',
+                'expired_at' => null,
+                'rejection_reason' => null,
+                'rejection_reason_id' => null,
+                'rejection_reason_en' => null,
+                'rejection_reason_ar' => null,
+                'updated_at' => now(),
+            ]);
+
+        $payment = Payment::where('course_student_id', $existing->id)->latest('id')->first();
+
+        if ($payment === null) {
+            // A free course has no payment row to reuse, so the request simply
+            // stands again: nothing was ever owed.
+            return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending', 'payment' => null];
+        }
+
+        $rules = \App\Support\PaymentRules::all();
+        $holdsPlace = $course->hasRoomForAnotherStudent((int) $existing->id);
+
+        // The amount comes up to today's price, and the two windows are renewed.
+        // The mark that said the old link had been reported is cleared so the
+        // new one can be reported in its turn.
+        $payments->refreshAmount($payment, $course);
+
+        $payment->forceFill([
+            'expired_at' => null,
+            'link_expiry_notice_sent_at' => null,
+            'hold_expires_at' => $holdsPlace && $rules['seat_hold_hours'] > 0
+                ? now()->addHours($rules['seat_hold_hours'])
+                : null,
+            'pay_link_expires_at' => now()->addHours($rules['link_hours']),
+        ])->save();
+
+        return ['outcome' => self::REQUESTED, 'course' => $course, 'status' => 'pending', 'payment' => $payment];
+    }
+
+    /**
      * Tell the three people a new request concerns: the student (a copy of
      * what they asked for), the trainer who teaches the course, and every
      * admin. The trainer and the admins get the same event through the same
@@ -364,5 +457,16 @@ class DecideEnrollment
         }
 
         return $copySent;
+    }
+
+    /**
+     * Whether the money for this request was taken and not given back.
+     */
+    private function paidAndNotRefunded(int $enrollmentId): bool
+    {
+        return Payment::query()
+            ->where('course_student_id', $enrollmentId)
+            ->where('status', Payment::PAID)
+            ->exists();
     }
 }

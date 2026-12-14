@@ -7,6 +7,11 @@
 @endphp
 
 @section('content')
+    @include('admin.inc.breadcrumb', ['trail' => [
+        ['label' => __('admin.coupons.title'), 'url' => route('admin.coupons.index')],
+        ['label' => __('admin.coupons.new_title')],
+    ]])
+
     <div class="page-head">
         <div>
             <h1>{{ __('admin.coupons.new_title') }}</h1>

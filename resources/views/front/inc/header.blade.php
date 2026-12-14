@@ -108,7 +108,7 @@
                                 </a>
                                 <div class="dropdown-menu" aria-labelledby="navbarDropdown">
                                     @foreach($Category as $cat)
-                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->name}}</a>
+                                        <a class="dropdown-item" href="{{route('front.courses.category',$cat->id)}}">{{$cat->displayName()}}</a>
                                     @endforeach
                                 </div>
                             </li>
@@ -146,7 +146,7 @@
 
                             @if(auth()->guard('student')->check())
                                 <li class="nav-item d-flex align-items-center">
-                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index'])
+                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index', 'feed' => 'student.notifications.feed'])
                                 </li>
                             @endif
 

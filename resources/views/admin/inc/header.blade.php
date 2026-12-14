@@ -15,6 +15,7 @@
         'admin.revenue' => __('admin.nav.revenue'),
         'admin.coupons' => __('admin.nav.coupons'),
         'admin.activity' => __('admin.nav.activity'),
+        'admin.waiting-list' => __('admin.nav.waiting_list'),
         'admin.notifications' => __('admin.nav.notifications'),
         'admin.profile' => __('admin.nav.profile'),
     ];
@@ -114,6 +115,11 @@
             <a class="{{ request()->routeIs('admin.kpis.*') ? 'active' : '' }}" href="{{ route('admin.kpis.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M6 20v-6"/><path d="M12 20V8"/><path d="M18 20v-9"/></svg>
                 {{ __('admin.nav.kpis') }}
+            </a>
+
+            <a class="{{ request()->routeIs('admin.mail.*') ? 'active' : '' }}" href="{{ route('admin.mail.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+                {{ __('admin.nav.mail') }}
             </a>
 
             <a class="{{ request()->routeIs('admin.cats.*') ? 'active' : '' }}" href="{{ route('admin.cats.index') }}">
@@ -217,7 +223,7 @@
             <div class="topbar-user">
                 {{-- What the academy has told this admin, and how much of it is
                      still unread. --}}
-                @include('partials.notification-bell', ['guard' => 'admin', 'route' => 'admin.notifications.index'])
+                @include('partials.notification-bell', ['guard' => 'admin', 'route' => 'admin.notifications.index', 'feed' => 'admin.notifications.feed'])
 
                 @include('partials.language-switcher')
 

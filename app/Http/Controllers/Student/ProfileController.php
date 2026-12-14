@@ -5,9 +5,11 @@ namespace App\Http\Controllers\Student;
 use App\Http\Controllers\Controller;
 use App\Http\Middleware\StudentAuth;
 use App\Http\Requests\Student\UpdatePasswordRequest;
+use App\Http\Requests\Student\UpdatePhotoRequest;
 use App\Http\Requests\Student\UpdateProfileRequest;
 use App\Models\Category;
 use App\Models\Setting;
+use App\Support\PhotoUpload;
 use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
@@ -66,6 +68,59 @@ class ProfileController extends Controller
         return redirect()
             ->route('student.profile.edit')
             ->with('profile_status', __('messages.profile.saved'));
+    }
+
+    /**
+     * The student's own photo.
+     *
+     * A new upload replaces the old file, the remove box clears the column and
+     * deletes the file with it, and a save that touches neither leaves the
+     * picture alone. A new upload beside a ticked box wins: the student chose a
+     * file, and the new photo replaces the old one rather than leaving them
+     * with nothing.
+     *
+     * The record always comes from the session, never from the form, so one
+     * student cannot change another's photo by posting an id of their own.
+     */
+    public function updatePhoto(UpdatePhotoRequest $request)
+    {
+        $student = auth()->guard('student')->user();
+
+        if (! $request->hasFile('img') && ! $request->boolean('remove_img')) {
+            return redirect()->route('student.profile.edit');
+        }
+
+        $oldPhoto = $student->img;
+        $newPhoto = null;
+        $cleared = false;
+
+        if ($request->hasFile('img')) {
+            $newPhoto = PhotoUpload::store($request->file('img'), 'students');
+            $student->img = $newPhoto;
+        } else {
+            $student->img = '';
+            $cleared = true;
+        }
+
+        try {
+            $student->save();
+        } catch (\Throwable $exception) {
+            // The record still points at the old photo, so the new one is the
+            // only file that can go.
+            PhotoUpload::delete($newPhoto, 'students');
+
+            throw $exception;
+        }
+
+        // The file the record used to point at goes once the record has
+        // stopped pointing at it: replaced, or removed on request.
+        if ($newPhoto !== null || $cleared) {
+            PhotoUpload::delete($oldPhoto, 'students');
+        }
+
+        return redirect()
+            ->route('student.profile.edit')
+            ->with('profile_status', __('messages.profile.photo_saved'));
     }
 
     /**

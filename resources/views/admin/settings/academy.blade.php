@@ -4,7 +4,7 @@
     view()->share('inlineErrors', [
         'name', 'city', 'address', 'phone', 'work_hours', 'email', 'map',
         'fb', 'twitter', 'insta', 'logo', 'favicon',
-        'currency', 'seat_hold_hours', 'link_hours',
+        'currency', 'seat_hold_hours', 'link_hours', 'expiry_cap',
         'lesson_video_max_mb', 'lesson_file_max_mb', 'lesson_file_extensions',
     ]);
 
@@ -66,6 +66,15 @@
                            value="{{ old('work_hours', $settings->work_hours) }}" maxlength="100" aria-required="true"
                            aria-describedby="work_hours-error" required>
                     <div class="invalid-feedback" id="work_hours-error">@error('work_hours'){{ implode(' ', $errors->get('work_hours')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="work_hours_ar">{{ __('admin.academy.work_hours_ar') }}</label>
+                    <input class="form-control @error('work_hours_ar') is-invalid @enderror" id="work_hours_ar" name="work_hours_ar" type="text"
+                           value="{{ old('work_hours_ar', $settings->work_hours_ar) }}" maxlength="100" dir="rtl"
+                           aria-describedby="work_hours_ar-hint work_hours_ar-error">
+                    <p class="form-hint" id="work_hours_ar-hint">{{ __('admin.academy.work_hours_ar_hint') }}</p>
+                    <div class="invalid-feedback" id="work_hours_ar-error">@error('work_hours_ar'){{ implode(' ', $errors->get('work_hours_ar')) }}@enderror</div>
                 </div>
 
                 <div class="col-md-6">
@@ -149,6 +158,15 @@
                     <p class="form-hint" id="link_hours-hint">{{ __('admin.academy.link_hours_hint') }}</p>
                     <div class="invalid-feedback" id="link_hours-error">@error('link_hours'){{ implode(' ', $errors->get('link_hours')) }}@enderror</div>
                 </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="expiry_cap">{{ __('admin.academy.expiry_cap') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('expiry_cap') is-invalid @enderror" id="expiry_cap" name="expiry_cap" type="number"
+                           value="{{ old('expiry_cap', $paymentRules['expiry_cap']) }}" min="0" max="100" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="expiry_cap-hint expiry_cap-error" required>
+                    <p class="form-hint" id="expiry_cap-hint">{{ __('admin.academy.expiry_cap_hint') }}</p>
+                    <div class="invalid-feedback" id="expiry_cap-error">@error('expiry_cap'){{ implode(' ', $errors->get('expiry_cap')) }}@enderror</div>
+                </div>
             </div>
 
             <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
@@ -211,6 +229,14 @@
                     @if ($logoUrl)
                         <img src="{{ $logoUrl }}" alt="{{ $settings->name }}" style="display: block; max-width: 100%; max-height: 74px; margin-top: 10px;">
                     @endif
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_logo" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_logo" id="remove_logo" value="1"
+                               @if(old('remove_logo')) checked @endif>
+                        <label class="form-check-label" for="remove_logo">{{ __('admin.academy.remove_logo') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_logo_hint') }}</p>
+                    </div>
+
                 </div>
 
                 <div class="mb-3">
@@ -230,6 +256,14 @@
                     @if ($faviconUrl)
                         <img src="{{ $faviconUrl }}" alt="{{ __('admin.academy.favicon') }}" style="display: block; max-width: 40px; max-height: 40px; margin-top: 10px;">
                     @endif
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_favicon" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_favicon" id="remove_favicon" value="1"
+                               @if(old('remove_favicon')) checked @endif>
+                        <label class="form-check-label" for="remove_favicon">{{ __('admin.academy.remove_favicon') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_favicon_hint') }}</p>
+                    </div>
+
                 </div>
             </div>
 

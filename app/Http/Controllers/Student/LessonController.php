@@ -121,6 +121,16 @@ class LessonController extends Controller
 
         $progress = $this->recordOpen($student, $model);
 
+        // A lesson with a video has to be watched before it counts as finished.
+        // Refused here, on the server, so hiding the button is not the rule: the
+        // address itself answers the same way.
+        if (! $progress->isComplete() && ! $this->watchedEnough($model, $progress)) {
+            $needed = (int) $model->course->completion_threshold;
+
+            return redirect()->route('student.lessons.show', $model->id)
+                ->with('error', __('student.lessons.flash.watch_first', ['percent' => $needed]));
+        }
+
         if (! $progress->isComplete()) {
             $progress->completed_at = now();
             $progress->save();
@@ -128,6 +138,37 @@ class LessonController extends Controller
 
         return redirect()->route('student.lessons.show', $model->id)
             ->with('status', __('student.lessons.flash.completed'));
+    }
+
+    /**
+     * Whether the student has watched as much of this lesson as the course asks.
+     *
+     * Only an uploaded video can be measured: the player reports how far it got
+     * and how long the file is. A lesson that is a file or a text has nothing to
+     * measure, and an outside video played on somebody else's player reports
+     * nothing back, so both keep the button working as they always did. A player
+     * that has not reported a length yet is the same case: the rule cannot be
+     * checked, and a rule that cannot be checked must not lock a student out.
+     */
+    private function watchedEnough(Lesson $lesson, LessonProgress $progress): bool
+    {
+        if ($lesson->kind !== Lesson::KIND_VIDEO) {
+            return true;
+        }
+
+        $needed = (int) $lesson->course->completion_threshold;
+
+        if ($needed <= 0) {
+            return true;
+        }
+
+        $watched = $progress->watchedShare();
+
+        if ($watched === null) {
+            return true;
+        }
+
+        return $watched * 100 >= $needed;
     }
 
     /**

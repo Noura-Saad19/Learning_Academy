@@ -54,6 +54,9 @@
                 <thead>
                 <tr>
                     <th scope="col">#</th>
+                    {{-- the same column the trainers list carries, so a face reads
+                         the same way wherever a person is listed --}}
+                    <th scope="col">{{ __('admin.students.image') }}</th>
                     <th scope="col">{{ __('admin.students.name') }}</th>
                     <th scope="col">{{ __('admin.students.email') }}</th>
                     <th scope="col">{{ __('admin.students.speciality') }}</th>
@@ -65,6 +68,15 @@
                 @foreach($students as $student)
                     <tr>
                         <th scope="row">{{ $students->firstItem() + $loop->index }}</th>
+                        <td data-label="{{ __('admin.students.image') }}">
+                            @include('shared.photo', [
+                                'photo' => $student->img,
+                                'name' => $student->name,
+                                'directory' => 'students',
+                                'class' => 'avatar avatar--photo',
+                                'decorative' => true,
+                            ])
+                        </td>
                         <td data-label="{{ __('admin.students.name') }}">{{$student->name}}</td>
                         <td data-label="{{ __('admin.students.email') }}">{{$student->email}}</td>
                         <td data-label="{{ __('admin.students.speciality') }}">{{$student->speciality}}</td>

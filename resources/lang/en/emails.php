@@ -21,11 +21,13 @@ return [
         'payment_received_admin' => 'A payment came in',
         'payment_failed' => 'Payment not completed',
         'payment_link_expired' => 'Payment link expired',
+        'enrolment_closed_by_expiry' => 'Your place was released',
         'place_offered' => 'A place opened',
         'waiting_list_ended' => 'Waiting list update',
     ],
 
     'subjects' => [
+        'payment_refunded' => 'Refund for :course',
         'decision_approved' => 'Your enrollment in :course is approved',
         'decision_rejected' => 'Your enrollment in :course was not approved',
         'submitted' => 'We received your enrollment request for :course',
@@ -36,12 +38,14 @@ return [
         'review_published' => 'Your review of :course is published',
         'review_rejected' => 'Your review of :course was not published',
         'reset_password' => 'Set a new password',
+        'set_password' => 'Set your password',
         'trainer_reset' => 'Set your :academy trainer password',
         'review_awaiting' => 'A review of :course is waiting for moderation',
         'payment_received' => 'Your payment for :course went through',
         'payment_received_admin' => 'A payment came in for :course',
         'payment_failed' => 'Your payment for :course did not go through',
         'payment_link_expired' => 'Your payment link for :course has expired',
+        'enrolment_closed_by_expiry' => 'Your place on :course was released',
         'place_offered' => 'A place opened on :course',
         'waiting_list_ended' => 'Your place in the waiting list for :course ended',
     ],
@@ -60,6 +64,7 @@ return [
     'reason' => [
         'verify' => 'You are getting this because this address was used to open a student account.',
         'reset_password' => 'You are getting this because a new password was asked for on this student account.',
+        'set_password' => 'You are getting this because the academy opened a student account for you on this address.',
         'submitted' => 'You are getting this because you asked for a place on a course.',
         'decision' => 'You are getting this because the academy answered your request for a place on a course.',
         'new_request' => 'You are getting this because a student asked for a place on a course.',
@@ -70,6 +75,7 @@ return [
         'payment_received_admin' => 'You are getting this because you administer the academy.',
         'payment_failed' => 'You are getting this because a payment for a place on a course did not go through.',
         'payment_link_expired' => 'You are getting this because the payment link we emailed has expired.',
+        'enrolment_closed_by_expiry' => 'You are getting this because the place we were holding for you went back to the course.',
         'place_offered' => 'You are getting this because you asked to be told when a place opens on this course.',
         'waiting_list_ended' => 'You are getting this because you joined the waiting list for this course.',
     ],
@@ -127,7 +133,8 @@ return [
         'published_next' => 'It is on the course page now, under the other reviews.',
         'rejected_before' => 'Your review of',
         'rejected_after' => 'was not published this time.',
-        'rejected_next' => 'You can edit it and send it again from your enrollments page.',
+        'rejected_reason_label' => 'The academy\'s reason',
+        'rejected_next' => 'It is closed to editing now. If you want to say something about the course, write to the academy.',
     ],
 
     'verify' => [
@@ -137,6 +144,17 @@ return [
         'ignore' => 'If you did not create this account, ignore this email and nothing will happen.',
     ],
 
+
+    // A student the academy wrote by hand: the account has no password until
+    // its owner sets one from this link.
+    'set_password' => [
+        'title' => 'Set your password',
+        'intro' => 'The academy opened a student account for you on this address. Choose a password below, and it is yours to use from now on.',
+        'button' => 'Set my password',
+        'lifetime' => 'The link works once, and for :hours hours. If it has expired, ask the academy to send another one.',
+        'ignore' => 'If you were not expecting this, ignore this email: the account stays closed until a password is set.',
+        'thanks' => 'Thanks,',
+    ],
 
     'reset_password' => [
         'title' => 'Set a new password',
@@ -174,6 +192,11 @@ return [
         'amount' => 'Amount that was attempted: :amount',
     ],
 
+    'enrolment_closed_by_expiry' => [
+        'intro' => 'The link we sent for your place on :course was not paid within its time, so the place went back to the course and your request is closed.',
+        'next' => 'If you still want the place, ask for it again from the course page. If the site has given you every link it allows, write to the academy and they will open it for you.',
+    ],
+
     'payment_link_expired' => [
         'intro' => 'The payment link we emailed you for this course has expired, so it cannot be used any more.',
         'next' => 'Open your enrollments to see the request, or contact the academy for a new link.',
@@ -207,5 +230,13 @@ return [
         'removed_after' => '.',
         'removed_next' => 'You can join it again from the course page.',
         'button' => 'Open the course page',
+    ],
+
+    // The refund mail.
+    'refunded' => [
+        'hello' => 'Hello :name,',
+        'body' => 'We have returned :amount for :course, by :method.',
+        'document' => 'The document recording this refund is number :number. Keep it with your records.',
+        'closing' => 'If anything about this refund does not match what you expected, reply to this message and the academy will look at it.',
     ],
 ];

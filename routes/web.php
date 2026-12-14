@@ -23,6 +23,7 @@ use App\Http\Controllers\Admin\NotificationController as AdminNotificationContro
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Student\AuthController as StudentAuthController;
 use App\Http\Controllers\Student\PasswordResetController as StudentPasswordController;
+use App\Http\Controllers\Student\PasswordSetupController as StudentPasswordSetupController;
 use App\Http\Controllers\Student\ProfileController as StudentProfileController;
 use App\Http\Controllers\Student\EnrollmentController;
 use App\Http\Controllers\Student\LessonController as StudentLessonController;
@@ -164,6 +165,16 @@ Route::prefix('student')->name('student.')->group(function () {
         ->middleware(['signed', 'throttle:6,1'])
         ->name('password.update');
 
+    // The link a student the academy wrote by hand opens to give their own
+    // account a password. Signed, expiring after a day, and tied to the empty
+    // password on the row, so it works once.
+    Route::get('/set-password/{id}/{hash}', [StudentPasswordSetupController::class, 'show'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('password.setup');
+    Route::post('/set-password/{id}/{hash}', [StudentPasswordSetupController::class, 'save'])
+        ->middleware(['signed', 'throttle:6,1'])
+        ->name('password.setup.save');
+
     Route::get('/email/verify', [VerificationController::class, 'notice'])
         ->name('verification.notice');
     Route::get('/email/verify/{id}/{hash}', [VerificationController::class, 'verify'])
@@ -185,11 +196,14 @@ Route::prefix('student')->name('student.')->group(function () {
         Route::get('/profile', [StudentProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [StudentProfileController::class, 'update'])->name('profile.update');
         Route::post('/profile/password', [StudentProfileController::class, 'updatePassword'])->name('profile.password');
+        // The student's own photo, set, changed and removed from this page.
+        Route::post('/profile/photo', [StudentProfileController::class, 'updatePhoto'])->name('profile.photo');
 
         // What the academy has told this student, and the bell that points at
         // it. Opening the page marks what it shows as read.
         Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [StudentNotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [StudentNotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments');
         Route::post('/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
@@ -286,6 +300,7 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
 
         Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [AdminNotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [AdminNotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -296,6 +311,10 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::get('/', [AcademySettingsController::class, 'edit'])->name('edit');
             Route::post('/', [AcademySettingsController::class, 'update'])->name('update');
         });
+
+        // Writing to a reader: one student, a course's students, or a trainer.
+        Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
+        Route::post('/mail', [\App\Http\Controllers\Admin\MailController::class, 'send'])->name('mail.send');
 
         Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
             Route::get('/', [ReasonController::class, 'index'])->name('index');
@@ -330,6 +349,12 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::get('/search/admins', [\App\Http\Controllers\Admin\SearchController::class, 'admins'])->name('search.admins');
         Route::get('/search/reasons', [\App\Http\Controllers\Admin\SearchController::class, 'reasons'])->name('search.reasons');
 
+
+        // The courses a trainer wrote that the academy has not read yet, and
+        // the approval that also sets what the course costs.
+        Route::get('/courses/pending', [\App\Http\Controllers\Admin\CourseApprovalController::class, 'index'])->name('courses.pending');
+        Route::post('/courses/{id}/approve', [\App\Http\Controllers\Admin\CourseApprovalController::class, 'approve'])
+            ->whereNumber('id')->name('courses.approvePending');
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
         Route::get('/courses/create', [CourseController::class, 'create'])->name('courses.create');
         Route::get('/courses/edit/{id}', [CourseController::class, 'edit'])->name('courses.edit');
@@ -422,6 +447,23 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // Take one student off one course. The enrolment row goes and the removal
         // is recorded, which is what makes it traceable afterwards.
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
+        // The academy gave the money back. Recording it is what lets a paid
+        // student be rejected or removed.
+        // A fresh pay link, and one more expiry allowed, both by hand on the
+        // student's course row.
+        Route::post('/students/{id}/courses/{c_id}/link', [StudentController::class, 'issueLink'])
+            ->whereNumber(['id', 'c_id'])->name('students.issueLink');
+        Route::post('/students/{id}/courses/{c_id}/expiry-grant', [StudentController::class, 'grantExpiry'])
+            ->whereNumber(['id', 'c_id'])->name('students.grantExpiry');
+
+        // The link that gives a hand-written account its first password.
+        Route::post('/students/{id}/password-link', [StudentController::class, 'sendPasswordLink'])
+            ->whereNumber('id')->name('students.passwordLink');
+        Route::post('/students/{id}/courses/{c_id}/refund', [StudentController::class, 'refundCourse'])
+            ->whereNumber(['id', 'c_id'])->name('students.refundCourse');
+        // The document a refund produces, downloaded when it is asked for.
+        Route::get('/refunds/{id}/document', [StudentController::class, 'refundDocument'])
+            ->whereNumber('id')->name('refunds.document');
 
         Route::get('/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('students.addCourse');
         Route::post('/students/{id}/addCourse', [StudentController::class, 'storeCourse'])->name('students.storeCourse');

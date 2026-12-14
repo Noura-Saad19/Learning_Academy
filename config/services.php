@@ -64,12 +64,34 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Push, when the academy has it
+    |--------------------------------------------------------------------------
+    |
+    | Four values, all optional. Empty means the bell uses its own timer and
+    | nothing leaves the machine; filled in, a notice also arrives by push. No
+    | code changes either way.
+    |
+    */
+
+    'pusher' => [
+        'app_id' => env('PUSHER_APP_ID'),
+        'key' => env('PUSHER_APP_KEY'),
+        'secret' => env('PUSHER_APP_SECRET'),
+        'cluster' => env('PUSHER_APP_CLUSTER'),
+    ],
+
     'payments' => [
         'currency' => env('PAYMENT_CURRENCY', 'EGP'),
         // How long an unpaid request keeps its place. 0 means no hold at all.
         'seat_hold_hours' => (int) env('PAYMENT_SEAT_HOLD_HOURS', 48),
         // How long the link we email keeps working.
         'link_hours' => (int) env('PAYMENT_LINK_HOURS', 72),
+        // How many times one student may lose a place on one course to an
+        // expired link before the site stops offering another and leaves the
+        // decision to the academy.
+        'expiry_cap' => (int) env('PAYMENT_EXPIRY_CAP', 3),
     ],
 
     // How long the person at the front of a waiting list keeps the place that

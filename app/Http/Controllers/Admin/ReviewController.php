@@ -128,9 +128,24 @@ class ReviewController extends Controller
         return $this->decide($id, Review::PUBLISHED, __('reviews.published_notice'), $moderations);
     }
 
-    public function reject($id, ModerateReview $moderations)
+    /**
+     * Refuse a review, with the reason the student will read.
+     *
+     * The reason is required: a refusal the student cannot learn from is the
+     * same as no answer, and the review is closed to editing once it is refused.
+     * It is held to 500 characters, which is a sentence or two - enough to say
+     * what was wrong with it, not enough to become a second review.
+     */
+    public function reject($id, Request $request, ModerateReview $moderations)
     {
-        return $this->decide($id, Review::REJECTED, __('reviews.rejected_notice'), $moderations);
+        $data = $request->validate([
+            'rejection_reason' => ['required', 'string', 'max:500'],
+        ], [
+            'rejection_reason.required' => __('reviews.reason_required'),
+            'rejection_reason.max' => __('reviews.reason_too_long'),
+        ]);
+
+        return $this->decide($id, Review::REJECTED, __('reviews.rejected_notice'), $moderations, $data['rejection_reason']);
     }
 
     /**
@@ -140,12 +155,12 @@ class ReviewController extends Controller
      * The decision itself belongs to ModerateReview, which the student's notice
      * follows from, so the answer reaches the student whoever asked for it.
      */
-    private function decide($id, $status, $message, ModerateReview $moderations)
+    private function decide($id, $status, $message, ModerateReview $moderations, ?string $reason = null)
     {
         $review = Review::findOrFail($id);
         $this->authorize('moderate', $review);
 
-        $moderations->decide($review, $status);
+        $moderations->decide($review, $status, $reason);
 
         return back()->with('status', $message);
     }

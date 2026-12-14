@@ -63,7 +63,8 @@ class EnrollmentController extends Controller
         }
 
         if ($search !== '') {
-            $courses = $courses->filter(fn ($course) => mb_stripos((string) $course->name, $search) !== false);
+            $courses = $courses->filter(fn ($course) => mb_stripos((string) $course->name, $search) !== false
+                || mb_stripos((string) $course->name_ar, $search) !== false);
         }
 
         $data['courses'] = $courses->values();
@@ -157,6 +158,15 @@ class EnrollmentController extends Controller
         // A student in the course's waiting list is already in line for the
         // place it promises, so the page says so instead of writing a request
         // beside it.
+        // Every link the site allows for this course has been used up: the
+        // decision is the academy's from here, and the page says so rather than
+        // offering a button that would only fail.
+        if ($result['outcome'] === DecideEnrollment::CAPPED) {
+            return back()->withErrors(['enrollment' => __('messages.enrollments.links_used_up', [
+                'count' => \App\Support\PaymentRules::expiryCap(),
+            ])]);
+        }
+
         if ($result['outcome'] === DecideEnrollment::WAITING) {
             return back()->withErrors(['enrollment' => __('waiting_list.errors.in_queue')]);
         }

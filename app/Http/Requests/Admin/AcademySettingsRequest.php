@@ -25,7 +25,7 @@ class AcademySettingsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'email', 'map', 'fb', 'twitter', 'insta'] as $field) {
+        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'work_hours_ar', 'email', 'map', 'fb', 'twitter', 'insta'] as $field) {
             $value = $this->input($field);
 
             if (is_string($value)) {
@@ -70,6 +70,9 @@ class AcademySettingsRequest extends FormRequest
             'address' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
             'work_hours' => ['required', 'string', 'max:100'],
+            // Optional: a site that has not written its Arabic hours prints the
+            // English line on the Arabic pages instead of an empty gap.
+            'work_hours_ar' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:191'],
             'map' => ['nullable', 'string', 'max:2000'],
             'fb' => ['nullable', 'string', 'url', 'max:255'],
@@ -77,13 +80,18 @@ class AcademySettingsRequest extends FormRequest
             'insta' => ['nullable', 'string', 'url', 'max:255'],
 
             'logo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
             // A favicon may be an .ico, which getimagesize() does not always
             // read, so it is held to its sniffed type instead of the image rule.
             'favicon' => ['nullable', 'file', 'mimetypes:image/png,image/jpeg,image/vnd.microsoft.icon,image/x-icon', 'max:512'],
+            'remove_favicon' => ['nullable', 'boolean'],
 
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],
             'link_hours' => ['required', 'integer', 'min:1', 'max:8760'],
+            // How many times one student may lose a place on one course to an
+            // expired link before the site stops offering another.
+            'expiry_cap' => ['nullable', 'integer', 'min:0', 'max:100'],
 
             'lesson_video_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
             'lesson_file_max_mb' => ['required', 'integer', 'min:1', 'max:'.LessonLimits::MAX_MB],
@@ -100,6 +108,8 @@ class AcademySettingsRequest extends FormRequest
             'currency.regex' => __('admin.academy.currency_invalid'),
             'seat_hold_hours.min' => __('admin.academy.seat_hold_invalid'),
             'link_hours.min' => __('admin.academy.link_hours_invalid'),
+            'expiry_cap.min' => __('admin.academy.expiry_cap_invalid'),
+            'expiry_cap.max' => __('admin.academy.expiry_cap_invalid'),
             'logo.image' => __('admin.academy.logo_invalid'),
             'logo.mimetypes' => __('admin.academy.logo_invalid'),
             'favicon.mimetypes' => __('admin.academy.favicon_invalid'),

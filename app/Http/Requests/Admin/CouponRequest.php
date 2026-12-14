@@ -67,7 +67,7 @@ class CouponRequest extends FormRequest
     }
 
     /**
-     * What the value may be depends on the type: a percentage cannot reach a
+     * What the value may be depends on the type: a percentage may reach a
      * hundred, and a sum cannot be more than a course fee can be.
      */
     public function withValidator(Validator $validator): void
@@ -80,6 +80,8 @@ class CouponRequest extends FormRequest
             $type = (string) $this->input('type');
             $value = (int) $this->input('value');
 
+            // A hundred percent is allowed: the coupon settles the payment and
+            // nothing is charged. More than a hundred is not a discount.
             if ($type === Coupon::TYPE_PERCENT && $value > Coupon::MAX_PERCENT) {
                 $validator->errors()->add('value', __('admin.coupons.percent_limit', ['max' => Coupon::MAX_PERCENT]));
             }

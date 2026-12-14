@@ -61,10 +61,15 @@ class LessonController extends Controller
     public function store(LessonRequest $request, int $course)
     {
         $ownCourse = $this->course($course);
-        $this->writer->create($ownCourse, $request->validated(), $this->upload($request));
+        $lesson = $this->writer->create($ownCourse, $request->validated(), $this->upload($request));
 
+        // The sentence names the visibility that was actually saved: a lesson
+        // created published is not a draft, and telling the trainer it is would
+        // send them looking for a publish button they already pressed.
         return redirect()->route($this->area($request).'.lessons.index', $ownCourse->id)
-            ->with('status', __('trainer.lessons.flash.created'));
+            ->with('status', __('trainer.lessons.flash.created_'.$lesson->visibility, [
+                'title' => $lesson->title,
+            ]));
     }
 
     public function edit(Request $request, int $course, int $lesson)
