@@ -11,6 +11,7 @@ use App\Models\CouponRedemption;
 use App\Models\Course;
 use App\Models\CourseStudent;
 use App\Models\EnrollmentRemoval;
+use App\Models\Invoice;
 use App\Models\Lesson;
 use App\Models\LessonProgress;
 use App\Models\Message;
@@ -81,7 +82,8 @@ class AuditServiceProvider extends ServiceProvider
         LessonProgress::class => 'The student\'s own record of how far they got. Their lesson page writes it and the trainer reads it, so it is not a change the dashboard makes.',
         Message::class => 'A message from the public contact form. The visitor wrote it, not an admin.',
         Newsletter::class => 'A newsletter address from the public form. The visitor wrote it, not an admin.',
-        Payment::class => 'Written by the payment path and the gateway callback, never by the dashboard.',
+        Invoice::class => 'Issued once, then only refunded or cancelled, and each of those writes its own line: an invoice is never edited in place, and its number may never be reused.',
+        Payment::class => 'Written by the payment path, the gateway callback and the desk-payment form. The desk recording leaves its own line through App\\Services\\Payments\\RecordManualPayment.',
         SiteContent::class => 'Homepage copy, seeded rather than edited on the dashboard.',
         Testmonial::class => 'Homepage testimonials, seeded rather than edited on the dashboard.',
         TrainerPermission::class => 'A trainer capability. Granted and revoked through the trainer form, which records both in one place.',
