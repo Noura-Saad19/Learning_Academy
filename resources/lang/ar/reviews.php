@@ -19,6 +19,7 @@ return [
     // استمارة المراجعة: من يدرّس الدورة التي تُراجع
     'taught_by' => 'يدرّسها :trainer',
     'published_locked' => 'نُشرت هذه المراجعة، ولذلك لم يبقَ تعديلها متاحًا.',
+    'rejected_locked' => 'لم تُنشر هذه المراجعة، فلم يبقَ تعديلها متاحًا. ولم تسجّل الأكاديمية سببًا مع ذلك القرار.',
     // a course card in the catalog and on the homepage
     'course_no_rating' => 'لا توجد مراجعات بعد',
     'course_rating_link' => 'التقييم :average من 5 بناءً على :count. اقرأ المراجعات.',

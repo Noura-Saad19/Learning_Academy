@@ -56,7 +56,7 @@ return [
 
     'review_rejected' => [
         'title' => 'Your review of :course was not published',
-        'body' => 'You can edit it and send it again from your enrollments.',
+        'body' => 'It is closed to editing now. If you want to say something about the course, write to the academy.',
     ],
 
     'review_awaiting_moderation' => [
