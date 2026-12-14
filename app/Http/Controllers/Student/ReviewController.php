@@ -32,10 +32,11 @@ class ReviewController extends Controller
             ->where('course_id', $course->id)
             ->first();
 
-        // A published review is the academy's word now, not a draft the student
-        // is still working on, so the form is closed to it here as well as in
-        // the list: a typed address gets the same answer as a missing button.
-        $this->refusePublished($data['review']);
+        // A review the academy has decided is the academy's word now, not a
+        // draft the student is still working on, so the form is closed to it
+        // here as well as in the list: a typed address gets the same answer as
+        // a missing button.
+        $this->refuseDecided($data['review']);
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();
@@ -56,7 +57,7 @@ class ReviewController extends Controller
 
         $this->ensureApprovedEnrolment($student->id, $course->id);
 
-        $this->refusePublished(Review::where('student_id', $student->id)
+        $this->refuseDecided(Review::where('student_id', $student->id)
             ->where('course_id', $course->id)
             ->first());
 
@@ -83,16 +84,27 @@ class ReviewController extends Controller
     }
 
     /**
-     * A published review cannot be edited at all.
+     * A review the academy has decided cannot be edited at all: not a published
+     * one, and not a rejected one either.
      *
-     * Editing it used to send it back to pending, which took a review the
-     * academy had read and published off the site without an admin doing
-     * anything. What is published stays published.
+     * Editing a published review used to send it back to pending, which took a
+     * review the academy had read and put on the site off it without an admin
+     * doing anything. Editing a rejected one had the same shape from the other
+     * side: a decision was undone by the person it was about. Only a review
+     * still waiting for a decision belongs to its writer.
      */
-    private function refusePublished(?Review $review): void
+    private function refuseDecided(?Review $review): void
     {
-        if ($review !== null && $review->status === Review::PUBLISHED) {
+        if ($review === null) {
+            return;
+        }
+
+        if ($review->status === Review::PUBLISHED) {
             abort(403, __('reviews.published_locked'));
+        }
+
+        if ($review->status === Review::REJECTED) {
+            abort(403, __('reviews.rejected_locked'));
         }
     }
 

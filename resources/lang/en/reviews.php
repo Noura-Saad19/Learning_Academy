@@ -23,6 +23,9 @@ return [
     // the review form: who teaches the course being reviewed
     'taught_by' => 'Taught by :trainer',
     'published_locked' => 'This review is published, so it can no longer be edited.',
+    // A rejected review is closed to its writer too. The academy records no
+    // reason with that decision, so the sentence does not invent one.
+    'rejected_locked' => 'This review was not published, so it can no longer be edited. The academy did not record a reason with that decision.',
     // a course card in the catalog and on the homepage
     'course_no_rating' => 'No reviews yet',
     'course_rating_link' => 'Rated :average out of 5 from :count. Read the reviews.',
