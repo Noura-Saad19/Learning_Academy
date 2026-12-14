@@ -36,6 +36,7 @@ return [
     'edit_review' => 'Edit your review',
     'form_heading' => 'Review :course',
     'form_intro' => 'The academy reads every review before it appears on the course page.',
+    'moderation_rule' => 'The academy refuses abuse, spam and other people\'s personal data. It does not refuse an opinion you hold about the course.',
     'your_rating' => 'Your rating',
     'rating_choice' => ':rating out of 5',
     'your_review' => 'Your review',

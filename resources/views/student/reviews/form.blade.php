@@ -51,7 +51,10 @@
 
                     <div class="review_form">
                         <h4 class="mb-2">{{ $review ? __('reviews.edit_review') : __('reviews.write_review') }}</h4>
-                        <p class="mb-4">{{ __('reviews.form_intro') }}</p>
+                        <p class="mb-2">{{ __('reviews.form_intro') }}</p>
+                        {{-- What the academy refuses, said before the box rather than
+                             after a refusal: a rule nobody was told is not a rule. --}}
+                        <p class="mb-4">{{ __('reviews.moderation_rule') }}</p>
 
                         {{-- an ordinary POST with a token: writing a review changes
                              the database, so it is never a link --}}
