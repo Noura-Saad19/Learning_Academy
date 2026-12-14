@@ -19,6 +19,13 @@ class Kernel extends ConsoleKernel
         // window is checked here as well as when a page is read, so the place
         // goes back on its own even when nobody is looking at the request.
         $schedule->command('payments:release-expired')->everyFiveMinutes()->withoutOverlapping();
+
+        // A pay link has its own, longer window than the place it pays for. When
+        // it runs out there is no page left to open, so the student would never
+        // find out from the site that the message in their inbox had stopped
+        // working. Checked on the same cadence, and each payment is told once.
+        $schedule->command('payments:expire-links')->everyFiveMinutes()->withoutOverlapping();
+
         // Both times are in the application's timezone, which is UTC in
         // config/app.php: 02:00 and 02:30 UTC are 04:00 and 04:30 in Cairo.
         //

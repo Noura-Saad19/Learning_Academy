@@ -387,6 +387,7 @@ echo 'Demo trainer '.$trainer->email.': '
 | Academy settings | `/dashboard/settings/academy` | Edit the academy's name, logo, favicon, contact details, social links and the rules its payments follow. The name here is the only one the site uses. |
 | Rejection reason settings | `/dashboard/settings/rejection-reasons` | Manage and order reasons in English and Arabic. |
 | Paying for a place | `/pay/{payment}` (signed link, sent by email) | See the fee, pay it through Paymob, and read what happened to it. See [Payments](#payments). |
+| Notifications | the bell in every signed-in header, `/student/notifications`, `/dashboard/notifications`, `/trainer/notifications` | Read what the academy has told you, newest first. The bell counts what you have not opened yet. See [Notifications](#notifications). |
 
 The Arabic/English switch changes the interface and layout direction. A course's **teaching language** is separate metadata: choosing Arabic on a course does not translate its title or description. Catalogue text is stored as entered. Blade renders the pages; form and list scripts add in-place updates where implemented. Admin, trainer and student access use separate session guards. The four admin management lists and both admin queues show 15 rows per page. The public category list is not paginated.
 
@@ -402,6 +403,24 @@ The Arabic/English switch changes the interface and layout direction. A course's
 
 Catalogue trainers aren't given a shared password. Confirm the trainer's email independently and find their ID in the admin trainers list. Run `php artisan academy:trainer-email TRAINER_ID trainer@example.com` with their actual details. The command won't replace an existing linked address and doesn't send email. The trainer requests their own password link at `/trainer/forgot-password`, then signs in at `/trainer/login`. This is separate from the local demo account.
 
+## Notifications
+
+One event writes one notice per reader: a row in that reader's bell and an email, in the reader's own language. The row is written before the mail is attempted, so a mail server that is down cannot cost anyone the notice.
+
+| Event | Who is told |
+| --- | --- |
+| A student asks for a place | The course's trainer and every admin |
+| An admin answers a request | The student |
+| A student is removed from a course | The student and the trainer, never the person who did it |
+| A student submits or edits a review | Every admin, because the review waits for moderation |
+| A review is published or rejected | The student |
+| A payment settles | The student, and every admin |
+| A payment fails | The student |
+| A pay link expires while the money is still owed | The student |
+| A trainer asks for a password link | The trainer, in the bell; the link itself travels only in the email |
+
+The bell sits in the three signed-in headers and shows the number of rows that reader has not opened. Opening the notifications page marks the rows it shows as read, and the button on it clears the rest. A student whose account was archived keeps their rows but is not emailed again. Read rows older than 90 days are pruned by `academy:prune-notifications`.
+
 ## Payments
 
 A place is paid for when it is asked for. Submitting a request writes the `pending` enrolment **and** a `payments` row for the course fee, and the confirmation email carries a signed pay link. The academy's approval is still what decides capacity and eligibility; it is not what decides whether the money was paid.
@@ -413,6 +432,7 @@ A place is paid for when it is asked for. Submitting a request writes the `pendi
 - **Only a verified callback marks a payment paid.** Paymob signs the transaction with the account's HMAC secret over twenty named fields; the callback is checked before anything in it is believed. Coming back to the success address proves nothing and changes nothing.
 - An unpaid request holds its place for the seat hold set on the academy settings page (`PAYMENT_SEAT_HOLD_HOURS` until somebody saves one, default 48, `0` for no hold at all), and the pay link works for the pay-link window set beside it. When the window runs out the place goes back to the course and the payment reads "unpaid - place released"; the request itself stays, so nobody is quietly rejected. A confirmed student is never dropped by this, and a paid request never loses its place.
 - The admin request queue and the student's course list show the payment state beside the enrolment, and the queue can be narrowed to the unpaid ones.
+- The money tells the people it concerns: the student hears that a payment went through, that it did not, or that the link they were emailed has run out, and every admin hears that a payment came in. A repeated callback for the same transaction is not a second payment, so it is not a second notice.
 
 ### Trying it locally
 
@@ -432,7 +452,7 @@ The test button is registered only when `PAYMOB_MODE` is not `live`, and the con
 | `PAYMENT_SEAT_HOLD_HOURS` | The fallback seat hold, used until one is saved on the settings page. `0` means no hold at all. |
 | `PAYMENT_LINK_HOURS` | The fallback pay-link window, used until one is saved on the settings page. Default 72. |
 
-`php artisan payments:release-expired` releases the places whose window has run out; the scheduler runs it every five minutes. Reading a page works out the same answer on its own, so a site without a running scheduler still shows a released place as released.
+`php artisan payments:release-expired` releases the places whose window has run out, and `php artisan payments:expire-links` tells the students whose pay link has run out; the scheduler runs both every five minutes. Reading a page works out the same answer on its own, so a site without a running scheduler still shows a released place as released.
 
 ## Tests and maintenance
 
@@ -447,6 +467,7 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 | `php artisan route:list` | List routes for the running checkout. |
 | `php artisan auth:clear-resets trainers` | Clear expired tokens from the trainer reset broker. |
 | `php artisan payments:release-expired` | Release the places held by unpaid requests whose window has run out. |
+| `php artisan payments:expire-links` | Tell the students whose pay link has expired while the money is still owed. |
 
 ## Stack and deployment notes
 

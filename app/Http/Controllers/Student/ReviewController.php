@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Services\SubmitReview;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -43,7 +44,7 @@ class ReviewController extends Controller
      * Either way the review goes back to pending: what an admin published was
      * the words they read, and these are not those words any more.
      */
-    public function store(Request $request, $course_id)
+    public function store(Request $request, $course_id, SubmitReview $reviews)
     {
         $student = auth()->guard('student')->user();
         $course = Course::findOrFail($course_id);
@@ -61,21 +62,13 @@ class ReviewController extends Controller
             'body' => 'review',
         ]);
 
-        $review = Review::firstOrNew([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-        ]);
+        // The review and the notice to the admins are one event, so the service
+        // that owns the write owns the telling too.
+        $review = $reviews->handle($student, $course, (int) $data['rating'], $data['body']);
 
-        $isUpdate = $review->exists;
-
-        $review->rating = (int) $data['rating'];
-        $review->body = trim($data['body']);
-        $review->status = Review::PENDING;
-        $review->save();
-
-        $message = $isUpdate
-            ? __('reviews.saved_notice', ['course' => $course->name])
-            : __('reviews.sent_notice', ['course' => $course->name]);
+        $message = $review->wasRecentlyCreated
+            ? __('reviews.sent_notice', ['course' => $course->name])
+            : __('reviews.saved_notice', ['course' => $course->name]);
 
         return redirect()->route('student.enrollments')->with('status', $message);
     }
