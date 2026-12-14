@@ -169,6 +169,11 @@
                 {{ __('admin.nav.revenue') }}
             </a>
 
+            <a class="{{ request()->routeIs('admin.invoices.*') ? 'active' : '' }}" href="{{ route('admin.invoices.index') }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>
+                {{ __('invoices.admin.title') }}
+            </a>
+
             <a class="{{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}" href="{{ route('admin.coupons.index') }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 8.4 15.6 3.4a1.5 1.5 0 0 0-2.1 0L3.4 13.5a1.5 1.5 0 0 0 0 2.1l5 5a1.5 1.5 0 0 0 2.1 0L20.6 10.5a1.5 1.5 0 0 0 0-2.1z"/><circle cx="9" cy="9" r="1.2"/><path d="M15 15l-3-3"/></svg>
                 {{ __('admin.nav.coupons') }}
