@@ -1,13 +1,25 @@
 @extends('admin.layout')
 
+@php
+    // Which form is open over the list: the one a link asked for, or the one a
+    // refused post came back from, with what was typed still in it.
+    $form = old('form');
+    $openCreate = $form === 'create' || ($openModal ?? null) === 'create';
+    $openEdit = $form === 'edit' || ($openModal ?? null) === 'edit';
+    $editId = old('id', isset($editing) ? $editing->id : '');
+    $editName = old('name', isset($editing) ? $editing->name : '');
+
+    view()->share('inlineErrors', ['name']);
+@endphp
 
 @section('content')
     <div id="cats-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.cats.title') }}</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.cats.create')}}">{{ __('admin.cats.add') }}</a>
-
+        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#category-create">
+            {{ __('admin.cats.add') }}
+        </button>
     </div>
     @include('admin.inc.list-search', ['route' => 'admin.cats.index', 'label' => __('admin.cats.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
@@ -43,7 +55,13 @@
                 <td data-label="{{ __('admin.cats.name') }}">{{$cat->name}}</td>
                 <td data-label="{{ __('admin.cats.actions') }}" class="actions-cell">
                     <div class="action-group">
-                    <a class="btn btn-sm btn-info" href="{{route('admin.cats.edit',$cat->id)}}">{{ __('admin.cats.edit') }}</a>
+                    {{-- One modal for the whole page: the button carries the row it
+                         is for, so fifty categories do not mean fifty copies of the
+                         same form. The link is still a link, so it works without
+                         the script and can be bookmarked. --}}
+                    <a class="btn btn-sm btn-info" href="{{ route('admin.cats.edit', $cat->id) }}"
+                       data-bs-toggle="modal" data-bs-target="#category-edit"
+                       data-category-id="{{ $cat->id }}" data-category-name="{{ $cat->name }}">{{ __('admin.cats.edit') }}</a>
                     <form method="POST" action="{{route('admin.cats.delete',$cat->id)}}" class="d-inline"
                           data-confirm="{{ __('admin.cats.delete_confirm', ['name' => $cat->name]) }}">
                         @csrf
@@ -67,8 +85,79 @@
 
     </div>
     </div>
+    {{-- Add a category: one field, so it is a box over the list rather than a
+         page of its own. --}}
+    <div class="modal fade" id="category-create" tabindex="-1" aria-labelledby="category-create-title" aria-hidden="true"
+         @if($openCreate) data-open-now @endif>
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post" action="{{ route('admin.cats.store') }}">
+                    @csrf
+                    <input type="hidden" name="form" value="create">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="category-create-title">{{ __('admin.cats.create_title') }}</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('admin.cats.close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="form-note">{{ __('common.all_fields_required') }}</p>
+                        <div class="mb-3">
+                            <label class="form-label" for="create-name">{{ __('admin.cats.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" name="name" id="create-name"
+                                   class="form-control @if($openCreate && $errors->has('name')) is-invalid @endif"
+                                   value="{{ $openCreate ? old('name') : '' }}" maxlength="20"
+                                   placeholder="{{ __('placeholders.category_name') }}"
+                                   aria-required="true" required
+                                   aria-describedby="create-name-error" data-autofocus>
+                            <div class="invalid-feedback d-block" id="create-name-error">@if($openCreate){{ implode(' ', $errors->get('name')) }}@endif</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('admin.cats.submit') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    {{-- Rename a category. One box for the page: the Edit button fills it. --}}
+    <div class="modal fade" id="category-edit" tabindex="-1" aria-labelledby="category-edit-title" aria-hidden="true"
+         @if($openEdit) data-open-now @endif
+         data-edit-id="{{ $openEdit ? $editId : '' }}" data-edit-name="{{ $openEdit ? $editName : '' }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="post" action="{{ route('admin.cats.update') }}">
+                    @csrf
+                    <input type="hidden" name="form" value="edit">
+                    <input type="hidden" name="id" value="{{ $openEdit ? $editId : '' }}" data-edit-field="id">
+                    <div class="modal-header">
+                        <h2 class="modal-title h5" id="category-edit-title">{{ __('admin.cats.edit_title') }}<bdi data-edit-title></bdi></h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('admin.cats.close') }}"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="form-note">{{ __('common.all_fields_required') }}</p>
+                        <div class="mb-3">
+                            <label class="form-label" for="edit-name">{{ __('admin.cats.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input type="text" name="name" id="edit-name"
+                                   class="form-control @if($openEdit && $errors->has('name')) is-invalid @endif"
+                                   value="{{ $openEdit ? $editName : '' }}" maxlength="20"
+                                   placeholder="{{ __('placeholders.category_name') }}"
+                                   aria-required="true" required
+                                   aria-describedby="edit-name-error" data-edit-field="name" data-autofocus>
+                            <div class="invalid-feedback d-block" id="edit-name-error">@if($openEdit){{ implode(' ', $errors->get('name')) }}@endif</div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">{{ __('common.cancel') }}</button>
+                        <button type="submit" class="btn btn-primary">{{ __('admin.cats.submit') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection
 
 @push('scripts')
     <script src="{{ asset('js/list-search.js') }}" defer></script>
+    <script src="{{ asset('js/category-modal.js') }}" defer></script>
 @endpush

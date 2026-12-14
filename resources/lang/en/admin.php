@@ -436,8 +436,9 @@ return [
     'cats' => [
         'title' => 'Categories',
         'add' => 'Add New',
-        'create_title' => 'Categories / Add New',
-        'edit_title' => 'Categories / Edit / :name',
+        'create_title' => 'Add a category',
+        'edit_title' => 'Rename category',
+        'close' => 'Close',
         'name' => 'Name',
         'actions' => 'Actions',
         'edit' => 'Edit',
