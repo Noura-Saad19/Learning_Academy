@@ -26,6 +26,7 @@ return [
     ],
 
     'subjects' => [
+        'payment_refunded' => 'Refund for :course',
         'decision_approved' => 'Your enrollment in :course is approved',
         'decision_rejected' => 'Your enrollment in :course was not approved',
         'submitted' => 'We received your enrollment request for :course',
@@ -207,5 +208,13 @@ return [
         'removed_after' => '.',
         'removed_next' => 'You can join it again from the course page.',
         'button' => 'Open the course page',
+    ],
+
+    // The refund mail.
+    'refunded' => [
+        'hello' => 'Hello :name,',
+        'body' => 'We have returned :amount for :course, by :method.',
+        'document' => 'The document recording this refund is number :number. Keep it with your records.',
+        'closing' => 'If anything about this refund does not match what you expected, reply to this message and the academy will look at it.',
     ],
 ];

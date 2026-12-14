@@ -16,6 +16,7 @@ use App\Models\LessonProgress;
 use App\Models\Message;
 use App\Models\Newsletter;
 use App\Models\Payment;
+use App\Models\PaymentRefund;
 use App\Models\RejectionReason;
 use App\Models\Review;
 use App\Models\Setting;
@@ -82,6 +83,7 @@ class AuditServiceProvider extends ServiceProvider
         Message::class => 'A message from the public contact form. The visitor wrote it, not an admin.',
         Newsletter::class => 'A newsletter address from the public form. The visitor wrote it, not an admin.',
         Payment::class => 'Written by the payment path and the gateway callback, never by the dashboard.',
+        PaymentRefund::class => 'Recorded by App\Services\Payments\RecordRefund, which writes its own entry for the refund in one place.',
         SiteContent::class => 'Homepage copy, seeded rather than edited on the dashboard.',
         Testmonial::class => 'Homepage testimonials, seeded rather than edited on the dashboard.',
         TrainerPermission::class => 'A trainer capability. Granted and revoked through the trainer form, which records both in one place.',

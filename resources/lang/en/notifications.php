@@ -97,4 +97,10 @@ return [
         'removed_body' => 'You can join it again from the course page.',
     ],
 
+
+    // The money came back.
+    'payment_refunded' => [
+        'title' => 'Your payment for :course was refunded',
+        'body' => 'We returned :amount by :method. The document recording it is :number.',
+    ],
 ];
