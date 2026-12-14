@@ -16,6 +16,14 @@ class AddRefusalReasonToCoupons extends Migration
 {
     public function up()
     {
+        // The column is placed after approved_at, which
+        // 2026_12_15_110000_add_issuer_to_coupons creates: that file runs first
+        // because its timestamp is earlier. Guarded, so running this again on a
+        // database that already has the column is a no-op rather than an error.
+        if (Schema::hasColumn('coupons', 'refusal_reason')) {
+            return;
+        }
+
         Schema::table('coupons', function (Blueprint $table) {
             $table->string('refusal_reason', 500)->nullable()->after('approved_at');
         });
@@ -23,6 +31,10 @@ class AddRefusalReasonToCoupons extends Migration
 
     public function down()
     {
+        if (! Schema::hasColumn('coupons', 'refusal_reason')) {
+            return;
+        }
+
         Schema::table('coupons', function (Blueprint $table) {
             $table->dropColumn('refusal_reason');
         });
