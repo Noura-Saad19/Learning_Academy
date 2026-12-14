@@ -21,6 +21,7 @@ return [
     'rating_label_of_five' => ':rating out of 5',
     // the review form: who teaches the course being reviewed
     'taught_by' => 'Taught by :trainer',
+    'published_locked' => 'This review is published, so it can no longer be edited.',
     // a course card in the catalog and on the homepage
     'course_no_rating' => 'No reviews yet',
     'course_rating_link' => 'Rated :average out of 5 from :count. Read the reviews.',
