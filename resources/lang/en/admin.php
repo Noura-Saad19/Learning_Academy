@@ -472,8 +472,8 @@ return [
         'search_label' => 'Search trainers by name, phone or speciality',
         'photo_heading' => 'Photo',
         // The capability the admin grants a trainer, on the create and edit forms.
-        'can_remove_students' => 'May remove students from their courses',
-        'can_remove_students_help' => 'Off unless you tick it. A trainer with this can take a confirmed student off a course they teach, which frees the place.',
+        'can_remove_students' => 'May remove students, from the courses they teach and no others',
+        'can_remove_students_help' => 'Off unless you tick it. With this, a trainer can take a confirmed student off a course they themselves teach, and the place is freed for someone else. It gives no power over another trainer\'s course: on those the trainer cannot even open the roster.',
     ],
 
     'courses' => [
