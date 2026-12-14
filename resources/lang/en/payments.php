@@ -106,4 +106,18 @@ return [
         'place_released' => 'The place on this request has been released, so it cannot be paid for now. Nothing was charged. Contact the academy if you still want a place.',
     ],
 
+
+    // Money the academy gave back, and the document that records it.
+    'refunds' => [
+        'title' => 'Refund',
+        'recorded' => 'The refund was recorded.',
+        'methods' => [
+            'cash' => 'cash',
+            'bank' => 'bank transfer',
+            'paymob' => 'Paymob',
+        ],
+        'not_paid' => 'This payment was never taken, so there is nothing to give back.',
+        'already' => 'A refund is already recorded for this payment.',
+        'blocked_by_refund' => 'This student paid for this course, so the decision is held until the payment is refunded. Record the refund first, then try again.',
+    ],
 ];

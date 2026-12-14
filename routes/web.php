@@ -423,6 +423,10 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // Take one student off one course. The enrolment row goes and the removal
         // is recorded, which is what makes it traceable afterwards.
         Route::post('/students/{id}/courses/{c_id}/remove', [StudentController::class, 'removeCourse'])->name('students.removeCourse');
+        // The academy gave the money back. Recording it is what lets a paid
+        // student be rejected or removed.
+        Route::post('/students/{id}/courses/{c_id}/refund', [StudentController::class, 'refundCourse'])
+            ->whereNumber(['id', 'c_id'])->name('students.refundCourse');
 
         Route::get('/students/{id}/addCourse', [StudentController::class, 'addCourse'])->name('students.addCourse');
         Route::post('/students/{id}/addCourse', [StudentController::class, 'storeCourse'])->name('students.storeCourse');

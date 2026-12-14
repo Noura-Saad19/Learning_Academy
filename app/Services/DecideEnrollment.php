@@ -57,6 +57,13 @@ class DecideEnrollment
      */
     public const NO_REASON = 'no_reason';
 
+    /**
+     * The student paid for this place and the money has not been given back.
+     * The decision is held until it is: the academy does not keep money for a
+     * place it has taken away.
+     */
+    public const PAID_UNREFUNDED = 'paid_unrefunded';
+
     public function handle(int $courseId, int $studentId, string $status, $reasonChoice = null, $writtenReason = null): string
     {
         if (! in_array($status, ['approve', 'reject'], true)) {
@@ -81,6 +88,14 @@ class DecideEnrollment
             // Replaying a decision never sends another email.
             if ($enrollment->status === $status) {
                 return null;
+            }
+
+            // Money that was taken and not given back holds the decision. It is
+            // checked under the same lock as the decision itself, so a refund
+            // recorded a moment ago is seen, and a rejection cannot slip past a
+            // payment that is still the academy's.
+            if ($status === 'reject' && $this->paidAndNotRefunded((int) $enrollment->id)) {
+                return self::PAID_UNREFUNDED;
             }
 
             // A rejection has to say why. It is checked here, inside the same
@@ -114,7 +129,7 @@ class DecideEnrollment
             return [$student, $course, $reason, $enrollment->status];
         }, 3);
 
-        if ($details === self::FULL || $details === self::NO_REASON) {
+        if ($details === self::FULL || $details === self::NO_REASON || $details === self::PAID_UNREFUNDED) {
             return $details;
         }
 
@@ -364,5 +379,16 @@ class DecideEnrollment
         }
 
         return $copySent;
+    }
+
+    /**
+     * Whether the money for this request was taken and not given back.
+     */
+    private function paidAndNotRefunded(int $enrollmentId): bool
+    {
+        return Payment::query()
+            ->where('course_student_id', $enrollmentId)
+            ->where('status', Payment::PAID)
+            ->exists();
     }
 }

@@ -236,10 +236,64 @@ class StudentController extends Controller
             abort(404);
         }
 
+        if ($status === RemoveEnrollment::PAID_UNREFUNDED) {
+            return back()->withErrors(['payment' => __('payments.refunds.blocked_by_refund')]);
+        }
+
         return back()->with('status', __('admin.flash.students.course_removed', [
             'student' => $student->name,
             'course' => $course->name,
         ]));
+    }
+
+    /**
+     * The academy gave the money back, and this is the record of it.
+     *
+     * The money itself moves outside the site, so this asks for what happened:
+     * how much, how it went back, a reference if there is one, and a note. The
+     * refund then marks the payment refunded and writes the document number the
+     * student is given.
+     */
+    public function refundCourse($id, $c_id, Request $request, \App\Services\Payments\RecordRefund $refunds)
+    {
+        $student = Student::findOrFail($id);
+        $this->authorize('removeCourse', $student);
+
+        $data = $request->validate([
+            'amount' => ['required', 'integer', 'min:1'],
+            'method' => ['required', \Illuminate\Validation\Rule::in(\App\Models\PaymentRefund::METHODS)],
+            'reference' => ['nullable', 'string', 'max:191'],
+            'note' => ['nullable', 'string', 'max:2000'],
+        ]);
+
+        $payment = \App\Models\Payment::query()
+            ->where('student_id', $student->id)
+            ->where('course_id', (int) $c_id)
+            ->where('status', \App\Models\Payment::PAID)
+            ->latest('id')
+            ->first();
+
+        if ($payment === null) {
+            return back()->withErrors(['amount' => __('payments.refunds.not_paid')]);
+        }
+
+        // The form asks in whole pounds, like every other amount a person
+        // types on this site; the payment and the refund are stored in minor
+        // units, so the conversion happens once, here.
+        $outcome = $refunds->handle(
+            $payment,
+            (int) round(((float) $data['amount']) * 100),
+            $data['method'],
+            $data['reference'] ?? null,
+            $data['note'] ?? null,
+            auth('admin')->user()
+        );
+
+        if ($outcome['outcome'] !== \App\Services\Payments\RecordRefund::RECORDED) {
+            return back()->withErrors(['amount' => __('payments.refunds.'.$outcome['outcome'])]);
+        }
+
+        return back()->with('status', __('payments.refunds.recorded').' '.$outcome['refund']->number);
     }
 
     public function showCourses(Request $request, $id)
@@ -410,6 +464,12 @@ class StudentController extends Controller
         // Missing or unavailable reasons leave the enrollment unchanged.
         if ($result === DecideEnrollment::NO_REASON) {
             return back()->withErrors(['rejection_reason' => __('rejection.required')]);
+        }
+
+        // Money that was taken and not given back holds the decision. The
+        // message names the way forward rather than only refusing.
+        if ($result === DecideEnrollment::PAID_UNREFUNDED) {
+            return back()->withErrors(['payment' => __('payments.refunds.blocked_by_refund')]);
         }
 
         // A course that is already full keeps the request waiting instead of

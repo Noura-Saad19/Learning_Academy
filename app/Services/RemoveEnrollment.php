@@ -51,6 +51,12 @@ class RemoveEnrollment
     public const ANSWERED = 'answered';
 
     /**
+     * The student paid for this place and the money has not been given back, so
+     * the removal is held until it is.
+     */
+    public const PAID_UNREFUNDED = 'paid_unrefunded';
+
+    /**
      * Take a student off a course on somebody else's decision.
      *
      * @param  Admin|Trainer|null  $removedBy
@@ -66,13 +72,19 @@ class RemoveEnrollment
                 return null;
             }
 
+            // Money that was taken and not given back holds the removal: the
+            // academy does not keep the fee for a place it is taking away.
+            if ($this->paidAndNotRefunded((int) $enrollment->id)) {
+                return self::PAID_UNREFUNDED;
+            }
+
             $this->record($enrollment, $course, $student, $removedBy);
 
             return $enrollment->status;
         });
 
-        if ($status === null) {
-            return null;
+        if ($status === null || $status === self::PAID_UNREFUNDED) {
+            return $status;
         }
 
         // The removal is committed before anybody is told about it. A student
@@ -217,5 +229,16 @@ class RemoveEnrollment
         }
 
         return null;
+    }
+
+    /**
+     * Whether the money for this request was taken and not given back.
+     */
+    private function paidAndNotRefunded(int $enrollmentId): bool
+    {
+        return \App\Models\Payment::query()
+            ->where('course_student_id', $enrollmentId)
+            ->where('status', \App\Models\Payment::PAID)
+            ->exists();
     }
 }
