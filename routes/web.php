@@ -192,6 +192,7 @@ Route::prefix('student')->name('student.')->group(function () {
         // it. Opening the page marks what it shows as read.
         Route::get('/notifications', [StudentNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [StudentNotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [StudentNotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/enrollments', [EnrollmentController::class, 'index'])->name('enrollments');
         Route::post('/enrollments/{course_id}/cancel', [EnrollmentController::class, 'cancel'])
@@ -288,6 +289,7 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
 
         Route::get('/notifications', [AdminNotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [AdminNotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [AdminNotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::post('/profile', [ProfileController::class, 'update'])->name('profile.update');

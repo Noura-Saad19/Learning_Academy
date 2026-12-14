@@ -12,6 +12,7 @@
 
     $guard  the guard this area signs its readers in with
     $route  the route name of this area's notifications page
+    $feed   the route name of this area's feed, which the panel refreshes from
 --}}
 @php
     $reader = auth($guard)->user();
@@ -22,7 +23,7 @@
 
     // The newest few, which is what the panel shows. The page itself pages
     // through the rest.
-    $recent = $reader ? $reader->notifications()->latest()->limit(6)->get() : collect();
+    $recent = $reader ? $reader->notifications()->latest()->limit(\App\Support\NotificationFeed::PANEL_SIZE)->get() : collect();
     $panelId = 'notification-panel-'.$guard;
 @endphp
 
@@ -30,7 +31,9 @@
     <div class="notification-menu" data-notification-menu>
         <a class="notification-bell" href="{{ route($route) }}"
            data-notification-toggle aria-expanded="false" aria-controls="{{ $panelId }}"
-           title="{{ $label }}" aria-label="{{ $label }}">
+           title="{{ $label }}" aria-label="{{ $label }}"
+           data-label-count="{{ __('notifications.page.bell_count', ['count' => ':count']) }}"
+           data-label-none="{{ __('notifications.page.bell') }}">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
                 <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
@@ -40,31 +43,25 @@
             @endif
         </a>
 
-        <div class="notification-panel" id="{{ $panelId }}" data-notification-panel hidden>
+        {{-- What the script reads: where to ask, how often, and whether push is
+             configured. All of it is data, so a site without any of it keeps
+             working and a site that sets the four values switches over. --}}
+        @php($pushChannel = \App\Support\PushNotifications::enabled() ? \App\Support\PushNotifications::channelFor($reader) : null)
+        <div class="notification-panel" id="{{ $panelId }}" data-notification-panel hidden
+             data-notification-feed="{{ route($feed) }}"
+             data-notification-interval="30000"
+             @if ($pushChannel)
+                 data-notification-push-key="{{ config('services.pusher.key') }}"
+                 data-notification-push-cluster="{{ config('services.pusher.cluster') }}"
+                 data-notification-push-channel="{{ $pushChannel }}"
+             @endif>
             <p class="notification-panel__head">
                 <span class="notification-panel__title">{{ __('notifications.page.title') }}</span>
-                @if ($unread > 0)
-                    <span class="notification-panel__unread">{{ __('notifications.page.unread_count', ['count' => $unread]) }}</span>
-                @endif
             </p>
 
-            @if ($recent->isEmpty())
-                <p class="notification-panel__empty">{{ __('notifications.page.empty_short') }}</p>
-            @else
-                <ul class="notification-panel__list">
-                    @foreach ($recent as $notification)
-                        @php($isNew = $notification->read_at === null)
-                        <li class="notification-panel__item {{ $isNew ? 'is-new' : '' }}">
-                            <a class="notification-panel__link" href="{{ $notification->data['url'] ?? route('front.homepage') }}">
-                                <span class="notification-panel__notice">{{ \App\Support\NotificationTitle::of($notification) }}</span>
-                                <time class="notification-panel__time" datetime="{{ $notification->created_at->toIso8601String() }}">
-                                    {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}
-                                </time>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+            <div class="notification-panel__body" data-notification-body>
+                @include('partials.notification-panel-items', ['recent' => $recent, 'unread' => $unread])
+            </div>
 
             <a class="notification-panel__all" href="{{ route($route) }}">{{ __('notifications.page.show_all') }}</a>
         </div>
