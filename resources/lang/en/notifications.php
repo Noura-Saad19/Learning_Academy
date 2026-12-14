@@ -76,6 +76,11 @@ return [
         'body' => 'Nothing was taken. You can open your enrollments and try again.',
     ],
 
+    'enrolment_closed_by_expiry' => [
+        'title' => 'Your place on :course was released',
+        'body' => 'The link we sent was not paid within its time, so the place went back to the course and your request is closed. You can ask for the place again from the course page.',
+    ],
+
     'payment_link_expired' => [
         'title' => 'The payment link for :course has expired',
         'body' => 'That link no longer works. Open your enrollments to ask the academy for a new one.',

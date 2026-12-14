@@ -57,6 +57,12 @@
                                 <dt>{{ __('payments.show.amount') }}</dt>
                                 <dd class="payment-amount">{{ $payment->formattedAmount() }}</dd>
                             </div>
+                            @if (! empty($quotedStands))
+                                {{-- The price has moved since this place was asked
+                                     for. What was quoted stands, and the page says
+                                     which figure is on the row. --}}
+                                <p class="form-hint mb-0" id="quoted-amount">{{ __('payments.show.quoted_stands') }}</p>
+                            @endif
                             <div>
                                 <dt>{{ __('payments.show.state') }}</dt>
                                 <dd>

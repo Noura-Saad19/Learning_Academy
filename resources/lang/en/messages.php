@@ -45,6 +45,11 @@ return [
     ],
 
     'enrollments' => [
+        // The reason on a request whose link ran out. Written on the row when
+        // it is closed, so the student's list can say why.
+        'expired_reason' => 'The place was released because the link we sent was not paid within its time. You can ask for the place again.',
+        // Said when the site has given every link it allows for one course.
+        'links_used_up' => 'This course has used the :count links this site allows. The academy can open it again for you: please contact them.',
         'answered' => 'That request has already been answered, so it cannot be cancelled here.',
         'course_full' => ':course is full, so no place was taken. A request that is still waiting keeps its place in the queue until a seat frees up.',
         'cancelled' => 'Your request was cancelled.',

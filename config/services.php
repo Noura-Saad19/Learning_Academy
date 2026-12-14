@@ -88,6 +88,10 @@ return [
         'seat_hold_hours' => (int) env('PAYMENT_SEAT_HOLD_HOURS', 48),
         // How long the link we email keeps working.
         'link_hours' => (int) env('PAYMENT_LINK_HOURS', 72),
+        // How many times one student may lose a place on one course to an
+        // expired link before the site stops offering another and leaves the
+        // decision to the academy.
+        'expiry_cap' => (int) env('PAYMENT_EXPIRY_CAP', 3),
     ],
 
     // How long the person at the front of a waiting list keeps the place that

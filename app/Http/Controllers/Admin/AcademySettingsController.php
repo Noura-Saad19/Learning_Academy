@@ -98,6 +98,12 @@ class AcademySettingsController extends Controller
             'currency' => $data['currency'],
             'seat_hold_hours' => (int) $data['seat_hold_hours'],
             'link_hours' => (int) $data['link_hours'],
+            // Read from the row itself, never through PaymentRules: that reads
+            // the settings row through the cache, and reading it here would put
+            // the old row in the cache before this save replaces it.
+            'expiry_cap' => isset($data['expiry_cap'])
+                ? (int) $data['expiry_cap']
+                : ($settings->expiry_cap ?? (int) config('services.payments.expiry_cap', 3)),
             'lesson_video_max_mb' => (int) $data['lesson_video_max_mb'],
             'lesson_file_max_mb' => (int) $data['lesson_file_max_mb'],
             'lesson_file_extensions' => $data['lesson_file_extensions'],

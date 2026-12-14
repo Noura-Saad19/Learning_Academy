@@ -4,7 +4,7 @@
     view()->share('inlineErrors', [
         'name', 'city', 'address', 'phone', 'work_hours', 'email', 'map',
         'fb', 'twitter', 'insta', 'logo', 'favicon',
-        'currency', 'seat_hold_hours', 'link_hours',
+        'currency', 'seat_hold_hours', 'link_hours', 'expiry_cap',
         'lesson_video_max_mb', 'lesson_file_max_mb', 'lesson_file_extensions',
     ]);
 
@@ -157,6 +157,15 @@
                            aria-required="true" aria-describedby="link_hours-hint link_hours-error" required>
                     <p class="form-hint" id="link_hours-hint">{{ __('admin.academy.link_hours_hint') }}</p>
                     <div class="invalid-feedback" id="link_hours-error">@error('link_hours'){{ implode(' ', $errors->get('link_hours')) }}@enderror</div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="expiry_cap">{{ __('admin.academy.expiry_cap') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                    <input class="form-control @error('expiry_cap') is-invalid @enderror" id="expiry_cap" name="expiry_cap" type="number"
+                           value="{{ old('expiry_cap', $paymentRules['expiry_cap']) }}" min="0" max="100" step="1" dir="ltr"
+                           aria-required="true" aria-describedby="expiry_cap-hint expiry_cap-error" required>
+                    <p class="form-hint" id="expiry_cap-hint">{{ __('admin.academy.expiry_cap_hint') }}</p>
+                    <div class="invalid-feedback" id="expiry_cap-error">@error('expiry_cap'){{ implode(' ', $errors->get('expiry_cap')) }}@enderror</div>
                 </div>
             </div>
 
