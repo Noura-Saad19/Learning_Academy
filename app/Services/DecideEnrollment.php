@@ -239,7 +239,7 @@ class DecideEnrollment
         $result = DB::transaction(function () use ($courseId, $studentId, $payments, $ownQueueEntryId) {
             $course = Course::whereKey($courseId)->lockForUpdate()->first();
 
-            if ($course === null || $course->isArchived()) {
+            if ($course === null || $course->isArchived() || $course->isPending()) {
                 return ['outcome' => self::CLOSED, 'course' => $course, 'status' => null, 'payment' => null];
             }
 

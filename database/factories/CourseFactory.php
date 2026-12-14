@@ -33,6 +33,9 @@ class CourseFactory extends Factory
             // a name no tracked file carries: a test that deletes a course must
             // never remove one of the photos the project ships
             'img' => 'test-course.png',
+            // A course a test makes is a course the academy has approved,
+            // unless the test is about one that is still waiting.
+            'approved_at' => now(),
         ];
     }
 }

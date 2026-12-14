@@ -6,7 +6,10 @@
 
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.courses.title') }}</h6>
-        <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
+        <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.courses.pending') }}">{{ __('admin.courses.pending_title') }}</a>
+            <a class="btn btn-sm btn-primary" href="{{route('admin.courses.create')}}">{{ __('admin.courses.add') }}</a>
+        </div>
 
     </div>
     @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label'), 'filters' => $filters])
