@@ -1781,3 +1781,53 @@ body.admin-body {
 .searchable-select__option[aria-current="true"],
 .searchable-select__option:hover { background: #eef2ff; }
 .searchable-select__empty { padding: .5rem .75rem; color: #6b7280; }
+
+/* Recording money the academy took at the desk. The control sits in the row it
+   pays for, so it is kept narrow: the form drops under the row's own words
+   rather than widening the table. */
+.manual-payment {
+    margin-top: .4rem;
+}
+
+.manual-payment > summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.manual-payment > summary::-webkit-details-marker {
+    display: none;
+}
+
+.manual-payment[open] > summary {
+    margin-bottom: .4rem;
+}
+
+.manual-payment form {
+    width: 13rem;
+    padding: .75rem;
+    border: 1px solid #e3e7ef;
+    border-radius: .5rem;
+    background: #fbfcfe;
+    text-align: start;
+}
+
+.manual-payment .form-label {
+    margin: .35rem 0 .15rem;
+    font-size: 11.5px;
+    font-weight: 600;
+}
+
+.manual-payment__intro {
+    margin: 0 0 .35rem;
+    color: var(--muted);
+    font-size: 11.5px;
+    line-height: 1.5;
+    white-space: normal;
+}
+
+.manual-payment__source {
+    display: block;
+    font-size: 11.5px;
+    color: var(--muted);
+}

@@ -32,6 +32,22 @@ class Payment extends Model
     /** The gateway this application talks to. */
     public const GATEWAY_PAYMOB = 'paymob';
 
+    /** Taken online, by a gateway. */
+    public const SOURCE_GATEWAY = 'gateway';
+
+    /** Taken at the academy's desk: cash or a bank transfer. */
+    public const SOURCE_MANUAL = 'manual';
+
+    /**
+     * How money that did not come through a gateway arrives. The list is short
+     * on purpose: it is the two ways the academy actually takes money, and a
+     * method that is not here is a method the academy has not told us about.
+     */
+    public const METHODS = [
+        'cash' => 'Cash',
+        'bank_transfer' => 'Bank transfer',
+    ];
+
     /**
      * The states a page can print. Unpaid-expired is not a stored status: it
      * is an unpaid payment whose place was given back.

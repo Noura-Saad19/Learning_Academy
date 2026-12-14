@@ -70,8 +70,51 @@
                              approved and still owe the fee --}}
                         <span class="academy-status academy-status--{{ $money->state() }}">{{ $money->stateLabel() }}</span>
                         <span class="cell-muted">{{ $money->formattedAmount() }}</span>
+                        @if ($money->source === \App\Models\Payment::SOURCE_MANUAL)
+                            {{-- Money taken at the desk says how it came in, so the row
+                                 can be matched to a receipt or a bank line. --}}
+                            <span class="manual-payment__source">
+                                {{ __('admin.payments.methods.'.$money->method) }}@if (filled($money->reference)) &middot; {{ $money->reference }}@endif
+                            </span>
+                        @endif
                     @else
                         <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
+                    @endif
+
+                    {{-- Money that came in at the desk is recorded where the money
+                         is shown: it is this row's money, not a page of its own. --}}
+                    @if ($money === null || ! $money->isSettled())
+                        <details class="manual-payment">
+                            <summary class="academy-table-action">{{ __('admin.payments.record') }}</summary>
+                            <form method="POST"
+                                  action="{{ route('admin.students.recordPayment', [$student_id, $course->id]) }}">
+                                @csrf
+                                <p class="manual-payment__intro">{{ __('admin.payments.record_intro') }}</p>
+
+                                <label class="form-label" for="amount-{{ $course->id }}">{{ __('admin.payments.amount') }}</label>
+                                <input class="form-control form-control-sm" id="amount-{{ $course->id }}"
+                                       name="amount" type="number" min="1" step="1" required
+                                       value="{{ \App\Support\CourseFee::full($course) / 100 }}">
+
+                                <label class="form-label" for="method-{{ $course->id }}">{{ __('admin.payments.method') }}</label>
+                                <select class="form-select form-select-sm" id="method-{{ $course->id }}"
+                                        name="method" required>
+                                    @foreach (array_keys(\App\Models\Payment::METHODS) as $method)
+                                        <option value="{{ $method }}">{{ __('admin.payments.methods.'.$method) }}</option>
+                                    @endforeach
+                                </select>
+
+                                <label class="form-label" for="received-{{ $course->id }}">{{ __('admin.payments.received_on') }}</label>
+                                <input class="form-control form-control-sm" id="received-{{ $course->id }}"
+                                       name="received_on" type="date" required value="{{ now()->toDateString() }}">
+
+                                <label class="form-label" for="reference-{{ $course->id }}">{{ __('admin.payments.reference') }}</label>
+                                <input class="form-control form-control-sm" id="reference-{{ $course->id }}"
+                                       name="reference" type="text" maxlength="191">
+
+                                <button type="submit" class="btn btn-sm btn-primary mt-2">{{ __('admin.payments.save') }}</button>
+                            </form>
+                        </details>
                     @endif
                 </td>
                 <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
