@@ -163,6 +163,22 @@ class RefundTest extends PaymentScenario
         $this->assertSame('RF-'.now()->format('Y').'-0001', $refund->number);
         $this->assertSame('TRX-99881', $refund->reference);
 
+        // and the paper says words, not translation keys: the page it is drawn
+        // from carries the academy's own details and the refund's facts
+        $paper = view('payments.refund-document', [
+            'refund' => $refund->fresh(['payment']),
+            'academy' => \App\Support\Academy::settings(),
+        ])->render();
+
+        $this->assertStringContainsString(\App\Support\Academy::name(), $paper);
+        $this->assertStringContainsString(__('payments.refunds.document.heading'), $paper);
+        $this->assertStringContainsString($refund->number, $paper);
+        $this->assertStringContainsString('TRX-99881', $paper);
+        $this->assertStringNotContainsString('payments.refunds.document', $paper);
+        // no tax line, because the academy has no tax registration to print
+        $this->assertStringNotContainsString('VAT', $paper);
+        $this->assertStringNotContainsString('Tax', $paper);
+
         // and the row now offers the document instead of the form
         $this->get(route('admin.students.showCourses', $student->id))
             ->assertOk()
