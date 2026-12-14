@@ -122,6 +122,10 @@
                         <div class="media-body">
                             <h3>{{$set->phone}}</h3>
                             <p>{{ \App\Support\Academy::workingHours() }}</p>
+                            {{-- What the hours mean, said once where a visitor is
+                                 deciding whether to write: they are the hours a
+                                 person answers, not the hours the door is open. --}}
+                            <p class="form-hint">{{ __('front.contact.hours_note') }}</p>
                         </div>
                     </div>
                     <div class="media contact-info">
