@@ -148,6 +148,11 @@ return [
         'favicon_hint' => 'A PNG, JPEG or ICO image up to 512 KB. Uploading a new one replaces the current file.',
         'current_file' => 'Current file: :file.',
         'no_file' => 'No file uploaded yet.',
+        // The remove boxes on the logo and the favicon, same rule as the photos.
+        'remove_logo' => 'Remove the current logo',
+        'remove_logo_hint' => 'Ticked, the logo and its file are deleted when you save. A new logo uploaded at the same time replaces it instead.',
+        'remove_favicon' => 'Remove the current favicon',
+        'remove_favicon_hint' => 'Ticked, the favicon and its file are deleted when you save. A new favicon uploaded at the same time replaces it instead.',
         'social' => 'Social links',
         'social_hint' => 'A link left empty is not shown in the footer.',
         'fb' => 'Facebook',
@@ -470,6 +475,9 @@ return [
         'current_image' => 'Current image',
         'replace_image' => 'Replace image',
         'keep_image' => 'Leave this empty to keep the photo above. A JPG or PNG.',
+        // The box that clears the photo on save. A new upload beside it wins.
+        'remove_image' => 'Remove the current image',
+        'remove_image_hint' => 'Ticked, the photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
         'image_help' => 'A JPG or PNG photo.',
         'submit' => 'Submit',
         'back' => 'Back',
@@ -514,6 +522,9 @@ return [
         'back' => 'Back',
         'search_label' => 'Search courses by name',
         'photo_heading' => 'Photo',
+        // The box that clears the photo on save. A new upload beside it wins.
+        'remove_image' => 'Remove the current image',
+        'remove_image_hint' => 'Ticked, the photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
     ],
 
     'students' => [

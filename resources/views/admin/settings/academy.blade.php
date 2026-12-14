@@ -220,6 +220,14 @@
                     @if ($logoUrl)
                         <img src="{{ $logoUrl }}" alt="{{ $settings->name }}" style="display: block; max-width: 100%; max-height: 74px; margin-top: 10px;">
                     @endif
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_logo" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_logo" id="remove_logo" value="1"
+                               @if(old('remove_logo')) checked @endif>
+                        <label class="form-check-label" for="remove_logo">{{ __('admin.academy.remove_logo') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_logo_hint') }}</p>
+                    </div>
+
                 </div>
 
                 <div class="mb-3">
@@ -239,6 +247,14 @@
                     @if ($faviconUrl)
                         <img src="{{ $faviconUrl }}" alt="{{ __('admin.academy.favicon') }}" style="display: block; max-width: 40px; max-height: 40px; margin-top: 10px;">
                     @endif
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_favicon" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_favicon" id="remove_favicon" value="1"
+                               @if(old('remove_favicon')) checked @endif>
+                        <label class="form-check-label" for="remove_favicon">{{ __('admin.academy.remove_favicon') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_favicon_hint') }}</p>
+                    </div>
+
                 </div>
             </div>
 

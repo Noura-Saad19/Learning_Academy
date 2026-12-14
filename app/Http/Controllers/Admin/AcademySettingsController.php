@@ -63,6 +63,16 @@ class AcademySettingsController extends Controller
         $replaced = [];
 
         foreach (['logo', 'favicon'] as $field) {
+            // The remove box empties the column and the file goes with it, once
+            // the row has stopped pointing at it. A new upload wins over the
+            // box, the same rule as the trainer and course photos.
+            if (! $request->hasFile($field) && $request->boolean('remove_'.$field)) {
+                $replaced[$field] = $settings->{$field};
+                $settings->{$field} = '';
+
+                continue;
+            }
+
             if (! $request->hasFile($field)) {
                 continue;
             }

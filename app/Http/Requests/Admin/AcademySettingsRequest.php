@@ -80,9 +80,11 @@ class AcademySettingsRequest extends FormRequest
             'insta' => ['nullable', 'string', 'url', 'max:255'],
 
             'logo' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png', 'max:2048'],
+            'remove_logo' => ['nullable', 'boolean'],
             // A favicon may be an .ico, which getimagesize() does not always
             // read, so it is held to its sniffed type instead of the image rule.
             'favicon' => ['nullable', 'file', 'mimetypes:image/png,image/jpeg,image/vnd.microsoft.icon,image/x-icon', 'max:512'],
+            'remove_favicon' => ['nullable', 'boolean'],
 
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],

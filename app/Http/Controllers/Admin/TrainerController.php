@@ -105,10 +105,17 @@ class TrainerController extends Controller
 
         $oldPhoto = $record->img;
         $newPhoto = null;
+        $cleared = false;
 
         if ($request->hasFile('img')) {
+            // A new photo wins over the remove box: the admin chose a file,
+            // which is the more specific thing to have done, and refusing it
+            // after the browser has already sent it would be a puzzle.
             $newPhoto = PhotoUpload::store($request->file('img'), 'trainers');
             $data['img'] = $newPhoto;
+        } elseif ($request->boolean('remove_img')) {
+            $data['img'] = '';
+            $cleared = true;
         } else {
             $data['img'] = $oldPhoto;
         }
@@ -125,8 +132,9 @@ class TrainerController extends Controller
         }
 
         // The photo the record used to point at goes only after the record has
-        // stopped pointing at it.
-        if ($newPhoto !== null) {
+        // stopped pointing at it: replaced, or removed on request. Either way
+        // the file goes with the column.
+        if ($newPhoto !== null || $cleared) {
             PhotoUpload::delete($oldPhoto, 'trainers');
         }
 

@@ -150,10 +150,16 @@ class CourseController extends Controller
 
         $oldPhoto = $course->img;
         $newPhoto = null;
+        $cleared = false;
 
         if ($request->hasFile('img')) {
+            // A new photo wins over the remove box, for the same reason it does
+            // on the trainer form.
             $newPhoto = PhotoUpload::store($request->file('img'), 'Courses');
             $data['img'] = $newPhoto;
+        } elseif ($request->boolean('remove_img')) {
+            $data['img'] = '';
+            $cleared = true;
         } else {
             $data['img'] = $oldPhoto;
         }
@@ -170,7 +176,7 @@ class CourseController extends Controller
 
         // The old photo goes once the record has stopped pointing at it, so a
         // failed save never leaves a course with no picture at all.
-        if ($newPhoto !== null) {
+        if ($newPhoto !== null || $cleared) {
             PhotoUpload::delete($oldPhoto, 'Courses');
         }
 

@@ -39,6 +39,9 @@ class CourseRequest extends FormRequest
             // browser sent, and PhotoUpload names the file from that same
             // reading.
             'img' => ($this->routeIs('admin.courses.update') ? 'nullable' : 'required').'|image|mimetypes:image/jpeg,image/png',
+            // Ticking the remove box is a request in its own right, and a
+            // new upload beside it still wins.
+            'remove_img' => ['nullable', 'boolean'],
         ];
     }
 
