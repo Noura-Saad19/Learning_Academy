@@ -85,7 +85,10 @@
 <body class="admin-body"
       data-list-loading="{{ __('common.list.loading') }}"
       data-list-updated="{{ __('common.list.updated') }}"
-      data-list-failed="{{ __('common.list.failed') }}">
+      data-list-failed="{{ __('common.list.failed') }}"
+      data-select-loading="{{ __('common.select.loading') }}"
+      data-select-empty="{{ __('common.select.empty') }}"
+      data-select-failed="{{ __('common.select.failed') }}">
 
 <div class="admin-nav-backdrop" aria-hidden="true"></div>
 

@@ -63,7 +63,7 @@
             <div class="row g-3 mb-4">
                 <div class="col-md-6">
                     <label class="form-label" for="course_id">{{ __('admin.coupons.course') }}</label>
-                    <select class="form-select @error('course_id') is-invalid @enderror" id="course_id" name="course_id"
+                    <select data-searchable data-search-url="{{ route('admin.search.courses') }}" class="form-select @error('course_id') is-invalid @enderror" id="course_id" name="course_id"
                             aria-describedby="course-hint course-error">
                         <option value="">{{ __('admin.coupons.all_courses') }}</option>
                         @foreach ($courses as $course)

@@ -21,7 +21,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="category_id">{{ __('admin.courses.category') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
+                <select data-searchable data-search-url="{{ route('admin.search.categories') }}" name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="category_id-error">
                     @foreach($cats as $cat)
                         <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
@@ -45,7 +45,7 @@
 
             <div class="mb-3">
                 <label class="form-label" for="trainer_id">{{ __('admin.courses.trainer') }} <span class="text-danger" aria-hidden="true">*</span></label>
-                <select name="trainer_id" id="trainer_id" class="form-select @error('trainer_id') is-invalid @enderror"
+                <select data-searchable data-search-url="{{ route('admin.search.trainers') }}" name="trainer_id" id="trainer_id" class="form-select @error('trainer_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="trainer_id-error">
                     @foreach($trainers as $trainer)
                         <option value="{{$trainer->id}}" @if((string) old('trainer_id') === (string) $trainer->id) selected @endif>{{$trainer->name}}</option>
