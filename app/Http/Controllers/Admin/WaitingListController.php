@@ -43,13 +43,26 @@ class WaitingListController extends Controller
             $state = 'queue';
         }
 
-        // The courses that have somebody in their queue, so the filter cannot
-        // lead to an empty page with no way back.
-        $courses = DB::table('course_waiting_list')
-            ->join('courses', 'courses.id', '=', 'course_waiting_list.course_id')
-            ->distinct()
-            ->orderBy('courses.name')
-            ->pluck('courses.name', 'course_waiting_list.course_id')
+        // The courses a queue can form in front of, not only the ones that
+        // already have somebody in line. Building the list from the entries
+        // meant the filter offered nothing at all while the queue was empty,
+        // which is exactly when somebody goes looking for a course in it.
+        //
+        // Two kinds of course are left out because a queue cannot form in front
+        // of them: one that is archived, which is off the site and takes no
+        // enrolments, and one with no capacity, which is never full and so has
+        // no line. A course that already has a queue keeps its place even if it
+        // has since been archived, so the people in it stay reachable.
+        $queuedCourseIds = DB::table('course_waiting_list')->distinct()->pluck('course_id');
+
+        $courses = Course::query()
+            ->where(function ($eligible) use ($queuedCourseIds) {
+                $eligible->where(function ($open) {
+                    $open->whereNull('archived_at')->whereNotNull('capacity');
+                })->orWhereIn('id', $queuedCourseIds);
+            })
+            ->orderBy('name')
+            ->pluck('name', 'id')
             ->all();
 
         $course = ListFilters::value($request, 'course', array_keys($courses));
