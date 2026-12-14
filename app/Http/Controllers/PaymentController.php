@@ -6,9 +6,11 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Payment;
 use App\Models\Setting;
+use App\Models\WaitingListEntry;
 use App\Services\Payments\ApplyCoupon;
 use App\Services\Payments\PaymobGateway;
 use App\Services\Payments\SettlePayment;
+use App\Services\WaitingList\WaitingList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -60,13 +62,22 @@ class PaymentController extends Controller
 
         $outcome = $coupons->apply($payment, $data['code'], $payment->student);
 
-        if ($outcome !== ApplyCoupon::APPLIED) {
+        // A course with no free place: the code is unspent and the student waits
+        // in the same queue as everybody else, on the page that says so.
+        if ($outcome === ApplyCoupon::WAITING) {
+            app(WaitingList::class)->join($payment->course, $payment->student, WaitingListEntry::SOURCE_COUPON);
+
+            return back()->with('status', __('payments.coupon.waiting'));
+        }
+
+        if (! in_array($outcome, [ApplyCoupon::APPLIED, ApplyCoupon::ENROLLED], true)) {
             return back()->withErrors(['code' => __('payments.coupon.errors.'.$outcome)]);
         }
 
-        return back()->with('status', __('payments.coupon.applied', [
-            'code' => (string) $payment->fresh()->couponCode(),
-        ]));
+        return back()->with('status', __(
+            $outcome === ApplyCoupon::ENROLLED ? 'payments.coupon.enrolled' : 'payments.coupon.applied',
+            ['code' => (string) $payment->fresh()->couponCode()]
+        ));
     }
 
     /**
