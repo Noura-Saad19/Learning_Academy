@@ -24,11 +24,13 @@ class Coupon extends Model
     public const TYPES = [self::TYPE_PERCENT, self::TYPE_FIXED];
 
     /**
-     * The largest percentage a coupon may take. A code that would make a place
-     * free is refused: this site takes its money through the gateway, and a
-     * zero charge is not a payment it can take.
+     * The largest percentage a code may take off: the whole fee.
+     *
+     * A code that covers everything is allowed, and the payment it leaves is
+     * settled by the coupon itself instead of by the gateway: there is nothing
+     * left to charge, so nothing is sent to a card.
      */
-    public const MAX_PERCENT = 99;
+    public const MAX_PERCENT = 100;
 
     /**
      * The longest code a student has to type.

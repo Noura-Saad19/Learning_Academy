@@ -96,7 +96,10 @@ class RevenueReport
             ->whereIn('status', [Payment::PAID, Payment::REFUNDED])
             ->whereBetween('paid_at', [$this->from, $this->to])
             ->selectRaw('coalesce(sum(amount), 0) as collected')
-            ->selectRaw('count(*) as paid_count')
+            // Money taken, so a payment of nothing is not counted: a coupon
+            // that covered the whole fee settles a row of zero, and a count
+            // that included it would disagree with the sum beside it.
+            ->selectRaw('sum(case when amount > 0 then 1 else 0 end) as paid_count')
             ->selectRaw('coalesce(sum(case when status = ? then amount else 0 end), 0) as refunded', [Payment::REFUNDED])
             ->selectRaw('sum(case when status = ? then 1 else 0 end) as refunded_count', [Payment::REFUNDED])
             ->first();
@@ -191,7 +194,10 @@ class RevenueReport
             ->groupBy($key)
             ->selectRaw($key.' as bucket')
             ->selectRaw('coalesce(sum(payments.amount), 0) as collected')
-            ->selectRaw('count(*) as paid_count')
+            // Money taken, so a payment of nothing is not counted: a coupon
+            // that covered the whole fee settles a row of zero, and a count
+            // that included it would disagree with the sum beside it.
+            ->selectRaw('sum(case when amount > 0 then 1 else 0 end) as paid_count')
             ->selectRaw('coalesce(sum(case when payments.status = ? then payments.amount else 0 end), 0) as refunded', [Payment::REFUNDED])
             ->get();
 

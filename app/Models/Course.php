@@ -176,10 +176,23 @@ class Course extends Model
             ->join('payments', 'payments.course_student_id', '=', 'course_student.id')
             ->where('course_student.course_id', $this->id)
             ->where('course_student.status', 'pending')
-            ->where('payments.status', 'unpaid')
-            ->whereNull('payments.expired_at')
-            ->whereNotNull('payments.hold_expires_at')
-            ->where('payments.hold_expires_at', '>', now());
+            ->where(function ($holding) {
+                // Unpaid, inside its window.
+                $holding->where(function ($open) {
+                    $open->where('payments.status', 'unpaid')
+                        ->whereNull('payments.expired_at')
+                        ->whereNotNull('payments.hold_expires_at')
+                        ->where('payments.hold_expires_at', '>', now());
+                })
+                // Or settled with nothing to charge, which is what a coupon
+                // that covered the whole fee leaves: the money question is
+                // closed and the request still waits for the academy's answer,
+                // so its place is still spoken for.
+                ->orWhere(function ($covered) {
+                    $covered->where('payments.status', 'paid')
+                        ->where('payments.amount', 0);
+                });
+            });
 
         if ($exceptEnrollmentId !== null) {
             $query->where('course_student.id', '!=', $exceptEnrollmentId);
