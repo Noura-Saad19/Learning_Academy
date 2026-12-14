@@ -21,6 +21,9 @@ class AssignCourseRequest extends FormRequest
     {
         return [
             'course_id' => 'required|exists:courses,id',
+            // The answer to the box that asks before a rejection is reversed.
+            // Absent means the admin was not asked, so nothing is reversed.
+            'confirm_approve' => ['nullable', 'boolean'],
         ];
     }
 }
