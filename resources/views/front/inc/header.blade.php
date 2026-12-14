@@ -146,7 +146,7 @@
 
                             @if(auth()->guard('student')->check())
                                 <li class="nav-item d-flex align-items-center">
-                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index'])
+                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index', 'feed' => 'student.notifications.feed'])
                                 </li>
                             @endif
 

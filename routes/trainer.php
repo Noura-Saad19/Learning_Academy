@@ -87,6 +87,7 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
         // one of their courses. Opening the page marks what it shows as read.
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

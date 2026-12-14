@@ -214,7 +214,7 @@
             <div class="topbar-user">
                 {{-- What the academy has told this admin, and how much of it is
                      still unread. --}}
-                @include('partials.notification-bell', ['guard' => 'admin', 'route' => 'admin.notifications.index'])
+                @include('partials.notification-bell', ['guard' => 'admin', 'route' => 'admin.notifications.index', 'feed' => 'admin.notifications.feed'])
 
                 @include('partials.language-switcher')
 

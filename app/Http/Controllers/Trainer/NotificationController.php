@@ -33,4 +33,21 @@ class NotificationController extends Controller
     {
         return ['trainer' => auth('trainer')->user()];
     }
+
+    /**
+     * What the bell asks for while it waits: this reader's newest notices, the
+     * number they have not opened, and the list rendered the way the page draws
+     * it. Scoped to the reader the guard signed in, so the endpoint cannot be
+     * asked about anybody else.
+     */
+    public function feed()
+    {
+        $reader = auth('trainer')->user();
+
+        abort_if($reader === null, 401);
+
+        return response()
+            ->json(\App\Support\NotificationFeed::for($reader))
+            ->header('Cache-Control', 'no-store, private');
+    }
 }

@@ -28,6 +28,28 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // A notice that has just been written is pushed to the reader's open
+        // tabs, when the academy has configured push. Nothing happens on a site
+        // without it, and nothing here can fail a notification that is already
+        // stored: the listener reports and carries on.
+        \Illuminate\Support\Facades\Event::listen(
+            \Illuminate\Notifications\Events\NotificationSent::class,
+            function ($event) {
+                if ($event->channel !== 'database' || ! \App\Support\PushNotifications::enabled()) {
+                    return;
+                }
+
+                try {
+                    \App\Support\PushNotifications::notify(
+                        $event->notifiable,
+                        (int) $event->notifiable->unreadNotifications()->count()
+                    );
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
+            }
+        );
+
         // One new-password policy for the whole site: the student registration,
         // reset and profile forms, the admin profile form, and the trainer
         // reset and profile forms all ask for Password::defaults(), so the

@@ -64,6 +64,24 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | Push, when the academy has it
+    |--------------------------------------------------------------------------
+    |
+    | Four values, all optional. Empty means the bell uses its own timer and
+    | nothing leaves the machine; filled in, a notice also arrives by push. No
+    | code changes either way.
+    |
+    */
+
+    'pusher' => [
+        'app_id' => env('PUSHER_APP_ID'),
+        'key' => env('PUSHER_APP_KEY'),
+        'secret' => env('PUSHER_APP_SECRET'),
+        'cluster' => env('PUSHER_APP_CLUSTER'),
+    ],
+
     'payments' => [
         'currency' => env('PAYMENT_CURRENCY', 'EGP'),
         // How long an unpaid request keeps its place. 0 means no hold at all.
