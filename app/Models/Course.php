@@ -49,6 +49,7 @@ class Course extends Model
      */
     protected $casts = [
         'price' => 'integer',
+        'completion_threshold' => 'integer',
         'capacity' => 'integer',
         'archived_at' => 'datetime',
     ];

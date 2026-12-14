@@ -99,6 +99,11 @@ class CourseController extends Controller
 
         // A form that does not carry the field at all leaves the limit alone;
         // an empty box is a course with no limit.
+        // The watch threshold is a percentage the form always posts.
+        if (array_key_exists('completion_threshold', $data)) {
+            $data['completion_threshold'] = (int) $data['completion_threshold'];
+        }
+
         if (array_key_exists('capacity', $data)) {
             $data['capacity'] = $data['capacity'] === null ? null : (int) $data['capacity'];
         }
@@ -149,6 +154,10 @@ class CourseController extends Controller
         // Stored as the number the column holds, not as the string that came
         // off the form. An empty capacity box means no limit.
         $data['price'] = (int) $data['price'];
+
+        if (array_key_exists('completion_threshold', $data)) {
+            $data['completion_threshold'] = (int) $data['completion_threshold'];
+        }
 
         // A form that does not carry the field at all leaves the limit alone;
         // an empty box is a course with no limit.

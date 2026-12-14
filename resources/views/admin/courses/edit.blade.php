@@ -92,6 +92,16 @@
             </div>
 
             <div class="mb-3">
+                <label class="form-label" for="completion_threshold">{{ __('admin.courses.completion_threshold') }}</label>
+                <input type="number" name="completion_threshold" id="completion_threshold"
+                       class="form-control @error('completion_threshold') is-invalid @enderror"
+                       value="{{ old('completion_threshold', $courses->completion_threshold ?? 80) }}" min="0" max="100" step="1" inputmode="numeric"
+                       aria-describedby="completion_threshold-help completion_threshold-error">
+                <small class="form-text text-muted" id="completion_threshold-help">{{ __('admin.courses.completion_threshold_help') }}</small>
+                <div class="invalid-feedback" id="completion_threshold-error">@error('completion_threshold'){{ implode(' ', $errors->get('completion_threshold')) }}@enderror</div>
+            </div>
+
+            <div class="mb-3">
                 <label class="form-label" for="small_desc">{{ __('admin.courses.small_desc') }} <span class="text-danger" aria-hidden="true">*</span></label>
                 <input type="text" name="small_desc" id="small_desc" placeholder="{{ __('placeholders.course_small_desc') }}" class="form-control @error('small_desc') is-invalid @enderror"
                        value="{{old('small_desc', $courses->small_desc)}}" maxlength="191" aria-required="true" required
