@@ -3,6 +3,7 @@
 use App\Http\Controllers\Trainer\AuthController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
+use App\Http\Controllers\Trainer\CertificateController;
 use App\Http\Controllers\Trainer\DashboardController;
 use App\Http\Controllers\Trainer\NotificationController;
 use App\Http\Controllers\Trainer\PasswordController;
@@ -71,6 +72,12 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.progress');
         Route::get('/courses/{course}/lessons/{lesson}/progress', [ProgressController::class, 'lesson'])
             ->where(['course' => '[1-9][0-9]{0,17}', 'lesson' => '[1-9][0-9]{0,17}'])->name('lessons.progress');
+
+        // What the course has handed out: the certificates its students earned by
+        // finishing the lessons. Read only, because nothing issues a certificate
+        // except a student finishing their last lesson.
+        Route::get('/courses/{course}/certificates', [CertificateController::class, 'course'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.certificates');
 
         // The trainer's own notices: a request that arrived, a student taken off
         // one of their courses. Opening the page marks what it shows as read.

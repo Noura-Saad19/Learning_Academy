@@ -1,0 +1,192 @@
+/*
+ * Certificates on a screen.
+ *
+ * The sheet itself is styled inside resources/views/certificates/document.blade.php,
+ * because the same markup is drawn into a PDF by a engine that reads a small
+ * subset of CSS. This file only fits that sheet to a browser and dresses the
+ * pages around it: the code, the download, the verification form and the answer.
+ */
+
+/* The sheet is sized in millimetres for paper. On screen it takes the width of
+   its column instead, which needs !important because the sizes that matter to
+   the PDF are written inline on the element. */
+.certificate-frame {
+    overflow-x: auto;
+    padding: 4px 0 8px;
+}
+
+.certificate-frame .certificate-sheet {
+    width: 100% !important;
+    max-width: 980px;
+    height: auto !important;
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+.certificate-frame .certificate-inner {
+    height: auto !important;
+    min-height: 340px;
+    /* The padding is what pushes the words down a printed page. On screen the
+       box is only as tall as its content, so it is a normal inset instead. */
+    padding-top: 24px !important;
+    padding-bottom: 24px;
+    box-sizing: border-box;
+}
+
+/* The cell is sized in millimetres so the words sit in the middle of a page.
+   On screen the sheet is as tall as its content instead. */
+.certificate-frame .certificate-table {
+    height: auto !important;
+}
+
+.certificate-frame .certificate-name {
+    font-size: 30px;
+}
+
+.certificate-actions {
+    max-width: 980px;
+    margin: 18px auto 0;
+    text-align: center;
+}
+
+.certificate-code {
+    margin: 14px 0 6px;
+}
+
+.certificate-code span {
+    display: block;
+    color: #5a6478;
+    font-size: 14px;
+}
+
+.certificate-code strong,
+.certificate-code-inline {
+    font-family: "Courier New", monospace;
+    letter-spacing: 2px;
+}
+
+.certificate-code strong {
+    font-size: 20px;
+}
+
+.certificate-verify {
+    color: #5a6478;
+    margin: 0;
+}
+
+/* The form a verifier types a code into. */
+.certificate-verify-form {
+    margin: 18px 0 0;
+}
+
+.certificate-verify-form label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.certificate-verify-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: stretch;
+}
+
+.certificate-verify-row input {
+    flex: 1 1 240px;
+    min-width: 0;
+    padding: 10px 14px;
+    border: 1px solid #cfd6e4;
+    border-radius: 6px;
+    font-family: "Courier New", monospace;
+    font-size: 17px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+.certificate-verify-row .btn_1 {
+    flex: 0 0 auto;
+    border: 0;
+    cursor: pointer;
+}
+
+/* The answer to one code: green when it stands, amber when a newer certificate
+   took over, red when it was withdrawn, grey when there is no such code. */
+.certificate-result {
+    text-align: start;
+    margin-top: 22px;
+    padding: 20px 22px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    background: #fafafa;
+}
+
+.certificate-result h3 {
+    margin-top: 0;
+}
+
+/* The theme centres the text of a section, which reads wrong over a list of
+   labelled facts: every line starts where the reader starts instead. */
+.certificate-result h3,
+.certificate-result p,
+.certificate-facts dt,
+.certificate-facts dd {
+    text-align: start;
+}
+
+.certificate-result--valid {
+    border-color: #1f8a4c;
+    background: #f2fbf5;
+}
+
+.certificate-result--withdrawn {
+    border-color: #b3261e;
+    background: #fdf3f2;
+}
+
+.certificate-result--superseded {
+    border-color: #b07d00;
+    background: #fffaf0;
+}
+
+.certificate-result--none {
+    border-color: #d5d5d5;
+    background: #fafafa;
+}
+
+.certificate-facts {
+    display: grid;
+    grid-template-columns: minmax(120px, 180px) 1fr;
+    gap: 8px 18px;
+    margin: 18px 0 0;
+}
+
+.certificate-facts dt {
+    color: #5a6478;
+    font-weight: 400;
+}
+
+.certificate-facts dd {
+    margin: 0;
+    font-weight: 600;
+}
+
+.certificate-grown {
+    margin-top: 16px;
+    color: #5a6478;
+}
+
+@media (max-width: 575px) {
+    .certificate-facts {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .certificate-facts dd {
+        margin-bottom: 10px;
+    }
+
+    .certificate-frame .certificate-name {
+        font-size: 24px;
+    }
+}

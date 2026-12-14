@@ -127,6 +127,10 @@
                                 <li class="nav-item @if($currentRoute == 'student.profile.edit') active @endif">
                                     <a class="nav-link" href="{{route('student.profile.edit')}}" @if($currentRoute == 'student.profile.edit') aria-current="page" @endif>{{ __('front.nav.my_profile') }}</a>
                                 </li>
+                                {{-- the certificates a finished course earns --}}
+                                <li class="nav-item @if(in_array($currentRoute, ['student.certificates.index', 'student.certificates.show'])) active @endif">
+                                    <a class="nav-link" href="{{route('student.certificates.index')}}" @if($currentRoute == 'student.certificates.index') aria-current="page" @endif>{{ __('certificates.nav') }}</a>
+                                </li>
                                 {{-- a POST, not a link: another page cannot sign a student out with an image tag --}}
                                 <li class="nav-item">
                                     <form method="post" action="{{route('student.logout')}}" class="m-0">
