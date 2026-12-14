@@ -19,6 +19,7 @@ return [
         'manage' => 'Manage',
         'dashboard' => 'Dashboard',
         'kpis' => 'Key numbers',
+        'mail' => 'Email',
         'categories' => 'Categories',
         'trainers' => 'Trainers',
         'courses' => 'Courses',
@@ -445,6 +446,37 @@ return [
     ],
 
     // The four lists, and the forms behind them.
+    // The academy writing to one person or to a class.
+    'mail' => [
+        'title' => 'Email',
+        'subtitle' => 'Write to one student, to everyone on a course, or to a trainer.',
+        'compose' => 'Write a message',
+        'audience' => 'Who is it for',
+        'audiences' => [
+            'student' => 'One student',
+            'course' => 'Everyone on a course',
+            'trainer' => 'A trainer',
+        ],
+        'one_student' => 'The student',
+        'a_course' => 'The course',
+        'a_trainer' => 'The trainer',
+        'course_hint' => 'Everyone whose place on the course is confirmed gets their own copy. Requests still waiting, and rejected ones, are not written to.',
+        'choose' => 'Choose one',
+        'subject' => 'Subject',
+        'message' => 'Message',
+        'message_hint' => 'Your words are sent as you write them. The greeting and the signature are added in the reader\'s own language.',
+        'send' => 'Send',
+        'sent' => 'Sent to :count readers.',
+        'partial' => 'Sent to :count readers; :failed could not be reached.',
+        'none' => 'There was nobody to write to.',
+        'errors' => [
+            'no_reader' => 'Choose who the message is for.',
+            'no_student' => 'Choose the student the message is for.',
+            'no_course' => 'Choose the course whose students the message is for.',
+            'no_trainer' => 'Choose the trainer the message is for.',
+        ],
+    ],
+
     'cats' => [
         'title' => 'Categories',
         'add' => 'Add New',
