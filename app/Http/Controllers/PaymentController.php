@@ -141,6 +141,11 @@ class PaymentController extends Controller
     {
         abort_unless($gateway->isTest(), 404);
 
+        // A payment of nothing is not a payment. The test button stands in for
+        // the bank's confirmation, and there is no bank and no money here: a
+        // zero-amount row must never be settled, by this route or any other.
+        abort_if((int) $payment->amount <= 0, 404);
+
         $payment->loadMissing('course');
 
         if (! $payment->isSettled()) {

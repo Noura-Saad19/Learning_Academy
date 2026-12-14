@@ -117,6 +117,8 @@ return [
         'no_longer_offered' => 'No longer offered',
         'search_placeholder' => 'Search your courses by name',
         'empty_filtered' => 'None of your requests match these filters.',
+        // A course that costs nothing, on the student's own list.
+        'free' => 'Free',
     ],
 
 
