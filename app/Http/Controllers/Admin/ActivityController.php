@@ -88,6 +88,7 @@ class ActivityController extends Controller
             'filters' => [
                 [
                     'name' => 'admin',
+                'search' => route('admin.search.admins'),
                     'label' => __('admin.activity.who'),
                     'all' => __('admin.activity.any_admin'),
                     'value' => $admin,

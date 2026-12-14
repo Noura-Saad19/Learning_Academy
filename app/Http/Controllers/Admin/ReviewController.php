@@ -105,6 +105,7 @@ class ReviewController extends Controller
             ],
             [
                 'name' => 'course',
+                'search' => route('admin.search.courses'),
                 'label' => __('reviews.column_course'),
                 'all' => __('common.filter.all_courses'),
                 'value' => $course,

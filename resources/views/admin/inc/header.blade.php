@@ -76,6 +76,7 @@
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}">
     {{-- The bell in the top bar and the notifications page, shared with the
          other two signed-in areas. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
@@ -85,7 +86,10 @@
 <body class="admin-body"
       data-list-loading="{{ __('common.list.loading') }}"
       data-list-updated="{{ __('common.list.updated') }}"
-      data-list-failed="{{ __('common.list.failed') }}">
+      data-list-failed="{{ __('common.list.failed') }}"
+      data-select-loading="{{ __('common.select.loading') }}"
+      data-select-empty="{{ __('common.select.empty') }}"
+      data-select-failed="{{ __('common.select.failed') }}">
 
 <div class="admin-nav-backdrop" aria-hidden="true"></div>
 

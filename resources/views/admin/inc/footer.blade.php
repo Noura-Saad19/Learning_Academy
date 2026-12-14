@@ -63,6 +63,7 @@
         });
     })();
 </script>
+<script src="{{ asset('js/searchable-select.js') }}"></script>
 @stack('scripts')
 </body>
 
