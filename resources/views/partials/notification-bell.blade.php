@@ -56,7 +56,7 @@
                         @php($isNew = $notification->read_at === null)
                         <li class="notification-panel__item {{ $isNew ? 'is-new' : '' }}">
                             <a class="notification-panel__link" href="{{ $notification->data['url'] ?? route('front.homepage') }}">
-                                <span class="notification-panel__notice">{{ $notification->data['title'] ?? '' }}</span>
+                                <span class="notification-panel__notice">{{ \App\Support\NotificationTitle::of($notification) }}</span>
                                 <time class="notification-panel__time" datetime="{{ $notification->created_at->toIso8601String() }}">
                                     {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}
                                 </time>
