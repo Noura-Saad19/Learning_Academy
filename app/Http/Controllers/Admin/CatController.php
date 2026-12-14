@@ -12,7 +12,27 @@ use Illuminate\Http\Request;
 
 class CatController extends Controller
 {
+    /**
+     * The list, and the two forms that used to be pages of their own.
+     *
+     * A category is one word, so creating or renaming one does not deserve a
+     * screen: the list carries a modal for each, and the create and edit
+     * addresses open this same page with the right one already up. That keeps
+     * a bookmark or a link from an old screen working while the list stays the
+     * one place a category is written.
+     */
     public function index(Request $request)
+    {
+        return view('admin.cats.index', $this->listing($request));
+    }
+
+    /**
+     * The data the list needs, whether it is being shown on its own or with a
+     * form open over it.
+     *
+     * @return array<string, mixed>
+     */
+    private function listing(Request $request): array
     {
         $this->authorize('viewAny', Category::class);
 
@@ -45,13 +65,14 @@ class CatController extends Controller
             ],
         ];
 
-        return view('admin.cats.index', compact('cats', 'search', 'filters'));
+        return compact('cats', 'search', 'filters');
     }
 
-    public function create(){
+    public function create(Request $request)
+    {
         $this->authorize('create', Category::class);
 
-        return view('admin.cats.create');
+        return view('admin.cats.index', $this->listing($request) + ['openModal' => 'create']);
     }
 
     public function store(CategoryRequest $request){
@@ -60,13 +81,15 @@ class CatController extends Controller
         Category::create($request->validated());
         return redirect(route('admin.cats.index'))->with('status', __('admin.flash.cats.created'));
     }
-    public function edit($id){
+    public function edit(Request $request, $id)
+    {
+        $cat = Category::findOrFail($id);
+        $this->authorize('update', $cat);
 
-        $data['cat']= Category::findOrFail($id);
-        $this->authorize('update', $data['cat']);
-
-        return view('admin.cats.edit')->with($data);
-
+        return view('admin.cats.index', $this->listing($request) + [
+            'openModal' => 'edit',
+            'editing' => $cat,
+        ]);
     }
 
     public function update(CategoryRequest $request){
