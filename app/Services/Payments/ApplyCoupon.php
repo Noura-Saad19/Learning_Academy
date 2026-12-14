@@ -7,6 +7,7 @@ use App\Models\CouponRedemption;
 use App\Models\Course;
 use App\Models\Payment;
 use App\Models\Student;
+use App\Services\DecideEnrollment;
 use App\Support\CourseFee;
 use Illuminate\Support\Facades\DB;
 
@@ -58,6 +59,15 @@ class ApplyCoupon
 
     /** The code would leave nothing to pay, which is not a charge we can take. */
     public const COVERS_ALL = 'covers_all';
+
+    /** The course is archived or still waiting for the academy, so it is shut. */
+    public const COURSE_CLOSED = 'course_closed';
+
+    /** The course has no free place, so the student waits like everybody else. */
+    public const WAITING = 'waiting';
+
+    /** A code that covers the whole fee enrolled the student on the spot. */
+    public const ENROLLED = 'enrolled';
 
     /**
      * Put a code on a payment.
@@ -113,11 +123,36 @@ class ApplyCoupon
 
             $discount = CourseFee::discount($course, $coupon);
 
-            // A code worth more than the fee would leave a charge of nothing,
-            // and this site cannot take a payment of nothing. The academy
-            // enrolls that student by hand instead.
-            if ($discount <= 0 || $discount >= $locked->amount) {
+            if ($discount <= 0) {
                 return self::COVERS_ALL;
+            }
+
+            // A code may cover the whole fee. Nothing is left to charge, so the
+            // gateway is never asked: the coupon settles the payment itself and
+            // the use is written.
+            $covered = $discount >= $locked->amount;
+            $amountOff = $covered ? (int) $locked->amount : $discount;
+
+            // A code that covers the whole fee is the academy's answer as well
+            // as its money, so it opens only the door the course already has
+            // open, and only for a place that is actually free.
+            if ($covered) {
+                if ($course->isArchived() || $course->isPending()) {
+                    return self::COURSE_CLOSED;
+                }
+
+                $enrolmentId = (int) $locked->course_student_id;
+
+                if (! Course::whereKey($course->id)->lockForUpdate()->first()
+                    ->hasRoomForAnotherStudent($enrolmentId)) {
+                    // No free place: the code does not conjure one. The request
+                    // leaves the academy's queue and the student waits where
+                    // everybody else waits, with the code unspent.
+                    DB::table('course_student')->where('id', $enrolmentId)->delete();
+                    $locked->delete();
+
+                    return self::WAITING;
+                }
             }
 
             CouponRedemption::create([
@@ -126,13 +161,33 @@ class ApplyCoupon
                 'student_id' => $locked->student_id,
                 'course_id' => $locked->course_id,
                 'code' => $coupon->code,
-                'amount_off' => $discount,
+                // What the fee actually lost: a code worth more than the fee
+                // takes off the fee and no more, so the record never claims a
+                // discount that was not given.
+                'amount_off' => $amountOff,
             ]);
 
-            $locked->amount = $locked->amount - $discount;
+            $locked->amount = $locked->amount - $amountOff;
             $locked->save();
 
-            return self::APPLIED;
+            if (! $covered) {
+                return self::APPLIED;
+            }
+
+            // Settled by the coupon, and the reference says so: this row is
+            // not money the gateway took, and a report that counted it as a
+            // payment would be counting nothing.
+            app(SettlePayment::class)->markPaid($locked, 'coupon:'.$coupon->code);
+
+            // The money is settled, so the academy's answer is not a separate
+            // decision any more: the student is on the course now, the place is
+            // theirs, and they are told. The approval runs here, under the same
+            // lock that just counted the room, so the place cannot be taken
+            // between the count and the enrolment.
+            $decision = app(DecideEnrollment::class)
+                ->handle((int) $locked->course_id, (int) $locked->student_id, 'approve');
+
+            return $decision === DecideEnrollment::FULL ? self::APPLIED : self::ENROLLED;
         }, 3);
     }
 

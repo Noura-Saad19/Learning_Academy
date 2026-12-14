@@ -35,7 +35,7 @@
             @endphp
             <li class="notification-item {{ $isNew ? 'is-new' : '' }}">
                 <a class="notification-item__link" href="{{ $notification->data['url'] ?? route('front.homepage') }}">
-                    <span class="notification-item__title">{{ $notification->data['title'] ?? '' }}</span>
+                    <span class="notification-item__title">{{ \App\Support\NotificationTitle::of($notification) }}</span>
                     <span class="notification-item__body">{{ $notification->data['body'] ?? '' }}</span>
                     <time class="notification-item__time" datetime="{{ $notification->created_at->toIso8601String() }}">
                         {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}

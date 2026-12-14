@@ -32,6 +32,10 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
         // signed-in trainer, never to a value from the request.
         Route::get('/search/courses', [\App\Http\Controllers\Trainer\SearchController::class, 'courses'])->name('search.courses');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        // A trainer writes a course. It waits for the academy before it is on
+        // the site, so this is the only place it can be seen until then.
+        Route::get('/courses/create', [\App\Http\Controllers\Trainer\CourseController::class, 'create'])->name('courses.create');
+        Route::post('/courses', [\App\Http\Controllers\Trainer\CourseController::class, 'store'])->name('courses.store');
         Route::get('/courses/{course}', [DashboardController::class, 'course'])->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
         Route::post('/courses/{course}/requests/{student}/report', [DashboardController::class, 'report'])
             ->where(['course' => '[1-9][0-9]{0,17}', 'student' => '[1-9][0-9]{0,17}'])->name('requests.report');
@@ -86,6 +90,7 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
         // one of their courses. Opening the page marks what it shows as read.
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.readAll');
+        Route::get('/notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

@@ -89,6 +89,23 @@
 }
 
 .enrollment-table tbody td { vertical-align: middle; }
+
+/* A row's actions read as one group: the small table buttons side by side on
+   one line, wrapping only when the column is too narrow for their words. The
+   group sits at the end of the row on a table, and at the start of the cell
+   once the table is stacked on a phone. */
+.enrollment-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: .375rem .5rem;
+}
+.enrollment-actions form { margin: 0; }
+
+@media (max-width: 640px) {
+    .enrollment-actions { justify-content: flex-start; }
+}
 .enrollment-table .enrollment-review {
     display: flex;
     flex-wrap: wrap;
@@ -131,3 +148,35 @@
 }
 
 .academy-table-action:disabled { opacity: .6; cursor: wait; }
+
+/* Refusing a review asks why before it refuses: the box opens under the row's
+   own words rather than widening the table. */
+.review-refusal {
+    margin-top: .35rem;
+    text-align: start;
+}
+
+.review-refusal > summary {
+    display: inline-block;
+    cursor: pointer;
+    list-style: none;
+}
+
+.review-refusal > summary::-webkit-details-marker {
+    display: none;
+}
+
+.review-refusal form {
+    width: 18rem;
+    margin-top: .4rem;
+    padding: .75rem;
+    border: 1px solid #e3e7ef;
+    border-radius: .5rem;
+    background: #fbfcfe;
+}
+
+.review-refusal .form-label {
+    margin-bottom: .2rem;
+    font-size: 11.5px;
+    font-weight: 600;
+}

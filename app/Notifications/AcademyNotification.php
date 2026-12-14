@@ -54,6 +54,28 @@ abstract class AcademyNotification extends Notification implements ShouldQueue
     public $tries = 3;
 
     /**
+     * A notice's title, kept in two shapes.
+     *
+     * `title` is the sentence this reader would read now, which is what the
+     * email and an old row already hold. `title_key` and `title_params` are the
+     * same sentence as a key and its values, so the bell and the notifications
+     * page can print it in the language of the page being read rather than the
+     * language the reader had the day it was written. A row stored before this
+     * existed has no key and keeps its rendered title.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    protected function title(string $key, array $params = []): array
+    {
+        return [
+            'title' => __($key, $params),
+            'title_key' => $key,
+            'title_params' => $params,
+        ];
+    }
+
+    /**
      * The message every mail from here leaves on: the academy's own name,
      * with the configured sender behind it so a fresh clone can still send.
      */

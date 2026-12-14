@@ -98,6 +98,65 @@
                             @csrf
                             <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('common.extra.remove') }}</button>
                         </form>
+
+                        {{-- The two things the academy can decide by hand when a
+                             link is the problem: send a fresh one, or allow one
+                             more expiry past the cap. Both are written to the
+                             activity log, and neither changes what the site did. --}}
+                        @if ($money && ! $money->isSettled())
+                            <form method="POST" action="{{ route('admin.students.issueLink', [$student_id, $course->id]) }}"
+                                  class="d-inline">
+                                @csrf
+                                <button type="submit" class="academy-table-action">{{ __('admin.students.issue_link') }}</button>
+                            </form>
+                            <form method="POST" action="{{ route('admin.students.grantExpiry', [$student_id, $course->id]) }}"
+                                  class="d-inline">
+                                @csrf
+                                <button type="submit" class="academy-table-action">{{ __('admin.students.grant_expiry') }}</button>
+                            </form>
+                        @endif
+
+                        {{-- Money that was taken is given back here, and recording
+                             it is what lets the reject and remove buttons above
+                             work at all. It sits with them so the sentence that
+                             holds a decision can name a control on the same row. --}}
+                        @php($refund = $money ? ($refunds[$money->id] ?? null) : null)
+
+                        @if ($refund)
+                            <a class="academy-table-action" href="{{ route('admin.refunds.document', $refund->id) }}">
+                                {{ __('payments.refunds.document_link', ['number' => $refund->number]) }}
+                            </a>
+                        @elseif ($money && $money->isPaid())
+                            <details class="refund-control">
+                                <summary class="academy-table-action">{{ __('payments.refunds.button') }}</summary>
+                                <form method="POST" action="{{ route('admin.students.refundCourse', [$student_id, $course->id]) }}"
+                                      class="refund-form">
+                                    @csrf
+                                    <p class="form-hint">{{ __('payments.refunds.form_intro') }}</p>
+
+                                    <label class="form-label" for="refund-amount-{{ $course->id }}">{{ __('payments.refunds.amount') }}</label>
+                                    <input class="form-control form-control-sm" id="refund-amount-{{ $course->id }}" name="amount"
+                                           type="number" min="1" step="1" required
+                                           value="{{ (int) ($money->amount / 100) }}">
+
+                                    <label class="form-label" for="refund-method-{{ $course->id }}">{{ __('payments.refunds.method') }}</label>
+                                    <select class="form-select form-select-sm" id="refund-method-{{ $course->id }}" name="method" required>
+                                        @foreach (\App\Models\PaymentRefund::METHODS as $method)
+                                            <option value="{{ $method }}">{{ __('payments.refunds.methods.'.$method) }}</option>
+                                        @endforeach
+                                    </select>
+
+                                    <label class="form-label" for="refund-reference-{{ $course->id }}">{{ __('payments.refunds.reference') }}</label>
+                                    <input class="form-control form-control-sm" id="refund-reference-{{ $course->id }}" name="reference"
+                                           type="text" maxlength="191" value="{{ old('reference') }}">
+
+                                    <label class="form-label" for="refund-note-{{ $course->id }}">{{ __('payments.refunds.note') }}</label>
+                                    <textarea class="form-control form-control-sm" id="refund-note-{{ $course->id }}" name="note" rows="2" maxlength="2000">{{ old('note') }}</textarea>
+
+                                    <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('payments.refunds.submit') }}</button>
+                                </form>
+                            </details>
+                        @endif
                     </div>
                 </td>
 

@@ -1,6 +1,11 @@
 @extends('admin.layout')
 @section('content')
 @php view()->share('inlineErrors', ['name','phone','speciality','img','can_remove_students']); @endphp
+    @include('admin.inc.breadcrumb', ['trail' => [
+        ['label' => __('admin.trainers.title'), 'url' => route('admin.trainers.index')],
+        ['label' => __('admin.trainers.edit_title', ['name' => $trainers->name])],
+    ]])
+
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.trainers.edit_title', ['name' => $trainers->name]) }}</h6>
     </div>
@@ -71,6 +76,14 @@
                            accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help img-error"
                            data-image-preview-input>
                     <small class="form-text text-muted" id="img-help">{{ __('admin.trainers.keep_image') }}</small>
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_img" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_img" id="remove_img" value="1"
+                               @if(old('remove_img')) checked @endif>
+                        <label class="form-check-label" for="remove_img">{{ __('admin.trainers.remove_image') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.trainers.remove_image_hint') }}</p>
+                    </div>
+
                     <div class="invalid-feedback" id="img-error">@error('img'){{ implode(' ', $errors->get('img')) }}@enderror</div>
                 </div>
             </div>

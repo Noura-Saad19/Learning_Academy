@@ -213,7 +213,7 @@ class EnrollmentNotificationsTest extends TestCase
         $review = Review::factory()->for($student)->for($course)->create();
 
         $this->signInAsAdmin();
-        $this->post(route('admin.reviews.reject', $review->id));
+        $this->post(route('admin.reviews.reject', $review->id), ['rejection_reason' => 'It names a person who is not in the course.']);
 
         $row = $student->notifications()->first();
         $this->assertSame(ReviewRejected::class, $row->type);

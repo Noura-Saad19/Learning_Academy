@@ -31,6 +31,12 @@ class ReviewController extends Controller
         $data['review'] = Review::where('student_id', $student->id)
             ->where('course_id', $course->id)
             ->first();
+
+        // A review the academy has decided is the academy's word now, not a
+        // draft the student is still working on, so the form is closed to it
+        // here as well as in the list: a typed address gets the same answer as
+        // a missing button.
+        $this->refuseDecided($data['review']);
         $data['Category'] = Category::select('id', 'name')->get();
         $data['setting'] = Setting::select('logo', 'favicon')->first();
         $data['set'] = Setting::first();
@@ -50,6 +56,10 @@ class ReviewController extends Controller
         $course = Course::findOrFail($course_id);
 
         $this->ensureApprovedEnrolment($student->id, $course->id);
+
+        $this->refuseDecided(Review::where('student_id', $student->id)
+            ->where('course_id', $course->id)
+            ->first());
 
         // The enrolment check runs before the fields are looked at, and a
         // student who may not review this course is told so rather than shown
@@ -71,6 +81,31 @@ class ReviewController extends Controller
             : __('reviews.saved_notice', ['course' => $course->name]);
 
         return redirect()->route('student.enrollments')->with('status', $message);
+    }
+
+    /**
+     * A review the academy has decided cannot be edited at all: not a published
+     * one, and not a rejected one either.
+     *
+     * Editing a published review used to send it back to pending, which took a
+     * review the academy had read and put on the site off it without an admin
+     * doing anything. Editing a rejected one had the same shape from the other
+     * side: a decision was undone by the person it was about. Only a review
+     * still waiting for a decision belongs to its writer.
+     */
+    private function refuseDecided(?Review $review): void
+    {
+        if ($review === null) {
+            return;
+        }
+
+        if ($review->status === Review::PUBLISHED) {
+            abort(403, __('reviews.published_locked'));
+        }
+
+        if ($review->status === Review::REJECTED) {
+            abort(403, __('reviews.rejected_locked'));
+        }
     }
 
     /**

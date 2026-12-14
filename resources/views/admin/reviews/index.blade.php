@@ -146,11 +146,21 @@
                                             @csrf
                                             <button type="submit" class="academy-table-action">{{ __('reviews.publish') }}</button>
                                         </form>
-                                        <form method="POST" action="{{ route('admin.reviews.reject', $review->id) }}"
-                                              onsubmit="return confirm('{{ __('reviews.confirm_reject') }}');">
-                                            @csrf
-                                            <button type="submit" class="academy-table-action academy-table-action--danger">{{ __('reviews.reject') }}</button>
-                                        </form>
+                                        {{-- Refusing asks why first: the student reads the
+                                             reason, and a refused review cannot be edited, so
+                                             the reason is the only thing they can learn from. --}}
+                                        <details class="review-refusal">
+                                            <summary class="academy-table-action academy-table-action--danger">{{ __('reviews.reject') }}</summary>
+                                            <form method="POST" action="{{ route('admin.reviews.reject', $review->id) }}">
+                                                @csrf
+                                                <label class="form-label" for="reason-{{ $review->id }}">{{ __('reviews.reason_label') }}</label>
+                                                <textarea class="form-control form-control-sm" id="reason-{{ $review->id }}"
+                                                          name="rejection_reason" rows="3" maxlength="500" required
+                                                          placeholder="{{ __('reviews.reason_placeholder') }}"></textarea>
+                                                <p class="form-hint">{{ __('reviews.reason_hint') }}</p>
+                                                <button type="submit" class="btn btn-sm btn-danger mt-1">{{ __('reviews.confirm_reject') }}</button>
+                                            </form>
+                                        </details>
                                     </div>
                                 @else
                                     <span class="cell-muted">{{ __('reviews.decided') }}</span>

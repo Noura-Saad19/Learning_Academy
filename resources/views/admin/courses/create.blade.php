@@ -1,6 +1,11 @@
 @extends('admin.layout')
 @section('content')
 @php view()->share('inlineErrors', ['name','category_id','language','trainer_id','price','capacity','small_desc','desc','img']); @endphp
+    @include('admin.inc.breadcrumb', ['trail' => [
+        ['label' => __('admin.courses.title'), 'url' => route('admin.courses.index')],
+        ['label' => __('admin.courses.create_title')],
+    ]])
+
     <div class="d-flex justify-content-between mb-3">
         <h6>{{ __('admin.courses.create_title') }}</h6>
     </div>
@@ -12,11 +17,21 @@
             <p class="form-note">{{ __('common.all_fields_required') }}</p>
 
             <div class="mb-3">
-                <label class="form-label" for="name">{{ __('admin.courses.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
+                <label class="form-label" for="name">{{ __('admin.courses.name') }}</label>
                 <input type="text" name="name" id="name" placeholder="{{ __('placeholders.course_name') }}" class="form-control @error('name') is-invalid @enderror"
-                       value="{{old('name')}}" maxlength="50" aria-required="true" required
-                       aria-describedby="name-error">
+                       value="{{old('name')}}" maxlength="50"
+                       aria-describedby="name-hint name-error">
+                <p class="form-hint" id="name-hint">{{ __('admin.courses.name_hint') }}</p>
                 <div class="invalid-feedback" id="name-error">@error('name'){{ implode(' ', $errors->get('name')) }}@enderror</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="name_ar">{{ __('admin.courses.name_ar') }}</label>
+                <input type="text" name="name_ar" id="name_ar" placeholder="{{ __('placeholders.course_name_ar') }}"
+                       class="form-control @error('name_ar') is-invalid @enderror" dir="rtl"
+                       value="{{ old('name_ar') }}" maxlength="50" aria-describedby="name_ar-hint name_ar-error">
+                <p class="form-hint" id="name_ar-hint">{{ __('admin.courses.name_ar_hint') }}</p>
+                <div class="invalid-feedback" id="name_ar-error">@error('name_ar'){{ implode(' ', $errors->get('name_ar')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
@@ -24,7 +39,7 @@
                 <select data-searchable data-search-url="{{ route('admin.search.categories') }}" name="category_id" id="category_id" class="form-select @error('category_id') is-invalid @enderror"
                         aria-required="true" required aria-describedby="category_id-error">
                     @foreach($cats as $cat)
-                        <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->name}}</option>
+                        <option value="{{$cat->id}}" @if((string) old('category_id') === (string) $cat->id) selected @endif>{{$cat->displayName()}}</option>
                     @endforeach
                 </select>
                 <div class="invalid-feedback" id="category_id-error">@error('category_id'){{ implode(' ', $errors->get('category_id')) }}@enderror</div>
@@ -71,6 +86,16 @@
                 <small class="form-text text-muted" id="capacity-help">{{ __('admin.courses.capacity_help', ['max' => number_format($capacity_max)]) }}</small>
                 <div class="invalid-feedback" id="capacity-error">@error('capacity'){{ implode(' ', $errors->get('capacity')) }}@enderror</div>
                 @include('admin.courses.capacity-warning', ['enrolledCount' => 0])
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="completion_threshold">{{ __('admin.courses.completion_threshold') }}</label>
+                <input type="number" name="completion_threshold" id="completion_threshold"
+                       class="form-control @error('completion_threshold') is-invalid @enderror"
+                       value="{{ old('completion_threshold', 80) }}" min="0" max="100" step="1" inputmode="numeric"
+                       aria-describedby="completion_threshold-help completion_threshold-error">
+                <small class="form-text text-muted" id="completion_threshold-help">{{ __('admin.courses.completion_threshold_help') }}</small>
+                <div class="invalid-feedback" id="completion_threshold-error">@error('completion_threshold'){{ implode(' ', $errors->get('completion_threshold')) }}@enderror</div>
             </div>
 
             <div class="mb-3">

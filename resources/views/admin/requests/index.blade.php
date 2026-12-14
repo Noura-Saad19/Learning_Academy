@@ -62,6 +62,15 @@
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <section class="panel" data-list-part="results" tabindex="-1">
+        @php
+            // The Answer column is where an admin answers a request, so the
+            // pending tab always has it. On the decided tabs it only carries
+            // something a reader cannot get elsewhere: a trainer's report. When
+            // no row on the tab has one, the column would be empty for
+            // everybody, so it is not printed at all.
+            $showAnswer = $status === 'pending'
+                || $requests->contains(fn ($row) => $row->reported_at !== null);
+        @endphp
         <div class="panel-head">
             <h2>{{ $tabs[$status] }}</h2>
             <span class="panel-count">{{ trans_choice('common.requests', $requests->total(), ['count' => $requests->total()]) }}</span>
@@ -91,7 +100,9 @@
                         <th scope="col">{{ __('admin.requests.th_requested') }}</th>
                         <th scope="col">{{ __('admin.requests.th_status') }}</th>
                         <th scope="col">{{ __('admin.requests.th_payment') }}</th>
-                        <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
+                        @if ($showAnswer)
+                            <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
+                        @endif
                     </tr>
                     </thead>
                     <tbody>
@@ -154,6 +165,7 @@
                                     <span class="cell-muted">{{ __('admin.requests.no_payment') }}</span>
                                 @endif
                             </td>
+                            @if ($showAnswer)
                             <td class="text-end actions-cell" data-label="{{ __('admin.requests.th_answer') }}">
                                 @if ($enrollment->reported_at)
                                     <div class="text-start mb-2 text-break">
@@ -183,10 +195,9 @@
                                             <button type="submit" class="academy-table-action academy-table-action--danger" data-reject-open>{{ __('admin.requests.reject') }}</button>
                                         </form>
                                     </div>
-                                @else
-                                    <span class="cell-muted">{{ __('admin.requests.answered') }}</span>
                                 @endif
                             </td>
+                            @endif
                         </tr>
                     @endforeach
                     </tbody>

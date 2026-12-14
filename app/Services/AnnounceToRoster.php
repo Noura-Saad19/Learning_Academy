@@ -32,10 +32,23 @@ class AnnounceToRoster
             ->orderBy('id')
             ->get();
 
+        return $this->toReaders($students, $course, $subject, $body);
+    }
+
+    /**
+     * The same message to a set of readers the caller chose: a class, one
+     * student, or a trainer. One copy each, in the reader's own language, and a
+     * count of who was reached rather than a promise that everybody was.
+     *
+     * @param  iterable<int, \App\Models\Student|\App\Models\Trainer>  $readers
+     * @return array{sent:int, failed:int}
+     */
+    public function toReaders($readers, ?Course $course, string $subject, string $body): array
+    {
         $sent = 0;
         $failed = 0;
 
-        foreach ($students as $student) {
+        foreach ($readers as $student) {
             try {
                 Mail::to($student->email)->send(new CourseAnnouncement($student, $course, $subject, $body));
                 $sent++;

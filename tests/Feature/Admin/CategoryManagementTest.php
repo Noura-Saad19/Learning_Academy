@@ -65,6 +65,55 @@ class CategoryManagementTest extends TestCase
         $response->assertSee('medical');
     }
 
+    public function test_the_list_carries_the_two_forms_in_modals(): void
+    {
+        $this->signInAsAdmin();
+        $category = Category::factory()->create(['name' => 'medical']);
+
+        $response = $this->get(route('admin.cats.index'));
+
+        $response->assertOk();
+        // One box for adding and one for renaming, on the list itself, instead
+        // of a screen each.
+        $response->assertSee('id="category-create"', false);
+        $response->assertSee('id="category-edit"', false);
+        $response->assertSee(route('admin.cats.store'), false);
+        $response->assertSee(route('admin.cats.update'), false);
+        // The row's Edit button carries the category it is for.
+        $response->assertSee('data-category-id="'.$category->id.'"', false);
+        $response->assertSee('data-category-name="medical"', false);
+        $response->assertDontSee(route('admin.cats.create'), false);
+    }
+
+    public function test_the_add_address_opens_the_list_with_the_add_form_up(): void
+    {
+        $this->signInAsAdmin();
+
+        $response = $this->get(route('admin.cats.create'));
+
+        $response->assertOk();
+        $response->assertSee('id="category-create"', false);
+        $response->assertSee('data-open-now', false);
+    }
+
+    public function test_a_refused_name_comes_back_into_the_form_with_what_was_typed(): void
+    {
+        $this->signInAsAdmin();
+
+        $response = $this->from(route('admin.cats.index'))->post(route('admin.cats.store'), [
+            'form' => 'create',
+            'name' => str_repeat('a', 21),
+        ]);
+
+        $response->assertRedirect(route('admin.cats.index'));
+
+        $page = $this->get(route('admin.cats.index'));
+        $page->assertOk();
+        $page->assertSee('data-open-now', false);
+        $page->assertSee(str_repeat('a', 21), false);
+        $page->assertSee(__('validation.max.string', ['attribute' => 'name', 'max' => 20]), false);
+    }
+
     public function test_an_admin_renames_a_category(): void
     {
         $this->signInAsAdmin();

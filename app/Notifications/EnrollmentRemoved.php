@@ -66,12 +66,14 @@ class EnrollmentRemoved extends AcademyNotification
 
         return [
             'kind' => 'enrollment_removed',
-            'title' => $forTrainer
-                ? __('notifications.enrollment_removed.trainer_title', [
-                    'student' => $this->student->name,
-                    'course' => $this->course->name,
-                ])
-                : __('notifications.enrollment_removed.student_title', ['course' => $this->course->name]),
+            ...$this->title(
+                $forTrainer
+                    ? 'notifications.enrollment_removed.trainer_title'
+                    : 'notifications.enrollment_removed.student_title',
+                $forTrainer
+                    ? ['student' => $this->student->name, 'course' => $this->course->name]
+                    : ['course' => $this->course->name]
+            ),
             'body' => $forTrainer
                 ? __('notifications.enrollment_removed.trainer_body', [
                     'student' => $this->student->name,

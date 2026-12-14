@@ -43,6 +43,12 @@
     line-height: 1;
 }
 
+/* A photo stands in the same circle the initials do, cropped to fill it so a
+   tall picture is not stretched. */
+img.profile_avatar {
+    object-fit: cover;
+}
+
 .profile_identity {
     min-width: 0;
 }

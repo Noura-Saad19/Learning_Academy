@@ -117,6 +117,8 @@ return [
         'no_longer_offered' => 'No longer offered',
         'search_placeholder' => 'Search your courses by name',
         'empty_filtered' => 'None of your requests match these filters.',
+        // A course that costs nothing, on the student's own list.
+        'free' => 'Free',
     ],
 
 
@@ -162,6 +164,7 @@ return [
         'watched_to' => 'You watched up to :position of :duration',
         'position_video_only' => 'Only a video lesson reports a position.',
         'flash' => [
+            'watch_first' => 'Watch :percent% of the video before marking this lesson as finished.',
             'completed' => 'Lesson marked as finished.',
             'reopened' => 'Lesson marked as not finished.',
         ],
@@ -196,6 +199,14 @@ return [
         'confirm_password' => 'Confirm new password',
         'password_help' => 'At least 12 characters, with an uppercase letter, a lowercase letter, a number and a symbol.',
         'update_password' => 'Change password',
+        // The student's own photo, on their profile page.
+        'photo_heading' => 'Your photo',
+        'photo_hint' => 'A photo of you helps the academy put a face to your name.',
+        'photo' => 'Photo',
+        'photo_keep' => 'A JPG or PNG. Leave it empty to keep the photo you already have.',
+        'remove_photo' => 'Remove my photo',
+        'remove_photo_hint' => 'Ticked, your photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
+        'save_photo' => 'Save photo',
     ],
 
     'forgot' => [
@@ -205,6 +216,21 @@ return [
         'submit' => 'Email me a link',
         'back_to_login' => 'Back to login',
         'crumb' => 'Forgot password',
+    ],
+
+    // The page a student the academy wrote by hand opens to set a password for
+    // the first time.
+    'set' => [
+        'heading' => 'Set Your Password',
+        'crumb' => 'Your password',
+        'title' => 'Choose your password',
+        'body' => 'For the student account on :email. The link works once.',
+        'all_fields' => 'All fields are required.',
+        'new_password' => 'Password',
+        'confirm_password' => 'Confirm password',
+        'password_help' => 'At least twelve characters, with an upper and a lower case letter, a number and a symbol.',
+        'save' => 'Save my password',
+        'back_to_login' => 'Back to login',
     ],
 
     'reset' => [

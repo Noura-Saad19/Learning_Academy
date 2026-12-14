@@ -23,6 +23,9 @@ return [
         'new' => 'New',
         'bell' => 'Notifications',
         'bell_count' => 'Notifications, :count unread',
+        'show_all' => 'Show all notifications',
+        'unread_count' => ':count unread',
+        'empty_short' => 'Nothing yet.',
     ],
 
     'enrollment_requested' => [
@@ -53,7 +56,8 @@ return [
 
     'review_rejected' => [
         'title' => 'Your review of :course was not published',
-        'body' => 'You can edit it and send it again from your enrollments.',
+        'body' => 'It is closed to editing now. If you want to say something about the course, write to the academy.',
+        'body_with_reason' => 'It is closed to editing now. The academy\'s reason: :reason',
     ],
 
     'review_awaiting_moderation' => [
@@ -71,6 +75,11 @@ return [
     'payment_failed' => [
         'title' => 'Your payment for :course did not go through',
         'body' => 'Nothing was taken. You can open your enrollments and try again.',
+    ],
+
+    'enrolment_closed_by_expiry' => [
+        'title' => 'Your place on :course was released',
+        'body' => 'The link we sent was not paid within its time, so the place went back to the course and your request is closed. You can ask for the place again from the course page.',
     ],
 
     'payment_link_expired' => [
@@ -94,4 +103,10 @@ return [
         'removed_body' => 'You can join it again from the course page.',
     ],
 
+
+    // The money came back.
+    'payment_refunded' => [
+        'title' => 'Your payment for :course was refunded',
+        'body' => 'We returned :amount by :method. The document recording it is :number.',
+    ],
 ];

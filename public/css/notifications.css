@@ -174,8 +174,159 @@
   opacity: 0.7;
 }
 
-/* The public header draws its links white over the photo, and the bell sits in
-   that nav, so it follows them instead of inheriting the page's dark text. */
+/* The bell follows the links beside it, whatever the public header is doing:
+   white over the photo on the home and single-page menus, navy on the home
+   menu's own palette, black in the fixed header. It used to be painted white
+   here, which left a white icon on a white header - the red count showed and
+   the bell did not. Inheriting is the one rule that is right in all three. */
 .main_menu .notification-bell {
-  color: #fff;
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------------------
+ * The panel the bell opens.
+ *
+ * It hangs under the bell on the inline-end side, so it mirrors with the page
+ * in Arabic, and it never leaves the viewport on a phone: below 30rem it takes
+ * the width it has, anchored to the bell's end of the header.
+ * ------------------------------------------------------------------------- */
+.notification-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.notification-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  z-index: 1080;
+  inline-size: min(22rem, calc(100vw - 2rem));
+  max-block-size: min(26rem, 70vh);
+  overflow-y: auto;
+  padding: 0.75rem;
+  border: 1px solid rgba(127, 127, 127, 0.3);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #1b1b1b;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.18);
+  text-align: start;
+}
+
+.notification-panel[hidden] {
+  display: none;
+}
+
+.notification-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+}
+
+.notification-panel__title {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.notification-panel__unread {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c92a2a;
+}
+
+.notification-panel__empty {
+  margin: 0.5rem 0 0.75rem;
+  font-size: 0.88rem;
+  opacity: 0.7;
+}
+
+.notification-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.notification-panel__item + .notification-panel__item {
+  border-block-start: 1px solid rgba(127, 127, 127, 0.18);
+}
+
+.notification-panel__link {
+  display: block;
+  padding: 0.55rem 0.5rem;
+  border-radius: 0.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.notification-panel__link:hover,
+.notification-panel__link:focus-visible {
+  background: rgba(127, 127, 127, 0.12);
+  color: inherit;
+}
+
+.notification-panel__notice {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.notification-panel__item.is-new .notification-panel__notice::before {
+  content: "";
+  display: inline-block;
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  margin-inline-end: 0.4rem;
+  border-radius: 999px;
+  background: #c92a2a;
+  vertical-align: middle;
+}
+
+.notification-panel__time {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-size: 0.75rem;
+  opacity: 0.6;
+}
+
+.notification-panel__all {
+  display: block;
+  margin-block-start: 0.6rem;
+  padding-block-start: 0.6rem;
+  border-block-start: 1px solid rgba(127, 127, 127, 0.18);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: inherit;
+  text-align: center;
+  text-decoration: none;
+}
+
+.notification-panel__all:hover,
+.notification-panel__all:focus-visible {
+  text-decoration: underline;
+}
+
+.notification-bell[aria-expanded="true"] {
+  background-color: rgba(127, 127, 127, 0.22);
+}
+
+/* The page's notices read as cards: one notice, one card, and an unread one is
+   marked at its edge rather than only in its corner. */
+.notification-item {
+  background: #fff;
+  border-inline-start: 3px solid rgba(127, 127, 127, 0.35);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+}
+
+.notification-item.is-new {
+  border-inline-start-color: #c92a2a;
+}
+
+.notification-empty {
+  padding: 2rem 1rem;
+  border: 1px dashed rgba(127, 127, 127, 0.4);
+  border-radius: 0.75rem;
+  text-align: center;
 }

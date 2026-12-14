@@ -34,6 +34,11 @@ class StudentRequest extends FormRequest
             // filled in from the student's page, and a blank field leaves the
             // number it already has.
             'phone' => ['nullable', 'string', 'max:20', new EgyptianMobile()],
+            // The student's photo, held to the same types as a trainer's.
+            'img' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png'],
+            // Ticking the remove box is a request in its own right, and a new
+            // upload beside it still wins.
+            'remove_img' => ['nullable', 'boolean'],
         ];
     }
 }

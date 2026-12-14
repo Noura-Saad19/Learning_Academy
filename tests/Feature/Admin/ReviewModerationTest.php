@@ -38,7 +38,7 @@ class ReviewModerationTest extends TestCase
         $review = Review::factory()->create();
 
         $this->post(route('admin.reviews.approve', $review->id))->assertRedirect(route('admin.login'));
-        $this->post(route('admin.reviews.reject', $review->id))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.reviews.reject', $review->id), ['rejection_reason' => 'It names a person who is not in the course.'])->assertRedirect(route('admin.login'));
 
         $this->assertSame(Review::PENDING, $review->fresh()->status);
     }
@@ -129,7 +129,7 @@ class ReviewModerationTest extends TestCase
         $this->signInAsAdmin();
 
         $this->from(route('admin.reviews.index'))
-            ->post(route('admin.reviews.reject', $review->id))
+            ->post(route('admin.reviews.reject', $review->id), ['rejection_reason' => 'It names a person who is not in the course.'])
             ->assertSessionHas('status', 'The review was rejected and stays off the course page.');
 
         $this->assertSame(Review::REJECTED, $review->fresh()->status);
@@ -146,7 +146,7 @@ class ReviewModerationTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $this->post(route('admin.reviews.reject', $review->id));
+        $this->post(route('admin.reviews.reject', $review->id), ['rejection_reason' => 'It names a person who is not in the course.']);
         $this->assertSame(Review::REJECTED, $review->fresh()->status);
 
         $this->post(route('admin.reviews.approve', $review->id));

@@ -39,9 +39,19 @@ class PaymentRules
     }
 
     /**
-     * All three at once, from one read of the settings row.
+     * How many times one student may lose a place on one course to an expired
+     * link before the site stops offering another one. Three unless the academy
+     * says otherwise, and the academy can always allow one more by hand.
+     */
+    public static function expiryCap(): int
+    {
+        return self::all()['expiry_cap'];
+    }
+
+    /**
+     * All four at once, from one read of the settings row.
      *
-     * @return array{currency: string, seat_hold_hours: int, link_hours: int}
+     * @return array{currency: string, seat_hold_hours: int, link_hours: int, expiry_cap: int}
      */
     public static function all(): array
     {
@@ -50,6 +60,7 @@ class PaymentRules
         $currency = trim((string) $settings->currency);
         $hold = $settings->seat_hold_hours;
         $link = $settings->link_hours;
+        $cap = $settings->expiry_cap;
 
         return [
             'currency' => $currency !== ''
@@ -61,6 +72,9 @@ class PaymentRules
             'link_hours' => $link !== null && $link !== ''
                 ? max(1, (int) $link)
                 : max(1, (int) config('services.payments.link_hours')),
+            'expiry_cap' => $cap !== null && $cap !== ''
+                ? max(0, (int) $cap)
+                : (int) config('services.payments.expiry_cap', 3),
         ];
     }
 }

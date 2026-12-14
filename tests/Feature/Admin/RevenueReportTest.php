@@ -156,6 +156,34 @@ class RevenueReportTest extends PaymentScenario
             ->assertSee(__('admin.revenue.title'));
     }
 
+    public function test_a_coupon_that_covered_the_fee_is_not_counted_as_a_payment_taken(): void
+    {
+        Mail::fake();
+
+        $student = $this->student();
+        $course = $this->course(['name' => 'Laravel From Scratch', 'price' => 1500]);
+        $payment = $this->requestPlace($student, $course);
+
+        Coupon::create([
+            'code' => 'FREEPLACE',
+            'type' => Coupon::TYPE_FIXED,
+            'value' => 1500,
+            'is_active' => true,
+        ]);
+
+        $this->from($this->payUrl($payment))
+            ->post($this->couponUrl($payment), ['code' => 'FREEPLACE'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(0, (int) $payment->fresh()->amount);
+
+        $report = new RevenueReport(Carbon::now()->subDay(), Carbon::now()->addDay());
+        $totals = $report->totals();
+
+        $this->assertSame(0, (int) $totals['paid_count']);
+        $this->assertSame(0, (int) $totals['collected']);
+    }
+
     public function test_a_student_cannot_read_the_report(): void
     {
         Mail::fake();

@@ -48,7 +48,7 @@ class ReviewAwaitingModeration extends AcademyNotification
     {
         return [
             'kind' => 'review_awaiting_moderation',
-            'title' => __('notifications.review_awaiting_moderation.title', ['course' => $this->courseName()]),
+            ...$this->title('notifications.review_awaiting_moderation.title', ['course' => $this->courseName()]),
             'body' => __('notifications.review_awaiting_moderation.body', [
                 'student' => (string) optional($this->review->student)->name,
                 'course' => $this->courseName(),

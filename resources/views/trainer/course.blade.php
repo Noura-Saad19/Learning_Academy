@@ -3,7 +3,7 @@
 @section('content')
     <a class="back-link" href="{{ route('trainer.dashboard') }}#courses">{{ __('trainer.course.back') }}</a>
     <section class="hero">
-        <div><p class="eyebrow">{{ __('trainer.course.eyebrow') }}</p><h1><bdi>{{ $course->name }}</bdi></h1><p><bdi>{{ $course->small_desc }}</bdi></p></div>
+        <div><p class="eyebrow">{{ __('trainer.course.eyebrow') }}</p><h1><bdi>{{ $course->displayName() }}</bdi></h1><p><bdi>{{ $course->small_desc }}</bdi></p></div>
         <span class="pill pill-light">{{ $students->total() }} {{ __('trainer.course.enrolled') }}</span>
     </section>
     {{-- One heading, and beside it the work this course still has waiting, so

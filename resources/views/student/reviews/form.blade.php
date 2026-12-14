@@ -14,7 +14,7 @@
 
 @section('content')
     @include('student.partials.breadcrumb', [
-        'heading' => __('reviews.form_heading', ['course' => $course->name]),
+        'heading' => __('reviews.form_heading', ['course' => $course->displayName()]),
         'crumbs' => [
             ['label' => __('student.crumb_enrollments'), 'url' => route('student.enrollments')],
             ['label' => __('reviews.column_heading')],
@@ -28,8 +28,8 @@
                     @include('front.inc.errors')
 
                     <div class="mb-4">
-                        <h3 class="mb-1">{{ $course->name }}</h3>
-                        <p class="mb-0">Conduct by {{ $course->Trainer->name }}</p>
+                        <h3 class="mb-1">{{ $course->displayName() }}</h3>
+                        <p class="mb-0">{{ __('reviews.taught_by', ['trainer' => $course->Trainer->name]) }}</p>
                     </div>
 
                     @if ($review)
@@ -51,7 +51,10 @@
 
                     <div class="review_form">
                         <h4 class="mb-2">{{ $review ? __('reviews.edit_review') : __('reviews.write_review') }}</h4>
-                        <p class="mb-4">{{ __('reviews.form_intro') }}</p>
+                        <p class="mb-2">{{ __('reviews.form_intro') }}</p>
+                        {{-- What the academy refuses, said before the box rather than
+                             after a refusal: a rule nobody was told is not a rule. --}}
+                        <p class="mb-4">{{ __('reviews.moderation_rule') }}</p>
 
                         {{-- an ordinary POST with a token: writing a review changes
                              the database, so it is never a link --}}
