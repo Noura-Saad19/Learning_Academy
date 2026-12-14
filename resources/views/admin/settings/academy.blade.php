@@ -192,6 +192,76 @@
                 </div>
             </div>
 
+            <h2 class="form-block-title">{{ __('admin.commission.title') }}</h2>
+            <p class="form-hint mb-3">{{ __('admin.commission.intro') }}</p>
+
+            @if ($categories->isEmpty())
+                <div class="panel">
+                    <div class="empty-state">
+                        <strong>{{ __('admin.commission.no_categories') }}</strong>
+                    </div>
+                </div>
+            @else
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th scope="col">{{ __('admin.commission.category') }}</th>
+                            <th scope="col">{{ __('admin.commission.rate') }}</th>
+                            <th scope="col">{{ __('admin.commission.min_price') }}</th>
+                            <th scope="col">{{ __('admin.commission.max_price') }}</th>
+                            <th scope="col" class="text-end">{{ __('admin.commission.save') }}</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach ($categories as $category)
+                            <tr>
+                                <td>{{ $category->name }}</td>
+                                <td colspan="3">
+                                    <form method="POST" class="d-flex flex-wrap gap-2 align-items-start"
+                                          action="{{ route('admin.settings.commission.update', $category->id) }}">
+                                        @csrf
+                                        <div>
+                                            <label class="form-label" for="rate-{{ $category->id }}">{{ __('admin.commission.rate') }}</label>
+                                            <input class="form-control form-control-sm" id="rate-{{ $category->id }}"
+                                                   name="commission_rate" type="number" min="0" max="100" step="0.01"
+                                                   dir="ltr" required value="{{ old('commission_rate', $category->commission_rate) }}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="min-{{ $category->id }}">{{ __('admin.commission.min_price') }}</label>
+                                            <input class="form-control form-control-sm" id="min-{{ $category->id }}"
+                                                   name="min_price" type="number" min="0" step="1" dir="ltr"
+                                                   value="{{ old('min_price', $category->min_price) }}">
+                                        </div>
+                                        <div>
+                                            <label class="form-label" for="max-{{ $category->id }}">{{ __('admin.commission.max_price') }}</label>
+                                            <input class="form-control form-control-sm" id="max-{{ $category->id }}"
+                                                   name="max_price" type="number" min="0" step="1" dir="ltr"
+                                                   value="{{ old('max_price', $category->max_price) }}">
+                                        </div>
+                                        <div class="align-self-end">
+                                            <button type="submit" class="btn btn-sm btn-primary">{{ __('admin.commission.save') }}</button>
+                                        </div>
+                                    </form>
+                                </td>
+                                <td class="text-end">
+                                    {{-- What a price in this category buys today, so the
+                                         numbers above can be read against a real course. --}}
+                                    <span class="cell-muted">
+                                        @if ($category->priceRangeSentence())
+                                            {{ $category->priceRangeSentence() }}
+                                        @else
+                                            {{ __('admin.commission.no_range') }}
+                                        @endif
+                                    </span>
+                                </td>
+                            </tr>
+                        @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+
             <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
             <p class="form-hint mb-3">{{ __('admin.academy.lessons_hint') }}</p>
 

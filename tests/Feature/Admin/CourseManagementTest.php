@@ -262,9 +262,11 @@ class CourseManagementTest extends TestCase
 
         $course = Course::factory()->create(['name' => 'Laravel From Scratch', 'price' => 1500]);
 
-        $this->get(route('admin.courses.index'))->assertSee('1,500 EGP');
+        // The price a student pays is the trainer's price plus the academy's
+        // share, and it is printed exactly, piasters and all.
+        $this->get(route('admin.courses.index'))->assertSee('1,500.00 EGP');
 
-        $this->get(route('front.show', [$course->category_id, $course->id]))->assertSee('1,500 EGP');
+        $this->get(route('front.show', [$course->category_id, $course->id]))->assertSee('1,500.00 EGP');
     }
 
     public function test_two_photos_uploaded_in_the_same_second_keep_separate_files(): void
