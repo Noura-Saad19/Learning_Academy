@@ -266,11 +266,12 @@
                                                     </a>
                                                 @endif
 
-                                                {{-- The lessons are for a place that is confirmed,
-                                                     and for a course that is still on the site. --}}
-                                                @if(! $course->archived_at)
-                                                    <a class="academy-table-action" href="{{ route('student.courses.show', $course->id) }}">{{ __('student.lessons.heading') }}</a>
-                                                @endif
+                                                {{-- The lessons are for a place that is confirmed.
+                                                     Archiving a course takes it off the catalogue and
+                                                     stops new enrolments; it does not end the course
+                                                     for the students already on it, who paid for it
+                                                     and are working through it. --}}
+                                                <a class="academy-table-action" href="{{ route('student.courses.show', $course->id) }}">{{ __('student.lessons.heading') }}</a>
                                             @endif
 
                                             @if($course->pivot->status === 'pending')

@@ -528,6 +528,10 @@ return [
         // The box that clears the photo on save. A new upload beside it wins.
         'remove_image' => 'Remove the current image',
         'remove_image_hint' => 'Ticked, the photo and its file are deleted when you save. A new photo uploaded at the same time replaces it instead.',
+        // The archive button asks first, and says what happens to the students
+        // already on the course.
+        'archive_confirm' => 'Archive :name? :count students are on it, and they keep their access and can finish the course and get their certificate. It comes off the public site and stops taking new enrolments.',
+        'archive_confirm_empty' => 'Archive :name? Nobody is enrolled on it yet. It comes off the public site and stops taking new enrolments.',
     ],
 
     'students' => [

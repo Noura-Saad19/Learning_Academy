@@ -91,7 +91,10 @@
                     {{-- the same page as the name above --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">{{ __('admin.courses.view') }}</a>
-                    <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline">
+                    <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline"
+                          data-confirm="{{ $course->approved_count > 0
+                              ? __('admin.courses.archive_confirm', ['name' => $course->name, 'count' => $course->approved_count])
+                              : __('admin.courses.archive_confirm_empty', ['name' => $course->name]) }}">
                         @csrf
                         <button type="submit" class="btn btn-sm btn-warning">{{ __('common.archive') }}</button>
                     </form>
