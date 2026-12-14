@@ -83,4 +83,15 @@ return [
         'body' => 'If this was you, use the link in the email we sent. If not, you can ignore this notice.',
     ],
 
+    // A place opened on a course this student was waiting for, and the two ways
+    // that place can end without them taking it.
+    'waiting_list' => [
+        'offered_title' => 'A place opened on :course',
+        'offered_body' => 'It is held for you until :deadline. Take it from your enrollments before then.',
+        'lapsed_title' => 'Your offer for :course ended',
+        'lapsed_body' => 'The place was held for you until the deadline and then went to the next person in the queue. You can join the waiting list again from the course page.',
+        'removed_title' => 'You were taken off the waiting list for :course',
+        'removed_body' => 'You can join it again from the course page.',
+    ],
+
 ];

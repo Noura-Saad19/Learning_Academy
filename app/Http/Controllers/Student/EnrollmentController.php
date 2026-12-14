@@ -8,6 +8,7 @@ use App\Models\Course;
 use App\Models\Payment;
 use App\Models\Review;
 use App\Models\Setting;
+use App\Models\WaitingListEntry;
 use App\Services\DecideEnrollment;
 use App\Services\RemoveEnrollment;
 use App\Support\ListFilters;
@@ -80,6 +81,31 @@ class EnrollmentController extends Controller
                 ],
             ],
         ];
+        // The courses this student is queued for. A place in a queue is not an
+        // enrolment, so it is read on its own and shown above the list: this is
+        // the page that answers "where do I stand".
+        $data['waitingList'] = WaitingListEntry::with('course:id,name,category_id,archived_at')
+            ->where('student_id', $student->id)
+            ->orderByDesc('joined_at')
+            ->orderByDesc('id')
+            ->get();
+
+        // Where each of those rows stands, and how long its queue is. Read once
+        // for the page rather than once per row.
+        $data['queuePositions'] = [];
+        $data['queueSizes'] = [];
+
+        foreach ($data['waitingList'] as $entry) {
+            if (! $entry->isInQueue()) {
+                continue;
+            }
+
+            $data['queuePositions'][$entry->id] = WaitingListEntry::positionOf($entry);
+            $data['queueSizes'][$entry->course_id] = WaitingListEntry::where('course_id', $entry->course_id)
+                ->whereIn('status', WaitingListEntry::IN_QUEUE)
+                ->count();
+        }
+
         // The review this student wrote for each course, so the list can offer
         // to write one or to edit the one they have. Only their own: another
         // student's review is not theirs to read before the academy publishes it.
@@ -126,6 +152,13 @@ class EnrollmentController extends Controller
         // on one page, which is what a resubmitted form used to do.
         if ($result['outcome'] === DecideEnrollment::ALREADY) {
             return back();
+        }
+
+        // A student in the course's waiting list is already in line for the
+        // place it promises, so the page says so instead of writing a request
+        // beside it.
+        if ($result['outcome'] === DecideEnrollment::WAITING) {
+            return back()->withErrors(['enrollment' => __('waiting_list.errors.in_queue')]);
         }
 
         // The row is saved and the request stands. Who is told about it, and

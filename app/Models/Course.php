@@ -89,18 +89,76 @@ class Course extends Model
      * that follows them have to be one step, or two approvals can both find the
      * last place free and both take it.
      *
-     * A place is taken by an approved student and by a request that is still
-     * holding one while it waits to be paid for, so both are counted. The
-     * request being approved right now is left out: it already holds the place
-     * it is asking for, and counting it twice would refuse its own approval.
+     * A place is taken by an approved student, by a request that is still
+     * holding one while it waits to be paid for, and by an offer made to the
+     * front of the waiting list, so all three are counted. The request being
+     * approved right now is left out: it already holds the place it is asking
+     * for, and counting it twice would refuse its own approval.
      */
-    public function hasRoomForAnotherStudent(?int $exceptEnrollmentId = null): bool
+    public function hasRoomForAnotherStudent(?int $exceptEnrollmentId = null, ?int $exceptOfferEntryId = null): bool
     {
         if ($this->capacity === null) {
             return true;
         }
 
-        return $this->approvedStudentCount() + $this->heldPlaceCount($exceptEnrollmentId) < $this->capacity;
+        return $this->approvedStudentCount()
+            + $this->heldPlaceCount($exceptEnrollmentId)
+            + $this->offeredWaitingPlaceCount($exceptOfferEntryId) < $this->capacity;
+    }
+
+    /**
+     * Whether the course is full: no place for one more student, counting the
+     * requests holding one and the offers made to the waiting list.
+     *
+     * A full course is the only course that has a waiting list to join, so the
+     * page that offers the queue asks this rather than comparing the roster
+     * with the capacity itself.
+     */
+    public function isFull(): bool
+    {
+        return ! $this->hasRoomForAnotherStudent();
+    }
+
+    /**
+     * How many places a page can honestly say are free.
+     *
+     * The capacity, less the students on the roster, the requests holding a
+     * place until they are paid for, and the offers made to the waiting list.
+     * A page that counted only the roster would say "one place left" beside a
+     * sentence saying the course is full, which is what the waiting list made
+     * possible: an offer holds a place without being a student yet.
+     *
+     * Null for a course with no capacity, which takes everyone.
+     */
+    public function placesLeft(): ?int
+    {
+        if ($this->capacity === null) {
+            return null;
+        }
+
+        return max(0, $this->capacity
+            - $this->approvedStudentCount()
+            - $this->heldPlaceCount()
+            - $this->offeredWaitingPlaceCount());
+    }
+
+    /**
+     * The places held by offers to the front of the waiting list.
+     *
+     * An offer is a promise: while it lasts, the place belongs to the person
+     * who was offered it, and nobody else may take it. An offer whose deadline
+     * has passed holds nothing, even before the sweep has closed it, so a
+     * queue that stopped being swept cannot block a course for ever.
+     */
+    public function offeredWaitingPlaceCount(?int $exceptEntryId = null): int
+    {
+        return DB::table('course_waiting_list')
+            ->where('course_id', $this->id)
+            ->where('status', 'offered')
+            ->whereNotNull('offer_expires_at')
+            ->where('offer_expires_at', '>', now())
+            ->when($exceptEntryId !== null, fn ($query) => $query->where('id', '!=', $exceptEntryId))
+            ->count();
     }
 
     /**

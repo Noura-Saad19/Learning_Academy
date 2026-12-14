@@ -8,6 +8,7 @@ use App\Models\EnrollmentRemoval;
 use App\Models\Student;
 use App\Models\Trainer;
 use App\Notifications\EnrollmentRemoved;
+use App\Services\WaitingList\WaitingList;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -79,6 +80,12 @@ class RemoveEnrollment
         // hears it too, unless they are the one who did it.
         $this->tell($course, $student, $removedBy);
 
+        // The place this row was holding is free now. It goes to the front of
+        // the course's waiting list before the public ever sees it free, which
+        // is the promise the queue makes. A course with no queue, or with no
+        // free place, is left alone.
+        app(WaitingList::class)->offerNextPlaces($course);
+
         return $status;
     }
 
@@ -125,7 +132,7 @@ class RemoveEnrollment
      */
     public function cancelByStudent(Course $course, Student $student): string
     {
-        return DB::transaction(function () use ($course, $student) {
+        $outcome = DB::transaction(function () use ($course, $student) {
             $enrollment = $this->lock($course, $student);
 
             if ($enrollment === null) {
@@ -141,6 +148,14 @@ class RemoveEnrollment
 
             return self::REMOVED;
         });
+
+        // A withdrawn request may have been holding a place until it was paid
+        // for. If it was, that place is offered to the waiting list now.
+        if ($outcome === self::REMOVED) {
+            app(WaitingList::class)->offerNextPlaces($course);
+        }
+
+        return $outcome;
     }
 
     /**

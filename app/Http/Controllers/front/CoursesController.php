@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Review;
 use App\Models\Setting;
 use App\Models\Trainer;
+use App\Models\WaitingListEntry;
 use Illuminate\Support\Facades\DB;
 
 class CoursesController extends Controller
@@ -111,6 +112,18 @@ class CoursesController extends Controller
             ->where('student_id', $viewer->id)
             ->where('course_id', $course->id)
             ->value('status');
+
+        // A full course takes nobody new, so the page offers the waiting list
+        // instead of a request. "Full" here is the same question the server asks
+        // before it takes a place, so the page and the answer cannot disagree.
+        $data['full'] = $course->isFull();
+
+        // Where this visitor stands in that queue, if they are in it. Only their
+        // own row is read, and only to show them their own place.
+        $data['queueEntry'] = $viewer === null ? null : WaitingListEntry::where('course_id', $course->id)
+            ->where('student_id', $viewer->id)
+            ->first();
+        $data['queuePosition'] = $data['queueEntry'] === null ? null : WaitingListEntry::positionOf($data['queueEntry']);
 
         // Only published reviews are read here, and the averages are taken from
         // those same reviews: a review waiting for the academy changes nothing.

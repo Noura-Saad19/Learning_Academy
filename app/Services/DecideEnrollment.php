@@ -45,6 +45,13 @@ class DecideEnrollment
     public const CLOSED = 'closed';
 
     /**
+     * The student is already in this course's waiting list, so they are in line
+     * for the place it promises. Asking for the place as well would be a second
+     * line for the same thing.
+     */
+    public const WAITING = 'waiting';
+
+    /**
      * A rejection has to say why, and nobody said. Nothing was recorded and
      * nothing was mailed: the request keeps its place in the queue.
      */
@@ -156,6 +163,13 @@ class DecideEnrollment
             return self::DELIVERY_FAILED;
         }
 
+        // A rejected request that was holding a place gives it back, so the
+        // place goes to the front of the course's waiting list. A request that
+        // was holding nothing leaves no free place behind and nothing happens.
+        if ($status === 'reject') {
+            app(\App\Services\WaitingList\WaitingList::class)->offerNextPlaces($course);
+        }
+
         return self::SENT;
     }
 
@@ -218,11 +232,11 @@ class DecideEnrollment
      *
      * @return array{outcome: string, course: ?Course, status: ?string, payment: ?Payment}
      */
-    public function request(int $courseId, int $studentId, ?RecordPayment $payments = null): array
+    public function request(int $courseId, int $studentId, ?RecordPayment $payments = null, ?int $ownQueueEntryId = null): array
     {
         $payments = $payments ?: app(RecordPayment::class);
 
-        $result = DB::transaction(function () use ($courseId, $studentId, $payments) {
+        $result = DB::transaction(function () use ($courseId, $studentId, $payments, $ownQueueEntryId) {
             $course = Course::whereKey($courseId)->lockForUpdate()->first();
 
             if ($course === null || $course->isArchived()) {
@@ -239,7 +253,23 @@ class DecideEnrollment
                 return ['outcome' => self::ALREADY, 'course' => $course, 'status' => $existing->status, 'payment' => null];
             }
 
-            $holdsPlace = $course->hasRoomForAnotherStudent();
+            $inQueue = DB::table('course_waiting_list')
+                ->where('course_id', $course->id)
+                ->where('student_id', $studentId)
+                ->whereIn('status', ['waiting', 'offered'])
+                // The caller's own offer is not a queue to be sent back to: a
+                // student taking the place held for them is the request being
+                // written here, and their offer is what holds it.
+                ->when($ownQueueEntryId !== null, fn ($query) => $query->where('id', '!=', $ownQueueEntryId))
+                ->exists();
+
+            if ($inQueue) {
+                return ['outcome' => self::WAITING, 'course' => $course, 'status' => null, 'payment' => null];
+            }
+
+            // The offer being taken is left out of the count: it is holding this
+            // very place, and counting it would refuse the request it belongs to.
+            $holdsPlace = $course->hasRoomForAnotherStudent(null, $ownQueueEntryId);
 
             $enrollmentId = DB::table('course_student')->insertGetId([
                 'course_id' => $course->id,
@@ -260,10 +290,21 @@ class DecideEnrollment
         }, 3);
 
         // A saved request is the event. What the student and the academy are
-        // told about it is dispatched here, after the row is committed, so the
-        // notice cannot describe a request that was rolled back.
+        // told about it is dispatched after the row is committed, so the notice
+        // cannot describe a request that was rolled back. When this request is
+        // part of a larger transaction - a waiting-list claim writes the request
+        // and closes the offer together - the notice waits for that transaction
+        // as well, which is why it goes through afterCommit then.
         if ($result['outcome'] === self::REQUESTED) {
-            $result['copy_sent'] = $this->announce($result['course'], $studentId);
+            $course = $result['course'];
+
+            if (DB::transactionLevel() > 0) {
+                DB::afterCommit(function () use ($course, $studentId) {
+                    $this->announce($course, $studentId);
+                });
+            } else {
+                $result['copy_sent'] = $this->announce($course, $studentId);
+            }
         }
 
         return $result;
