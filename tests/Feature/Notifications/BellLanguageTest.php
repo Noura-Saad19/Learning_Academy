@@ -85,6 +85,63 @@ class BellLanguageTest extends TestCase
             ->assertSee('An old notice in the language it was sent in');
     }
 
+    public function test_the_sentence_under_the_title_reads_in_the_language_of_the_page(): void
+    {
+        $student = $this->student();
+
+        // Written while the reader's language was English, read on an Arabic page.
+        $this->notice($student, [
+            'title' => 'Payment failed for Laravel From The Start',
+            'title_key' => 'notifications.payment_failed.title',
+            'title_params' => ['course' => 'Laravel From The Start'],
+            'body' => 'The payment did not go through.',
+            'body_key' => 'notifications.payment_failed.body',
+            'body_params' => [],
+            'url' => '/student/enrollments',
+        ]);
+
+        $this->actingAs($student, 'student')
+            ->withLocale('ar')
+            ->get(route('student.notifications.index'))
+            ->assertOk()
+            ->assertSee(__('notifications.payment_failed.body'))
+            ->assertDontSee('The payment did not go through.');
+    }
+
+    public function test_a_notice_written_before_the_body_key_existed_still_shows_its_sentence(): void
+    {
+        $student = $this->student();
+
+        $this->notice($student, [
+            'title' => 'An old notice',
+            'body' => 'A sentence from the day it was sent.',
+            'url' => '/student/enrollments',
+        ]);
+
+        $this->actingAs($student, 'student')
+            ->withLocale('ar')
+            ->get(route('student.notifications.index'))
+            ->assertOk()
+            ->assertSee('A sentence from the day it was sent.');
+    }
+
+    public function test_a_dispatched_notice_stores_its_sentence_as_a_key(): void
+    {
+        // The rows the classes write, not a row written by hand: this is what
+        // makes the panel read in one language rather than half in each.
+        $trainer = \App\Models\Trainer::factory()->create(['email' => 'coach@example.test']);
+        $course = \App\Models\Course::factory()->for($trainer)->create(['name' => 'Laravel From Scratch']);
+        $student = $this->student();
+
+        $this->actingAs($student, 'student')->post(route('student.enrollments.request', $course->id));
+
+        $row = $trainer->notifications()->first();
+        $this->assertNotNull($row, 'the request wrote no notice');
+        $this->assertSame('notifications.enrollment_requested.body', $row->data['body_key'] ?? null);
+        $this->assertSame('Laravel From Scratch', $row->data['body_params']['course'] ?? null);
+        $this->assertStringContainsString('Mona Ibrahim', $row->data['body']);
+    }
+
     public function test_the_bell_carries_the_same_words_as_the_notifications_page(): void
     {
         $student = $this->student();

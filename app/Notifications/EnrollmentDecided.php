@@ -75,9 +75,11 @@ class EnrollmentDecided extends AcademyNotification
                     : 'notifications.enrollment_decided.rejected_title',
                 ['course' => $this->course->name]
             ),
-            'body' => $approved
-                ? __('notifications.enrollment_decided.approved_body')
-                : __('notifications.enrollment_decided.rejected_body'),
+            ...$this->body(
+                $approved
+                    ? 'notifications.enrollment_decided.approved_body'
+                    : 'notifications.enrollment_decided.rejected_body'
+            ),
             'url' => route('student.enrollments'),
         ];
     }

@@ -56,6 +56,8 @@ class TrainerResetPassword extends Notification
             'title_key' => 'notifications.trainer_reset.title',
             'title_params' => [],
             'body' => __('notifications.trainer_reset.body'),
+            'body_key' => 'notifications.trainer_reset.body',
+            'body_params' => [],
             // Deliberately the request page, not the reset link: the token
             // stays in the email it was sent in.
             'url' => route('trainer.password.request'),

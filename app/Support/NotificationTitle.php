@@ -33,6 +33,14 @@ class NotificationTitle
 
     public static function bodyOf(DatabaseNotification $notification): string
     {
-        return (string) (($notification->data ?? [])['body'] ?? '');
+        $data = $notification->data ?? [];
+
+        $key = $data['body_key'] ?? null;
+
+        if (is_string($key) && $key !== '') {
+            return (string) __($key, (array) ($data['body_params'] ?? []));
+        }
+
+        return (string) ($data['body'] ?? '');
     }
 }

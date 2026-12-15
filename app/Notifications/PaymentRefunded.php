@@ -44,7 +44,7 @@ class PaymentRefunded extends AcademyNotification
             ...$this->title('notifications.payment_refunded.title', [
                 'course' => (string) $this->refund->course_name,
             ]),
-            'body' => __('notifications.payment_refunded.body', [
+            ...$this->body('notifications.payment_refunded.body', [
                 'amount' => $this->refund->formattedAmount(),
                 'method' => $this->refund->methodLabel(),
                 'number' => $this->refund->number,

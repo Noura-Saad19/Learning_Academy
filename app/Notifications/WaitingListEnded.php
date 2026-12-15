@@ -67,9 +67,11 @@ class WaitingListEnded extends AcademyNotification
                     : 'notifications.waiting_list.removed_title',
                 ['course' => $this->course->name]
             ),
-            'body' => $lapsed
-                ? __('notifications.waiting_list.lapsed_body')
-                : __('notifications.waiting_list.removed_body'),
+            ...$this->body(
+                $lapsed
+                    ? 'notifications.waiting_list.lapsed_body'
+                    : 'notifications.waiting_list.removed_body'
+            ),
             'url' => $this->course->isArchived()
                 ? route('front.homepage')
                 : route('front.show', [$this->course->category_id, $this->course->id]),

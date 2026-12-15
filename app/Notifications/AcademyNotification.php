@@ -76,6 +76,26 @@ abstract class AcademyNotification extends Notification implements ShouldQueue
     }
 
     /**
+     * A notice's sentence under the title, kept in the same two shapes as the
+     * title: `body` is what this reader reads now and what the email carries,
+     * `body_key` and `body_params` are the same sentence as a key and its
+     * values, so the bell and the notifications page print it in the language
+     * of the page rather than the language the reader had the day it was sent.
+     * A row stored before this existed has no key and keeps its sentence.
+     *
+     * @param  array<string, mixed>  $params
+     * @return array<string, mixed>
+     */
+    protected function body(string $key, array $params = []): array
+    {
+        return [
+            'body' => __($key, $params),
+            'body_key' => $key,
+            'body_params' => $params,
+        ];
+    }
+
+    /**
      * The message every mail from here leaves on: the academy's own name,
      * with the configured sender behind it so a fresh clone can still send.
      */
