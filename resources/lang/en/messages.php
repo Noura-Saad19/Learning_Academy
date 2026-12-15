@@ -40,7 +40,7 @@ return [
         'this_course' => 'this course',
         'already_enrolled' => 'You are already enrolled in :course.',
         'already_rejected' => 'Your earlier request for :course was not approved. Please contact the academy if you would like to ask again.',
-        'already_pending' => 'You already asked for :course. We will email you as soon as there is an answer.',
+        'already_pending' => 'Your request for :course is under review. We will email you as soon as there is an answer.',
         'course_closed' => 'That course is no longer open for enrolment. Please pick another one.',
     ],
 
