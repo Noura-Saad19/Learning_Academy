@@ -6,7 +6,7 @@
 
     <div data-list-part="heading" class="d-flex justify-content-between align-items-center mb-3">
         <div>
-            <h6>{{ __('admin.students.title') }} @if($pending_only) {{ __('admin.students.with_pending') }} @endif</h6>
+            <h1 class="admin-list-title">{{ __('admin.students.title') }} @if($pending_only) {{ __('admin.students.with_pending') }} @endif</h1>
             <p class="page-sub">
                 @if($pending_only)
                     {{ __('admin.students.count_pending', ['count' => $scopeCount]) }}
