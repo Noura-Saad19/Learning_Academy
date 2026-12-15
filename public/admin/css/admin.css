@@ -1071,11 +1071,6 @@ body.admin-body {
     font-size: 12.5px;
 }
 
-.form-side .form-control[type="file"] {
-    padding: 7px 9px;
-    font-size: 12.5px;
-}
-
 .form-side .form-text {
     display: block;
     margin-top: 5px;

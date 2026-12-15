@@ -68,7 +68,7 @@
                         <h3 class="profile_card_title">{{ __('student.profile.photo_heading') }}</h3>
                         <p class="profile_card_sub">{{ __('student.profile.photo_hint') }}</p>
 
-                        <form method="post" action="{{ route('student.profile.photo') }}" enctype="multipart/form-data">
+                        <form class="profile_photo_form" method="post" action="{{ route('student.profile.photo') }}" enctype="multipart/form-data">
                             @csrf
 
                             <div class="form-group">
