@@ -30,4 +30,7 @@
             <a class="auth-link" href="{{ route('trainer.password.request') }}">{{ __('trainer.login.forgot_prompt') }}</a>
         </section>
     </div>
+    @if(config('demo.enabled'))
+        <p style="margin-top:18px"><a href="{{ route('demo.show') }}">{{ __('demo.loginLink') }}</a></p>
+    @endif
 @endsection
