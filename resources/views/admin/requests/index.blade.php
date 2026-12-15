@@ -47,6 +47,12 @@
 
         <form data-list-form class="filter-bar" method="GET" action="{{ route('admin.requests.index') }}">
             <input type="hidden" name="status" value="{{ $status }}">
+            {{-- The order the admin chose travels with the search and the
+                 filters, so narrowing the list keeps it. --}}
+            @if ($sort !== '')
+                <input type="hidden" name="sort" value="{{ $sort }}">
+                <input type="hidden" name="dir" value="{{ $dir }}">
+            @endif
             <input class="form-control filter-control filter-search" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('admin.requests.search_placeholder') }}" aria-label="{{ __('admin.requests.search_label') }}">
             @include('shared.filter-selects', ['filters' => $filters])
@@ -95,15 +101,17 @@
                 @endif
             </div>
         @else
+            @include('shared.inc.sort-chips', ['columns' => $sortColumns, 'sort' => $sort, 'dir' => $dir])
+
             <div class="table-responsive">
                 <table class="table align-middle queue-table table-stack">
                     <thead>
                     <tr>
-                        <th scope="col">{{ __('admin.requests.th_student') }}</th>
-                        <th scope="col">{{ __('admin.requests.th_course') }}</th>
-                        <th scope="col">{{ __('admin.requests.th_requested') }}</th>
-                        <th scope="col">{{ __('admin.requests.th_status') }}</th>
-                        <th scope="col">{{ __('admin.requests.th_payment') }}</th>
+                        @include('shared.inc.sort-th', ['key' => 'student', 'label' => $sortColumns['student'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'course', 'label' => $sortColumns['course'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'requested', 'label' => $sortColumns['requested'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'status', 'label' => $sortColumns['status'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'payment', 'label' => $sortColumns['payment'], 'sort' => $sort, 'dir' => $dir])
                         @if ($showAnswer)
                             <th scope="col" class="text-end">{{ __('admin.requests.th_answer') }}</th>
                         @endif
