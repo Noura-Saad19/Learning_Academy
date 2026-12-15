@@ -200,9 +200,9 @@ class DashboardController extends Controller
         if ($result['sent'] === 0 && $result['failed'] === 0) {
             $status = __('trainer.course.email_none');
         } elseif ($result['failed'] === 0) {
-            $status = __('trainer.course.email_sent', ['count' => $result['sent']]);
+            $status = trans_choice('trainer.course.email_sent', $result['sent'], ['count' => $result['sent']]);
         } else {
-            $status = __('trainer.course.email_partial', ['count' => $result['sent'], 'failed' => $result['failed']]);
+            $status = trans_choice('trainer.course.email_partial', $result['sent'], ['count' => $result['sent'], 'failed' => $result['failed']]);
         }
 
         return redirect()->to(route('trainer.courses.show', $ownCourse->id))->with('status', $status);
