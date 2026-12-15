@@ -1,9 +1,6 @@
 /* The searchable select. The native select stays in the form and is the value
    that is submitted; the box in front of it only filters, and none of this is
    visible until the script has run, so a page without JavaScript keeps the
-   plain select it always had. */ and is the value
-   that is submitted; the box in front of it only filters, and none of this is
-   visible until the script has run, so a page without JavaScript keeps the
    plain select it always had. */
 .searchable-select { position: relative; }
 .searchable-select__native {
