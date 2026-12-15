@@ -238,4 +238,23 @@ class ContactInboxTest extends TestCase
 
         return $admin;
     }
+    public function test_the_inbox_page_names_the_admin_who_replied(): void
+    {
+        Mail::fake();
+        Notification::fake();
+
+        $admin = $this->admin();
+        $message = $this->contactMessage();
+
+        $this->post(route('admin.inbox.reply', $message->id), ['body' => 'It starts in March.'])
+            ->assertSessionHasNoErrors();
+
+        // The reply block names the admin inside its own element; the inbox
+        // header prints the signed-in admin's username too, so the assertion
+        // is on the markup only that block emits.
+        $this->get(route('admin.inbox.show', $message->id))
+            ->assertOk()
+            ->assertSee('<bdi>'.$admin->username.'</bdi>', false);
+    }
+
 }

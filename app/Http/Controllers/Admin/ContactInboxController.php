@@ -66,7 +66,7 @@ class ContactInboxController extends Controller
 
         return view('admin.inbox.show', [
             'message' => $message,
-            'thread' => $message->thread()->with('replies.admin:id,name')->get(),
+            'thread' => $message->thread()->with('replies.admin:id,username')->get(),
         ]);
     }
 
