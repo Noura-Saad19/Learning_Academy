@@ -81,14 +81,14 @@ class StudentPhoneTest extends TestCase
 
     public function test_the_field_and_its_message_read_in_arabic(): void
     {
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('student.register'))
             ->assertOk()
             ->assertSee('رقم المحمول')
             ->assertSee('رقم محمول مصري، مثل 01012345678')
             ->assertDontSee('Mobile number');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->post(route('student.doRegister'), [
                 'name' => 'ندى حسن',
                 'email' => 'nada@example.com',
@@ -111,7 +111,7 @@ class StudentPhoneTest extends TestCase
             ->assertSee('Mobile number');
 
         // and the admin page speaks the reader's language too
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.students.edit', $student->id))
             ->assertOk()
             ->assertSee('رقم المحمول')

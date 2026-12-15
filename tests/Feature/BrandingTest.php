@@ -180,7 +180,7 @@ class BrandingTest extends TestCase
 
         // and the same pages in Arabic, where the placeholder sits in another sentence
         foreach ([route('front.homepage'), route('front.contact')] as $url) {
-            $html = $this->withSession(['locale' => 'ar'])->get($url)->assertOk()->getContent();
+            $html = $this->withLocale('ar')->get($url)->assertOk()->getContent();
             $this->assertStringNotContainsString(':academy', $html, $url.' in Arabic');
         }
 

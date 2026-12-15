@@ -263,7 +263,7 @@ class CourseQaTest extends TestCase
             ->assertSee('Course questions')
             ->assertDontSee('admin.course_qa.');
 
-        $this->withSession(['locale' => 'ar'])->get(route('admin.questions.index'))
+        $this->withLocale('ar')->get(route('admin.questions.index'))
             ->assertOk()
             ->assertSee('أسئلة الدورات')
             ->assertDontSee('admin.course_qa.');

@@ -241,7 +241,7 @@ class InvoiceTest extends PaymentScenario
         $this->post(route('admin.students.issueInvoice', [$student->id, $course->id]));
         $invoice = Invoice::firstOrFail();
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.invoices.show', $invoice->id))
             ->assertOk()
             ->assertSee('فاتورة')

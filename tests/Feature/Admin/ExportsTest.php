@@ -141,8 +141,8 @@ class ExportsTest extends TestCase
 
         Newsletter::create(['email' => 'reader@example.test']);
 
-        // The language is the one on the admin's screen, kept in the session.
-        $this->get('/language/ar')->assertRedirect();
+        // The language is the one on the admin's screen.
+        $this->withLocale('ar');
 
         $body = $this->get(route('admin.subscribers.export'))->streamedContent();
 

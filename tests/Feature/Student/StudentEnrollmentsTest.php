@@ -344,7 +344,7 @@ class StudentEnrollmentsTest extends TestCase
         $student = $this->student();
         $student->courses()->attach(Course::factory()->create()->id, ['status' => 'pending']);
 
-        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $this->actingAs($student, 'student')->withLocale('ar')
             ->get(route('student.enrollments'))
             ->assertOk()
             ->assertSee('data-list-loading="جارٍ تحميل النتائج…"', false)
@@ -392,7 +392,7 @@ class StudentEnrollmentsTest extends TestCase
         $course = Course::factory()->create(['name' => 'Programming Course 2']);
         $student->courses()->attach($course->id, ['status' => 'pending']);
 
-        $response = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $response = $this->actingAs($student, 'student')->withLocale('ar')
             ->get(route('student.enrollments'));
 
         $response->assertOk();
@@ -414,7 +414,7 @@ class StudentEnrollmentsTest extends TestCase
         // buttons sat under an empty cell.
         $english->assertSee('<th scope="col" class="actions-cell">Actions</th>', false);
 
-        $arabic = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $arabic = $this->actingAs($student, 'student')->withLocale('ar')
             ->get(route('student.enrollments'));
         $arabic->assertOk();
         $arabic->assertSee('<th scope="col" class="actions-cell">الإجراءات</th>', false);

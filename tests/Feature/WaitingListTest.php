@@ -101,7 +101,7 @@ class WaitingListTest extends TestCase
         $this->assertSame(3, WaitingListEntry::positionOf(WaitingListEntry::where('student_id', $third->id)->first()));
 
         $this->signIn($second);
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get($this->courseUrl($course))
             ->assertOk()
             ->assertSee('You are number 2 in the queue.');
@@ -348,7 +348,7 @@ class WaitingListTest extends TestCase
 
         $this->signIn($mine);
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get(route('student.enrollments'))
             ->assertOk()
             ->assertSee('2 of 2 in the queue')
@@ -443,12 +443,12 @@ class WaitingListTest extends TestCase
         $student = $this->student();
         $this->signIn($student);
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get($this->courseUrl($course))
             ->assertOk()
             ->assertSee('Join the waiting list');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get($this->courseUrl($course))
             ->assertOk()
             ->assertSee('انضم إلى قائمة الانتظار');

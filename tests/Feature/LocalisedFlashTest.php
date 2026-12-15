@@ -280,7 +280,7 @@ class LocalisedFlashTest extends TestCase
      */
     private function arabic()
     {
-        return $this->withSession(['locale' => 'ar']);
+        return $this->withLocale('ar');
     }
 
     private function course(): Course

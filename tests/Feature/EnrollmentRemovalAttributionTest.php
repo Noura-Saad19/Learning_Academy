@@ -122,7 +122,7 @@ class EnrollmentRemovalAttributionTest extends TestCase
 
         // the label in each language, and the name the removal copied in
         foreach ([['en', 'Removed by'], ['ar', 'أزالها']] as [$locale, $label]) {
-            $this->withSession(['locale' => $locale])
+            $this->withLocale($locale)
                 ->get(route('admin.students.showCourses', $student->id))
                 ->assertOk()
                 ->assertSee($label)
@@ -147,7 +147,7 @@ class EnrollmentRemovalAttributionTest extends TestCase
         $this->signInAsAdmin();
 
         foreach ([['en', 'Removed by'], ['ar', 'أزالها']] as [$locale, $label]) {
-            $this->withSession(['locale' => $locale])
+            $this->withLocale($locale)
                 ->get(route('admin.students.showCourses', $student->id))
                 ->assertOk()
                 ->assertSee($label)
@@ -169,7 +169,7 @@ class EnrollmentRemovalAttributionTest extends TestCase
         $admin->delete();
         DB::table('enrollment_removals')->update(['admin_id' => null, 'removed_by_id' => null]);
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get(route('admin.students.showCourses', $student->id))
             ->assertOk()
             ->assertSee('Removed by')

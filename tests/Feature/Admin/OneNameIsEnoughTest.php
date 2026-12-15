@@ -114,7 +114,7 @@ class OneNameIsEnoughTest extends TestCase
         $this->assertSame(0, Course::count());
 
         // the sentence a person reads, in the reader's own language
-        $this->get(route('language.switch', 'ar'))->assertRedirect();
+        $this->withLocale('ar');
         $this->post(route('admin.cats.store'), ['name' => '', 'name_ar' => ''])
             ->assertSessionHasErrors(['name' => 'اكتب الاسم بالعربية أو بالإنجليزية، ويكفي أحدهما.']);
     }
