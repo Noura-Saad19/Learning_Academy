@@ -28,8 +28,8 @@
     }
 
     .table-stack tr {
-        margin: 0 0 14px;
-        padding: 4px 16px 10px;
+        margin: 0 0 0.875rem;
+        padding: 0.25rem 1rem 0.625rem;
         background: #fff;
         border: 1px solid #e5e5e5;
         border-radius: 10px;
@@ -43,8 +43,8 @@
     .table-stack tbody th {
         display: flex;
         align-items: flex-start;
-        gap: 12px;
-        padding: 9px 0;
+        gap: 0.75rem;
+        padding: 0.5625rem 0;
         border: 0;
         border-bottom: 1px solid #f1f1f1;
         text-align: left;
@@ -59,8 +59,8 @@
     .table-stack tbody th::before {
         content: attr(data-label);
         flex: 0 0 84px;
-        padding-top: 2px;
-        font-size: 10.5px;
+        padding-top: 0.125rem;
+        font-size: 0.6562rem;
         font-weight: 600;
         letter-spacing: .06em;
         text-transform: uppercase;
