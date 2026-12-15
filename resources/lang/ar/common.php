@@ -21,6 +21,11 @@ return [
     'all_fields_required' => 'جميع الحقول مطلوبة.',
     'optional' => '(اختياري)',
     'cancel' => 'إلغاء',
+    'sort' => [
+        'label' => 'الترتيب حسب',
+        'ascending' => 'الترتيب حسب :column تصاعديًا',
+        'descending' => 'الترتيب حسب :column تنازليًا',
+    ],
     'no_photo' => 'لم تُختر صورة بعد.',
     'photo' => 'الصورة',
     'status_label' => 'الحالة',

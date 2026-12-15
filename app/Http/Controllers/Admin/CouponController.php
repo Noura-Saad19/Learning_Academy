@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\CouponRequest;
 use App\Models\Coupon;
+use App\Support\ListSort;
 use App\Models\Course;
 use App\Support\ListFilters;
 use Illuminate\Http\Request;
@@ -27,14 +28,36 @@ class CouponController extends Controller
         $search = trim((string) $request->query('q', ''));
         $status = ListFilters::value($request, 'status', ['on', 'stopped']);
 
+        // The columns an admin can put the list in order by. The state column
+        // is not one: it is a label worked out from the window and the switch,
+        // not something the table stores and can order by.
+        $sortColumns = [
+            'code' => 'coupons.code',
+            'value' => 'coupons.value',
+            'course' => Course::select('name')->whereColumn('courses.id', 'coupons.course_id'),
+            'uses' => 'live_uses_count',
+            'expires' => 'coupons.expires_at',
+        ];
+
+        $sort = ListSort::key($request, $sortColumns);
+        $dir = ListSort::direction($request, $sort);
+
         $query = Coupon::query()
             // The course name and the uses that still count come with the page
             // rather than one query per row.
             ->with(['course:id,name', 'trainer:id,name'])
             ->withCount(['redemptions as live_uses_count' => function ($redemptions) {
                 $redemptions->live();
-            }])
-            ->orderByDesc('id');
+            }]);
+
+        // The newest code first is the list's own order; a column the admin
+        // asked for replaces it, with the id keeping the pages steady.
+        if ($sort !== '') {
+            $query = ListSort::apply($query, $sortColumns, $sort, $dir);
+            $query->orderBy('coupons.id');
+        } else {
+            $query->orderByDesc('id');
+        }
 
         if ($search !== '') {
             $query->where('code', 'like', '%'.Coupon::normalise($search).'%');
@@ -61,6 +84,15 @@ class CouponController extends Controller
                 ->get(),
             'search' => $search,
             'status' => $status,
+            'sort' => $sort,
+            'dir' => $dir,
+            'sortColumns' => [
+                'code' => __('admin.coupons.th_code'),
+                'value' => __('admin.coupons.th_value'),
+                'course' => __('admin.coupons.th_course'),
+                'uses' => __('admin.coupons.th_uses'),
+                'expires' => __('admin.coupons.th_window'),
+            ],
             'filters' => [
                 [
                     'name' => 'status',

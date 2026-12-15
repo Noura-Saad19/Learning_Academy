@@ -7,6 +7,7 @@ use App\Models\Payment;
 use App\Models\Student;
 use App\Support\EnrollmentRequests;
 use App\Support\ListFilters;
+use App\Support\ListSort;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,6 +56,20 @@ class EnrollmentRequestController extends Controller
             'failed',
         ]);
 
+        // The columns an admin can put the queue in order by, and the column
+        // each one reads. The Answer column is not here: it holds buttons, not
+        // something to order.
+        $sortColumns = [
+            'student' => 'students.name',
+            'course' => 'courses.name',
+            'requested' => 'course_student.created_at',
+            'status' => 'course_student.status',
+            'payment' => 'payments.status',
+        ];
+
+        $sort = ListSort::key($request, $sortColumns);
+        $dir = ListSort::direction($request, $sort);
+
         $query = DB::table('course_student')
             ->join('students', 'students.id', '=', 'course_student.student_id')
             ->join('courses', 'courses.id', '=', 'course_student.course_id')
@@ -89,8 +104,13 @@ class EnrollmentRequestController extends Controller
 
         // The queue is worked from the top, so the pending list starts with the
         // request that has been waiting longest. A decided list shows the
-        // newest decision first.
-        if ($status === 'pending') {
+        // newest decision first. A column the admin asked for replaces that
+        // order rather than stacking on top of it, and the id keeps the rows
+        // steady between pages when two of them share a value.
+        if ($sort !== '') {
+            $query = ListSort::apply($query, $sortColumns, $sort, $dir);
+            $query->orderBy('course_student.id');
+        } elseif ($status === 'pending') {
             $query->orderBy('course_student.created_at')->orderBy('course_student.id');
         } else {
             $query->orderByDesc('course_student.created_at')->orderByDesc('course_student.id');
@@ -112,6 +132,15 @@ class EnrollmentRequestController extends Controller
         $data['requests'] = $query->paginate(ListPage::SIZE)->withQueryString();
         $data['status'] = $status;
         $data['search'] = $search;
+        $data['sort'] = $sort;
+        $data['dir'] = $dir;
+        $data['sortColumns'] = [
+            'student' => __('admin.requests.th_student'),
+            'course' => __('admin.requests.th_course'),
+            'requested' => __('admin.requests.th_requested'),
+            'status' => __('admin.requests.th_status'),
+            'payment' => __('admin.requests.th_payment'),
+        ];
 
         // What each row owes, read once for the page rather than once per row.
         // The rows without a payment row are the requests written before
@@ -150,6 +179,8 @@ class EnrollmentRequestController extends Controller
             'q' => $search,
             'course' => $course,
             'payment' => $payment,
+            'sort' => $sort,
+            'dir' => $dir,
         ], fn ($value) => $value !== '');
 
         // The same counts the sidebar badge and the dashboard banner show.
