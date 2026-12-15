@@ -226,8 +226,12 @@ h3 { font-size: 1rem; }
 /* The one line under the heading that says what the list is. */
 .roster-note { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
 
-/* Removing a student is the row's only action, so it keeps its own column. */
-.row-actions { display: flex; flex-shrink: 0; }
+/* The buttons a row carries - edit, publish or hide, delete on a lesson, one
+   remove on a roster - sit side by side in their own column. The space between
+   them is a gap on the row, not a margin on a button: a gap is measured along
+   the row whichever way it runs, so the buttons do not touch in Arabic or in
+   English, and a button that is first or last needs no special case. */
+.row-actions { display: flex; align-items: center; flex-shrink: 0; gap: 8px; }
 /* It is not the page's main action: outlined, in the colour of a warning. */
 .button-danger { border-color: #e0b3b6; background: var(--white); color: #8f2228; }
 .button-danger:hover { background: #fdeff0; }
