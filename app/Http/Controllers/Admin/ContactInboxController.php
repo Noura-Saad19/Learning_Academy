@@ -7,8 +7,6 @@ use App\Mail\ContactReplyMail;
 use App\Models\Admin;
 use App\Models\Message;
 use App\Models\MessageReply;
-use App\Models\Student;
-use App\Notifications\ContactReplyReceived;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
 
@@ -69,7 +67,6 @@ class ContactInboxController extends Controller
         return view('admin.inbox.show', [
             'message' => $message,
             'thread' => $message->thread()->with('replies.admin:id,name')->get(),
-            'student' => Student::where('email', $message->email)->first(),
         ]);
     }
 
@@ -110,17 +107,17 @@ class ContactInboxController extends Controller
             return back()->withErrors(['reply' => __('admin.inbox.errors.send_failed', ['reason' => mb_substr($e->getMessage(), 0, 200)])]);
         }
 
-        // A registered student gets the extra copy inside the application; a
-        // visitor with no account gets the email and nothing else, which is all
-        // there is to give them.
-        $student = Student::where('email', $message->email)->first();
-
-        if ($student !== null) {
-            $student->notify(
-                (new ContactReplyReceived($message, $reply))->locale($student->locale ?: config('app.locale'))
-            );
-        }
-
+        // The email is the whole answer, and it is the only copy.
+        //
+        // The address on a contact message is typed by whoever filled the form,
+        // so it proves nothing: a stranger can type a student's address. An
+        // in-application notice addressed to the student who happens to hold
+        // that address would let them put a message in somebody else's inbox,
+        // and there is no way to tell the real writer from the stranger. So the
+        // reply goes where the academy can honestly send it - the address that
+        // was typed - and nothing is written into an account on the strength of
+        // it. The reply carries a line telling the reader to ignore it if they
+        // did not write to the academy.
         return back()->with('status', __('admin.inbox.flash.replied', ['email' => $message->email]));
     }
 }
