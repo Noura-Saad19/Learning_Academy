@@ -199,6 +199,27 @@ class TrainerBalanceTest extends TestCase
         $this->assertSame(0, $summary['balance']);
     }
 
+    public function test_a_payment_from_before_the_split_was_stored_still_pays_the_trainer(): void
+    {
+        $trainer = $this->trainer();
+        $course = Course::factory()->create(['trainer_id' => $trainer->id]);
+        $student = Student::factory()->create();
+
+        // A row written before trainer_amount existed: nothing but what the
+        // student was charged, and the rate the academy charges on that course.
+        Payment::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'amount' => 165000,
+            'commission_rate' => 10,
+            'status' => Payment::PAID,
+            'paid_at' => now(),
+        ]);
+
+        // 1,650.00 charged with a 10% share on top: the trainer's part is 1,500.00.
+        $this->assertSame(150000, TrainerBalance::summary($trainer)['balance']);
+    }
+
     public function test_another_trainers_money_is_not_in_the_balance(): void
     {
         $mine = $this->trainer();

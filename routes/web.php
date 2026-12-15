@@ -418,6 +418,14 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         // or write the same money the pay page does, through the same classes.
         Route::get('/revenue', [RevenueController::class, 'index'])->name('revenue.index');
 
+        // What the academy pays its trainers: the balance each one is owed,
+        // the rows it is worked out from, and the record of what has gone out.
+        Route::get('/payouts', [\App\Http\Controllers\Admin\PayoutController::class, 'index'])->name('payouts.index');
+        Route::get('/payouts/{trainer}', [\App\Http\Controllers\Admin\PayoutController::class, 'show'])
+            ->whereNumber('trainer')->name('payouts.show');
+        Route::post('/payouts/{trainer}', [\App\Http\Controllers\Admin\PayoutController::class, 'store'])
+            ->whereNumber('trainer')->name('payouts.store');
+
         // One page that answers "how are we doing" without opening five
         // screens: the money, the people, the places and who has gone quiet,
         // each counted from the record it came from. Read-only.

@@ -46,8 +46,9 @@ class TrainerBalance
 
             // What the place was worth to the trainer before their own codes,
             // then what those codes took off it.
-            $earned += (int) $payment->trainer_amount;
-            $coupons += (int) $payment->trainer_amount - $share;
+            $before = self::share($payment, $trainer, true);
+            $earned += $before;
+            $coupons += $before - $share;
             $refunded += self::refundedShare($payment, $share);
         }
 
@@ -100,7 +101,7 @@ class TrainerBalance
      * gives up the discount is decided in one place, App\Support\CouponAllocation,
      * so this asks that instead of repeating the rule.
      */
-    public static function share(Payment $payment, Trainer $trainer): int
+    public static function share(Payment $payment, Trainer $trainer, bool $beforeCodes = false): int
     {
         $discount = (int) DB::table('coupon_redemptions')
             ->where('payment_id', $payment->id)
@@ -118,14 +119,45 @@ class TrainerBalance
             $issuer = $owner !== null && (int) $owner === (int) $trainer->id ? 'trainer' : 'academy';
         }
 
+        // A payment written before the split was stored on the row has no
+        // trainer_amount. Reading it as zero would say the trainer earned
+        // nothing for a place that was paid for, so the share is worked out
+        // from what was charged and the course's own commission rate. It is the
+        // best answer the rows can give, and it is only ever used for those old
+        // rows: every payment written since carries its own split.
+        $trainerAmount = $payment->trainer_amount === null
+            ? self::shareFromAmount($payment)
+            : (int) $payment->trainer_amount;
+
+        if ($beforeCodes) {
+            return $trainerAmount;
+        }
+
         $allocation = CouponAllocation::allocate(
-            (int) $payment->trainer_amount,
+            $trainerAmount,
             (int) $payment->commission_amount,
             $discount,
             $issuer
         );
 
         return (int) $allocation['trainer'];
+    }
+
+    /**
+     * The trainer's share of an old payment, from what the student was charged
+     * and the course's commission rate: the rate is the course's rate now,
+     * because the row never kept the one it was quoted with.
+     */
+    private static function shareFromAmount(Payment $payment): int
+    {
+        $amount = (int) $payment->amount;
+        $rate = (float) $payment->commission_rate;
+
+        if ($rate <= 0) {
+            return $amount;
+        }
+
+        return (int) round($amount / (1 + $rate / 100));
     }
 
     /**

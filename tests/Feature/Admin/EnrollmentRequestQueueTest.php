@@ -304,6 +304,6 @@ class EnrollmentRequestQueueTest extends TestCase
         // Reviews, Course questions, Activity log, Revenue, Invoices, Coupons,
         // Academy settings, Rejection reasons and Profile)
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
-        $this->assertSame(21, $links->length);
+        $this->assertSame(22, $links->length);
     }
 }

@@ -4,6 +4,12 @@
     <div class="alert alert-success" role="status">{{ session('status') }}</div>
 @endif
 
+{{-- Something that went through and still needs saying: a payout larger than
+     the balance was recorded, and the balance it left behind is the point. --}}
+@if (session('warning'))
+    <div class="alert alert-warning" role="alert">{{ session('warning') }}</div>
+@endif
+
 @if (session('error'))
     <div class="alert alert-danger" role="alert">
         {{ session('error') }}
