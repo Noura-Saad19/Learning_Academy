@@ -117,5 +117,9 @@ return [
         'title' => 'Your question on :course was answered',
         'mail_line' => 'The answer to your question on :course is on the course page.',
     ],
+    'contact_reply' => [
+        'title' => 'The academy answered your message',
+        'mail_line' => 'Here is the answer to the message you sent the academy.',
+    ],
 
 ];

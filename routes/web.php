@@ -439,6 +439,14 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/questions/{question}/show', [\App\Http\Controllers\Admin\CourseQuestionController::class, 'unhide'])
             ->whereNumber('question')->name('questions.show');
 
+        // The contact form's inbox: what visitors wrote, and the academy's
+        // answer to each, which goes by email to the address they typed.
+        Route::get('/inbox', [\App\Http\Controllers\Admin\ContactInboxController::class, 'index'])->name('inbox.index');
+        Route::get('/inbox/{id}', [\App\Http\Controllers\Admin\ContactInboxController::class, 'show'])
+            ->whereNumber('id')->name('inbox.show');
+        Route::post('/inbox/{id}/reply', [\App\Http\Controllers\Admin\ContactInboxController::class, 'reply'])
+            ->whereNumber('id')->name('inbox.reply');
+
         // The queues in front of the full courses: who is waiting, in what
         // order, and the two things an admin does there by hand.
         Route::get('/waiting-list', [AdminWaitingListController::class, 'index'])->name('waiting-list.index');

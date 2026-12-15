@@ -34,7 +34,7 @@ return [
     'front' => [
         'newsletter_thanks' => 'Thanks, you are on the list.',
         'newsletter_already' => 'You are already on the list.',
-        'contact_thanks' => 'Thanks, your message is with us. We will get back to you.',
+        'contact_thanks' => 'Thanks, your message is with us. The academy answers by email to the address you typed.',
         'enroll_thanks' => 'Your request for :course is in. We emailed you a copy, and the academy will answer it.',
         'enroll_thanks_no_copy' => 'Your request for :course is saved and the academy will answer it. We could not email you a copy just now.',
         'this_course' => 'this course',
