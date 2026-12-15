@@ -159,3 +159,81 @@ html[dir="rtl"] .breadcrumb-trail .breadcrumb-sep {
 html[dir="rtl"] .enrollment-reason-modal .modal-header .close {
   margin: 0;
 }
+
+/* ------------------------------------------------- course card in Arabic ---
+   The theme floats the price right, and the category badge is already on the
+   right in a mirrored card, so the two land on the same side and print on top
+   of each other. The card's text block becomes a wrapped flex row instead: the
+   badge first, the price last, space between them, and every other child on a
+   line of its own. That cannot collide at any width, and the LTR card - which
+   is laid out by the theme's own float - is untouched. */
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 10px;
+}
+
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > * {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+}
+
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > .btn_4,
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > h4 {
+  flex: 0 1 auto;
+}
+
+/* The badge and the price are the first two children in the markup, so the
+   wrapped row puts them on the first line without reordering anything. */
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > h4 {
+  float: none;
+  margin: 0;
+}
+
+/* The short description follows the reader: right-aligned in an Arabic card.
+   unicode-bidi: plaintext lets a description written in English keep its own
+   direction instead of having its full stops and word order scrambled by the
+   Arabic paragraph around it. */
+html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > p {
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+
+/* ------------------------------------------------- the catalogue's filter ---
+   The bar is a Bootstrap row of fixed columns, so in a mirrored page the
+   columns pack to the right and leave the leftover room on the left, with the
+   search button stranded at the far end. Laid out as a flex row instead: the
+   search field takes the free room, the selects keep a readable width, and the
+   button sits at the end of the line where the reader finishes. */
+html[dir="rtl"] form.filter-bar--site {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 0;
+}
+
+html[dir="rtl"] form.filter-bar--site > [class*="col-"] {
+  flex: 0 1 auto;
+  inline-size: auto;
+  max-inline-size: none;
+  padding-inline: 0;
+}
+
+html[dir="rtl"] form.filter-bar--site > .col-lg-3:first-child {
+  flex: 1 1 240px;
+}
+
+html[dir="rtl"] form.filter-bar--site > #course-clear-filters {
+  flex: 0 0 100%;
+}
+
+/* The "no reviews yet" label. The Cairo face at 14px draws a hairline across
+   the Arabic glyphs - not a border and not a decoration: the element and every
+   ancestor report none, and the same string at 13px is clean. It is the only
+   label in the card at that size, so it takes the trainer label's 13px. */
+html[dir="rtl"] .special_cource .single_special_cource .course-rating-none {
+  font-size: 13px;
+}
