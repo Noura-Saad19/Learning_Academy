@@ -110,11 +110,12 @@ class PayLinkTest extends PaymentScenario
         $this->assertSame(Payment::PAID, $paid->fresh()->status);
     }
 
-    public function test_the_page_offers_no_payment_when_the_gateway_has_no_keys(): void
+    public function test_the_page_offers_no_payment_when_live_and_the_gateway_has_no_keys(): void
     {
         Mail::fake();
 
         config([
+            'services.paymob.mode' => 'live',
             'services.paymob.secret_key' => null,
             'services.paymob.public_key' => null,
             'services.paymob.integration_id' => null,
@@ -126,5 +127,29 @@ class PayLinkTest extends PaymentScenario
             ->assertOk()
             ->assertSee('Online payment is not set up on this site yet', false)
             ->assertDontSee('Pay 1,500.00 EGP');
+    }
+
+    /**
+     * Test mode without keys is the local setup the README describes: the
+     * coupon field and the simulation are the page, and neither needs a key.
+     */
+    public function test_test_mode_without_keys_still_offers_the_coupon_field_and_the_simulation(): void
+    {
+        Mail::fake();
+
+        config([
+            'services.paymob.mode' => 'test',
+            'services.paymob.secret_key' => null,
+            'services.paymob.public_key' => null,
+            'services.paymob.integration_id' => null,
+        ]);
+
+        $payment = $this->requestPlace($this->student(), $this->course());
+
+        $this->get($this->payUrl($payment))
+            ->assertOk()
+            ->assertSee('Coupon code')
+            ->assertSee('Pay 1,500.00 EGP')
+            ->assertDontSee('Online payment is not set up on this site yet');
     }
 }

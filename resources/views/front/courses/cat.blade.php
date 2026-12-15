@@ -33,7 +33,9 @@
                 <div class="col-xl-5 ">
                     <div class="section_tittle text-center">
                         <p>{{ __('front.courses.eyebrow') }}</p>
-                        <h2>{{ __('front.courses.title') }}</h2>
+                        {{-- the page's one h1: the list of courses in this
+                             category is what the page is about --}}
+                        <h1>{{ __('front.courses.title') }}</h1>
                     </div>
                 </div>
             </div>

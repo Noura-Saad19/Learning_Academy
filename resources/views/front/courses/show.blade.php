@@ -112,8 +112,9 @@
                                 <a class="justify-content-between d-flex" href="#">
                                     <p>{{ __('front.course.places_left') }}</p>
                                     @if($course->capacity === null)
-                                        {{-- no capacity set: the course takes everyone, so there is no number to show --}}
-                                        <span class="text-muted">&mdash;</span>
+                                        {{-- no capacity set: the course takes everyone, so the page
+                                             says so instead of leaving a bare dash --}}
+                                        <span>{{ __('front.course.places_unlimited') }}</span>
                                     @else
                                         {{-- The count is the same question the page asks
                                              before it offers the waiting list: a place held
