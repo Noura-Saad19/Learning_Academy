@@ -269,6 +269,7 @@ return [
         'see_coupons' => 'See the coupons',
         'by_course' => 'Per course',
         'by_trainer' => 'Per trainer',
+        'by_trainer_note' => 'Revenue for the courses each trainer runs, not what the academy owes the trainer.',
         'th_course' => 'Course',
         'th_trainer' => 'Trainer',
         'th_paid_count' => 'Payments taken',
