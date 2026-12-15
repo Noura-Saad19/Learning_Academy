@@ -63,7 +63,7 @@
         });
     })();
 </script>
-<script src="{{ asset('js/searchable-select.js') }}"></script>
+<script src="{{ \App\Support\Asset::url('js/searchable-select.js') }}"></script>
 @stack('scripts')
 </body>
 

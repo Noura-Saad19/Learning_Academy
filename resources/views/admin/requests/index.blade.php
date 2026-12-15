@@ -227,5 +227,5 @@
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('js/list-search.js') }}" defer></script>
+    <script src="{{ \App\Support\Asset::url('js/list-search.js') }}" defer></script>
 @endpush
