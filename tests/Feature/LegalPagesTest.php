@@ -141,6 +141,27 @@ class LegalPagesTest extends TestCase
         ], $overrides);
     }
 
+    public function test_the_footer_credit_reads_as_one_sentence_in_each_language(): void
+    {
+        $this->settings();
+
+        // English keeps the template's own line, heart and "by" included.
+        $this->withSession(['locale' => 'en'])->get(route('front.legal.privacy'))
+            ->assertOk()
+            ->assertSee('This template is made with', false)
+            ->assertSee('by', false)
+            ->assertSee('Colorlib', false);
+
+        // Arabic reads as one sentence with the name inside it, and no stray
+        // English "by" left in the middle of it.
+        $response = $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk();
+        $response->assertSee('قالب الموقع من', false)
+            ->assertSee('Colorlib', false)
+            ->assertDontSee('قالب الموقع من إعداد', false);
+
+        $this->assertStringNotContainsString('إعداد', $response->getContent());
+    }
+
     private function settings(): Setting
     {
         $this->seedSiteWideContent();
