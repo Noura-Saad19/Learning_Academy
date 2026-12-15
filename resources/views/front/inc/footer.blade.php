@@ -16,6 +16,11 @@
                     </a>
                     <p>{{ __('front.footer.about', ['academy' => \App\Support\Academy::name()]) }}</p>
                     <p>{{ __('front.footer.hours_label') }} {{ \App\Support\Academy::workingHours() }}</p>
+                    <p class="footer-legal">
+                        <a href="{{ route('front.legal.privacy') }}">{{ __('front.legal.privacy_title') }}</a>
+                        &middot;
+                        <a href="{{ route('front.legal.terms') }}">{{ __('front.legal.terms_title') }}</a>
+                    </p>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4 col-xl-4">

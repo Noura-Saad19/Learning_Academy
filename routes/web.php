@@ -66,6 +66,11 @@ Route::get('/contact', [ContactController::class, 'index'])->name('front.contact
 // an account here to read one line. The code is drawn at random rather than
 // counted up, so this is not a way to walk the roll, and both routes are counted
 // per connection on top of that.
+// The two pages the footer links to. Public, and the words come from the
+// academy's own settings row.
+Route::get('/privacy', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('front.legal.privacy');
+Route::get('/terms', [\App\Http\Controllers\LegalController::class, 'terms'])->name('front.legal.terms');
+
 Route::get('/verify', [CertificateVerificationController::class, 'form'])
     ->middleware('throttle:30,1')
     ->name('certificates.verify');
