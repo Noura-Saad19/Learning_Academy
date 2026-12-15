@@ -12,10 +12,12 @@
         </div>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.courses.index', 'label' => __('admin.courses.search_label'), 'filters' => $filters])
+    @include('admin.inc.list-search', ['sort' => $sort, 'dir' => $dir, 'route' => 'admin.courses.index', 'label' => __('admin.courses.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
+    @include('shared.inc.sort-chips', ['columns' => $sortColumns, 'sort' => $sort, 'dir' => $dir])
+
     <div class="table-responsive">
     @if($courses->isEmpty())
         <div class="panel">
@@ -36,11 +38,11 @@
         <tr>
             <th scope="col">#</th>
             <th scope="col">{{ __('admin.courses.image') }}</th>
-            <th scope="col">{{ __('admin.courses.name') }}</th>
-            <th scope="col">{{ __('common.language') }}</th>
-            <th scope="col">{{ __('admin.courses.price') }}</th>
-            <th scope="col">{{ __('admin.courses.places_left') }}</th>
-            <th scope="col">{{ __('common.status_label') }}</th>
+            @include('shared.inc.sort-th', ['key' => 'name', 'label' => $sortColumns['name'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'language', 'label' => $sortColumns['language'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'price', 'label' => $sortColumns['price'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'seats', 'label' => $sortColumns['seats'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'status', 'label' => $sortColumns['status'], 'sort' => $sort, 'dir' => $dir])
 
             <th scope="col">{{ __('admin.courses.actions') }}</th>
         </tr>

@@ -14,6 +14,7 @@ use App\Models\Payment;
 use App\Models\Student;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\ListSort;
 use App\Support\ListPage;
 use App\Support\PhotoUpload;
 use App\Services\DecideEnrollment;
@@ -39,8 +40,28 @@ class StudentController extends Controller
 
         // img comes along because the list shows the student's face in the same
         // column the trainers list uses.
-        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at', 'img')
-            ->orderBy('id', 'DESC');
+        // What the list can be put in order by. The photo column and the
+        // actions hold no order, so they are not offered.
+        $sortColumns = [
+            'name' => 'students.name',
+            'email' => 'students.email',
+            'speciality' => 'students.speciality',
+            'status' => 'students.archived_at',
+        ];
+
+        $sort = ListSort::key($request, $sortColumns);
+        $dir = ListSort::direction($request, $sort);
+
+        $query = Student::select('id', 'name', 'email', 'speciality', 'archived_at', 'img');
+
+        // Newest first is the list's own order; a column the admin asked for
+        // replaces it, with the id keeping the pages steady.
+        if ($sort !== '') {
+            $query = ListSort::apply($query, $sortColumns, $sort, $dir);
+            $query->orderBy('students.id');
+        } else {
+            $query->orderBy('id', 'DESC');
+        }
 
         // The dashboard links here with ?pending=1 to show only the students
         // who are still waiting for an answer on one of their requests.
@@ -59,6 +80,14 @@ class StudentController extends Controller
             ->paginate(ListPage::SIZE)->withQueryString();
         $data['scopeCount'] = $data['search'] === '' ? $data['students']->total() : $scope->count();
         $data['pending_only'] = $request->boolean('pending');
+        $data['sort'] = $sort;
+        $data['dir'] = $dir;
+        $data['sortColumns'] = [
+            'name' => __('admin.students.name'),
+            'email' => __('admin.students.email'),
+            'speciality' => __('admin.students.speciality'),
+            'status' => __('common.status_label'),
+        ];
 
         $data['filters'] = [
             [

@@ -9,6 +9,7 @@ use App\Models\TrainerPermission;
 use App\Services\AuditLog;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\ListSort;
 use App\Support\PhotoUpload;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
@@ -27,7 +28,23 @@ class TrainerController extends Controller
         $specialities = ListFilters::distinct('trainers', 'speciality');
         $speciality = ListFilters::value($request, 'speciality', array_keys($specialities));
 
-        $query = Trainer::select('id', 'name', 'phone', 'speciality', 'img')->orderByDesc('id');
+        $sortColumns = [
+            'name' => 'trainers.name',
+            'phone' => 'trainers.phone',
+            'speciality' => 'trainers.speciality',
+        ];
+
+        $sort = ListSort::key($request, $sortColumns);
+        $dir = ListSort::direction($request, $sort);
+
+        $query = Trainer::select('id', 'name', 'phone', 'speciality', 'img');
+
+        if ($sort !== '') {
+            $query = ListSort::apply($query, $sortColumns, $sort, $dir);
+            $query->orderBy('trainers.id');
+        } else {
+            $query->orderByDesc('id');
+        }
         $query = ListFilters::equals($query, 'speciality', $speciality);
         $trainers = ListSearch::apply($query, $search, ['name', 'phone', 'speciality'])
             ->paginate(ListPage::SIZE)->withQueryString();
@@ -44,7 +61,14 @@ class TrainerController extends Controller
             ],
         ];
 
-        return view('admin.trainers.index', compact('trainers', 'search', 'filters'));
+        $sortColumnsForView = [
+            'name' => __('admin.trainers.name'),
+            'phone' => __('admin.trainers.phone'),
+            'speciality' => __('admin.trainers.speciality'),
+        ];
+
+        return view('admin.trainers.index', compact('trainers', 'search', 'filters', 'sort', 'dir'))
+            ->with('sortColumns', $sortColumnsForView);
     }
 
     public function create()

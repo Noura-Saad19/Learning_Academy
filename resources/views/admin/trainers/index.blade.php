@@ -9,10 +9,12 @@
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
-    @include('admin.inc.list-search', ['route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label'), 'filters' => $filters])
+    @include('admin.inc.list-search', ['sort' => $sort, 'dir' => $dir, 'route' => 'admin.trainers.index', 'label' => __('admin.trainers.search_label'), 'filters' => $filters])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
+    @include('shared.inc.sort-chips', ['columns' => $sortColumns, 'sort' => $sort, 'dir' => $dir])
+
     <div class="table-responsive">
     @if($trainers->isEmpty())
         <div class="panel">
@@ -33,9 +35,9 @@
         <tr>
             <th scope="col">#</th>
             <th scope="col">{{ __('admin.trainers.image') }}</th>
-            <th scope="col">{{ __('admin.trainers.name') }}</th>
-            <th scope="col">{{ __('admin.trainers.phone') }}</th>
-            <th scope="col">{{ __('admin.trainers.speciality') }}</th>
+            @include('shared.inc.sort-th', ['key' => 'name', 'label' => $sortColumns['name'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'phone', 'label' => $sortColumns['phone'], 'sort' => $sort, 'dir' => $dir])
+            @include('shared.inc.sort-th', ['key' => 'speciality', 'label' => $sortColumns['speciality'], 'sort' => $sort, 'dir' => $dir])
             <th scope="col">{{ __('admin.trainers.actions') }}</th>
         </tr>
         </thead>
