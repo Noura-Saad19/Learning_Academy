@@ -20,5 +20,12 @@
              drops the search and every filter at once. --}}
         <a class="btn btn-outline-secondary filter-control" data-list-link data-list-clear{{ $filtered ? '' : ' hidden' }}
            href="{{ route($route, $scope ?? []) }}">{{ __('common.clear') }}</a>
+        {{-- The list as a file. The link carries what the bar is showing, so
+             the file and the screen hold the same rows. --}}
+        @isset($export)
+            <a class="btn btn-outline-secondary filter-control" data-list-export href="{{ $export }}">
+                {{ __('admin.exports.button') }}
+            </a>
+        @endisset
     </span>
 </form>
