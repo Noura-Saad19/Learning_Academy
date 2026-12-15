@@ -102,6 +102,12 @@ class AcademySettingsController extends Controller
             'currency' => $data['currency'],
             'tax_number' => filled($data['tax_number'] ?? null) ? $data['tax_number'] : null,
             'tax_rate' => (float) ($data['tax_rate'] ?? 0),
+            // The academy's own words for the two legal pages; an empty box
+            // means the page says it has not been written yet.
+            'privacy_policy' => filled($data['privacy_policy'] ?? null) ? $data['privacy_policy'] : null,
+            'privacy_policy_ar' => filled($data['privacy_policy_ar'] ?? null) ? $data['privacy_policy_ar'] : null,
+            'terms' => filled($data['terms'] ?? null) ? $data['terms'] : null,
+            'terms_ar' => filled($data['terms_ar'] ?? null) ? $data['terms_ar'] : null,
             'seat_hold_hours' => (int) $data['seat_hold_hours'],
             'link_hours' => (int) $data['link_hours'],
             // Read from the row itself, never through PaymentRules: that reads

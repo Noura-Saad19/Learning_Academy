@@ -303,6 +303,28 @@
 
         <aside class="form-side">
             <div class="form-block">
+            <div class="form-block">
+                <h2 class="form-block-title">{{ __('admin.legal.title') }}</h2>
+                <p class="form-hint">{{ __('admin.legal.intro') }}</p>
+
+                @foreach ([['privacy_policy', 'privacy_title'], ['privacy_policy_ar', 'privacy_title_ar'], ['terms', 'terms_title'], ['terms_ar', 'terms_title_ar']] as [$field, $label])
+                    <div class="mb-3">
+                        <label class="form-label" for="{{ $field }}">{{ __('admin.legal.'.$label) }}</label>
+                        <textarea class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}"
+                                  rows="8" maxlength="20000"
+                                  dir="{{ str_ends_with($field, '_ar') ? 'rtl' : 'ltr' }}">{{ old($field, $settings->{$field}) }}</textarea>
+                        <p class="form-hint">{{ __('admin.legal.'.$label.'_hint') }}</p>
+                        <div class="invalid-feedback">@error($field){{ implode(' ', $errors->get($field)) }}@enderror</div>
+                    </div>
+                @endforeach
+
+                <p class="form-hint">
+                    <a href="{{ route('front.legal.privacy') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_privacy') }}</a>
+                    &middot;
+                    <a href="{{ route('front.legal.terms') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_terms') }}</a>
+                </p>
+            </div>
+
                 <h2 class="form-block-title">{{ __('admin.academy.marks') }}</h2>
 
                 <div class="mb-3">
