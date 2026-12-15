@@ -57,6 +57,13 @@ class CourseSeeder extends Seeder
                         // demo enrolments spread over eighteen courses, so no
                         // seeded course starts out full.
                         'capacity' => self::DEMO_CAPACITY,
+                        // A seeded course is on the catalogue from the moment it
+                        // exists: approved_at is what the public site reads, and
+                        // the migration that backfills it runs before this seeder
+                        // on a fresh install, so without this line every seeded
+                        // course sits in "waiting for approval" and every course
+                        // page answers 404 on a brand new install.
+                        'approved_at' => now(),
                         'img' => $category->id.$j.'.png',
                     ]
                 );
