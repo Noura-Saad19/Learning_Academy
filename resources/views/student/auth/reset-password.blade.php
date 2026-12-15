@@ -10,6 +10,7 @@
 
 @section('content')
 
+    {{-- the page's own heading: the trail's heading is the h1 --}}
     @include('front.inc.breadcrumb', [
         'heading' => __('student.reset.heading'),
         'crumbs' => [
@@ -18,6 +19,7 @@
             ['label' => __('student.crumb_login'), 'url' => route('student.login')],
             ['label' => __('student.reset.crumb')],
         ],
+        'level' => 1,
     ])
 
     <section class="section_padding">
