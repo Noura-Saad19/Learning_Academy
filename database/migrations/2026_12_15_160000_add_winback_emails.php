@@ -28,7 +28,7 @@ class AddWinbackEmails extends Migration
             // The last time the student opened a lesson when the nudge went out:
             // what the decision was based on, kept beside the decision.
             $table->timestamp('last_seen_at')->nullable();
-            $table->timestamp('sent_at');
+            $table->timestamp('sent_at')->nullable();
             $table->timestamps();
 
             // One nudge per student per course, enforced by the database rather
