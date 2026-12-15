@@ -14,7 +14,7 @@
 @section('meta_description', __('certificates.meta.verify'))
 
 @section('styles')
-    <link rel="stylesheet" href="{{ asset('css/certificates.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/certificates.css') }}">
 @endsection
 
 @section('content')

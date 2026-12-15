@@ -384,11 +384,11 @@
 @section('styles')
     {{-- the header of the cancel question: the title never runs into the close
          button, in either direction --}}
-    <link rel="stylesheet" href="{{ asset('css/confirm-modal.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/confirm-modal.css') }}">
 @endsection
 
 @section('scripts')
-    <script src="{{asset('js/list-search.js')}}"></script>
-    <script src="{{asset('front/js/confirm-cancel.js')}}"></script>
-    <script src="{{ asset('js/enrollment-reason.js') }}" defer></script>
+    <script src="{{\App\Support\Asset::url('js/list-search.js')}}"></script>
+    <script src="{{\App\Support\Asset::url('front/js/confirm-cancel.js')}}"></script>
+    <script src="{{ \App\Support\Asset::url('js/enrollment-reason.js') }}" defer></script>
 @endsection

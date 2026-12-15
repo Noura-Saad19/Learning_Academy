@@ -41,6 +41,8 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
+MariaDB (and its XAMPP build) is what the application is developed and tested against. MySQL 8 with `explicit_defaults_for_timestamp=ON` refuses four of the migrations before it even starts - `enrollment_removals.removed_at`, `course_waiting_list.joined_at`, `payment_refunds.refunded_at` and `certificates.issued_at` are NOT NULL timestamps with no default, which only MariaDB accepts. On MySQL 8 those four columns need a default or a different type first.
+
 For a fresh setup, do not import `learning_academy.sql` on top of migrations. That dump predates the account changes. If switching databases after caching config, run `php artisan config:clear` before migrating. If serving through Apache instead of Artisan, point the site at `public/`, not the repository root.
 
 ## Look at the emails
