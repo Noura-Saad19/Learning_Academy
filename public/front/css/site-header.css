@@ -41,6 +41,24 @@
   color: #000;
 }
 
+/* The bell is a button in the same list as the links, and it cannot inherit
+   their colour: it sits in an li that never receives .nav-link, so `inherit`
+   lands on Bootstrap's near-black - a dark bell on the dark hero. It gets the
+   same three palettes instead, in the same order. .menu_fixed comes last on
+   purpose: it is added to the same element that already carries
+   .single_page_menu when the page scrolls. */
+.main_menu.home_menu .notification-bell {
+  color: #0c2e60;
+}
+
+.main_menu.single_page_menu .notification-bell {
+  color: #fff;
+}
+
+.main_menu.menu_fixed .notification-bell {
+  color: #000;
+}
+
 /* The current page keeps its label colour and gains a coral underline, so it
    reads as "you are here" instead of Bootstrap's near-black on the dark hero. */
 .main_menu .main-menu-item ul li.nav-item.active > .nav-link {
