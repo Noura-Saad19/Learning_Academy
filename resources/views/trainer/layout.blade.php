@@ -17,6 +17,7 @@
     @endif
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
     {{-- The bell in the top bar and the notifications page. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
     <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}">
