@@ -18,6 +18,60 @@ use Illuminate\Support\Str;
  */
 class AcademySettingsRequest extends FormRequest
 {
+    /**
+     * The blocks the page is written in, and the fields each one owns.
+     *
+     * Every block is its own form with its own save button, so a save carries
+     * one section and the rules of that section alone: a missing name in the
+     * identity block cannot stop the marks block from saving, and a block that
+     * does not contain the logo cannot blank it.
+     *
+     * @var array<string, array<int, string>>
+     */
+    public const SECTIONS = [
+        'identity' => ['name', 'email', 'phone', 'work_hours', 'work_hours_ar', 'city', 'address', 'map'],
+        'social' => ['fb', 'twitter', 'insta'],
+        'payments' => ['currency', 'seat_hold_hours', 'link_hours', 'expiry_cap'],
+        'tax' => ['tax_number', 'tax_rate'],
+        'lessons' => ['lesson_video_max_mb', 'lesson_file_max_mb', 'lesson_file_extensions'],
+        'winback' => ['winback_days'],
+        'legal' => ['privacy_policy', 'privacy_policy_ar', 'terms', 'terms_ar'],
+        'marks' => [
+            'logo', 'remove_logo',
+            'favicon', 'remove_favicon',
+            'default_course_image', 'remove_default_course_image',
+            'default_trainer_image', 'remove_default_trainer_image',
+        ],
+    ];
+
+    /**
+     * The section this request is saving, or null when it carries the whole
+     * page at once (which is what the older single form posted, and what the
+     * tests that cover the whole page still post).
+     */
+    public function section(): ?string
+    {
+        $section = (string) $this->input('section', '');
+
+        return array_key_exists($section, self::SECTIONS) ? $section : null;
+    }
+
+    /**
+     * The fields this request may write.
+     *
+     * @return array<int, string>
+     */
+    public function fields(): array
+    {
+        $section = $this->section();
+
+        if ($section !== null) {
+            return self::SECTIONS[$section];
+        }
+
+        return array_merge(...array_values(self::SECTIONS));
+    }
+
     public function authorize(): bool
     {
         return true;
@@ -63,6 +117,28 @@ class AcademySettingsRequest extends FormRequest
      * @return array<string, mixed>
      */
     public function rules(): array
+    {
+        $rules = $this->allRules();
+
+        $section = $this->section();
+
+        if ($section === null) {
+            return $rules;
+        }
+
+        $fields = self::SECTIONS[$section];
+
+        return array_filter(
+            $rules,
+            fn ($key) => in_array($key, $fields, true),
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function allRules(): array
     {
         return [
             'name' => ['required', 'string', 'max:100'],
