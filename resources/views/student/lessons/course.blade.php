@@ -7,6 +7,11 @@
     'academy' => \App\Support\Academy::name(),
 ]))
 
+@section('styles')
+    {{-- The questions under the lessons, and the form that asks one. --}}
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/course-qa.css') }}">
+@endsection
+
 @section('content')
     @include('student.partials.breadcrumb', [
         'heading' => __('student.lessons.heading'),

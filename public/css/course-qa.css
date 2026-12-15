@@ -1,0 +1,54 @@
+/*
+ * The questions on a student's course page.
+ *
+ * Written in logical properties: the page is dressed by the public stylesheet
+ * and mirrored by front/css/rtl.css in Arabic, so anything that says "start"
+ * here has to follow the page rather than assume a side.
+ */
+
+/* One rule between two questions, never above the first: a rule directly under
+   the heading drew a line across the top of the card that no other card has. */
+.qa-item {
+  padding-block: 1rem;
+}
+
+.qa-item + .qa-item {
+  border-block-start: 1px solid #ececf2;
+}
+
+.qa-item:first-child {
+  padding-block-start: 0;
+}
+
+/* The answer sits inside the question's edge, indented from the side the page
+   reads from. */
+.qa-answer {
+  margin-inline-start: 0.25rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid #f0e2c4;
+}
+
+/* The ask form: enough space above it to read as its own block, and enough
+   under the button for the card to close around it. */
+.qa-form {
+  margin-block-start: 1rem;
+}
+
+.qa-form .button {
+  margin-block-start: 0.25rem;
+}
+
+/* The site turns every select into a nice-select box, and this page does not
+   load that plugin's stylesheet: the native control stayed visible underneath
+   its own widget and ran into the button. It is a plain control here. */
+.qa-form select[data-native-select] {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  padding-block: 0.5rem;
+  padding-inline: 0.75rem;
+  border: 1px solid #dcdce6;
+  border-radius: 6px;
+  background-color: #fff;
+  color: #333;
+}
