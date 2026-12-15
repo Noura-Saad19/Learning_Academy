@@ -11,5 +11,9 @@
         {{ __('emails.contact_reply.original', ['subject' => $original->subject ?: __('admin.inbox.no_subject')]) }}
     </p>
     <blockquote style="color: #667; font-size: 13px; white-space: pre-line;">{{ $original->message }}</blockquote>
+    {{-- The address was typed into a public form, so the person reading this
+         may not be the person who wrote. Say so, plainly, and give them the
+         way out. --}}
+    <p style="color: #667; font-size: 13px;">{{ __('emails.contact_reply.not_yours') }}</p>
 </body>
 </html>
