@@ -134,7 +134,7 @@
 .main_menu .navbar-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 0.625rem;
 }
 
 .main_menu .navbar-brand .brand-monogram,
@@ -149,7 +149,7 @@
   background: linear-gradient(135deg, #ff8a3d 0%, #f4610f 100%);
   color: #fff;
   font-family: "Poppins", sans-serif;
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 700;
   line-height: 1;
   text-transform: uppercase;
@@ -157,7 +157,7 @@
 
 .main_menu .navbar-brand .brand-academy {
   font-family: "Poppins", sans-serif;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.15;
   letter-spacing: .01em;
@@ -179,14 +179,14 @@
 .footer-area .footer-brand {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 18px;
+  gap: 0.625rem;
+  margin-bottom: 1.125rem;
   text-decoration: none;
 }
 
 .footer-area .footer-brand-name {
   font-family: "Poppins", sans-serif;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 600;
   line-height: 1.15;
   color: #0c2e60;
@@ -199,7 +199,7 @@
   }
 
   .main_menu .navbar-brand .brand-academy {
-    font-size: 15px;
+    font-size: 0.9375rem;
   }
 }
 
@@ -213,7 +213,7 @@
 @media (min-width: 992px) {
   .main_menu .main-menu-item ul li .nav-link {
     white-space: nowrap;
-    padding: 0 14px;
+    padding: 0 0.875rem;
   }
 
   .main_menu .main-menu-item ul li.nav-item.active > .nav-link::before {
