@@ -17,7 +17,7 @@
     <div id="cats-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
-        <h6>{{ __('admin.cats.title') }}</h6>
+        <h1 class="admin-list-title">{{ __('admin.cats.title') }}</h1>
         <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#category-create">
             {{ __('admin.cats.add') }}
         </button>
