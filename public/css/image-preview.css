@@ -13,7 +13,6 @@
     align-items: center;
     justify-content: center;
     height: 190px;
-    margin-bottom: 12px;
     border: 1px dashed #d3dcea;
     border-radius: 12px;
     background: #fff;
@@ -33,4 +32,59 @@
     line-height: 1.5;
     color: var(--muted, #6c7c93);
     text-align: center;
+}
+
+/*
+    The rhythm around the frame.
+
+    The frame arrived in the middle of a Bootstrap form and the spacing was
+    whatever .form-group and .mb-3 happened to leave: tight under the label,
+    far from the hint, crowded above the button. One set of numbers now, the
+    same in the student's card and the admin's forms:
+
+      frame -> label            1rem
+      label -> the field        0.375rem
+      field -> its hint         0.375rem
+      hint  -> the next group   1rem
+      a hint under a checkbox   0.25rem
+      last hint -> the button   1.25rem
+*/
+
+.image-preview {
+    margin-bottom: 1rem;
+}
+
+.image-preview + label,
+.image-preview + .form-label,
+.image-preview + .form-group > label {
+    margin-bottom: 0.375rem;
+}
+
+/* The label and the field it names belong together; the hint belongs to the
+   field, not to the label above it. */
+[data-image-preview-input] {
+    margin-bottom: 0.375rem;
+}
+
+[data-image-preview-input] ~ .form-text,
+[data-image-preview-input] ~ .form-hint,
+[data-image-preview-input] ~ small {
+    display: block;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.form-check + .form-hint,
+.form-check ~ .form-text {
+    margin-top: 0.25rem;
+}
+
+/* The button is the end of the card, so it gets more room than a field. */
+.profile_photo_form .form-group:last-of-type {
+    margin-bottom: 1.25rem;
+}
+
+.profile_photo_form > .btn_1,
+.profile_photo_form > button {
+    margin-top: 0;
 }
