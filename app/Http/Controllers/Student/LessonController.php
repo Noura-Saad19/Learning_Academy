@@ -67,7 +67,7 @@ class LessonController extends Controller
             'student:id,name',
             'lesson:id,title',
             'answer.trainer:id,name',
-            'answer.admin:id,name',
+            'answer.admin:id,username',
         ])
             ->where('course_id', $ownCourse->id)
             ->where(function ($query) use ($student) {
