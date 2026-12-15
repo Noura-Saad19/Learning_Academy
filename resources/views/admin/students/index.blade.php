@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'filters' => $filters, 'scope' => $pending_only ? ['pending' => 1] : []])
+    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'filters' => $filters, 'scope' => $pending_only ? ['pending' => 1] : [], 'export' => route('admin.exports.students', array_filter(array_merge(request()->query(), ['pending' => $pending_only ? 1 : null])))])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
