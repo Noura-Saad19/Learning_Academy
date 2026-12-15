@@ -58,6 +58,8 @@
     <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
     {{-- The student's bell and the notifications page. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    {{-- The browser's own file field, given the app's look. --}}
+    <link rel="stylesheet" href="{{ asset('css/file-input.css') }}">
 
     @yield('styles')
 
