@@ -40,7 +40,7 @@
                             <strong>{{ $reply->sent() ? __('admin.inbox.sent') : __('admin.inbox.failed_title') }}</strong>
                             &middot; {{ $reply->created_at?->translatedFormat('d M Y H:i') }}
                             @if ($reply->admin !== null)
-                                &middot; <bdi>{{ $reply->admin->name }}</bdi>
+                                &middot; <bdi>{{ $reply->admin->username }}</bdi>
                             @endif
                         </p>
                         @if ($reply->failed())

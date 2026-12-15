@@ -25,7 +25,7 @@ class CourseQuestionController extends Controller
         $search = trim((string) $request->query('q', ''));
 
         $query = CourseQuestion::query()
-            ->with(['course:id,name', 'student:id,name', 'answer.trainer:id,name', 'answer.admin:id,name', 'lesson:id,title'])
+            ->with(['course:id,name', 'student:id,name', 'answer.trainer:id,name', 'answer.admin:id,username', 'lesson:id,title'])
             ->orderByDesc('id');
 
         if ($search !== '') {
