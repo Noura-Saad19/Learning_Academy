@@ -455,8 +455,6 @@ return [
                 .'|:name has :count course requests on record, so the student cannot be deleted. '
                 .'Archive the student instead: they leave the working lists and keep their history.',
         ],
-            'issue_link' => 'Send a fresh link',
-            'grant_expiry' => 'Allow one more expiry',
         'trainers' => [
             'created' => 'Trainer created.',
             'updated' => 'Trainer updated.',
@@ -685,6 +683,8 @@ return [
         'password_link_body' => 'This student has no password yet. The link we send sets one, works once, and expires after a day. It also signs them in.',
         'password_link_send' => 'Send the link again',
         'title' => 'Students',
+        'issue_link' => 'Send a fresh link',
+        'grant_expiry' => 'Allow one more expiry',
         'with_pending' => 'with pending requests',
         'count' => 'Students: :count',
         'count_pending' => 'Students waiting for an answer on a course request: :count',
