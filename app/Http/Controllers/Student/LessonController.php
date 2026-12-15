@@ -41,6 +41,11 @@ class LessonController extends Controller
 
         $this->allow($student, LessonAccess::refusalForCourse($student, $ownCourse->id));
 
+        // A student whose payment came through before the academy answered is
+        // inside the course with their request still open. The page says so: the
+        // lessons are theirs, the place is not confirmed yet.
+        $awaitingApproval = LessonAccess::awaitingApproval($student, $ownCourse->id);
+
         $lessons = $ownCourse->visibleLessons()->get();
 
         // One query for the whole list rather than one per lesson: a course with
@@ -84,6 +89,7 @@ class LessonController extends Controller
             // is. The student's own certificate list is where an older paper is
             // found once that happens.
             'certificate' => $summary['complete'] ? Certificates::current($student, $ownCourse) : null,
+            'awaitingApproval' => $awaitingApproval,
         ]);
     }
 

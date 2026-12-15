@@ -18,6 +18,12 @@
 
     <section class="section_padding">
         <div class="container">
+            {{-- The lessons are open because the money arrived, not because the
+                 academy has answered: say both, so a student does not read the
+                 lessons as a confirmed place. --}}
+            @if($awaitingApproval)
+                <div class="alert alert-info" role="status">{{ __('student.lessons.awaiting_approval') }}</div>
+            @endif
             <div class="d-flex flex-wrap justify-content-between align-items-end mb-4">
                 <div>
                     <h3 class="mb-1"><bdi>{{ $course->displayName() }}</bdi></h3>
