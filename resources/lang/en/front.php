@@ -73,6 +73,7 @@ return [
         'rights' => 'All rights reserved',
         'copyright' => 'Copyright',
         'template_by' => 'This template is made with',
+        'template_credit_prefix' => 'Template by ',
     ],
 
     'contact' => [

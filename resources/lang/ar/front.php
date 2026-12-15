@@ -83,6 +83,7 @@ return [
         'rights' => 'جميع الحقوق محفوظة',
         'copyright' => 'حقوق النشر',
         'template_by' => 'قالب الموقع من إعداد',
+        'template_credit_prefix' => 'قالب الموقع من ',
     ],
 
     'contact' => [
