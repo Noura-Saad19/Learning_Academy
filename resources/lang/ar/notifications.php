@@ -107,6 +107,7 @@ return [
         'title' => 'أُعيد مبلغ :course',
         'body' => 'أعدنا :amount عن طريق :method. رقم المستند الذي يوثّق ذلك :number.',
     ],
+<<<<<<< HEAD
     'course_question_asked' => [
         'title' => 'سؤال جديد في :course',
         'mail_line' => 'سأل طالب هذا السؤال في :course.',
@@ -114,6 +115,11 @@ return [
     'course_question_answered' => [
         'title' => 'أُجيب سؤالك في :course',
         'mail_line' => 'الجواب عن سؤالك في :course موجود في صفحة الدورة.',
+=======
+    'contact_reply' => [
+        'title' => 'أجابت الأكاديمية عن رسالتك',
+        'mail_line' => 'هذا جواب الرسالة التي أرسلتها إلى الأكاديمية.',
+>>>>>>> 3f60d87 (Answer a contact-form message, and keep the answer)
     ],
 
 ];
