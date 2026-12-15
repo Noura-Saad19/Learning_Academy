@@ -146,7 +146,13 @@
 
     <section class="panel">
         <div class="panel-head">
-            <h2>{{ __('admin.revenue.by_trainer') }}</h2>
+            <div class="panel-heading">
+                <h2>{{ __('admin.revenue.by_trainer') }}</h2>
+                {{-- Said here so the table cannot be read as a trainer's own
+                     statement: these are the courses' numbers, not what the
+                     academy owes anyone. --}}
+                <p class="panel-note">{{ __('admin.revenue.by_trainer_note') }}</p>
+            </div>
             <span class="panel-count">{{ trans_choice('admin.revenue.trainers_count', count($trainers), ['count' => count($trainers)]) }}</span>
         </div>
 

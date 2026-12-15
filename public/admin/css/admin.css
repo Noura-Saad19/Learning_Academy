@@ -1907,3 +1907,17 @@ body.admin-body {
     font-size: 11.5px;
     color: var(--muted);
 }
+
+/* A line under a panel's heading that says how to read the table below it.
+   The heading and the line travel together in .panel-heading, so the count on
+   the other side of the panel head stays level with the heading. */
+.panel-heading {
+    min-width: 0;
+}
+
+.panel-note {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted);
+}
