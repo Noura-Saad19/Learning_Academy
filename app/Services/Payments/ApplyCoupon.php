@@ -69,6 +69,12 @@ class ApplyCoupon
     /** A code that covers the whole fee enrolled the student on the spot. */
     public const ENROLLED = 'enrolled';
 
+    /** A trainer's coupon the academy has not approved yet. */
+    public const NOT_APPROVED = 'not_approved';
+
+    /** A trainer's coupon on somebody else's course. */
+    public const ANOTHER_TRAINERS_COURSE = 'another_trainers_course';
+
     /**
      * Put a code on a payment.
      *
@@ -109,7 +115,9 @@ class ApplyCoupon
                 return self::MISSING;
             }
 
-            $problem = $this->problem($coupon, $locked, $student);
+            $course = Course::find($locked->course_id);
+
+            $problem = $this->problem($coupon, $locked, $student, $course);
 
             if ($problem !== null) {
                 return $problem;
@@ -225,8 +233,22 @@ class ApplyCoupon
     /**
      * Why this coupon may not be used on this payment, or null when it may.
      */
-    private function problem(Coupon $coupon, Payment $payment, ?Student $student): ?string
+    private function problem(Coupon $coupon, Payment $payment, ?Student $student, ?Course $course = null): ?string
     {
+        // A trainer's coupon is the academy's money spent on the trainer's
+        // terms, so it waits for the academy's approval before it can be used.
+        if (! $coupon->isApproved()) {
+            return self::NOT_APPROVED;
+        }
+
+        // And it is for that trainer's own courses: a code that takes money off
+        // one trainer's course cannot be spent on another trainer's.
+        if ($coupon->isTrainerOwned()
+            && $course !== null
+            && (int) $coupon->trainer_id !== (int) $course->trainer_id) {
+            return self::ANOTHER_TRAINERS_COURSE;
+        }
+
         if (! $coupon->is_active) {
             return self::INACTIVE;
         }
