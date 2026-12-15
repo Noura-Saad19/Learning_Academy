@@ -9,6 +9,12 @@
     @foreach($scope ?? [] as $key => $value)
         <input type="hidden" name="{{ $key }}" value="{{ $value }}">
     @endforeach
+    {{-- The order the admin chose travels with the search, so narrowing a
+         sorted list keeps its order. --}}
+    @if (($sort ?? '') !== '')
+        <input type="hidden" name="sort" value="{{ $sort }}">
+        <input type="hidden" name="dir" value="{{ $dir }}">
+    @endif
     <input class="form-control filter-control filter-search" type="search" name="q" value="{{ $search }}" maxlength="100"
            placeholder="{{ $label }}" aria-label="{{ $label }}">
     @include('shared.filter-selects', ['filters' => $filters])
