@@ -452,6 +452,27 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/inbox/{id}/reply', [\App\Http\Controllers\Admin\ContactInboxController::class, 'reply'])
             ->whereNumber('id')->name('inbox.reply');
 
+        // The people who asked to hear from the academy. The box on the public
+        // site writes the rows; this is the only screen that reads them, and
+        // nothing in the application sends to the list.
+        Route::get('/subscribers', [\App\Http\Controllers\Admin\SubscriberController::class, 'index'])->name('subscribers.index');
+        Route::get('/subscribers/export', [\App\Http\Controllers\Admin\SubscriberController::class, 'export'])->name('subscribers.export');
+        Route::post('/subscribers/{id}/remove', [\App\Http\Controllers\Admin\SubscriberController::class, 'destroy'])
+            ->whereNumber('id')->name('subscribers.destroy');
+
+        // The certificates the academy has issued: read-only, and the roll can
+        // be taken away as a file. Nothing here issues or withdraws one; the
+        // student's own progress does that.
+        Route::get('/certificates', [\App\Http\Controllers\Admin\CertificateController::class, 'index'])->name('certificates.index');
+        Route::get('/certificates/export', [\App\Http\Controllers\Admin\CertificateController::class, 'export'])->name('certificates.export');
+
+        // The lists, as files. Each one reads the same filters the page it sits
+        // on reads, so the file holds what the screen was showing.
+        Route::get('/exports/students', [\App\Http\Controllers\Admin\ExportController::class, 'students'])->name('exports.students');
+        Route::get('/exports/requests', [\App\Http\Controllers\Admin\ExportController::class, 'requests'])->name('exports.requests');
+        Route::get('/exports/payments', [\App\Http\Controllers\Admin\ExportController::class, 'payments'])->name('exports.payments');
+        Route::get('/exports/revenue', [\App\Http\Controllers\Admin\ExportController::class, 'revenue'])->name('exports.revenue');
+
         // The queues in front of the full courses: who is waiting, in what
         // order, and the two things an admin does there by hand.
         Route::get('/waiting-list', [AdminWaitingListController::class, 'index'])->name('waiting-list.index');
