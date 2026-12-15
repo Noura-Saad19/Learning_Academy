@@ -16,6 +16,11 @@
                     </a>
                     <p>{{ __('front.footer.about', ['academy' => \App\Support\Academy::name()]) }}</p>
                     <p>{{ __('front.footer.hours_label') }} {{ \App\Support\Academy::workingHours() }}</p>
+                    <p class="footer-legal">
+                        <a href="{{ route('front.legal.privacy') }}">{{ __('front.legal.privacy_title') }}</a>
+                        &middot;
+                        <a href="{{ route('front.legal.terms') }}">{{ __('front.legal.terms_title') }}</a>
+                    </p>
                 </div>
             </div>
             <div class="col-sm-6 col-md-4 col-xl-4">
@@ -84,7 +89,15 @@
                     <div class="row">
                         <div class="col-lg-12">
                             <p class="footer-text m-0"><!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. -->
-                                {{ __('front.footer.copyright') }} &copy;<script>document.write(new Date().getFullYear());</script> {{ __('front.footer.rights') }} | {{ __('front.footer.template_by') }} <i class="ti-heart" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                                @if (app()->getLocale() === 'ar')
+                                    {{-- Arabic reads as one sentence with the name inside it: the
+                                         template's own line is English word order, and putting the
+                                         Arabic half-sentence in front of a hardcoded "by" is what
+                                         made it read as broken. The attribution itself stays. --}}
+                                    {{ __('front.footer.copyright') }} &copy;<script>document.write(new Date().getFullYear());</script> {{ __('front.footer.rights') }} | {{ __('front.footer.template_credit_prefix') }}<a href="https://colorlib.com" target="_blank">Colorlib</a>
+                                @else
+                                    {{ __('front.footer.copyright') }} &copy;<script>document.write(new Date().getFullYear());</script> {{ __('front.footer.rights') }} | {{ __('front.footer.template_by') }} <i class="ti-heart" aria-hidden="true"></i> by <a href="https://colorlib.com" target="_blank">Colorlib</a>
+                                @endif
                                 <!-- Link back to Colorlib can't be removed. Template is licensed under CC BY 3.0. --></p>
                         </div>
                     </div>

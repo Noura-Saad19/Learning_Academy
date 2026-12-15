@@ -32,6 +32,15 @@
             <span class="filter-actions">
                 @include('admin.inc.search-button')
 
+                <a class="btn btn-outline-secondary filter-control"
+                   href="{{ route('admin.exports.revenue', ['from' => $report->fromInput(), 'to' => $report->toInput()]) }}">
+                    {{ __('admin.exports.revenue') }}
+                </a>
+                <a class="btn btn-outline-secondary filter-control"
+                   href="{{ route('admin.exports.payments', ['from' => $report->fromInput(), 'to' => $report->toInput()]) }}">
+                    {{ __('admin.exports.payments') }}
+                </a>
+
                 @foreach ($presets as $preset)
                     <a class="btn btn-outline-secondary filter-control"
                        href="{{ route('admin.revenue.index', ['from' => $preset['from'], 'to' => $preset['to']]) }}">{{ $preset['label'] }}</a>

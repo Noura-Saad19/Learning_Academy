@@ -73,6 +73,7 @@ return [
         'rights' => 'All rights reserved',
         'copyright' => 'Copyright',
         'template_by' => 'This template is made with',
+        'template_credit_prefix' => 'Template by ',
     ],
 
     'contact' => [
@@ -136,6 +137,16 @@ return [
         'login_to_enroll' => 'Sign in to request a place',
         'request_place' => 'Request a place',
         'my_requests' => 'My requests',
+    ],
+
+    'legal' => [
+        'privacy_title' => 'Privacy policy',
+        'terms_title' => 'Terms of use',
+        'meta' => 'How :academy handles your information, and the terms of using this site.',
+        'empty' => 'This page has not been written yet.',
+        'draft_title' => 'Draft for the academy to review.',
+        'draft_body' => 'This text describes what the application actually does, taken from its code, but it has not been checked by a lawyer. Read it, correct anything that does not match how the academy works, and have it reviewed before you rely on it.',
+        'draft_link' => 'Edit the text in the settings',
     ],
 
 ];
