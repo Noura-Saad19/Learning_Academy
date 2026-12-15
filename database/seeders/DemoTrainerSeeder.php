@@ -14,8 +14,11 @@ use Illuminate\Support\Facades\Hash;
 
 class DemoTrainerSeeder extends Seeder
 {
-    // A published fixture, never a password for a real account.
-    public const PASSWORD = 'LocalTrainerDemo-2026';
+    // A published fixture, never a password for a real account. It has to pass
+    // the site's own policy (PasswordPolicy: twelve characters, mixed case, a
+    // number and a symbol) so a demo account looks like an account somebody
+    // could have made on the form.
+    public const PASSWORD = 'DemoAcademy-2026!';
 
     public function run(): void
     {

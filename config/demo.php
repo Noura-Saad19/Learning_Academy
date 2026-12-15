@@ -36,7 +36,7 @@ return [
 
         'student' => [
             'email' => env('DEMO_STUDENT_EMAIL', 'student@learningacademy.test'),
-            'password' => env('DEMO_STUDENT_PASSWORD', 'password'),
+            'password' => env('DEMO_STUDENT_PASSWORD', 'DemoAcademy-2026!'),
             'guard' => 'student',
             'model' => \App\Models\Student::class,
             'home' => '/student/enrollments',
@@ -44,7 +44,7 @@ return [
 
         'trainer' => [
             'email' => env('DEMO_TRAINER_EMAIL', 'trainer@learningacademy.test'),
-            'password' => env('DEMO_TRAINER_PASSWORD', 'LocalTrainerDemo-2026'),
+            'password' => env('DEMO_TRAINER_PASSWORD', 'DemoAcademy-2026!'),
             'guard' => 'trainer',
             'model' => \App\Models\Trainer::class,
             'home' => '/trainer',
@@ -52,7 +52,7 @@ return [
 
         'admin' => [
             'email' => env('DEMO_ADMIN_EMAIL', 'admin@learningacademy.test'),
-            'password' => env('DEMO_ADMIN_PASSWORD', 'password'),
+            'password' => env('DEMO_ADMIN_PASSWORD', 'DemoAcademy-2026!'),
             'guard' => 'admin',
             'model' => \App\Models\Admin::class,
             'home' => '/dashboard',

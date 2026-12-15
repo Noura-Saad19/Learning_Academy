@@ -14,7 +14,7 @@ class AdminSeeder extends Seeder
      */
     public const EMAIL = 'admin@learningacademy.test';
 
-    public const PASSWORD = 'password';
+    public const PASSWORD = 'DemoAcademy-2026!';
 
     /**
      * Run the database seeds.
