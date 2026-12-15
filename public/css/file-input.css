@@ -1,0 +1,89 @@
+/*
+ * The browser's own file field, made to look deliberate.
+ * Path: public/css/file-input.css
+ *
+ * The control stays the browser's: it is the element the forms read
+ * (input.files), it works with JavaScript off, and the "No file chosen" text
+ * inside it is drawn by the browser and cannot be translated from CSS. What
+ * this file does is give that control the height, radius and padding of the
+ * fields around it, and style the button the browser draws inside it
+ * (::file-selector-button) so it reads as the app's secondary button.
+ *
+ * Every rule that could point in a direction is logical, so the button sits on
+ * the inline-start side in Arabic and in English without a second rule.
+ *
+ * The page-specific field styles still win where they should: this file sets no
+ * border, colour or padding of its own on the field, so a form keeps the look
+ * its own area gives it.
+ */
+
+/* A text field can be a fixed 46px tall; a file field cannot, or the button
+   inside it is clipped. Its height comes from that button plus the padding the
+   area already sets. */
+input[type="file"],
+input[type="file"].form-control {
+    height: auto;
+    line-height: 1.5;
+}
+
+input[type="file"]::file-selector-button {
+    margin-inline-end: .75rem;
+    padding: 0 .85rem;
+    border: 1px solid #c3cddd;
+    border-radius: 8px;
+    background: #f7f9fc;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+input[type="file"]::file-selector-button:hover {
+    background: #eef2f8;
+    border-color: #b9c4d6;
+}
+
+input[type="file"]::file-selector-button:active {
+    background: #e4eaf3;
+}
+
+input[type="file"]:focus-visible::file-selector-button {
+    border-color: #2f6fd0;
+    box-shadow: 0 0 0 3px rgba(47, 111, 208, .18);
+}
+
+/* The same button, for engines that still only answer to the old name. */
+input[type="file"]::-webkit-file-upload-button {
+    margin-inline-end: .75rem;
+    padding: 0 .85rem;
+    border: 1px solid #c3cddd;
+    border-radius: 8px;
+    background: #f7f9fc;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+/* A field the server refused keeps the red edge its area gives it; the button
+   inside it goes red with it. */
+input[type="file"].is-invalid::file-selector-button,
+input[type="file"][aria-invalid="true"]::file-selector-button {
+    border-color: #dc3545;
+}
+
+/* On a narrow screen the field is the width it is given, and the file name the
+   browser writes beside the button is cut with an ellipsis rather than pushing
+   the button off the edge. */
+@media (max-width: 575.98px) {
+    input[type="file"].form-control {
+        font-size: 13px;
+    }
+
+    input[type="file"]::file-selector-button {
+        margin-inline-end: .5rem;
+        padding-inline: .7rem;
+    }
+}

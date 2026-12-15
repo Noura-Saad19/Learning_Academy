@@ -84,6 +84,8 @@
     {{-- The bell in the top bar and the notifications page, shared with the
          other two signed-in areas. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    {{-- The browser's own file field, given the app's look. --}}
+    <link rel="stylesheet" href="{{ asset('css/file-input.css') }}">
     @stack('styles')
 </head>
 

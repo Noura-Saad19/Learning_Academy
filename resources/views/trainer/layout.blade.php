@@ -23,6 +23,8 @@
     <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}">
     {{-- The codes on the certificates this course has issued. --}}
     <link rel="stylesheet" href="{{ asset('css/certificates.css') }}">
+    {{-- The browser's own file field, given the app's look. --}}
+    <link rel="stylesheet" href="{{ asset('css/file-input.css') }}">
 </head>
 <body data-select-loading="{{ __('common.select.loading') }}"
       data-select-empty="{{ __('common.select.empty') }}"
