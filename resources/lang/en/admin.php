@@ -977,7 +977,6 @@ return [
             'removed' => ':student was taken off the waiting list for :course.',
         ],
     ],
-<<<<<<< HEAD
     'course_qa' => [
         'title' => 'Course questions',
         'subtitle' => 'What students asked on the courses, and the answers the whole course reads.',
@@ -1006,7 +1005,9 @@ return [
         'errors' => [
             'answer_required' => 'Write the answer before you post it.',
             'reason_required' => 'Write the reason it is hidden.',
-=======
+        ],
+    ],
+
     'inbox' => [
         'title' => 'Inbox',
         'subtitle' => 'What the contact form brought in, and the academy\'s answer to each.',
@@ -1028,6 +1029,7 @@ return [
         'reply' => 'Your reply',
         'reply_hint' => 'It is sent by email to the address on the message, and kept here.',
         'reply_subject' => 'A reply from the academy',
+        'sent' => 'Sent',
         'send' => 'Send the reply',
         'failed_title' => 'This reply did not reach them',
         'failed_note' => 'The address refused it, or the mail server did. Nothing was lost: write again, or check the address.',
@@ -1040,7 +1042,6 @@ return [
         'errors' => [
             'body_required' => 'Write the reply before you send it.',
             'send_failed' => 'The reply was not sent: :reason',
->>>>>>> 3f60d87 (Answer a contact-form message, and keep the answer)
         ],
     ],
 

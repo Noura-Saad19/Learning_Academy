@@ -109,7 +109,6 @@ return [
         'title' => 'Your payment for :course was refunded',
         'body' => 'We returned :amount by :method. The document recording it is :number.',
     ],
-<<<<<<< HEAD
     'course_question_asked' => [
         'title' => ':course has a new question',
         'mail_line' => 'A student asked this on :course.',
@@ -117,11 +116,10 @@ return [
     'course_question_answered' => [
         'title' => 'Your question on :course was answered',
         'mail_line' => 'The answer to your question on :course is on the course page.',
-=======
+    ],
     'contact_reply' => [
         'title' => 'The academy answered your message',
         'mail_line' => 'Here is the answer to the message you sent the academy.',
->>>>>>> 3f60d87 (Answer a contact-form message, and keep the answer)
     ],
 
 ];

@@ -10,10 +10,6 @@
         </div>
     </div>
 
-    @if (session('status'))
-        <p class="alert alert-success" role="status">{{ session('status') }}</p>
-    @endif
-
     @if ($errors->any())
         <div class="alert alert-danger" role="alert">
             <ul class="mb-0">
@@ -41,7 +37,7 @@
                     <div class="border-start ps-3 ms-1 mb-2">
                         <p class="mb-1" style="white-space: pre-line;">{{ $reply->body }}</p>
                         <p class="text-muted small mb-0">
-                            {{ $reply->sent() ? __('admin.inbox.reply_hint') : __('admin.inbox.failed_title') }}
+                            <strong>{{ $reply->sent() ? __('admin.inbox.sent') : __('admin.inbox.failed_title') }}</strong>
                             &middot; {{ $reply->created_at?->translatedFormat('d M Y H:i') }}
                             @if ($reply->admin !== null)
                                 &middot; <bdi>{{ $reply->admin->name }}</bdi>
