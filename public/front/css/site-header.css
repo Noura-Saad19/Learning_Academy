@@ -225,3 +225,25 @@
     margin-inline-start: 0.15rem;
   }
 }
+
+/* The bell outside the collapsing menu.
+   On a wide screen it sits at the end of the row, after the menu items, which
+   is where it has always been. On a phone the menu is closed and the toggle
+   takes the end of the row, so the bell moves in front of the toggle and stays
+   reachable with the menu shut. */
+.header-bell {
+  display: flex;
+  align-items: center;
+}
+
+@media (max-width: 991.98px) {
+  .header-bell {
+    order: 1;
+    margin-inline-start: auto;
+    margin-inline-end: 0.35rem;
+  }
+
+  .main_menu .navbar-toggler {
+    order: 2;
+  }
+}
