@@ -23,6 +23,7 @@ use App\Models\Newsletter;
 use App\Models\Payment;
 use App\Models\PaymentLinkEvent;
 use App\Models\PaymentRefund;
+use App\Models\Payout;
 use App\Models\RejectionReason;
 use App\Models\Review;
 use App\Models\Setting;
@@ -96,6 +97,8 @@ class AuditServiceProvider extends ServiceProvider
         Payment::class => 'Written by the payment path, the gateway callback and the desk-payment form. The desk recording leaves its own line through App\\Services\\Payments\\RecordManualPayment.',
         PaymentLinkEvent::class => 'The ledger of what happened to a payment link: the sweep writes the expiries and the two admin controls write their own entries in the activity log when they act.',
         PaymentRefund::class => 'Recorded by App\Services\Payments\RecordRefund, which writes its own entry for the refund in one place.',
+
+        Payout::class => 'Money paid out to a trainer: recorded by hand on the trainer payouts screen, and never edited to correct a balance.',
         SiteContent::class => 'Homepage copy, seeded rather than edited on the dashboard.',
         Testmonial::class => 'Homepage testimonials, seeded rather than edited on the dashboard.',
         TrainerPermission::class => 'A trainer capability. Granted and revoked through the trainer form, which records both in one place.',
