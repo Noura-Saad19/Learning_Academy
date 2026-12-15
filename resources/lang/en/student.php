@@ -169,6 +169,7 @@ return [
             'completed' => 'Lesson marked as finished.',
             'reopened' => 'Lesson marked as not finished.',
         ],
+        'awaiting_approval' => 'Your payment went through, so the lessons below are open to you. Your request is still with the academy: it decides whether your place is confirmed.',
         'refused' => [
             'not_enrolled' => 'You are not on this course, so its lessons are closed to you.',
             'pending' => 'Your request for this course is still waiting for the academy. Its lessons open once it is approved.',
