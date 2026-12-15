@@ -50,7 +50,7 @@
             <tr>
                 <th scope="row">{{ $courses->firstItem() + $loop->index }}</th>
                 <td data-label="{{ __('admin.courses.image') }}">
-                    <img src="{{asset('uploads/Courses/'.$course->img)}}" height="50px" alt="{{$course->name}}">
+                    <img src="{{ $course->imageUrl() }}" height="50px" alt="{{$course->name}}">
                 </td>
                 <td data-label="{{ __('admin.courses.name') }}">
                     {{-- the course page as a visitor sees it, in its own tab so the
