@@ -1921,3 +1921,68 @@ body.admin-body {
     line-height: 1.5;
     color: var(--muted);
 }
+
+/* ---------- a settings page written as blocks ---------- */
+
+/* One card per block, stacked with the same 18px the rest of the dashboard
+   puts between cards. Each card carries its own save button, so nothing here
+   is a two-column form with one bar at the foot of the page. */
+.settings-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 1120px;
+}
+
+.settings-card {
+    padding: 0;
+    overflow: hidden;
+}
+
+.settings-card-head {
+    padding: 18px 22px 0;
+}
+
+.settings-card-head .form-block-title {
+    margin-bottom: 6px;
+}
+
+.settings-card-head .form-hint {
+    margin: 0 0 4px;
+}
+
+.settings-card-body {
+    padding: 6px 22px 20px;
+}
+
+.settings-card-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 22px;
+    border-top: 1px solid var(--line);
+    background: #fbfcfe;
+}
+
+/* The scroll target of a saved block sits clear of the top edge. */
+.settings-card {
+    scroll-margin-top: 90px;
+}
+
+@media (max-width: 575.98px) {
+    .settings-card-head {
+        padding: 16px 16px 0;
+    }
+
+    .settings-card-body {
+        padding: 6px 16px 16px;
+    }
+
+    .settings-card-actions {
+        padding: 12px 16px;
+    }
+
+    .settings-card-actions .btn {
+        width: 100%;
+    }
+}
