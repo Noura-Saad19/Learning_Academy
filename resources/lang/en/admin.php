@@ -1046,4 +1046,19 @@ return [
     ],
 
 
+    'legal' => [
+        'title' => 'Privacy policy and terms',
+        'intro' => 'The two pages the footer links to. The text is yours: write it in each language, and leave a box empty to have that page say it has not been written yet.',
+        'privacy_title' => 'Privacy policy (English)',
+        'privacy_title_ar' => 'Privacy policy (Arabic)',
+        'terms_title' => 'Terms of use (English)',
+        'terms_title_ar' => 'Terms of use (Arabic)',
+        'privacy_title_hint' => 'What the academy collects, who sees it, and how long it is kept.',
+        'privacy_title_ar_hint' => 'The same page for the Arabic site.',
+        'terms_title_hint' => 'What a student agrees to when they ask for a place.',
+        'terms_title_ar_hint' => 'The same page for the Arabic site.',
+        'see_privacy' => 'Open the privacy policy',
+        'see_terms' => 'Open the terms',
+    ],
+
 ];

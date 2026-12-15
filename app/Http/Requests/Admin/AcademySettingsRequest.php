@@ -25,7 +25,7 @@ class AcademySettingsRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'work_hours_ar', 'email', 'map', 'fb', 'twitter', 'insta', 'tax_number'] as $field) {
+        foreach (['name', 'city', 'address', 'phone', 'work_hours', 'work_hours_ar', 'email', 'map', 'fb', 'twitter', 'insta', 'tax_number', 'privacy_policy', 'privacy_policy_ar', 'terms', 'terms_ar'] as $field) {
             $value = $this->input($field);
 
             if (is_string($value)) {
@@ -69,6 +69,12 @@ class AcademySettingsRequest extends FormRequest
             'city' => ['required', 'string', 'max:100'],
             'address' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:30'],
+            // The two pages the footer links to. Long on purpose: the academy
+            // writes them itself, and a paragraph is not a tweet.
+            'privacy_policy' => ['nullable', 'string', 'max:20000'],
+            'privacy_policy_ar' => ['nullable', 'string', 'max:20000'],
+            'terms' => ['nullable', 'string', 'max:20000'],
+            'terms_ar' => ['nullable', 'string', 'max:20000'],
             'work_hours' => ['required', 'string', 'max:100'],
             // Optional: a site that has not written its Arabic hours prints the
             // English line on the Arabic pages instead of an empty gap.
