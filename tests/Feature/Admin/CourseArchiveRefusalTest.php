@@ -162,7 +162,7 @@ class CourseArchiveRefusalTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $this->withSession(['locale' => 'ar']);
+        $this->withLocale('ar');
         app()->setLocale('ar');
 
         $this->post(route('admin.courses.archive', $course->id));

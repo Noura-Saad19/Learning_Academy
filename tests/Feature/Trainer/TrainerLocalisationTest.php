@@ -45,7 +45,7 @@ class TrainerLocalisationTest extends TestCase
         $this->enrol($course, 'Waiting student', 'pending', '2026-12-11 09:00:00');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer')
+        $this->withLocale('ar')->get('/trainer')
             ->assertOk()
             ->assertSee('1 مسجّل')
             ->assertSee('1 قيد الانتظار')
@@ -61,7 +61,7 @@ class TrainerLocalisationTest extends TestCase
         $this->enrol($course, 'Approved student', 'approve');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id)
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id)
             ->assertOk()
             ->assertSee('1 مسجّل')
             ->assertSee('لا توجد طلبات بانتظار المراجعة')
@@ -74,7 +74,7 @@ class TrainerLocalisationTest extends TestCase
         $trainer = $this->trainer();
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer')
+        $this->withLocale('ar')->get('/trainer')
             ->assertOk()
             ->assertSee('لا توجد دورات مسندة بعد')
             ->assertSee('لا شيء بانتظارك الآن')
@@ -89,7 +89,7 @@ class TrainerLocalisationTest extends TestCase
         $this->enrol($course, 'Waiting student', 'pending');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id)
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id)
             ->assertOk()
             ->assertSee('لا يوجد طلاب مسجّلون بعد')
             ->assertDontSee('No enrolled students yet');
@@ -103,7 +103,7 @@ class TrainerLocalisationTest extends TestCase
         $student = $this->enrol($course, 'Waiting student', 'pending');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->post('/trainer/courses/'.$course->id.'/requests/'.$student->id.'/report', ['rejection_reason' => '1', 'report_note' => 'ملاحظة للإدارة'])
             ->assertSessionHas('status', 'أُرسل البلاغ إلى الإدارة.');
     }
@@ -122,7 +122,7 @@ class TrainerLocalisationTest extends TestCase
         ];
 
         foreach ($pages as $name => $url) {
-            $response = $this->withSession(['locale' => 'ar'])->get($url);
+            $response = $this->withLocale('ar')->get($url);
             $response->assertOk();
             $text = $this->visibleText($response->getContent());
 
@@ -141,12 +141,12 @@ class TrainerLocalisationTest extends TestCase
 
     public function test_the_sign_in_help_pages_read_in_arabic(): void
     {
-        $this->withSession(['locale' => 'ar'])->get('/trainer/forgot-password')
+        $this->withLocale('ar')->get('/trainer/forgot-password')
             ->assertOk()
             ->assertSee('الوصول إلى الحساب')
             ->assertDontSee('trainer.auth.eyebrow');
 
-        $this->withSession(['locale' => 'ar', 'trainer.password_reset' => ['email' => 'coach@example.test', 'token' => 'a-token']])
+        $this->withLocale('ar')->withSession(['trainer.password_reset' => ['email' => 'coach@example.test', 'token' => 'a-token']])
             ->get('/trainer/reset-password')
             ->assertOk()
             ->assertSee('الوصول إلى الحساب')

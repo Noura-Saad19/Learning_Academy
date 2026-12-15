@@ -120,7 +120,7 @@ class NotificationPageTest extends TestCase
         $student = $this->student();
         $this->notify($student);
 
-        $html = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $html = $this->actingAs($student, 'student')->withLocale('ar')
             ->get(route('student.enrollments'))->assertOk()->getContent();
 
         $this->assertStringContainsString('اعرض كل الإشعارات', $html);

@@ -239,7 +239,7 @@ class LessonLimitsTest extends TestCase
         $page->assertSee('pdf, docx');
 
         // The same page in Arabic, where the sentence is built the other way.
-        $arabic = $this->withSession(['locale' => 'ar'])
+        $arabic = $this->withLocale('ar')
             ->get('/trainer/courses/'.$course->id.'/lessons/create')->assertOk();
         $arabic->assertSee('7');
         $arabic->assertSee('pdf, docx');

@@ -121,7 +121,7 @@ class AdminLocalisationTest extends TestCase
         $this->signInAsAdmin();
 
         foreach ($this->pages() as $name => $url) {
-            $response = $this->withSession(['locale' => 'ar'])->get($url);
+            $response = $this->withLocale('ar')->get($url);
             $response->assertOk();
 
             foreach (self::ENGLISH as $word) {
@@ -142,7 +142,7 @@ class AdminLocalisationTest extends TestCase
         $this->signInAsAdmin();
         Student::factory()->count(3)->create(['name' => 'Arabic Student']);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.students.index', ['q' => 'Arabic']))
             ->assertOk()
             ->assertSee('3 طلاب مطابقون')
@@ -160,7 +160,7 @@ class AdminLocalisationTest extends TestCase
         ];
 
         foreach ($pages as $name => [$url, $heading, $english]) {
-            $this->withSession(['locale' => 'ar'])
+            $this->withLocale('ar')
                 ->get($url)
                 ->assertOk()
                 ->assertSee($heading)
@@ -173,7 +173,7 @@ class AdminLocalisationTest extends TestCase
         $this->signInAsAdmin();
         [$student] = $this->studentWithHistory();
 
-        $response = $this->withSession(['locale' => 'ar'])->get(route('admin.students.showCourses', $student->id));
+        $response = $this->withLocale('ar')->get(route('admin.students.showCourses', $student->id));
         $response->assertOk();
 
         // the status words, the removal history and the Remove button
@@ -190,7 +190,7 @@ class AdminLocalisationTest extends TestCase
     {
         $this->signInAsAdmin();
 
-        $response = $this->withSession(['locale' => 'ar'])->get(route('admin.students.index'));
+        $response = $this->withLocale('ar')->get(route('admin.students.index'));
         $response->assertOk();
 
         // The words the script writes into its status line travel with the page.

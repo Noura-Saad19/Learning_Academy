@@ -223,7 +223,7 @@ class ManualPaymentTest extends PaymentScenario
 
         $this->admin();
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.students.showCourses', $student->id))
             ->assertOk()
             ->assertSee('تسجيل دفعة')

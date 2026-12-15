@@ -309,7 +309,7 @@ class CommissionTest extends PaymentScenario
             ->assertSee('Commission per category')
             ->assertSee('Lowest price');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.settings.academy.edit'))
             ->assertOk()
             ->assertSee('العمولة لكل تصنيف');

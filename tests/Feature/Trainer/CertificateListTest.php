@@ -112,7 +112,7 @@ class CertificateListTest extends TestCase
 
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get('/trainer/courses/'.$course->id.'/certificates')
             ->assertOk()
             ->assertSee('الشهادات الصادرة')

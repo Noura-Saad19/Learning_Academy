@@ -231,7 +231,7 @@ class AcademySettingsTest extends TestCase
     {
         $this->signInAsAdmin();
 
-        $response = $this->withSession(['locale' => 'ar'])->get(route('admin.settings.academy.edit'));
+        $response = $this->withLocale('ar')->get(route('admin.settings.academy.edit'));
 
         $response->assertOk();
         $response->assertSee('إعدادات الأكاديمية');

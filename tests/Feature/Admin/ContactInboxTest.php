@@ -215,7 +215,7 @@ class ContactInboxTest extends TestCase
             ->assertSee('And a second thing.')
             ->assertSee('typed into the contact form');
 
-        $this->withSession(['locale' => 'ar'])->get(route('admin.inbox.show', $message->id))
+        $this->withLocale('ar')->get(route('admin.inbox.show', $message->id))
             ->assertOk()
             ->assertSee('الوارد', false)
             ->assertDontSee('admin.inbox.');

@@ -350,7 +350,7 @@ class KpiDashboardTest extends PaymentScenario
     {
         $this->admin();
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.kpis.index'))
             ->assertOk()
             ->assertSee('مؤشرات الأداء')
