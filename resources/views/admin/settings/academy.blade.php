@@ -303,6 +303,17 @@
 
         <aside class="form-side">
             <div class="form-block">
+                <h2 class="form-block-title">{{ __('admin.academy.winback') }}</h2>
+                <div class="mb-3">
+                    <label class="form-label" for="winback_days">{{ __('admin.academy.winback_days') }}</label>
+                    <input class="form-control @error('winback_days') is-invalid @enderror" id="winback_days" name="winback_days"
+                           type="number" min="0" max="365" value="{{ old('winback_days', $settings->winback_days) }}"
+                           aria-describedby="winback-hint">
+                    <p class="form-hint" id="winback-hint">{{ __('admin.academy.winback_days_hint') }}</p>
+                    <div class="invalid-feedback">@error('winback_days'){{ implode(' ', $errors->get('winback_days')) }}@enderror</div>
+                </div>
+            </div>
+
             <div class="form-block">
                 <h2 class="form-block-title">{{ __('admin.legal.title') }}</h2>
                 <p class="form-hint">{{ __('admin.legal.intro') }}</p>

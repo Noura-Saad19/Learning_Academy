@@ -497,6 +497,9 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::post('/students/delete/{id}', [StudentController::class, 'delete'])->name('students.delete');
         Route::post('/students/update', [StudentController::class, 'update'])->name('students.update');
         Route::get('/students/showCourses/{id}', [StudentController::class, 'showCourses'])->name('students.showCourses');
+        // The nudge to one student about one course, by hand.
+        Route::post('/students/{id}/winback/{course_id}', [StudentController::class, 'winback'])
+            ->whereNumber('id')->whereNumber('course_id')->name('students.winback');
 
         Route::post('/students/{id}/archive', [StudentController::class, 'archive'])->name('students.archive');
         Route::post('/students/{id}/unarchive', [StudentController::class, 'unarchive'])->name('students.unarchive');

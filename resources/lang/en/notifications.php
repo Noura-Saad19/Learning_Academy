@@ -122,4 +122,11 @@ return [
         'mail_line' => 'Here is the answer to the message you sent the academy.',
     ],
 
+    'course_went_quiet' => [
+        'title' => 'Your course is waiting for you: :course',
+        'mail_line' => 'Hello :name, your lessons on :course are still there.',
+        'action' => 'Open the course',
+        'mail_footer' => 'No need to reply to this: the course page is where you pick up.',
+    ],
+
 ];

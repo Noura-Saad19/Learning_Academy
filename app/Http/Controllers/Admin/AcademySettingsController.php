@@ -102,6 +102,7 @@ class AcademySettingsController extends Controller
             'currency' => $data['currency'],
             'tax_number' => filled($data['tax_number'] ?? null) ? $data['tax_number'] : null,
             'tax_rate' => (float) ($data['tax_rate'] ?? 0),
+            'winback_days' => (int) ($data['winback_days'] ?? 0),
             // The academy's own words for the two legal pages; an empty box
             // means the page says it has not been written yet.
             'privacy_policy' => filled($data['privacy_policy'] ?? null) ? $data['privacy_policy'] : null,

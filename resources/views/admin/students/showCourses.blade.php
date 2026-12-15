@@ -150,6 +150,27 @@
                 </td>
                 <td data-label="{{ __('common.actions') }}" class="actions-cell text-end">
                     <div class="action-group">
+                        @if ($course->pivot->status === 'approve')
+                            @if (isset($winbacks[$course->id]))
+                                <span class="text-muted small">{{ __('admin.winback.already_sent_on', ['date' => \Illuminate\Support\Carbon::parse($winbacks[$course->id])->translatedFormat('d M Y')]) }}</span>
+                            @else
+                                {{-- What the email says, before it is sent: the words
+                                     are the same ones the notification prints. --}}
+                                <details class="winback-preview">
+                                    <summary class="btn btn-sm btn-outline-secondary">{{ __('admin.winback.preview') }}</summary>
+                                    <div class="text-start small p-2 border rounded mt-1">
+                                        <strong>{{ __('emails.subjects.course_went_quiet', ['course' => $course->name]) }}</strong>
+                                        <p class="mb-1 mt-1">{{ __('notifications.course_went_quiet.mail_line', ['name' => $student_name ?? '', 'course' => $course->name]) }}</p>
+                                        <p class="mb-0 text-muted">{{ __('notifications.course_went_quiet.mail_footer') }}</p>
+                                        <form method="POST" action="{{ route('admin.students.winback', [$student_id, $course->id]) }}" class="mt-2">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-primary">{{ __('admin.winback.send') }}</button>
+                                        </form>
+                                    </div>
+                                </details>
+                            @endif
+                        @endif
+
                         @if($course->pivot->status !== 'approve')
                             <form method="POST" action="{{route('admin.students.approveCourses',[$student_id,$course->id])}}">
                                 @csrf

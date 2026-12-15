@@ -129,6 +129,9 @@ return [
      * title and message, the marks, the contact details and the payment windows.
      */
     'academy' => [
+        'winback' => 'Students who stopped',
+        'winback_days' => 'Days of silence',
+        'winback_days_hint' => 'A student who has not opened a lesson on a course for this many days gets one short email about it. 0 turns it off. Nobody is written to twice about the same course.',
         'title' => 'Academy settings',
         'subtitle' => "The academy's own details, its marks, and the rules its payments follow. They are used across the site, in this dashboard and in every message it sends.",
         'back' => 'Back to the dashboard',
@@ -1120,6 +1123,14 @@ return [
     ],
 
 
+    'winback' => [
+        'preview' => 'Preview the nudge',
+        'send' => 'Send it now',
+        'sent' => 'The nudge about :course was sent, and recorded so the automatic one will not follow it.',
+        'already_sent' => 'This student has already been nudged about that course.',
+        'already_sent_on' => 'Nudged :date',
+        'not_enrolled' => 'This student is not approved on that course, so there is nothing to nudge them about.',
+        ],
     'legal' => [
         'title' => 'Privacy policy and terms',
         'intro' => 'The two pages the footer links to. The text is yours: write it in each language, and leave a box empty to have that page say it has not been written yet.',
