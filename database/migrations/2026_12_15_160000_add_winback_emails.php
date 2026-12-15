@@ -28,7 +28,18 @@ class AddWinbackEmails extends Migration
             // The last time the student opened a lesson when the nudge went out:
             // what the decision was based on, kept beside the decision.
             $table->timestamp('last_seen_at')->nullable();
-            $table->timestamp('sent_at')->nullable();
+            // The row exists only when a mail went out, so its own timestamp is
+            // the moment of sending, and the default says so.
+            //
+            // It is NOT NULL on purpose: a row with no sent_at would be a row
+            // that says nothing, and "was this student nudged" has to have one
+            // answer. The default is what MariaDB needs: a NOT NULL timestamp
+            // with no default, sitting after another timestamp column, gets the
+            // zero date, and NO_ZERO_DATE (on by default there) refuses the
+            // table outright. SQLite accepted it, which is how it reached the
+            // academy's machine.
+            $table->timestamp('sent_at')->useCurrent();
+
             $table->timestamps();
 
             // One nudge per student per course, enforced by the database rather
