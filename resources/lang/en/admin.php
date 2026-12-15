@@ -1049,4 +1049,13 @@ return [
     ],
 
 
+    'winback' => [
+        'preview' => 'Preview the nudge',
+        'send' => 'Send it now',
+        'sent' => 'The nudge about :course was sent, and recorded so the automatic one will not follow it.',
+        'already_sent' => 'This student has already been nudged about that course.',
+        'already_sent_on' => 'Nudged :date',
+        'not_enrolled' => 'This student is not approved on that course, so there is nothing to nudge them about.',
+    ],
+
 ];
