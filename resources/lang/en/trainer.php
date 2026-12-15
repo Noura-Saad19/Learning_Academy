@@ -90,12 +90,14 @@ return [
         ],
         // One message to everyone whose place is confirmed.
         'email_heading' => 'Email everyone on this course',
-        'email_intro' => 'One message to all :count students whose place is confirmed. Students whose request is still waiting or was rejected are not emailed.',
+        // No count in the sentence: the roster's own numbers sit above it, and
+        // "all 1 students" is what a count in prose gets you on a one-student course.
+        'email_intro' => 'One message to every student whose place is confirmed. Students whose request is still waiting or was rejected are not emailed.',
         'email_subject' => 'Subject',
         'email_message' => 'Message',
         'email_send' => 'Send message',
-        'email_sent' => 'Message sent to :count students.',
-        'email_partial' => 'Message sent to :count students. :failed could not be emailed.',
+        'email_sent' => 'Message sent to the one student.|Message sent to :count students.',
+        'email_partial' => 'Message sent to the one student, and :failed could not be emailed.|Message sent to :count students, and :failed could not be emailed.',
         'email_none' => 'Nobody on this course could be emailed.',
     ],
     'lessons' => [
@@ -104,6 +106,9 @@ return [
         'back' => '← Back to the course',
         'intro' => 'The lessons a student on this course can open, in the order they read them.',
         'heading' => 'Lessons',
+        // The button beside the heading says what pressing it does, so the page
+        // does not print the word "Lessons" twice in one line.
+        'open' => 'Open the lessons',
         'count' => ':count lesson|:count lessons',
         'on_course' => ':count of them are on the course for students. A draft stays with you.',
         'add' => 'Add a lesson',

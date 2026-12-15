@@ -30,6 +30,11 @@
 <body data-select-loading="{{ __('common.select.loading') }}"
       data-select-empty="{{ __('common.select.empty') }}"
       data-select-failed="{{ __('common.select.failed') }}">
+{{-- The header's navigation belongs to the signed-in trainer, so it reads the
+     signed-in trainer rather than asking every page to hand it over. A page
+     that forgot to pass one used to print the signed-out header: no links, no
+     bell, no way to sign out. --}}
+@php($trainer = $trainer ?? auth('trainer')->user())
 <a class="skip-link" href="#main">{{ __('trainer.layout.skip') }}</a>
 <header class="topbar">
     <div class="shell topbar-inner">

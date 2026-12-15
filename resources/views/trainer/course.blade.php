@@ -14,7 +14,7 @@
     <div class="section-heading">
         <div><h2 id="lessons-heading">{{ __('trainer.lessons.heading') }}</h2></div>
         <div class="roster-tools">
-            <a class="button button-primary" href="{{ route('trainer.lessons.index', $course) }}">{{ __('trainer.lessons.heading') }}</a>
+            <a class="button button-primary" href="{{ route('trainer.lessons.index', $course) }}">{{ __('trainer.lessons.open') }}</a>
         </div>
     </div>
     <p class="roster-note">{{ __('trainer.lessons.intro') }}</p>
@@ -103,7 +103,7 @@
              is sent, so the trainer knows how many inboxes it reaches. --}}
         <section class="card compose" aria-labelledby="compose-heading">
             <h2 id="compose-heading">{{ __('trainer.course.email_heading') }}</h2>
-            <p class="muted">{{ __('trainer.course.email_intro', ['count' => $rosterCount]) }}</p>
+            <p class="muted">{{ __('trainer.course.email_intro') }}</p>
             <form class="form-stack compose-form" method="post" action="{{ route('trainer.courses.email', $course) }}">
                 @csrf
                 <label for="subject">{{ __('trainer.course.email_subject') }}</label>
