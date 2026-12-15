@@ -53,8 +53,11 @@
                         @if($lessonCount > 0)
                             <p class="mb-2">{{ trans_choice('front.course.lessons_count', $lessonCount, ['count' => $lessonCount]) }}</p>
                             @if($previewLessons->isNotEmpty())
-                                <p class="mb-1">{{ __('front.course.lessons_preview_note') }}</p>
-                                <ul class="mb-0">
+                                {{-- The label carries the count of the tasters, so
+                                     it cannot be read as a second count of the
+                                     course; the list under it is names only. --}}
+                                <p class="mb-1">{{ trans_choice('front.course.lessons_preview_note', $previewLessons->count(), ['count' => $previewLessons->count()]) }}</p>
+                                <ul class="preview-lessons mb-0">
                                     @foreach($previewLessons as $title)
                                         <li><bdi>{{ $title }}</bdi></li>
                                     @endforeach
