@@ -1,0 +1,29 @@
+/*
+ * The buttons in a modal footer.
+ * Path: public/css/modal-footer.css
+ *
+ * Bootstrap 4 spaces them with physical margins:
+ *
+ *   .modal-footer > :not(:first-child) { margin-left: .25rem }
+ *   .modal-footer > :not(:last-child)  { margin-right: .25rem }
+ *
+ * In a left-to-right row that works by accident: the first button's right
+ * margin and the second's left margin both fall between the two, so they add
+ * up to a gap. Mirrored, both fall on the outside - the first button's right
+ * margin is now its outer edge, the second's left margin is the other outer
+ * edge - and the two buttons end up touching in the middle.
+ *
+ * So the physical margins go and the footer gets a logical gap instead. `gap`
+ * is measured along the row whichever way the row runs, so one rule is right in
+ * both directions and no dir="rtl" copy is needed. The selectors match the
+ * Bootstrap ones exactly, so this is the same specificity, later in the
+ * cascade, rather than a heavier rule fighting it.
+ */
+.modal-footer {
+    gap: .5rem;
+}
+
+.modal-footer > :not(:first-child),
+.modal-footer > :not(:last-child) {
+    margin-inline: 0;
+}

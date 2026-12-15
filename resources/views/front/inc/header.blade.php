@@ -55,6 +55,7 @@
     <link rel="stylesheet" href="{{ asset('css/payments.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
     {{-- The student's bell and the notifications page. --}}
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
 
