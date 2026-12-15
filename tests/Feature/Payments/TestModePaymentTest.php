@@ -31,9 +31,10 @@ class TestModePaymentTest extends PaymentScenario
             ->assertSee(e($payment->formattedAmount()), false)
             ->assertSee('This is a simulation in test mode: no money moves and no card is charged.')
             ->assertSee(e($this->simulateUrl($payment)), false)
-            // the real redirect is still there, as a line of text
-            ->assertSee('Open the real Paymob page (test checkout)')
-            ->assertSee(e($this->payPostUrl($payment)), false)
+            // the simulation is the only way on: the real redirect is not
+            // offered to the person on the page, in any form
+            ->assertDontSee(e($this->payPostUrl($payment)), false)
+            ->assertDontSee('Open the real Paymob page')
             // and the button that used to sit beside it is gone
             ->assertDontSee('Simulate a successful payment (test mode only)');
     }
