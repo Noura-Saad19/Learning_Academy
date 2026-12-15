@@ -86,7 +86,6 @@ return [
         'test_title' => 'Test mode',
         'test_body' => 'This site is using Paymob test keys: no real money moves. The button below stands in for the bank confirming the payment.',
         'simulated_note' => 'This is a simulation in test mode: no money moves and no card is charged.',
-        'real_pay' => 'Open the real Paymob page (test checkout)',
     ],
 
     'return' => [

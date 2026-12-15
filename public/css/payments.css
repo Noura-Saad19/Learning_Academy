@@ -188,28 +188,6 @@
     margin-top: .5rem;
 }
 
-/* The real Paymob redirect, in test mode, is a line of text under the note:
-   it exists so the integration can be checked, not so a student presses it. */
-.payment-real {
-    margin: 0 0 4px;
-}
-
-.payment-real-link {
-    display: inline;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: underline;
-    cursor: pointer;
-}
-
-.payment-real-link:hover,
-.payment-real-link:focus-visible {
-    color: #ff663b;
-}
-
 .payment-note--simulation {
     margin-top: -4px;
 }

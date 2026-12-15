@@ -152,17 +152,6 @@
                                         <button type="submit" class="btn_1">{{ __('payments.show.pay', ['amount' => $payment->formattedAmount()]) }}</button>
                                     </form>
                                     <p class="payment-note payment-note--simulation">{{ __('payments.show.simulated_note') }}</p>
-
-                                    {{-- The real redirect is still reachable, because
-                                         that is what gets checked before going live.
-                                         A line of text, not a button: it is not what
-                                         a student is meant to press. --}}
-                                    @if ($payUrl)
-                                        <form method="POST" action="{{ $payUrl }}" class="payment-real">
-                                            @csrf
-                                            <button type="submit" class="payment-real-link">{{ __('payments.show.real_pay') }}</button>
-                                        </form>
-                                    @endif
                                 @else
                                     <form method="POST" action="{{ $payUrl }}" class="payment-actions">
                                         @csrf
