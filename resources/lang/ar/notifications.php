@@ -27,61 +27,61 @@ return [
     ],
 
     'enrollment_requested' => [
-        'trainer_title' => 'طلب مكان في دورتك :course',
-        'admin_title' => 'طلب جديد على :course',
-        'body' => ':student طلب مكانًا في :course.',
+        'trainer_title' => 'طلب مكان في دورتك «:course»',
+        'admin_title' => 'طلب جديد على «:course»',
+        'body' => ':student طلب مكانًا في «:course».',
     ],
 
     'enrollment_decided' => [
-        'approved_title' => 'تم تأكيد مكانك في :course',
-        'rejected_title' => 'لم تتم الموافقة على طلبك في :course',
+        'approved_title' => 'تم تأكيد مكانك في «:course»',
+        'rejected_title' => 'لم تتم الموافقة على طلبك في «:course»',
         'approved_body' => 'وافقت الأكاديمية على طلبك، والدورة في تسجيلاتك.',
         'rejected_body' => 'ردّت الأكاديمية على طلبك، ويسعدنا أن تتقدم لدورة أخرى.',
     ],
 
     'enrollment_removed' => [
-        'student_title' => 'تم إزالتك من :course',
+        'student_title' => 'تم إزالتك من «:course»',
         'student_body' => ':by أنهى التحاقك بهذه الدورة.',
-        'trainer_title' => 'تمت إزالة :student من :course',
-        'trainer_body' => ':student لم يعد على كشف الدورة :course.',
+        'trainer_title' => 'تمت إزالة :student من «:course»',
+        'trainer_body' => ':student لم يعد على كشف الدورة «:course».',
         'by_the_academy' => 'الأكاديمية',
     ],
 
     'review_published' => [
-        'title' => 'تم نشر مراجعتك على :course',
+        'title' => 'تم نشر مراجعتك على «:course»',
         'body' => 'هي الآن على صفحة الدورة، لكل من يقرأ عنها.',
     ],
 
     'review_rejected' => [
-        'title' => 'لم تُنشر مراجعتك على :course',
+        'title' => 'لم تُنشر مراجعتك على «:course»',
         'body' => 'ولم يبقَ تعديلها متاحًا. وإذا أردت أن تقول شيئًا عن الدورة فاكتب إلى الأكاديمية.',
         'body_with_reason' => 'ولم يبقَ تعديلها متاحًا. وسبب الأكاديمية: :reason',
     ],
 
     'review_awaiting_moderation' => [
-        'title' => 'مراجعة جديدة على :course في انتظار النشر',
-        'body' => ':student كتب مراجعة على :course، وهي في انتظار قرار الأكاديمية.',
+        'title' => 'مراجعة جديدة على «:course» في انتظار النشر',
+        'body' => ':student كتب مراجعة على «:course»، وهي في انتظار قرار الأكاديمية.',
     ],
 
     'payment_received' => [
-        'student_title' => 'تم استلام دفعتك عن :course',
+        'student_title' => 'تم استلام دفعتك عن «:course»',
         'student_body' => 'استلمنا :amount، ويمكن للأكاديمية رؤيتها على طلبك.',
-        'admin_title' => 'وصلت دفعة عن :course',
-        'admin_body' => ':student دفع :amount عن :course.',
+        'admin_title' => 'وصلت دفعة عن «:course»',
+        'admin_body' => ':student دفع :amount عن «:course».',
     ],
 
     'payment_failed' => [
-        'title' => 'لم تتم دفعتك عن :course',
+        'title' => 'لم تتم دفعتك عن «:course»',
         'body' => 'لم يُخصم أي مبلغ. يمكنك فتح تسجيلاتك والمحاولة مرة أخرى.',
     ],
 
     'enrolment_closed_by_expiry' => [
-        'title' => 'أُعيد مقعدك على :course',
+        'title' => 'أُعيد مقعدك على «:course»',
         'body' => 'لم يُسدد الرابط الذي أرسلناه في مدته، فعاد المقعد إلى الدورة وأُغلق طلبك. ويمكنك طلب المقعد مرة أخرى من صفحة الدورة.',
     ],
 
     'payment_link_expired' => [
-        'title' => 'انتهت صلاحية رابط الدفع الخاص بـ :course',
+        'title' => 'انتهت صلاحية رابط الدفع الخاص بـ «:course»',
         'body' => 'هذا الرابط لم يعد يعمل. افتح تسجيلاتك لتطلب من الأكاديمية رابطًا جديدًا.',
     ],
 
@@ -93,27 +93,27 @@ return [
     // خلا مقعد في دورة كان الطالب ينتظرها، والطريقتان اللتان ينتهي بهما العرض
     // دون أن يأخذ المقعد.
     'waiting_list' => [
-        'offered_title' => 'خلا مقعد في :course',
+        'offered_title' => 'خلا مقعد في «:course»',
         'offered_body' => 'المقعد محجوز لك حتى :deadline. خذه من صفحة تسجيلاتك قبل ذلك.',
-        'lapsed_title' => 'انتهى عرض المقعد في :course',
+        'lapsed_title' => 'انتهى عرض المقعد في «:course»',
         'lapsed_body' => 'كان المقعد محجوزًا لك حتى الموعد المحدد ثم انتقل إلى من يليك في القائمة. يمكنك الانضمام إلى قائمة الانتظار من جديد من صفحة الدورة.',
-        'removed_title' => 'أُخرجت من قائمة انتظار :course',
+        'removed_title' => 'أُخرجت من قائمة انتظار «:course»',
         'removed_body' => 'يمكنك الانضمام إليها من جديد من صفحة الدورة.',
     ],
 
 
     // إعادة المبلغ.
     'payment_refunded' => [
-        'title' => 'أُعيد مبلغ :course',
+        'title' => 'أُعيد مبلغ «:course»',
         'body' => 'أعدنا :amount عن طريق :method. رقم المستند الذي يوثّق ذلك :number.',
     ],
     'course_question_asked' => [
-        'title' => 'سؤال جديد في :course',
-        'mail_line' => 'سأل طالب هذا السؤال في :course.',
+        'title' => 'سؤال جديد في «:course»',
+        'mail_line' => 'سأل طالب هذا السؤال في «:course».',
     ],
     'course_question_answered' => [
-        'title' => 'أُجيب سؤالك في :course',
-        'mail_line' => 'الجواب عن سؤالك في :course موجود في صفحة الدورة.',
+        'title' => 'أُجيب سؤالك في «:course»',
+        'mail_line' => 'الجواب عن سؤالك في «:course» موجود في صفحة الدورة.',
     ],
     'contact_reply' => [
         'title' => 'أجابت الأكاديمية عن رسالتك',
@@ -121,8 +121,8 @@ return [
     ],
 
     'course_went_quiet' => [
-        'title' => 'دورتك في انتظارك: :course',
-        'mail_line' => 'أهلًا :name، دروسك في :course ما زالت هناك.',
+        'title' => 'دورتك في انتظارك: «:course»',
+        'mail_line' => 'أهلًا :name، دروسك في «:course» ما زالت هناك.',
         'action' => 'افتح الدورة',
         'mail_footer' => 'لا حاجة للرد على هذه الرسالة: صفحة الدورة هي مكان المتابعة.',
     ],
