@@ -60,4 +60,13 @@ class Trainer extends Authenticatable
 
         $this->unsetRelation('permissions');
     }
+
+    /**
+     * The trainer's photo, or the academy's default for one, or the one the
+     * project ships: the card draws this rather than the column.
+     */
+    public function photoUrl(): string
+    {
+        return \App\Support\DefaultImages::trainer($this->img);
+    }
 }

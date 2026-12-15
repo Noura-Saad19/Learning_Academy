@@ -176,6 +176,66 @@ class AcademySettingsTest extends TestCase
         $this->assertFileExists(public_path('uploads/settings/logo.png'));
     }
 
+    public function test_the_default_course_picture_is_uploaded_replaced_and_removed(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->post(route('admin.settings.academy.update'), $this->payload([
+            'default_course_image' => UploadedFile::fake()->image('course-default.png', 360, 313),
+        ]))->assertSessionHasNoErrors();
+
+        $first = Setting::first()->default_course_image;
+        $this->assertNotEmpty($first);
+        $this->assertFileExists(public_path('uploads/settings/'.$first));
+
+        // a card with no picture of its own now draws it
+        $category = \App\Models\Category::factory()->create(['name' => 'Programming']);
+        $trainer = \App\Models\Trainer::factory()->create(['name' => 'James Carter']);
+        $course = \App\Models\Course::factory()->create([
+            'category_id' => $category->id, 'trainer_id' => $trainer->id, 'img' => '', 'price' => 1500,
+        ]);
+
+        $this->assertSame(asset('uploads/settings/'.$first), $course->imageUrl());
+
+        // replacing it deletes the one before
+        $this->post(route('admin.settings.academy.update'), $this->payload([
+            'default_course_image' => UploadedFile::fake()->image('course-default-2.png', 360, 313),
+        ]))->assertSessionHasNoErrors();
+
+        $second = Setting::first()->default_course_image;
+        $this->assertNotSame($first, $second);
+        $this->assertFileDoesNotExist(public_path('uploads/settings/'.$first));
+
+        // and removing it goes back to the picture the project ships
+        $this->post(route('admin.settings.academy.update'), $this->payload([
+            'remove_default_course_image' => 1,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertEmpty(Setting::first()->default_course_image);
+        $this->assertFileDoesNotExist(public_path('uploads/settings/'.$second));
+        $this->assertSame(asset(\App\Support\DefaultImages::COURSE_PLACEHOLDER), $course->fresh()->imageUrl());
+    }
+
+    public function test_the_default_trainer_photo_is_uploaded_and_removed(): void
+    {
+        $this->signInAsAdmin();
+
+        $this->post(route('admin.settings.academy.update'), $this->payload([
+            'default_trainer_image' => UploadedFile::fake()->image('trainer-default.png', 50, 50),
+        ]))->assertSessionHasNoErrors();
+
+        $name = Setting::first()->default_trainer_image;
+        $this->assertNotEmpty($name);
+        $this->assertSame(asset('uploads/settings/'.$name), \App\Support\DefaultImages::trainer(''));
+
+        $this->post(route('admin.settings.academy.update'), $this->payload([
+            'remove_default_trainer_image' => 1,
+        ]))->assertSessionHasNoErrors();
+
+        $this->assertEmpty(Setting::first()->default_trainer_image);
+        $this->assertSame(asset(\App\Support\DefaultImages::TRAINER_PLACEHOLDER), \App\Support\DefaultImages::trainer(''));
+    }
+
     public function test_a_file_that_is_not_an_image_is_refused(): void
     {
         $this->signInAsAdmin();

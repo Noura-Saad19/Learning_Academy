@@ -123,7 +123,7 @@
                 <h2 class="form-block-title">{{ __('admin.courses.current_image') }}</h2>
 
                 <div class="image-preview" data-image-preview>
-                    <img src="{{asset('uploads/Courses/'.$courses->img)}}" alt="{{$courses->name}}"
+                    <img src="{{ $courses->imageUrl() }}" alt="{{$courses->name}}"
                          data-image-preview-img>
                     <span class="image-preview-empty" data-image-preview-empty hidden>{{ __('common.no_photo') }}</span>
                 </div>
