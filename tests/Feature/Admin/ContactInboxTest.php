@@ -7,7 +7,6 @@ use App\Models\Admin;
 use App\Models\Message;
 use App\Models\MessageReply;
 use App\Models\Student;
-use App\Notifications\ContactReplyReceived;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
@@ -52,11 +51,14 @@ class ContactInboxTest extends TestCase
         $this->assertSame(0, \DB::table('notifications')->count());
     }
 
-    public function test_a_registered_student_also_gets_the_answer_in_the_application(): void
+    public function test_an_address_that_belongs_to_a_student_is_still_only_an_address(): void
     {
         Mail::fake();
         Notification::fake();
 
+        // A student with that address exists. That proves the account holds the
+        // address; it does not prove the person who filled the form is that
+        // student, and anybody can type it.
         $student = Student::create([
             'name' => 'Mona Ibrahim',
             'email' => 'mona@example.test',
@@ -71,8 +73,49 @@ class ContactInboxTest extends TestCase
             'body' => 'Your place is confirmed.',
         ])->assertSessionHasNoErrors();
 
+        // The email goes to the address that was typed, and it is the only copy:
+        // nothing is written into the student's own inbox on the strength of it.
         Mail::assertSent(ContactReplyMail::class, fn ($mail) => $mail->hasTo('mona@example.test'));
-        Notification::assertSentTo($student, ContactReplyReceived::class);
+        Notification::assertNothingSent();
+    }
+
+    public function test_the_message_is_not_attached_to_an_account_and_says_the_address_is_unverified(): void
+    {
+        Mail::fake();
+
+        Student::create([
+            'name' => 'Mona Ibrahim',
+            'email' => 'mona@example.test',
+            'speciality' => 'Backend',
+            'password' => Hash::make('midnight-academy-472'),
+            'email_verified_at' => now(),
+        ]);
+        $message = $this->contactMessage(['email' => 'mona@example.test']);
+        $this->admin();
+
+        $page = $this->get(route('admin.inbox.show', $message->id));
+
+        $page->assertOk();
+        $page->assertSee('typed into the contact form');
+        $page->assertDontSee('belongs to a student');
+        // No link into the student's own page, because there is no proof it is theirs.
+        $page->assertDontSee(route('admin.students.showCourses', 1));
+    }
+
+    public function test_a_sent_reply_says_the_mail_server_took_it_not_that_it_arrived(): void
+    {
+        Mail::fake();
+
+        $message = $this->contactMessage(['email' => 'visitor@example.test']);
+        $this->admin();
+
+        $this->post(route('admin.inbox.reply', $message->id), ['body' => 'Here is the answer.'])
+            ->assertSessionHasNoErrors();
+
+        $page = $this->get(route('admin.inbox.show', $message->id));
+
+        $page->assertSee('Handed to the mail server');
+        $page->assertSee('does not mean it arrived');
     }
 
     public function test_a_failed_send_is_recorded_and_shown_to_the_admin(): void
@@ -170,7 +213,7 @@ class ContactInboxTest extends TestCase
             ->assertSee('The first thing they wrote.')
             ->assertSee('The answer to the first thing.')
             ->assertSee('And a second thing.')
-            ->assertSee(__('admin.inbox.registered_student') === 'admin.inbox.registered_student' ? __('admin.inbox.not_registered') : __('admin.inbox.not_registered'));
+            ->assertSee('typed into the contact form');
 
         $this->withSession(['locale' => 'ar'])->get(route('admin.inbox.show', $message->id))
             ->assertOk()

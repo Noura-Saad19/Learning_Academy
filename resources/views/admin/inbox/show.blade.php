@@ -22,7 +22,7 @@
 
     <section class="panel">
         <p class="text-muted small">
-            {{ $student !== null ? __('admin.inbox.registered_student') : __('admin.inbox.not_registered') }}
+            {{ __('admin.inbox.address_unverified') }}
         </p>
 
         @foreach ($thread as $entry)
@@ -62,6 +62,7 @@
                 <textarea class="form-control" id="reply-body" name="body" rows="5" maxlength="4000" required
                           aria-describedby="reply-hint">{{ old('body') }}</textarea>
                 <p class="form-hint" id="reply-hint">{{ __('admin.inbox.reply_hint') }}</p>
+                <p class="form-hint">{{ __('admin.inbox.delivery_note') }}</p>
             </div>
             <button class="btn btn-primary" type="submit">{{ __('admin.inbox.send') }}</button>
         </form>
