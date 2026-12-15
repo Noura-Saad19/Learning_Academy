@@ -61,12 +61,19 @@ class CurrencyTest extends PaymentScenario
             ->assertSee('Pay 4,299.00 EGP');
     }
 
-    public function test_without_gateway_keys_the_amount_is_still_shown_and_no_button_is_offered(): void
+    /**
+     * A fresh checkout: .env from .env.example, so no Paymob keys at all.
+     *
+     * Test mode is the documented way to try the site locally, and it does not
+     * need keys: the simulation stands in for the gateway. So the fee is
+     * readable, the coupon field is offered and the button is the test one.
+     */
+    public function test_without_gateway_keys_test_mode_still_offers_the_coupon_and_the_simulation(): void
     {
         Mail::fake();
 
-        // a fresh checkout: .env from .env.example, so no Paymob keys at all
         config([
+            'services.paymob.mode' => 'test',
             'services.paymob.secret_key' => null,
             'services.paymob.public_key' => null,
             'services.paymob.integration_id' => null,
@@ -78,8 +85,36 @@ class CurrencyTest extends PaymentScenario
             ->assertOk()
             // the fee is still readable, in pounds
             ->assertSee('4,299.00 EGP')
-            // and the page says why it cannot take a payment, instead of
-            // offering a button that would go nowhere
+            // the coupon field is there to try with
+            ->assertSee('Coupon code')
+            // and the button is the simulation, which says so
+            ->assertSee('Pay 4,299.00 EGP')
+            ->assertSee('This is a simulation in test mode')
+            // nothing claims the site cannot take a payment
+            ->assertDontSee('Online payment is not set up on this site yet');
+    }
+
+    /**
+     * Live mode is the other half: with no keys there is no gateway to send a
+     * student to, so the page says so and offers no button that would go
+     * nowhere.
+     */
+    public function test_without_gateway_keys_live_mode_offers_no_button(): void
+    {
+        Mail::fake();
+
+        config([
+            'services.paymob.mode' => 'live',
+            'services.paymob.secret_key' => null,
+            'services.paymob.public_key' => null,
+            'services.paymob.integration_id' => null,
+        ]);
+
+        $payment = $this->requestPlace($this->student(), $this->course(['price' => 4299]));
+
+        $this->get($this->payUrl($payment))
+            ->assertOk()
+            ->assertSee('4,299.00 EGP')
             ->assertSee('Online payment is not set up on this site yet')
             ->assertDontSee('Pay 4,299.00 EGP');
     }
