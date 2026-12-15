@@ -317,3 +317,13 @@ h3 { font-size: 1rem; }
 /* The report's own filter select: room for the longest answer the page offers
    ("Stalled only", "المتوقفون فقط") instead of a box the width of its text. */
 .list-filter--progress select.filter-control { min-inline-size: 190px; }
+
+/* The academy's own logo in the workspace header, in place of the lettered
+   badge. 36px keeps the topbar's height; the name sits beside it as before. */
+.brand .brand-logo {
+    display: block;
+    width: auto;
+    max-width: 132px;
+    height: 36px;
+    object-fit: contain;
+}
