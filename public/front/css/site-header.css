@@ -247,3 +247,30 @@
     order: 2;
   }
 }
+
+/*
+    The header's links on a phone.
+
+    Once the menu collapses, its rows are the only way around the site, and they
+    were 33px tall in English and 39px in Arabic - under the 44px a finger
+    needs, and different in each language because the type is. One minimum
+    height, measured from the row rather than the text, makes them the same in
+    both and gives the thumb something to hit.
+*/
+@media (max-width: 991px) {
+  .main_menu .navbar-nav .nav-link,
+  .main_menu .navbar-nav .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 0.5rem;
+  }
+}
+
+/* The trail's links are taps too: on a phone they were 29px tall rows of text. */
+@media (max-width: 991px) {
+  .breadcrumb-trail a {
+    display: inline-block;
+    padding-block: 0.4rem;
+  }
+}
