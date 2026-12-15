@@ -107,54 +107,70 @@
                             @elseif (! $configured)
                                 <p class="payment-note">{{ __('payments.show.not_configured') }}</p>
                             @else
-                                <form method="POST" action="{{ $payUrl }}" class="payment-actions">
-                                    @csrf
-                                    <button type="submit" class="btn_1">{{ __('payments.show.pay', ['amount' => $payment->formattedAmount()]) }}</button>
-                                </form>
-                                <p class="payment-note">{{ __('payments.show.pay_hint') }}</p>
-                            @endif
-                        @endif
-
-                        @if (! $payment->isSettled() && ! $payment->hasExpired() && $couponUrl)
-                            {{-- One code per payment: while one is on, the page
-                                 offers to take it off rather than to add a
-                                 second. --}}
-                            @if ($payment->couponCode())
-                                <div class="payment-coupon payment-coupon--on">
-                                    <p class="payment-coupon-line">
-                                        <strong>{{ $payment->couponCode() }}</strong>
-                                        <span>{{ __('payments.coupon.on_payment', ['amount' => \App\Support\Money::minor($payment->couponDiscount())]) }}</span>
-                                    </p>
-                                    @if ($couponRemoveUrl)
-                                        <form method="POST" action="{{ $couponRemoveUrl }}" class="payment-actions">
+                                {{-- The code comes first: it changes what the
+                                     amount is, so it is chosen before the amount
+                                     is paid, not after. --}}
+                                @if ($couponUrl)
+                                    @if ($payment->couponCode())
+                                        <div class="payment-coupon payment-coupon--on">
+                                            <p class="payment-coupon-line">
+                                                <strong>{{ $payment->couponCode() }}</strong>
+                                                <span>{{ __('payments.coupon.on_payment', ['amount' => \App\Support\Money::minor($payment->couponDiscount())]) }}</span>
+                                            </p>
+                                            @if ($couponRemoveUrl)
+                                                <form method="POST" action="{{ $couponRemoveUrl }}" class="payment-actions">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-outline-secondary btn-sm">{{ __('payments.coupon.remove') }}</button>
+                                                </form>
+                                            @endif
+                                        </div>
+                                    @else
+                                        <form method="POST" action="{{ $couponUrl }}" class="payment-coupon">
                                             @csrf
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm">{{ __('payments.coupon.remove') }}</button>
+                                            <label class="payment-coupon-label" for="coupon-code">{{ __('payments.coupon.label') }}</label>
+                                            <div class="payment-coupon-row">
+                                                <input class="form-control @error('code') is-invalid @enderror" id="coupon-code" name="code"
+                                                       type="text" value="" maxlength="{{ \App\Models\Coupon::CODE_MAX }}"
+                                                       autocomplete="off" autocapitalize="characters" spellcheck="false"
+                                                       placeholder="{{ __('payments.coupon.placeholder') }}"
+                                                       aria-describedby="coupon-hint coupon-error">
+                                                <button type="submit" class="btn btn-outline-secondary">{{ __('payments.coupon.apply') }}</button>
+                                            </div>
+                                            <p class="form-hint" id="coupon-hint">{{ __('payments.coupon.hint') }}</p>
+                                            <div class="invalid-feedback d-block" id="coupon-error">@error('code'){{ implode(' ', $errors->get('code')) }}@enderror</div>
                                         </form>
                                     @endif
-                                </div>
-                            @else
-                                <form method="POST" action="{{ $couponUrl }}" class="payment-coupon">
-                                    @csrf
-                                    <label class="payment-coupon-label" for="coupon-code">{{ __('payments.coupon.label') }}</label>
-                                    <div class="payment-coupon-row">
-                                        <input class="form-control @error('code') is-invalid @enderror" id="coupon-code" name="code"
-                                               type="text" value="" maxlength="{{ \App\Models\Coupon::CODE_MAX }}"
-                                               autocomplete="off" autocapitalize="characters" spellcheck="false"
-                                               placeholder="{{ __('payments.coupon.placeholder') }}"
-                                               aria-describedby="coupon-hint coupon-error">
-                                        <button type="submit" class="btn btn-outline-secondary">{{ __('payments.coupon.apply') }}</button>
-                                    </div>
-                                    <p class="form-hint" id="coupon-hint">{{ __('payments.coupon.hint') }}</p>
-                                    <div class="invalid-feedback d-block" id="coupon-error">@error('code'){{ implode(' ', $errors->get('code')) }}@enderror</div>
-                                </form>
-                            @endif
-                        @endif
+                                @endif
 
-                        @if ($testMode && $configured && $simulateUrl && ! $payment->isSettled() && ! $payment->hasExpired())
-                            <form method="POST" action="{{ $simulateUrl }}" class="payment-actions payment-actions--test">
-                                @csrf
-                                <button type="submit" class="btn btn-outline-secondary">{{ __('payments.show.test_pay') }}</button>
-                            </form>
+                                @if ($testMode && $simulateUrl)
+                                    {{-- One button, and in test mode it is the
+                                         simulation. A second, quieter button that
+                                         did the same thing as the loud one only
+                                         made the page ask which one to press. --}}
+                                    <form method="POST" action="{{ $simulateUrl }}" class="payment-actions">
+                                        @csrf
+                                        <button type="submit" class="btn_1">{{ __('payments.show.pay', ['amount' => $payment->formattedAmount()]) }}</button>
+                                    </form>
+                                    <p class="payment-note payment-note--simulation">{{ __('payments.show.simulated_note') }}</p>
+
+                                    {{-- The real redirect is still reachable, because
+                                         that is what gets checked before going live.
+                                         A line of text, not a button: it is not what
+                                         a student is meant to press. --}}
+                                    @if ($payUrl)
+                                        <form method="POST" action="{{ $payUrl }}" class="payment-real">
+                                            @csrf
+                                            <button type="submit" class="payment-real-link">{{ __('payments.show.real_pay') }}</button>
+                                        </form>
+                                    @endif
+                                @else
+                                    <form method="POST" action="{{ $payUrl }}" class="payment-actions">
+                                        @csrf
+                                        <button type="submit" class="btn_1">{{ __('payments.show.pay', ['amount' => $payment->formattedAmount()]) }}</button>
+                                    </form>
+                                    <p class="payment-note">{{ __('payments.show.pay_hint') }}</p>
+                                @endif
+                            @endif
                         @endif
 
                         <p class="payment-back">
