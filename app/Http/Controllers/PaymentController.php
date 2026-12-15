@@ -13,6 +13,7 @@ use App\Services\Payments\SettlePayment;
 use App\Services\WaitingList\WaitingList;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use App\Exceptions\PaymentRefusedException;
 use Throwable;
 
 /**
@@ -36,7 +37,13 @@ class PaymentController extends Controller
         // moved while the link was waiting, the page asks for the price it
         // stands at now. A payment already paid is never touched.
         if ($payment->course !== null) {
-            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+            $was = app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+
+            // The amount moved - a coupon was applied or removed - so the
+            // intention made for the old figure must not be reused.
+            if ($was !== null) {
+                $payment->forceFill(['intention_client_secret' => null, 'intention_made_at' => null])->save();
+            }
         }
 
         return view('payments.show')->with($this->page() + [
@@ -128,11 +135,34 @@ class PaymentController extends Controller
         // price first: the gateway must never be asked for a figure the course
         // no longer costs.
         if ($payment->course !== null) {
-            app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+            $was = app(\App\Services\Payments\RecordPayment::class)->refreshAmount($payment, $payment->course);
+
+            // The amount moved - a coupon was applied or removed - so the
+            // intention made for the old figure must not be reused.
+            if ($was !== null) {
+                $payment->forceFill(['intention_client_secret' => null, 'intention_made_at' => null])->save();
+            }
+        }
+
+        // A student who came back from the checkout without paying presses the
+        // same button again. Asking Paymob for a second intention for the same
+        // order is what used to fail - a 400, shown as "we could not start the
+        // payment just now" - so while the intention made a moment ago is still
+        // within its window, the browser goes back to that one instead.
+        $live = $payment->liveIntentionSecret();
+
+        if ($live !== null) {
+            return redirect()->away($gateway->checkoutUrl($live));
         }
 
         try {
             $intention = $gateway->createIntention($payment);
+        } catch (PaymentRefusedException $exception) {
+            // The log line stays, and the page gets the sentence that belongs
+            // to this refusal rather than the general one.
+            report($exception);
+
+            return back()->withErrors(['payment' => __($exception->messageKey())]);
         } catch (Throwable $exception) {
             report($exception);
 
@@ -145,6 +175,8 @@ class PaymentController extends Controller
             'gateway' => Payment::GATEWAY_PAYMOB,
             'gateway_reference' => $intention['intention_id'] ?: $payment->gateway_reference,
             'gateway_order_id' => $intention['order_id'] ?: $payment->gateway_order_id,
+            'intention_client_secret' => $intention['client_secret'],
+            'intention_made_at' => now(),
         ])->save();
 
         return redirect()->away($gateway->checkoutUrl($intention['client_secret']));
@@ -285,7 +317,7 @@ class PaymentController extends Controller
 
         $reference = (string) data_get($transaction, 'order.merchant_order_id', '');
 
-        if (preg_match('/^payment-(\d+)$/', $reference, $matches)) {
+        if (preg_match('/^payment-(\d+)(?:-[a-z0-9]+)?$/', $reference, $matches)) {
             return Payment::find((int) $matches[1]);
         }
 

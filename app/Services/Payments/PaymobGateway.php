@@ -4,8 +4,10 @@ namespace App\Services\Payments;
 
 use App\Models\Payment;
 use App\Models\Setting;
+use App\Exceptions\PaymentRefusedException;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
@@ -151,7 +153,10 @@ class PaymobGateway
                 'body' => mb_substr((string) $response->body(), 0, 500),
             ]);
 
-            throw new RuntimeException('Paymob refused the payment intention (HTTP '.$response->status().').');
+            throw new PaymentRefusedException(
+                $this->refusalReason($response->status(), (string) $response->body()),
+                'Paymob refused the payment intention (HTTP '.$response->status().').'
+            );
         }
 
         $data = (array) $response->json();
@@ -239,10 +244,42 @@ class PaymobGateway
 
     /**
      * The reference that comes back as merchant_order_id.
+     *
+     * Paymob documents it as "a unique reference", and it is the one field that
+     * made the second press fail: every attempt sent 'payment-<id>' again, so
+     * the gateway saw a second intention for a reference it already had and
+     * answered 400. The payment id stays at the front, which is what the
+     * callback reads, and the tail makes each attempt its own reference.
      */
     public function specialReference(Payment $payment): string
     {
-        return 'payment-'.$payment->id;
+        return 'payment-'.$payment->id.'-'.Str::lower(Str::random(8));
+    }
+
+    /**
+     * Why the gateway refused, as far as its own answer says.
+     *
+     * The three that a person can act on are kept apart: the reference it
+     * already has, a payment setup that is wrong on our side, and a gateway
+     * that is not answering. Anything else stays the general refusal.
+     */
+    private function refusalReason(int $status, string $body): string
+    {
+        $body = Str::lower($body);
+
+        if (Str::contains($body, ['special_reference', 'unique', 'duplicate', 'already exist'])) {
+            return PaymentRefusedException::DUPLICATE;
+        }
+
+        if ($status === 404 || Str::contains($body, ['integration id', 'integration_id', 'payment_methods'])) {
+            return PaymentRefusedException::INTEGRATION;
+        }
+
+        if ($status >= 500 || $status === 408 || $status === 429) {
+            return PaymentRefusedException::UNAVAILABLE;
+        }
+
+        return PaymentRefusedException::REFUSED;
     }
 
     /**

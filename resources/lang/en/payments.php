@@ -106,6 +106,9 @@ return [
 
     'errors' => [
         'not_configured' => 'Online payment is not set up on this site yet, so nothing was charged. Please contact the academy.',
+        'start_duplicate' => 'The payment gateway treated this as a second attempt at an order it already has, so it refused to start. Nothing was charged. Wait a moment and press the button again.',
+        'start_integration' => 'The academy\'s payment setup was refused by the gateway, so nothing was charged. That is on our side, not yours: please contact the academy and tell them the online payment is not going through.',
+        'start_unavailable' => 'The payment gateway is not answering right now, so nothing was charged. Please try again in a few minutes.',
         'start_failed' => 'We could not start the payment just now. Nothing was charged; please try again.',
         // The place went back to the course before this payment was made, so
         // there is nothing here to pay for.

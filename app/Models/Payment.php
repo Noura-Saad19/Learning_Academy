@@ -63,6 +63,7 @@ class Payment extends Model
         'expired_at' => 'datetime',
         'pay_link_expires_at' => 'datetime',
         'link_expiry_notice_sent_at' => 'datetime',
+        'intention_made_at' => 'datetime',
     ];
 
     public function enrollment()
@@ -256,5 +257,31 @@ class Payment extends Model
     public function paidAtLabel(): ?string
     {
         return $this->paid_at ? Carbon::parse($this->paid_at)->translatedFormat('d M Y, H:i') : null;
+    }
+
+    /**
+     * The client secret of an intention made recently enough to send the
+     * student back to it, or null when a fresh one has to be asked for.
+     *
+     * Paymob's own documentation does not publish how long a client secret
+     * lives (the intention's `expiration` field is listed without a unit), so
+     * the window is the one this application sets and can be changed in
+     * config/services.php. It is deliberately shorter than a seat hold.
+     */
+    public function liveIntentionSecret(): ?string
+    {
+        $secret = trim((string) $this->intention_client_secret);
+
+        if ($secret === '' || $this->intention_made_at === null) {
+            return null;
+        }
+
+        $minutes = (int) config('services.paymob.intention_minutes', 30);
+
+        if ($minutes <= 0) {
+            return null;
+        }
+
+        return $this->intention_made_at->gt(now()->subMinutes($minutes)) ? $secret : null;
     }
 }

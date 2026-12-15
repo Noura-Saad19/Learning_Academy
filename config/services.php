@@ -56,6 +56,12 @@ return [
         // student account has never had one. Left empty, the academy's own
         // number from the settings is used.
         'billing_phone' => env('PAYMOB_BILLING_PHONE'),
+        // How long this application is willing to send a student back to the
+        // intention it already made, instead of asking Paymob for another one.
+        // Paymob's documentation does not publish the lifetime of a client
+        // secret, so this is our own conservative window; 0 always asks for a
+        // fresh intention.
+        'intention_minutes' => (int) env('PAYMOB_INTENTION_MINUTES', 30),
     ],
 
     /*
