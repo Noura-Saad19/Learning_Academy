@@ -54,12 +54,24 @@
                                         @csrf
                                         <button type="submit" class="btn btn-sm btn-primary">{{ __('admin.coupons.approve') }}</button>
                                     </form>
-                                    <form method="POST" action="{{ route('admin.coupons.refuse', $coupon->id) }}" class="d-flex gap-2">
+                                    {{-- The reason is asked for in the shared box the
+                                         request queue uses, not in the row: the row
+                                         carries two buttons, and the box names the
+                                         coupon and its trainer. The input stays in
+                                         the form for the page without JavaScript,
+                                         where it is the field the admin types in. --}}
+                                    <form method="POST" action="{{ route('admin.coupons.refuse', $coupon->id) }}"
+                                          data-reject-summary="{{ $coupon->code }} · {{ $coupon->trainer->name ?? __('admin.coupons.trainer_gone') }}"
+                                          data-reject-note-only
+                                          data-reject-note-label="{{ __('admin.coupons.refusal_reason') }}"
+                                          data-reject-note-placeholder="{{ __('admin.coupons.refusal_placeholder') }}"
+                                          data-reject-note-maxlength="500">
                                         @csrf
                                         <label class="visually-hidden" for="reason-{{ $coupon->id }}">{{ __('admin.coupons.refusal_reason') }}</label>
                                         <input class="form-control form-control-sm" id="reason-{{ $coupon->id }}" name="reason"
-                                               type="text" maxlength="500" required placeholder="{{ __('admin.coupons.refusal_placeholder') }}">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('admin.coupons.refuse') }}</button>
+                                               type="text" maxlength="500" required data-reject-inline hidden
+                                               placeholder="{{ __('admin.coupons.refusal_placeholder') }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" data-reject-open>{{ __('admin.coupons.refuse') }}</button>
                                     </form>
                                 </div>
                             </td>
@@ -189,4 +201,18 @@
             @include('admin.inc.pager', ['rows' => $coupons])
         @endif
     </section>
+
+    @include('admin.inc.reject-reason-modal', [
+        'boxTitle' => __('admin.coupons.refuse_title'),
+        'boxSubtitle' => __('admin.coupons.refuse_subtitle'),
+        'boxConfirm' => __('admin.coupons.refuse_confirm'),
+        'boxCancel' => __('admin.coupons.refuse_cancel'),
+        'boxPreview' => __('admin.coupons.refuse_preview'),
+    ])
+
+    {{-- With JavaScript off the box cannot open, so the row keeps the field
+         the admin writes the reason in and the form posts as it always did. --}}
+    <noscript>
+        <style>[data-reject-inline] { display: block !important; }</style>
+    </noscript>
 @endsection

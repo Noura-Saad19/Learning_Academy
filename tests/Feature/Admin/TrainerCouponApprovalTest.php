@@ -52,6 +52,35 @@ class TrainerCouponApprovalTest extends PaymentScenario
         $this->assertSame(120000, (int) $payment->fresh()->amount);
     }
 
+    /**
+     * The reason is asked for in the box the request queue already uses, not
+     * in the row: the row carries two buttons, and the box names the coupon and
+     * the trainer it is about. The row keeps its own field for the page without
+     * JavaScript, out of sight once the box is there to ask.
+     */
+    public function test_the_pending_row_asks_for_the_reason_in_the_shared_box(): void
+    {
+        Mail::fake();
+
+        $course = $this->course(['name' => 'Laravel From Scratch']);
+        $coupon = $this->trainerCoupon($course->trainer, $course, ['code' => 'BOXED10', 'value' => 10]);
+
+        $this->admin();
+
+        $page = $this->get(route('admin.coupons.index'))->assertOk();
+
+        $page->assertSee('id="reject-reason-modal"', false);
+        $page->assertSee(__('admin.coupons.refuse_title'));
+        $page->assertSee(__('admin.coupons.refuse_confirm'));
+        $page->assertSee('data-reject-note-only', false);
+        $page->assertSee('data-reject-summary="BOXED10 · '.$course->trainer->name.'"', false);
+
+        // The row's own field is the one a page without JavaScript posts, and
+        // it starts out of sight.
+        $page->assertSee('name="reason"', false);
+        $page->assertSee('data-reject-inline hidden', false);
+    }
+
     public function test_a_refusal_needs_a_reason(): void
     {
         Mail::fake();
