@@ -17,6 +17,10 @@
         <link rel="stylesheet" href="{{ asset('trainer-assets/workspace-rtl.css') }}">
     @endif
     {{-- One height, radius and label size for every search and filter bar. --}}
+    {{-- The same switcher the dashboard and the student area carry. A trainer's
+         language lives in the session and the cookie, so without this there was
+         no way to change it from the workspace at all. --}}
+    <link rel="stylesheet" href="{{ asset('css/language-switcher.css') }}">
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
     <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
     {{-- The bell in the top bar and the notifications page. --}}
@@ -51,6 +55,7 @@
                 <a href="{{ route('trainer.dashboard') }}" @if(request()->routeIs('trainer.dashboard', 'trainer.courses.*')) aria-current="page" @endif>{{ __('trainer.nav.overview') }}</a>
                 <a href="{{ route('trainer.coupons.index') }}" @if(request()->routeIs('trainer.coupons.*')) aria-current="page" @endif>{{ __('trainer.nav.coupons') }}</a>
                 <a href="{{ route('trainer.profile.edit') }}" @if(request()->routeIs('trainer.profile.*')) aria-current="page" @endif>{{ __('trainer.nav.profile') }}</a>
+                @include('partials.language-switcher')
                 @include('partials.notification-bell', ['guard' => 'trainer', 'route' => 'trainer.notifications.index', 'feed' => 'trainer.notifications.feed'])
                 <form method="post" action="{{ route('trainer.logout') }}">
                     @csrf
