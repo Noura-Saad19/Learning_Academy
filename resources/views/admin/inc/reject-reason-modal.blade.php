@@ -65,5 +65,5 @@
 </div>
 
 @push('scripts')
-    <script src="{{ asset('js/reject-reason.js') }}" defer></script>
+    <script src="{{ \App\Support\Asset::url('js/reject-reason.js') }}" defer></script>
 @endpush

@@ -5,9 +5,9 @@
 @section('meta_description', __('student.profile.meta_description', ['academy' => \App\Support\Academy::name()]))
 
 @section('styles')
-    <link href="{{ asset('front/css/profile.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('front/css/profile.css') }}" rel="stylesheet">
     {{-- The frame the photo field fills in, the same one the admin's forms use. --}}
-    <link href="{{ asset('css/image-preview.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('css/image-preview.css') }}" rel="stylesheet">
 @endsection
 
 @section('content')

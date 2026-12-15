@@ -24,14 +24,14 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-    <link href="{{ asset('admin/css/admin.css') }}" rel="stylesheet">
-    <link href="{{ asset('admin/css/login.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('admin/css/admin.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('admin/css/login.css') }}" rel="stylesheet">
     @if(app()->getLocale() === 'ar')
-        <link href="{{ asset('admin/css/admin-rtl.css') }}" rel="stylesheet">
-        <link href="{{ asset('admin/css/login-rtl.css') }}" rel="stylesheet">
-        <link href="{{ asset('css/arabic-font.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\Asset::url('admin/css/admin-rtl.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\Asset::url('admin/css/login-rtl.css') }}" rel="stylesheet">
+        <link href="{{ \App\Support\Asset::url('css/arabic-font.css') }}" rel="stylesheet">
     @endif
-    <link href="{{ asset('css/language-switcher.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('css/language-switcher.css') }}" rel="stylesheet">
 </head>
 
 <body class="admin-body login-body">
