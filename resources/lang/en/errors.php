@@ -28,4 +28,12 @@ return [
         'back_dashboard' => 'Back to the dashboard',
         'go_site' => 'Go to the website',
     ],
+    'expired_link' => [
+        'title' => 'Link Expired',
+        'heading' => 'This payment link has expired',
+        'crumb_home' => 'Homepage',
+        'crumb_current' => 'Expired link',
+        'body' => 'Payment links only work for a short while, so this one can no longer start a payment. Nothing was charged. Open the course again and press the pay button to get a fresh link.',
+        'back_home' => 'Back to the homepage',
+    ],
 ];
