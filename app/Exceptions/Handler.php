@@ -6,6 +6,7 @@ use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 use Illuminate\Http\Exceptions\ThrottleRequestsException;
+use Illuminate\Routing\Exceptions\InvalidSignatureException;
 use Illuminate\Session\TokenMismatchException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
@@ -99,6 +100,17 @@ class Handler extends ExceptionHandler
         if ($e instanceof NotFoundHttpException && ! $request->expectsJson()
             && $request->is('dashboard', 'dashboard/*')) {
             return response()->view('errors.404-dashboard', [], 404);
+        }
+
+        // Every payment address is a signed link that stops matching when it
+        // expires, and the framework answers that with a bare "Invalid
+        // signature". A student who took a few minutes on the Paymob page and
+        // then pressed the button again would see that page and read it as the
+        // site doing nothing, so the payment area says what happened and what
+        // to do about it instead.
+        if ($e instanceof InvalidSignatureException && ! $request->expectsJson()
+            && $request->routeIs('payments.*')) {
+            return response()->view('errors.expired-link', [], 403);
         }
 
         return parent::render($request, $e);

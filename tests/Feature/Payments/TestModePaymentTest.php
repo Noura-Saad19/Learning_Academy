@@ -5,6 +5,7 @@ namespace Tests\Feature\Payments;
 use App\Models\Payment;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Paying on a laptop.
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
  */
 class TestModePaymentTest extends PaymentScenario
 {
-    public function test_the_page_says_it_is_a_test_payment_and_offers_the_button(): void
+    public function test_the_page_says_it_is_a_test_payment_and_offers_one_button(): void
     {
         Mail::fake();
 
@@ -25,10 +26,16 @@ class TestModePaymentTest extends PaymentScenario
         $this->get($this->payUrl($payment))
             ->assertOk()
             ->assertSee('Test mode')
-            ->assertSee('Simulate a successful payment (test mode only)')
-            // the form posts to the signed address, which the page writes with
-            // the ampersands escaped the way HTML wants them
-            ->assertSee(e($this->simulateUrl($payment)), false);
+            // one button, and on a test account it is the simulation: the pay
+            // button the student is meant to press, carrying the amount
+            ->assertSee(e($payment->formattedAmount()), false)
+            ->assertSee('This is a simulation in test mode: no money moves and no card is charged.')
+            ->assertSee(e($this->simulateUrl($payment)), false)
+            // the real redirect is still there, as a line of text
+            ->assertSee('Open the real Paymob page (test checkout)')
+            ->assertSee(e($this->payPostUrl($payment)), false)
+            // and the button that used to sit beside it is gone
+            ->assertDontSee('Simulate a successful payment (test mode only)');
     }
 
     public function test_the_test_button_marks_the_payment_paid(): void
@@ -68,6 +75,47 @@ class TestModePaymentTest extends PaymentScenario
             ->assertOk()
             ->assertDontSee('Simulate a successful payment')
             ->assertDontSee('Test mode');
+    }
+
+    public function test_a_live_site_offers_the_one_real_button_and_no_test_wording(): void
+    {
+        Mail::fake();
+
+        $payment = $this->requestPlace($this->student(), $this->course());
+
+        config(['services.paymob.mode' => 'live']);
+
+        $this->get($this->payUrl($payment))
+            ->assertOk()
+            // the real redirect, posted the way the gateway expects
+            ->assertSee(e($this->payPostUrl($payment)), false)
+            // and none of the test-mode furniture
+            ->assertDontSee('This is a simulation in test mode')
+            ->assertDontSee('Open the real Paymob page')
+            ->assertDontSee(e($this->simulateUrl($payment)), false);
+    }
+
+    public function test_an_expired_pay_link_says_so_instead_of_showing_a_bare_403(): void
+    {
+        Mail::fake();
+
+        $payment = $this->requestPlace($this->student(), $this->course());
+
+        // the link a student would still have open after a while on the
+        // gateway's page: its signature no longer matches the clock
+        $stale = URL::temporarySignedRoute(
+            'payments.pay',
+            now()->subMinutes(5),
+            ['payment' => $payment->id]
+        );
+
+        $this->post($stale)
+            ->assertStatus(403)
+            ->assertSee('This payment link has expired')
+            ->assertSee('Nothing was charged')
+            ->assertDontSee('Invalid signature');
+
+        $this->assertSame(Payment::UNPAID, $payment->fresh()->status);
     }
 
     public function test_asking_to_pay_creates_an_intention_and_sends_the_student_to_the_checkout(): void
