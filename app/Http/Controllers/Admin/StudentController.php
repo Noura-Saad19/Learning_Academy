@@ -486,7 +486,58 @@ class StudentController extends Controller
             ->orderByDesc('id')
             ->get();
 
+        // Which of these places has already been nudged, so the row offers the
+        // send only where it would actually go out.
+        $data['winbacks'] = \App\Models\WinbackEmail::where('student_id', $id)
+            ->pluck('sent_at', 'course_id');
+        // The name the preview of the nudge greets, so the words on the screen
+        // are the words the student will read.
+        $data['student_name'] = Student::findOrFail($id)->name;
+
         return view('admin.students.showCourses')->with($data);
+    }
+
+    /**
+     * The nudge by hand: one student, one course, previewed before it is sent.
+     *
+     * A scheduled command already writes to a student who goes quiet. This is for
+     * the case the command cannot see - a trainer who knows why somebody stopped -
+     * and it writes the same record row, so the automatic one never follows it.
+     */
+    public function winback(Request $request, $id, $c_id)
+    {
+        $this->authorize('view', Student::findOrFail($id));
+
+        $student = Student::findOrFail($id);
+        $course = \App\Models\Course::findOrFail($c_id);
+
+        // Only a place the academy approved: a refused or removed one is not
+        // somebody who stopped.
+        $status = \Illuminate\Support\Facades\DB::table('course_student')
+            ->where('course_id', $course->id)
+            ->where('student_id', $student->id)
+            ->value('status');
+
+        if ($status !== 'approve') {
+            return back()->withErrors(['winback' => __('admin.winback.not_enrolled')]);
+        }
+
+        if (\App\Models\WinbackEmail::where('student_id', $student->id)->where('course_id', $course->id)->exists()) {
+            return back()->withErrors(['winback' => __('admin.winback.already_sent')]);
+        }
+
+        $student->notify(
+            (new \App\Notifications\CourseWentQuiet($student, $course))->locale($student->locale ?: config('app.locale'))
+        );
+
+        \App\Models\WinbackEmail::create([
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'last_seen_at' => now(),
+            'sent_at' => now(),
+        ]);
+
+        return back()->with('status', __('admin.winback.sent', ['course' => $course->name]));
     }
 
     public function approveCourses(Request $request, $id, $c_id, DecideEnrollment $decisions)

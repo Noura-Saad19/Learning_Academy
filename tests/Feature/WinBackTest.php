@@ -110,6 +110,43 @@ class WinBackTest extends TestCase
         $this->assertSame(0, WinbackEmail::count());
     }
 
+    public function test_the_academy_sends_the_nudge_by_hand_and_it_is_recorded(): void
+    {
+        Notification::fake();
+
+        [$student, $course] = $this->quietStudent();
+        $admin = \App\Models\Admin::factory()->create();
+        $this->actingAs($admin, 'admin');
+
+        $this->get(route('admin.students.showCourses', $student->id))
+            ->assertOk()
+            ->assertSee(__('admin.winback.preview'));
+
+        $this->post(route('admin.students.winback', [$student->id, $course->id]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        Notification::assertSentTo($student, CourseWentQuiet::class);
+        $this->assertSame(1, WinbackEmail::count());
+
+        // The command does not follow it with a second one.
+        $this->artisan('students:win-back')->assertSuccessful();
+        Notification::assertSentToTimes($student, CourseWentQuiet::class, 1);
+    }
+
+    public function test_a_student_or_trainer_cannot_send_the_nudge(): void
+    {
+        Notification::fake();
+
+        [$student, $course] = $this->quietStudent();
+
+        $this->actingAs($student, 'student');
+        $this->post(route('admin.students.winback', [$student->id, $course->id]))->assertRedirect();
+
+        $this->assertSame(0, WinbackEmail::count());
+        Notification::assertNothingSent();
+    }
+
     /**
      * A student approved on a course who last opened a lesson a while ago.
      *
