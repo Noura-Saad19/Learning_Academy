@@ -5,7 +5,7 @@
     <div id="trainers-listing" data-ajax-list>
 
     <div class="d-flex justify-content-between mb-3">
-        <h6>{{ __('admin.trainers.title') }}</h6>
+        <h1 class="admin-list-title">{{ __('admin.trainers.title') }}</h1>
         <a class="btn btn-sm btn-primary" href="{{route('admin.trainers.create')}}">{{ __('admin.trainers.add') }}</a>
 
     </div>
