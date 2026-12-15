@@ -65,12 +65,13 @@
                             </div>
                         </dl>
 
-                        @if ($testMode && $configured)
+                        @if ($testMode)
                             {{-- Said plainly, before any button: on a test account no
                                  money moves, and the button below is the bank's
-                                 confirmation written by hand. Only when the keys
-                                 are there: without them there is nothing to test,
-                                 and the page says so further down instead. --}}
+                                 confirmation written by hand. It is the same
+                                 whether or not the gateway's keys are present,
+                                 because the simulation is what the button does in
+                                 both cases. --}}
                             <div class="payment-test" role="note">
                                 <strong>{{ __('payments.show.test_title') }}</strong>
                                 <p class="mb-0">{{ __('payments.show.test_body') }}</p>
@@ -104,7 +105,13 @@
                                 </div>
                             @elseif (! $payUrl)
                                 <p class="payment-note">{{ __('payments.show.no_link') }}</p>
-                            @elseif (! $configured)
+                            @elseif (! $configured && ! $testMode)
+                                {{-- Only the real gateway needs keys. In test
+                                     mode the page works without them: the
+                                     simulation stands in for the gateway, so
+                                     the coupon field and the test button are
+                                     offered exactly as the README and
+                                     docs/setup.md describe. --}}
                                 <p class="payment-note">{{ __('payments.show.not_configured') }}</p>
                             @else
                                 {{-- The code comes first: it changes what the

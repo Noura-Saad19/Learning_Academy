@@ -249,7 +249,8 @@ a:focus, .button:focus, button:focus, .btn:focus {
 /* The section heading the public pages actually use. It was 2.625rem at every
    width, so a phone carried a desktop headline; it now starts at 1.5rem and
    reaches 2.625rem once there is room. */
-.section_tittle h2 {
+.section_tittle h2,
+.section_tittle h1 {
   font-size: clamp(1.5rem, 1.1rem + 2.2vw, 2.625rem);
   color: #0c2e60;
   line-height: 1.25;
@@ -259,7 +260,8 @@ a:focus, .button:focus, button:focus, .btn:focus {
 }
 
 /* line 147, E:/172 Etrain Education/172_Etrain_Education_html/sass/_common.scss */
-.section_tittle h2:after {
+.section_tittle h2:after,
+.section_tittle h1:after {
   position: absolute;
   content: "";
   bottom: -30px;

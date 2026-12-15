@@ -7,7 +7,8 @@
  * file.
  */
 
-.section_tittle h2:after {
+.section_tittle h2:after,
+.section_tittle h1:after {
   right: 0;
   left: 0;
 }
