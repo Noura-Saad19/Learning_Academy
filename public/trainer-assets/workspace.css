@@ -327,3 +327,80 @@ h3 { font-size: 1rem; }
     height: 36px;
     object-fit: contain;
 }
+
+/* ---------- Bootstrap's form class names, in the workspace ---------- */
+
+/* The trainer coupon form is written with Bootstrap's names - .form-label,
+   .form-control, .form-select, .mb-3 - and this area does not load Bootstrap,
+   so every field on it was the browser's own control with an unstyled label
+   above it. Rather than rewrite that page, the names are given the look the
+   workspace's own forms already have, so any trainer view that uses them
+   lands right. */
+
+.form-stack .form-label {
+    display: block;
+    margin: 10px 0 4px;
+    font-size: .9rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.form-stack .form-control,
+.form-stack .form-select {
+    display: block;
+    width: 100%;
+    border: 1px solid #aebcd0;
+    border-radius: 8px;
+    background: var(--white);
+    color: var(--ink);
+    padding: 9px 11px;
+    min-height: 44px;
+    font: inherit;
+}
+
+.form-stack .form-control:focus-visible,
+.form-stack .form-select:focus-visible {
+    border-color: #2f6fd0;
+    outline: 0;
+}
+
+.form-stack .form-control.is-invalid,
+.form-stack .form-select.is-invalid {
+    border-color: #a12d31;
+}
+
+/* A hint is the line under the field, at the size the workspace uses. */
+.form-stack .form-text {
+    display: block;
+    margin-top: 4px;
+    font-size: .84rem;
+    color: var(--muted);
+}
+
+/* Bootstrap hides this until its sibling is invalid; without Bootstrap it
+   would sit in the flow always, so the two rules are written out here. */
+.form-stack .invalid-feedback {
+    display: none;
+    margin-top: 5px;
+    font-size: .84rem;
+    font-weight: 650;
+    color: #7c2630;
+}
+
+.form-stack .is-invalid ~ .invalid-feedback {
+    display: block;
+}
+
+/* The spacing between one field and the next. */
+.form-stack .mb-3 {
+    margin-bottom: 14px;
+}
+
+.form-stack .mb-0 {
+    margin-bottom: 0;
+}
+
+/* An error line with nothing in it takes no space. */
+.form-stack .field-error:empty {
+    display: none;
+}
