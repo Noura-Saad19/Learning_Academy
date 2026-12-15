@@ -1114,7 +1114,16 @@ body.admin-body {
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 12px;
-    margin-bottom: 16px;
+    /* The toolbar sits under whatever the page put above it. On the pages where
+       that is a panel, it used to sit flush against the panel's edge; the space
+       above it is the same 1rem the space below it always had. */
+    margin-block: 1rem;
+}
+
+/* Where the page's own heading is what is above it, the heading has already
+   opened the gap: adding another would push the queue down the page. */
+.page-head + .queue-toolbar {
+    margin-top: 0;
 }
 
 .queue-tabs {
