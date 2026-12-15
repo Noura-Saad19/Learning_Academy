@@ -2,7 +2,7 @@
 
 Learning Academy is a bilingual training-academy site. Visitors find courses and request enrolment. Students track their requests and review courses they were approved for. Trainers manage requests for their own courses. Admins maintain the catalogue, manage enrolments and moderate reviews.
 
-[Demo video](https://www.linkedin.com/posts/nourasaad19_laravel-mysql-backendwebdevelopment-activity-6965937416071254017-aJ4J) · [Developer docs](docs/README.md) · [Route reference](docs/routes.md)
+[Developer docs](docs/README.md) · [Route reference](docs/routes.md)
 
 [Demo accounts](#demo-accounts) · [Local setup](#local-setup) · [Load or reset data](#load-or-reset-demo-data) · [What each area does](#what-each-area-does) · [Tests and maintenance](#tests-and-maintenance)
 
