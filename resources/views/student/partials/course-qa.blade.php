@@ -23,7 +23,7 @@
                 @endif
 
                 @forelse ($questions as $question)
-                    <div class="border-top py-3" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
+                    <div class="qa-item" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
                         <p class="mb-1">
                             <bdi>{{ $question->body }}</bdi>
                         </p>
@@ -37,7 +37,7 @@
                             @endif
                         </p>
                         @if ($question->answer !== null)
-                            <div class="border-start ps-3 ms-1">
+                            <div class="qa-answer">
                                 <p class="mb-1"><bdi>{{ $question->answer->body }}</bdi></p>
                                 <p class="text-muted small mb-0">
                                     {{ __('student.course_qa.answer_by', ['name' => $question->answer->authorName()]) }}
@@ -49,7 +49,7 @@
                     <p class="text-muted">{{ __('student.course_qa.no_questions') }}</p>
                 @endforelse
 
-                <form class="mt-4" method="post" action="{{ route('student.courses.questions.store', $course->id) }}">
+                <form class="qa-form" method="post" action="{{ route('student.courses.questions.store', $course->id) }}">
                     @csrf
                     <div class="mb-3">
                         <label class="form-label" for="qa-body">{{ __('student.course_qa.ask') }}</label>
@@ -60,14 +60,16 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label" for="qa-lesson">{{ __('student.course_qa.lesson_tag') }}</label>
-                        <select class="form-select" id="qa-lesson" name="lesson_id">
-                            <option value=""></option>
+                        <select class="form-control" id="qa-lesson" name="lesson_id" data-native-select>
+                            {{-- The empty first choice is the field's own label, so a
+                                 native select shows words instead of a blank box. --}}
+                            <option value="">{{ __('student.course_qa.lesson_tag') }}</option>
                             @foreach ($lessons as $lesson)
                                 <option value="{{ $lesson->id }}" @if ((string) old('lesson_id') === (string) $lesson->id) selected @endif>{{ $lesson->title }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <button class="btn btn-primary" type="submit">{{ __('student.course_qa.submit') }}</button>
+                    <button class="button button-contactForm btn_1" type="submit">{{ __('student.course_qa.submit') }}</button>
                 </form>
             </div>
         </div>
