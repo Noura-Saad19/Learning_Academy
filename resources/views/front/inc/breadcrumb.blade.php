@@ -22,7 +22,15 @@
         ],
     ])
 --}}
-@php($crumbs = $crumbs ?? [])
+@php
+    $crumbs = $crumbs ?? [];
+
+    // A page whose breadcrumb heading is the page's own heading asks for an h1;
+    // everywhere else the trail keeps the h2 it has always been, so a page that
+    // already carries its own h1 (the home page, the category listing) does not
+    // end up with two.
+    $headingLevel = (int) ($level ?? 2);
+@endphp
 
 <section class="breadcrumb breadcrumb_bg">
     <div class="container">
@@ -30,7 +38,7 @@
             <div class="col-lg-12">
                 <div class="breadcrumb_iner text-center">
                     <div class="breadcrumb_iner_item">
-                        <h2>{{ $heading ?? '' }}</h2>
+                        <h{{ $headingLevel }}>{{ $heading ?? '' }}</h{{ $headingLevel }}>
                         <p class="breadcrumb-trail">
                             @foreach($crumbs as $crumb)
                                 @if(!$loop->first)<span class="breadcrumb-sep" aria-hidden="true">/</span>@endif

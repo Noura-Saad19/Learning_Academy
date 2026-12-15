@@ -33,4 +33,7 @@
     }
 @endphp
 
-@include('front.inc.breadcrumb', ['heading' => $heading ?? '', 'crumbs' => $trail])
+{{-- The student's pages have no other heading, so the trail's is the page's
+     one h1: a screen reader announcing the page gets a title, and the page is
+     not a run of sections with nothing at the top. --}}
+@include('front.inc.breadcrumb', ['heading' => $heading ?? '', 'crumbs' => $trail, 'level' => 1])
