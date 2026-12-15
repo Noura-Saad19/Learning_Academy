@@ -237,3 +237,35 @@ html[dir="rtl"] form.filter-bar--site > #course-clear-filters {
 html[dir="rtl"] .special_cource .single_special_cource .course-rating-none {
   font-size: 13px;
 }
+
+/* ------------------------------------------- the footer newsletter form ---
+   Bootstrap draws the joined field by pulling the add-on over the seam with
+   `margin-left: -1px`, and the theme pads the whole group by 5px. In a mirrored
+   row the pull is on the wrong side and the padding leaves a pale sliver between
+   the field and its button, so the button never looks part of the field. Here
+   the padding on the button's side goes, the pull goes with it, and the button
+   fills the group's height so the two boxes are flush. */
+html[dir="rtl"] .single-footer-widget .input-group {
+  padding-inline-end: 0;
+}
+
+html[dir="rtl"] .single-footer-widget .input-group-append {
+  margin-inline-start: 0;
+  margin-inline-end: 0;
+}
+
+html[dir="rtl"] .single-footer-widget .input-group-append > .btn {
+  block-size: 100%;
+  min-block-size: 100%;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+}
+
+/* The caret points the way the reader reads: leftwards in Arabic. The icon is
+   a font glyph, so it is turned over rather than replaced. */
+html[dir="rtl"] .single-footer-widget .input-group-append .ti-angle-right {
+  display: inline-block;
+  transform: rotate(180deg);
+}
