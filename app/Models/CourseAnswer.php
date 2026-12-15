@@ -36,7 +36,7 @@ class CourseAnswer extends Model
             return (string) $this->trainer->name;
         }
 
-        return (string) optional($this->admin)->name;
+        return (string) optional($this->admin)->username;
     }
 
     public function writtenByAcademy(): bool

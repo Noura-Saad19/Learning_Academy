@@ -116,7 +116,7 @@ class DashboardController extends Controller
 
         // Every question on this course, hidden ones included: the trainer is the
         // one who hid them, and the reason is what they read back.
-        $questions = \App\Models\CourseQuestion::with(['student:id,name', 'lesson:id,title', 'answer.trainer:id,name', 'answer.admin:id,name'])
+        $questions = \App\Models\CourseQuestion::with(['student:id,name', 'lesson:id,title', 'answer.trainer:id,name', 'answer.admin:id,username'])
             ->where('course_id', $ownCourse->id)
             ->orderBy('id')
             ->get();
