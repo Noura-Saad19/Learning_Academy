@@ -39,6 +39,7 @@ class AddWinbackEmails extends Migration
             // table outright. SQLite accepted it, which is how it reached the
             // academy's machine.
             $table->timestamp('sent_at')->useCurrent();
+
             $table->timestamps();
 
             // One nudge per student per course, enforced by the database rather
