@@ -127,6 +127,9 @@ return [
      * title and message, the marks, the contact details and the payment windows.
      */
     'academy' => [
+        'winback' => 'Students who stopped',
+        'winback_days' => 'Days of silence',
+        'winback_days_hint' => 'A student who has not opened a lesson on a course for this many days gets one short email about it. 0 turns it off. Nobody is written to twice about the same course.',
         'title' => 'Academy settings',
         'subtitle' => "The academy's own details, its marks, and the rules its payments follow. They are used across the site, in this dashboard and in every message it sends.",
         'back' => 'Back to the dashboard',

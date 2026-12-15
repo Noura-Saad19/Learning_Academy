@@ -94,6 +94,9 @@ class AcademySettingsRequest extends FormRequest
             // any tax office would accept.
             'tax_number' => ['nullable', 'string', 'max:60'],
             'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            // Days of silence before the academy writes to a student who stopped
+            // opening lessons. 0 turns the nudge off.
+            'winback_days' => ['nullable', 'integer', 'min:0', 'max:365'],
             'seat_hold_hours' => ['required', 'integer', 'min:0', 'max:8760'],
             'link_hours' => ['required', 'integer', 'min:1', 'max:8760'],
             // How many times one student may lose a place on one course to an
