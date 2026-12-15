@@ -159,5 +159,5 @@
         </aside>
     </form>
 
-    @include('admin.inc.image-preview-script')
+    @include('shared.image-preview-script')
 @endsection
