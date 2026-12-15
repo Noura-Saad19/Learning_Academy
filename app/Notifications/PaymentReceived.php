@@ -59,13 +59,18 @@ class PaymentReceived extends AcademyNotification
                     ? ['course' => $this->courseName(), 'student' => $this->payment->studentName()]
                     : ['course' => $this->courseName()]
             ),
-            'body' => $forAdmin
-                ? __('notifications.payment_received.admin_body', [
-                    'student' => $this->payment->studentName(),
-                    'amount' => $this->payment->formattedAmount(),
-                    'course' => $this->courseName(),
-                ])
-                : __('notifications.payment_received.student_body', ['amount' => $this->payment->formattedAmount()]),
+            ...$this->body(
+                $forAdmin
+                    ? 'notifications.payment_received.admin_body'
+                    : 'notifications.payment_received.student_body',
+                $forAdmin
+                    ? [
+                        'student' => $this->payment->studentName(),
+                        'amount' => $this->payment->formattedAmount(),
+                        'course' => $this->courseName(),
+                    ]
+                    : ['amount' => $this->payment->formattedAmount()]
+            ),
             // The student reads the money on their own list of requests; an
             // admin reads it in the queue where the requests are answered.
             'url' => $forAdmin ? route('admin.requests.index') : route('student.enrollments'),

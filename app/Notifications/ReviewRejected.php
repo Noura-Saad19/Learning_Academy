@@ -41,7 +41,7 @@ class ReviewRejected extends AcademyNotification
         return [
             'kind' => 'review_rejected',
             ...$this->title('notifications.review_rejected.title', ['course' => $this->courseName()]),
-            'body' => $this->body(),
+            ...$this->body(...$this->bodyKey()),
             'url' => route('student.reviews.edit', $this->review->course_id),
         ];
     }
@@ -51,15 +51,15 @@ class ReviewRejected extends AcademyNotification
      * the moment the student learns the review was refused: a reason they have
      * to go and find on another page is a reason they will not read.
      */
-    private function body(): string
+    private function bodyKey(): array
     {
         $reason = trim((string) $this->review->rejection_reason);
 
         if ($reason === '') {
-            return __('notifications.review_rejected.body');
+            return ['notifications.review_rejected.body', []];
         }
 
-        return __('notifications.review_rejected.body_with_reason', ['reason' => $reason]);
+        return ['notifications.review_rejected.body_with_reason', ['reason' => $reason]];
     }
 
     private function courseName(): string

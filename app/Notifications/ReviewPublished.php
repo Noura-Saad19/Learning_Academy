@@ -42,7 +42,7 @@ class ReviewPublished extends AcademyNotification
         return [
             'kind' => 'review_published',
             ...$this->title('notifications.review_published.title', ['course' => $this->courseName()]),
-            'body' => __('notifications.review_published.body'),
+            ...$this->body('notifications.review_published.body'),
             // The course page is where the review now is, so that is where the
             // notice leads.
             'url' => route('front.show', [
