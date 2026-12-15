@@ -18,7 +18,16 @@ Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrat
 
 The student address is already verified and has one pending, one approved and one rejected request. The trainer owns **Trainer Demo Workshop**, with one pending request and one approved student. The five regular seeded trainers and the sample students have no login password. The trainer's two sample students, `trainer-demo-pending@learningacademy.test` and `trainer-demo-approve@learningacademy.test`, are also records without passwords.
 
-If you already have a local database, run `php artisan migrate`, then `php artisan db:seed --class=DemoTrainerSeeder` to add the trainer fixture without wiping your data. `APP_ENV` must be `local`. Reseeding does not restore the trainer's original password or reset a decision you already made. The reserved trainer identity cannot sign in outside `local`, even if its record exists in the database. See [the trainer demo guide](docs/trainer-demo.md).
+If you already have a local database, run `php artisan migrate`, then `php artisan db:seed --class=DemoTrainerSeeder` to add the trainer fixture without wiping your data. `APP_ENV` must be `local`. Reseeding does not restore the trainer's original password or reset a decision you already made. The reserved trainer identity signs in on a laptop, and on a deployed demo when `DEMO_MODE` is on; nowhere else, even if its record exists in the database. See [the trainer demo guide](docs/trainer-demo.md).
+
+
+### The deployed demo (DEMO_MODE)
+
+With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs you in as a seeded demo account with one click, no password to type: a student, a trainer or an admin. The demo login only ever accepts the seeded demo accounts, which are listed in `config/demo.php`; the role comes from the button you press and the account from that config, so no form input can choose an email and anything else answers 404.
+
+A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every ten minutes, so one `schedule:run` entry from cron covers it.
+
+Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
 
 ## Local setup
 
@@ -505,13 +514,3 @@ Laravel 8 is no longer supported. Upgrade it and review its dependencies before 
 ## Developer docs
 
 Start with the [docs index](docs/README.md). The detailed references cover [architecture](docs/architecture.md), [database schema and relationships](docs/data-model.md), [route methods and guards](docs/routes.md), [roles and permissions](docs/roles-and-permissions.md), [enrolment and mail](docs/flows/enrolment.md), [reviews](docs/flows/reviews.md), and [archiving and enrolment removal](docs/flows/deletion.md).
-
-## Demo accounts (DEMO_MODE)
-
-With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs you in as a seeded demo account with one click, no password to type. There is one account per role: a student, a trainer and an admin.
-
-The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by the seeders; the role comes from the address you land on, and the account comes from that config, so no form input can choose an email and anything else answers 404.
-
-A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every ten minutes, so one `schedule:run` entry from cron covers it.
-
-Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
