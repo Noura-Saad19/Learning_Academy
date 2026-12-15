@@ -70,7 +70,7 @@ class StudentBreadcrumbTest extends TestCase
         $course = Course::factory()->create(['name' => 'Programming Course 2']);
         $student->courses()->attach($course->id, ['status' => 'approve']);
 
-        $response = $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $response = $this->actingAs($student, 'student')->withLocale('ar')
             ->get(route('student.reviews.edit', $course->id));
 
         $response->assertOk();

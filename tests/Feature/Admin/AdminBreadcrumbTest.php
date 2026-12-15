@@ -104,7 +104,7 @@ class AdminBreadcrumbTest extends TestCase
         $this->signInAsAdmin();
         $trainer = Trainer::factory()->create(['name' => 'Demo Trainer']);
 
-        $html = $this->withSession(['locale' => 'ar'])
+        $html = $this->withLocale('ar')
             ->get(route('admin.trainers.edit', $trainer->id))->assertOk()->getContent();
 
         $this->assertStringContainsString('aria-label="'.__('admin.breadcrumb.label').'"', $html);

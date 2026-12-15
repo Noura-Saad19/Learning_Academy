@@ -102,7 +102,7 @@ class ListPaginationTest extends TestCase
 
         Student::factory()->count(16)->create();
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.students.index'))
             ->assertOk()
             ->assertSee('عرض 1 إلى 15 من 16')

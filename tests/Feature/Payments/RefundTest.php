@@ -214,7 +214,7 @@ class RefundTest extends PaymentScenario
         // Arabic interface: the same refund, on an Arabic paper, right to left.
         // The locale middleware sets the application's language from the admin's
         // session on every request, so that is what a request in Arabic looks like.
-        $this->withSession(['locale' => 'ar']);
+        $this->withLocale('ar');
         app()->setLocale('ar');
 
         $arabic = view('payments.refund-document', [

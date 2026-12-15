@@ -472,19 +472,19 @@ class CouponTest extends PaymentScenario
         // Before anything is applied, the page offers the field.
         $this->get($this->payUrl($payment))->assertOk()->assertSee(__('payments.coupon.label'));
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get($this->payUrl($payment))
             ->assertOk()
             ->assertSee('كود الخصم')
             ->assertSee('تطبيق');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->from($this->payUrl($payment))
             ->post($this->couponUrl($payment), ['code' => 'LAUNCH20'])
             ->assertSessionHasNoErrors();
 
         // And once it is on, the Arabic page says what it took off.
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get($this->payUrl($payment))
             ->assertOk()
             ->assertSee('LAUNCH20')

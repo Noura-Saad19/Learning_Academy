@@ -265,7 +265,7 @@ class CertificateTest extends TestCase
         $certificate = Certificate::query()->sole();
 
         $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get('/student/certificates/'.$certificate->id)
             ->assertOk()
             ->assertSee('شهادة إتمام')
@@ -275,7 +275,7 @@ class CertificateTest extends TestCase
             ->assertDontSee('Awarded to');
 
         $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get('/student/certificates')
             ->assertOk()
             ->assertSee('شهاداتي')

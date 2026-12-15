@@ -118,7 +118,7 @@ class StudentPasswordResetTest extends TestCase
                 'gone' => ['اكتبها مرة أخرى', 'اكتب كلمة المرور مرة أخرى'],
             ],
         ] as $locale => $expected) {
-            $response = $this->withSession(['locale' => $locale])
+            $response = $this->withLocale($locale)
                 ->get($url)
                 ->assertOk()
                 ->assertSee($expected['label']);

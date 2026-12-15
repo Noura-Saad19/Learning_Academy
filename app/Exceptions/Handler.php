@@ -61,18 +61,12 @@ class Handler extends ExceptionHandler
         // SetLocale does not run and the error page would come back in the
         // default language. The chosen language is in the session, so it is
         // applied here before anything is rendered.
-        $locale = $request->hasSession()
-            ? $request->session()->get(\App\Http\Middleware\SetLocale::SESSION_KEY)
-            : null;
+        // The same order the middleware uses, so an error page speaks the
+        // language of the area it was reached from.
+        $locale = \App\Http\Middleware\SetLocale::localeFor($request);
 
-        if (! \App\Http\Middleware\SetLocale::isSupported($locale)) {
-            $locale = $request->cookie(\App\Http\Middleware\SetLocale::COOKIE_NAME);
-        }
-
-        if (\App\Http\Middleware\SetLocale::isSupported($locale)) {
-            app()->setLocale($locale);
-            \Illuminate\Support\Carbon::setLocale($locale);
-        }
+        app()->setLocale($locale);
+        \Illuminate\Support\Carbon::setLocale($locale);
 
         if ($e instanceof TokenMismatchException) {
             // A student who signed in from another tab, then sent a form that was

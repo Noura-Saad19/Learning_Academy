@@ -11,6 +11,11 @@ use Illuminate\Support\Facades\App;
  *
  * It is a plain GET so the switcher works without JavaScript, and it sends the
  * visitor back to the page they were reading, in the new language.
+ *
+ * It changes the language of the area it was clicked in, and of nothing else.
+ * The dashboard and the student area are two different areas with two different
+ * remembered languages, so an admin switching the dashboard to Arabic leaves the
+ * student tab - and the student's saved language - exactly as they were.
  */
 class LanguageController extends Controller
 {
@@ -18,12 +23,20 @@ class LanguageController extends Controller
     {
         abort_unless(SetLocale::isSupported($locale), 404);
 
-        $request->session()->put(SetLocale::SESSION_KEY, $locale);
+        // The switcher is one address for the whole site, so the area travels
+        // with the click. The link carries it; a hand-typed address falls back
+        // to the page the visitor came from, and then to the address itself.
+        $area = SetLocale::areaForSwitch($request);
+
+        $request->session()->put(SetLocale::sessionKey($area), $locale);
         App::setLocale($locale);
 
-        // Signed-in people carry their language with the account as well, so
-        // it is still there in a new browser or after the session expires.
-        foreach (SetLocale::GUARDS as $guard) {
+        // Only the account that belongs to this area is written. A person signed
+        // in as an admin in one tab and as a student in another is two accounts,
+        // and one of them must never rewrite the other.
+        $guard = SetLocale::GUARDS[$area] ?? null;
+
+        if ($guard !== null && in_array($guard, SetLocale::STORED, true)) {
             $user = $request->user($guard);
 
             if ($user !== null) {
@@ -32,7 +45,8 @@ class LanguageController extends Controller
         }
 
         // The browser keeps the choice too, so a page that matches no route
-        // and starts no session is still answered in the right language.
+        // and starts no session is still answered in the right language. For a
+        // signed-in person it is only a fallback: the account wins.
         return redirect($this->backTo($request))
             ->withCookie(cookie()->forever(SetLocale::COOKIE_NAME, $locale));
     }

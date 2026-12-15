@@ -173,14 +173,14 @@ class CertificateVerificationTest extends TestCase
     {
         $certificate = $this->issued('نورا سعد', 'دورة لارافيل');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get('/verify/'.$certificate->code())
             ->assertOk()
             ->assertSee('هذه الشهادة صحيحة')
             ->assertSee('نورا سعد')
             ->assertDontSee('This certificate is genuine');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get('/verify')
             ->assertOk()
             ->assertSee('التحقق من شهادة');

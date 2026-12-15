@@ -155,7 +155,7 @@ class StudentVerificationTest extends TestCase
             ->assertDontSee('Not confirmed your address yet?')
             ->assertDontSee('Ask for a new verification link');
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('student.login'))
             ->assertOk()
             ->assertDontSee('لم تؤكد بريدك بعد؟')

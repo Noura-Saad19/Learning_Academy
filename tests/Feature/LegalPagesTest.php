@@ -36,13 +36,13 @@ class LegalPagesTest extends TestCase
     {
         $this->settings();
 
-        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))
+        $this->withLocale('ar')->get(route('front.legal.privacy'))
             ->assertOk()
             ->assertSee('سياسة الخصوصية')
             ->assertSee('الدفع بالبطاقة تتولاه شركة')
             ->assertDontSee('Card payments are taken by Paymob');
 
-        $this->withSession(['locale' => 'ar'])->get(route('front.legal.terms'))
+        $this->withLocale('ar')->get(route('front.legal.terms'))
             ->assertOk()
             ->assertSee('شروط الاستخدام')
             ->assertSee('طلب المقعد طلبٌ لا شراء.');
@@ -57,7 +57,7 @@ class LegalPagesTest extends TestCase
         ])->save();
 
         $this->get(route('front.legal.privacy'))->assertOk()->assertSee('A sentence the academy wrote itself.');
-        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk()->assertSee('جملة كتبتها الأكاديمية بنفسها.');
+        $this->withLocale('ar')->get(route('front.legal.privacy'))->assertOk()->assertSee('جملة كتبتها الأكاديمية بنفسها.');
     }
 
     public function test_a_page_with_nothing_written_says_so_instead_of_showing_a_blank_sheet(): void
@@ -109,11 +109,11 @@ class LegalPagesTest extends TestCase
         ]))->assertSessionHasNoErrors();
 
         $this->get(route('front.legal.privacy'))->assertOk()->assertSee('Edited by the academy.');
-        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk()->assertSee('عدّلتها الأكاديمية.');
+        $this->withLocale('ar')->get(route('front.legal.privacy'))->assertOk()->assertSee('عدّلتها الأكاديمية.');
         // The session still carries the Arabic choice, so the terms page is read
         // in Arabic too; both languages are saved in one save.
         $this->get(route('front.legal.terms'))->assertOk()->assertSee('الشروط، بعد التعديل.');
-        $this->withSession(['locale' => 'en'])->get(route('front.legal.terms'))->assertOk()->assertSee('The terms, edited.');
+        $this->withLocale('en')->get(route('front.legal.terms'))->assertOk()->assertSee('The terms, edited.');
     }
 
     /**
@@ -146,7 +146,7 @@ class LegalPagesTest extends TestCase
         $this->settings();
 
         // English keeps the template's own line, heart and "by" included.
-        $this->withSession(['locale' => 'en'])->get(route('front.legal.privacy'))
+        $this->withLocale('en')->get(route('front.legal.privacy'))
             ->assertOk()
             ->assertSee('This template is made with', false)
             ->assertSee('by', false)
@@ -154,7 +154,7 @@ class LegalPagesTest extends TestCase
 
         // Arabic reads as one sentence with the name inside it, and no stray
         // English "by" left in the middle of it.
-        $response = $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk();
+        $response = $this->withLocale('ar')->get(route('front.legal.privacy'))->assertOk();
         $response->assertSee('قالب الموقع من', false)
             ->assertSee('Colorlib', false)
             ->assertDontSee('قالب الموقع من إعداد', false);

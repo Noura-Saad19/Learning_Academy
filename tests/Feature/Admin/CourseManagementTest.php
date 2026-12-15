@@ -215,7 +215,7 @@ class CourseManagementTest extends TestCase
             $student->courses()->attach($course->id, ['status' => 'approve']);
         }
 
-        $response = $this->withSession(['locale' => 'ar'])->get(route('admin.courses.edit', $course->id));
+        $response = $this->withLocale('ar')->get(route('admin.courses.edit', $course->id));
 
         $response->assertOk();
         $response->assertSee('تحذير: يوجد حاليًا 3 طلاب مسجّلون.');

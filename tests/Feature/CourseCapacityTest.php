@@ -93,7 +93,7 @@ class CourseCapacityTest extends TestCase
 
         $this->post($this->decisionUrl($course, $first));
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->post($this->decisionUrl($course, $second))
             ->assertSessionHas('status', self::FULL_ARABIC);
     }

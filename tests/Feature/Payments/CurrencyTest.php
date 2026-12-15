@@ -90,7 +90,7 @@ class CurrencyTest extends PaymentScenario
 
         $payment = $this->requestPlace($this->student(), $this->course(['price' => 4299]));
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get($this->payUrl($payment))
             ->assertOk()
             ->assertSee('4,299.00 ج.م');
