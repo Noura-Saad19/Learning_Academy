@@ -108,7 +108,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $this->actingAs($student, 'student')
             ->get(route('front.show', [$course->category_id, $course->id]))
             ->assertOk()
-            ->assertSee('You already asked for Laravel From Scratch. We will email you as soon as there is an answer.');
+            ->assertSee('Your request for Laravel From Scratch is under review. We will email you as soon as there is an answer.');
     }
 
     public function test_the_page_load_after_a_request_shows_the_confirmation_instead_of_the_standing_line(): void
@@ -135,7 +135,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $this->assertSame(1, substr_count($page, 'Your request for Laravel From Scratch is in.'));
 
         // and not the line that belongs to a later visit
-        $this->assertStringNotContainsString('You already asked for Laravel From Scratch.', $page);
+        $this->assertStringNotContainsString('Your request for Laravel From Scratch is under review.', $page);
         $this->assertSame(1, substr_count($page, 'class="alert alert-success"'));
 
         // the action leads to the request, and no second request can be made
@@ -163,7 +163,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $later->assertOk();
 
         $page = $later->getContent();
-        $this->assertStringContainsString('You already asked for Laravel From Scratch.', $page);
+        $this->assertStringContainsString('Your request for Laravel From Scratch is under review.', $page);
         $this->assertStringNotContainsString('is in. We emailed you a copy', $page);
         $later->assertSee(route('student.enrollments'), false);
         $later->assertDontSee(route('student.enrollments.request', $course->id), false);
@@ -186,7 +186,7 @@ class StudentEnrollmentRequestTest extends TestCase
 
         $page = $response->getContent();
         $this->assertStringContainsString('تم استلام طلبك للالتحاق بدورة Laravel From Scratch', $page);
-        $this->assertStringNotContainsString('سبق أن طلبت الالتحاق بدورة', $page);
+        $this->assertStringNotContainsString('طلبك على دورة', $page);
         $this->assertSame(1, substr_count($page, 'تم استلام طلبك'));
     }
 
@@ -256,7 +256,7 @@ class StudentEnrollmentRequestTest extends TestCase
             ->get(route('front.show', [$course->category_id, $course->id]));
 
         $response->assertOk();
-        $response->assertSee('You already asked for Laravel From Scratch.');
+        $response->assertSee('Your request for Laravel From Scratch is under review.');
         $response->assertDontSee(route('student.enrollments.request', $course->id), false);
     }
 
