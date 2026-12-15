@@ -15,9 +15,10 @@
     @endphp
     <title>{{ $pageName !== '' ? $pageName.' · '.$academyName : $academyName }}</title>
     <meta name="description" content="{{ $pageDescription !== '' ? $pageDescription : __('front.meta.home', ['academy' => $academyName]) }}">
-    @if ($set->favicon)
-        <link rel="icon" href="{{asset('/uploads/settings/'.$set->favicon)}}">
-    @endif
+    {{-- The tab icon: the uploaded favicon, else the uploaded logo, else the
+         file the project ships. One place decides (App\Support\Branding), so
+         the tab, the dashboard and the trainer workspace cannot disagree. --}}
+    <link rel="icon" href="{{ \App\Support\Branding::iconUrl() }}">
     <!-- Bootstrap CSS -->
     <link rel="stylesheet" href="{{asset('front/css/bootstrap.min.css')}}">
     <!-- animate CSS -->

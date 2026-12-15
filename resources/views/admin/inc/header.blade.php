@@ -56,6 +56,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $pageTitle }} · {{ __('admin.title', ['academy' => $academyName]) }}</title>
     <meta name="description" content="{{ __('admin.meta_description', ['academy' => $academyName, 'page' => $pageTitle]) }}">
+    <link rel="icon" href="{{ \App\Support\Branding::iconUrl() }}">
     {{-- Arabic loads Bootstrap's own right-to-left build, so the grid, the
          utilities and every component mirror together. --}}
     @if(app()->getLocale() === 'ar')
@@ -102,7 +103,14 @@
 <div class="admin-shell">
     <aside class="admin-sidebar" id="admin-sidebar">
         <a class="admin-brand" href="{{ route('admin.home') }}">
-            <span class="brand-mark">{{ $brandMark }}</span>
+            @if ($brandLogo = \App\Support\Branding::logoUrl())
+                {{-- The academy's own logo, when it has uploaded one; the name is
+                     the alt text, and the badge below is what a site without a
+                     logo draws. --}}
+                <img class="brand-logo" src="{{ $brandLogo }}" alt="{{ $academyName }}">
+            @else
+                <span class="brand-mark">{{ $brandMark }}</span>
+            @endif
             <span class="brand-text">
                 <strong>{{ $academyName }}</strong>
                 <span>{{ __('common.brand_tagline') }}</span>
