@@ -59,10 +59,12 @@
                         <div class="invalid-feedback" id="qa-body-error">@error('body'){{ implode(' ', $errors->get('body')) }}@enderror</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label" for="qa-lesson">{{ __('student.course_qa.lesson_tag') }}</label>
-                        <select class="form-control" id="qa-lesson" name="lesson_id" data-native-select>
-                            {{-- The empty first choice is the field's own label, so a
-                                 native select shows words instead of a blank box. --}}
+                        {{-- The field's words live on the select: as its accessible
+                             name, and as the first option, which is what a native
+                             select shows while nothing is chosen. A visible label
+                             above it said the same sentence a second time. --}}
+                        <select class="form-control" id="qa-lesson" name="lesson_id" data-native-select
+                                aria-label="{{ __('student.course_qa.lesson_tag') }}">
                             <option value="">{{ __('student.course_qa.lesson_tag') }}</option>
                             @foreach ($lessons as $lesson)
                                 <option value="{{ $lesson->id }}" @if ((string) old('lesson_id') === (string) $lesson->id) selected @endif>{{ $lesson->title }}</option>
