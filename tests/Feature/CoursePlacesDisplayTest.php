@@ -65,11 +65,13 @@ class CoursePlacesDisplayTest extends TestCase
             ->assertOk()->assertSee('مقعدان متبقيان');
         $course->update(['capacity' => 1]);
         $this->withLocale('en')->get(route('front.show', [$course->category_id, $course->id]))->assertSee('Full');
+        // No capacity means the course takes everyone, and the page says that
+        // in words rather than leaving a bare dash beside the label.
         $course->update(['capacity' => null]);
         $this->withLocale('en')->get(route('front.show', [$course->category_id, $course->id]))
-            ->assertOk()->assertSee('Places left')->assertSee('&mdash;', false);
+            ->assertOk()->assertSee('Places left')->assertSee('Unlimited')->assertDontSee('&mdash;', false);
         $this->withLocale('ar')->get(route('front.show', [$course->category_id, $course->id]))
-            ->assertOk()->assertSee('المقاعد المتبقية')->assertSee('&mdash;', false);
+            ->assertOk()->assertSee('المقاعد المتبقية')->assertSee('بلا حد أقصى')->assertDontSee('&mdash;', false);
     }
 
     private function trainer(): Trainer
