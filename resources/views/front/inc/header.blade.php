@@ -148,14 +148,20 @@
                                 @include('partials.language-switcher')
                             </li>
 
-                            @if(auth()->guard('student')->check())
-                                <li class="nav-item d-flex align-items-center">
-                                    @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index', 'feed' => 'student.notifications.feed'])
-                                </li>
-                            @endif
-
                         </ul>
                     </div>
+
+                    {{-- The bell sits outside the collapsing menu: on a phone the
+                         menu is closed, so a bell inside it is invisible until the
+                         menu is opened, and a student with a new notice has no way
+                         to see it. Here it is in the bar at every width; CSS puts
+                         it before the toggle on a phone and at the end of the row
+                         on a wide screen. --}}
+                    @if(auth()->guard('student')->check())
+                        <div class="header-bell">
+                            @include('partials.notification-bell', ['guard' => 'student', 'route' => 'student.notifications.index', 'feed' => 'student.notifications.feed'])
+                        </div>
+                    @endif
                 </nav>
             </div>
         </div>
