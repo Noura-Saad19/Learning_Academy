@@ -241,6 +241,7 @@ return [
         'closing' => 'If anything about this refund does not match what you expected, reply to this message and the academy will look at it.',
     ],
     'contact_reply' => [
+        'not_yours' => 'If you did not write to the academy, you can ignore this message; nothing else will follow.',
         'original' => 'Your message, :subject:',
     ],
 
