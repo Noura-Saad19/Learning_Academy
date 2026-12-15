@@ -1,0 +1,105 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Admin;
+use App\Models\Setting;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * The privacy policy and the terms: public pages whose words come from the
+ * academy's settings, in both languages, with a draft line only the academy sees.
+ */
+class LegalPagesTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_both_pages_are_public_and_read_the_text_from_the_settings(): void
+    {
+        $this->settings();
+
+        $this->get(route('front.legal.privacy'))
+            ->assertOk()
+            ->assertSee('Privacy policy')
+            ->assertSee('Card payments are taken by Paymob')
+            ->assertSee('Cookies and sessions');
+
+        $this->get(route('front.legal.terms'))
+            ->assertOk()
+            ->assertSee('Terms of use')
+            ->assertSee('Asking for a place is a request, not a purchase.')
+            ->assertSee('Certificates');
+    }
+
+    public function test_the_arabic_page_prints_the_arabic_text(): void
+    {
+        $this->settings();
+
+        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))
+            ->assertOk()
+            ->assertSee('سياسة الخصوصية')
+            ->assertSee('الدفع بالبطاقة تتولاه شركة')
+            ->assertDontSee('Card payments are taken by Paymob');
+
+        $this->withSession(['locale' => 'ar'])->get(route('front.legal.terms'))
+            ->assertOk()
+            ->assertSee('شروط الاستخدام')
+            ->assertSee('طلب المقعد طلبٌ لا شراء.');
+    }
+
+    public function test_what_the_academy_writes_is_what_the_page_shows(): void
+    {
+        $settings = $this->settings();
+        $settings->forceFill([
+            'privacy_policy' => 'A sentence the academy wrote itself.',
+            'privacy_policy_ar' => 'جملة كتبتها الأكاديمية بنفسها.',
+        ])->save();
+
+        $this->get(route('front.legal.privacy'))->assertOk()->assertSee('A sentence the academy wrote itself.');
+        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk()->assertSee('جملة كتبتها الأكاديمية بنفسها.');
+    }
+
+    public function test_a_page_with_nothing_written_says_so_instead_of_showing_a_blank_sheet(): void
+    {
+        $this->settings()->forceFill(['terms' => null, 'terms_ar' => null])->save();
+
+        $this->get(route('front.legal.terms'))->assertOk()->assertSee('This page has not been written yet.');
+    }
+
+    public function test_the_draft_line_is_for_the_academy_and_not_for_a_visitor(): void
+    {
+        $this->settings();
+
+        $this->get(route('front.legal.privacy'))
+            ->assertOk()
+            ->assertDontSee('Draft for the academy to review.');
+
+        $this->actingAs(Admin::factory()->create(), 'admin');
+
+        $this->get(route('front.legal.privacy'))
+            ->assertOk()
+            ->assertSee('Draft for the academy to review.');
+    }
+
+    public function test_the_footer_links_to_both_pages(): void
+    {
+        $this->settings();
+
+        $this->get(route('front.homepage'))
+            ->assertOk()
+            ->assertSee(route('front.legal.privacy'), false)
+            ->assertSee(route('front.legal.terms'), false);
+    }
+
+    private function settings(): Setting
+    {
+        return Setting::create([
+            'name' => 'Learning Academy',
+            'privacy_policy' => "What we collect\n\nWhen you create an account we keep your name and your email address.\n\nPayments\n\nCard payments are taken by Paymob. We do not store your card.\n\nCookies and sessions\n\nA session cookie keeps you signed in.",
+            'privacy_policy_ar' => "ما نجمعه\n\nعند إنشاء حساب نحفظ اسمك وبريدك.\n\nالمدفوعات\n\nالدفع بالبطاقة تتولاه شركة Paymob ولا نحفظ بطاقتك.",
+            'terms' => "The academy\n\nThese terms cover this website.\n\nAsking for a place is a request, not a purchase.\n\nCertificates\n\nA certificate is issued when every lesson is complete.",
+            'terms_ar' => "الأكاديمية\n\nتسري هذه الشروط على هذا الموقع.\n\nطلب المقعد طلبٌ لا شراء.\n\nالشهادات\n\nتُصدر الشهادة عند إتمام كل الدروس.",
+        ]);
+    }
+}
