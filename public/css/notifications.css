@@ -347,3 +347,16 @@
   border-radius: 0.75rem;
   text-align: center;
 }
+
+/* On a phone the panel is pinned to the viewport rather than to the bell: at the
+   end of a narrow header there is not enough room on one side of the bell for a
+   22rem panel, and it would run off the screen. */
+@media (max-width: 575.98px) {
+  .notification-panel {
+    position: fixed;
+    inset-inline: 0.75rem;
+    inset-block-start: 4.25rem;
+    inline-size: auto;
+    max-block-size: min(26rem, 70vh);
+  }
+}
