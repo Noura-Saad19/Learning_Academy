@@ -21,12 +21,23 @@
     var summary = modalElement.querySelector('[data-reject-summary]');
     var preview = modalElement.querySelector('[data-reject-preview]');
     var confirm = modalElement.querySelector('[data-reject-confirm]');
+    var choiceWrap = modalElement.querySelector('[data-reject-choice-wrap]');
+    var otherLabel = modalElement.querySelector('[data-reject-other-label]');
 
     var instance = null;
     var form = null;
     var trigger = null;
 
+    // A form that carries one free sentence instead of a list - refusing a
+    // coupon, which asks for a reason in the academy's own words - opens the
+    // same box with only that sentence in it.
+    var noteOnly = false;
+
     function previewText() {
+        if (noteOnly) {
+            return other.value.trim();
+        }
+
         if (choice.value === '') {
             return '';
         }
@@ -41,6 +52,13 @@
     }
 
     function toggleOther() {
+        if (noteOnly) {
+            otherWrap.hidden = false;
+            syncConfirm();
+
+            return;
+        }
+
         var isOther = choice.value === 'other';
 
         otherWrap.hidden = !isOther;
@@ -69,8 +87,58 @@
     function open(button) {
         form = button.form;
         trigger = button;
+        noteOnly = form.hasAttribute('data-reject-note-only');
 
         summary.textContent = form.getAttribute('data-reject-summary') || '';
+
+        // With the box in charge, the row's own field is out of the way: it is
+        // the field a page without JavaScript still needs.
+        var inline = form.querySelector('[data-reject-inline]');
+
+        if (inline) {
+            inline.hidden = noteOnly;
+        }
+
+        if (choiceWrap) {
+            choiceWrap.hidden = noteOnly;
+        }
+
+        if (otherLabel) {
+            if (!otherLabel.hasAttribute('data-default-label')) {
+                otherLabel.setAttribute('data-default-label', otherLabel.textContent);
+            }
+
+            var noteLabel = form.getAttribute('data-reject-note-label');
+
+            otherLabel.textContent = noteOnly && noteLabel
+                ? noteLabel
+                : otherLabel.getAttribute('data-default-label');
+        }
+
+        // The sentence is read by whoever the page is about: a student on the
+        // request queue, a trainer on the coupon list.
+        if (!other.hasAttribute('data-default-placeholder')) {
+            other.setAttribute('data-default-placeholder', other.getAttribute('placeholder') || '');
+        }
+
+        var notePlaceholder = form.getAttribute('data-reject-note-placeholder');
+
+        other.setAttribute('placeholder', noteOnly && notePlaceholder
+            ? notePlaceholder
+            : other.getAttribute('data-default-placeholder'));
+
+        // A coupon's reason may be longer than a request's, and the field
+        // follows the form that opened the box rather than the box's own limit.
+        if (!other.hasAttribute('data-default-maxlength')) {
+            other.setAttribute('data-default-maxlength', other.getAttribute('maxlength') || '');
+        }
+
+        var noteMaxlength = form.getAttribute('data-reject-note-maxlength');
+
+        other.setAttribute('maxlength', noteOnly && noteMaxlength
+            ? noteMaxlength
+            : other.getAttribute('data-default-maxlength'));
+
         choice.value = '';
         other.value = '';
         toggleOther();
@@ -101,17 +169,25 @@
             return;
         }
 
-        var isOther = choice.value === 'other';
+        var isOther = !noteOnly && choice.value === 'other';
         var reason = form.querySelector('[data-reject-reason]');
         var note = form.querySelector('[data-reject-reason-other]');
+        var inline = form.querySelector('[data-reject-inline]');
         var target = form;
 
-        if (reason) {
-            reason.value = isOther ? 'other' : choice.value;
-        }
+        if (noteOnly) {
+            // The row's own field is the one the server reads.
+            if (inline) {
+                inline.value = other.value.trim();
+            }
+        } else {
+            if (reason) {
+                reason.value = isOther ? 'other' : choice.value;
+            }
 
-        if (note) {
-            note.value = isOther ? other.value.trim() : '';
+            if (note) {
+                note.value = isOther ? other.value.trim() : '';
+            }
         }
 
         form = null;
