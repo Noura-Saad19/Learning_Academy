@@ -78,7 +78,7 @@ class EnrollmentRequested extends AcademyNotification
                     : 'notifications.enrollment_requested.admin_title',
                 ['course' => $this->course->name]
             ),
-            'body' => __('notifications.enrollment_requested.body', [
+            ...$this->body('notifications.enrollment_requested.body', [
                 'student' => $this->student->name,
                 'course' => $this->course->name,
             ]),

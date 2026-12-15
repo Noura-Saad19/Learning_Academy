@@ -74,14 +74,14 @@ class EnrollmentRemoved extends AcademyNotification
                     ? ['student' => $this->student->name, 'course' => $this->course->name]
                     : ['course' => $this->course->name]
             ),
-            'body' => $forTrainer
-                ? __('notifications.enrollment_removed.trainer_body', [
-                    'student' => $this->student->name,
-                    'course' => $this->course->name,
-                ])
-                : __('notifications.enrollment_removed.student_body', [
-                    'by' => $this->removedBy ?: __('notifications.enrollment_removed.by_the_academy'),
-                ]),
+            ...$this->body(
+                $forTrainer
+                    ? 'notifications.enrollment_removed.trainer_body'
+                    : 'notifications.enrollment_removed.student_body',
+                $forTrainer
+                    ? ['student' => $this->student->name, 'course' => $this->course->name]
+                    : ['by' => $this->removedBy ?: __('notifications.enrollment_removed.by_the_academy')]
+            ),
             'url' => $forTrainer
                 ? route('trainer.courses.show', $this->course->id)
                 : route('student.enrollments'),
