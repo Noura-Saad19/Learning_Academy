@@ -45,7 +45,7 @@ class EnrolmentClosedByExpiry extends AcademyNotification
         return [
             'kind' => 'enrolment_closed_by_expiry',
             ...$this->title('notifications.enrolment_closed_by_expiry.title', ['course' => $this->course->displayName()]),
-            'body' => __('notifications.enrolment_closed_by_expiry.body'),
+            ...$this->body('notifications.enrolment_closed_by_expiry.body'),
             'url' => route('student.enrollments'),
         ];
     }
