@@ -57,9 +57,25 @@ Who can see it
 
 The academy's admins see all of it. The trainer who teaches a course sees the name and email address of every student approved on that course, the questions asked on it, and how far each student got. Other students on a course see your first name on the questions you ask, and your full name on a review once the academy has published it. Nobody else sees your account.
 
+Messages through the contact form
+
+When you write to the academy through the contact form we keep what you wrote, the name and address you typed, and the academy's replies. A reply goes by email to the address you typed. That address is not verified: we do not treat it as proof that it belongs to you, and we do not attach the message to an account on the strength of it.
+
+The newsletter
+
+If you tick the newsletter box we keep your email address and the day you subscribed. Nothing is sent to that list yet. The academy's admins can see the list, download it as a file, and remove an address; if you want to come off it, write to the academy through the contact form and the address is removed.
+
+Lists the academy downloads
+
+An admin can download the lists this site holds - students, enrolment requests, payments, revenue, certificates and newsletter subscribers - as a spreadsheet file. Those files are for the academy's own records and are not published anywhere.
+
 Payments
 
 Card payments are taken by Paymob, not by us. Your card number goes to Paymob and never reaches this site, and we do not store it. What we keep is the amount, the way it was paid, and the reference the gateway or the desk gave us, so a payment can be matched to a receipt or a bank line.
+
+What the academy pays trainers
+
+What the academy pays a trainer is recorded here: the amount, the day it was paid, how it was paid, the reference, a note, and which admin recorded it. A trainer sees their own record and what the academy still owes them, and nobody else's.
 
 Certificates
 
@@ -90,9 +106,25 @@ TXT;
 
 مسؤولو الأكاديمية يرون كل ذلك. والمدرّب الذي يدرّس دورة يرى اسم كل طالب معتمد فيها وبريده الإلكتروني، والأسئلة المطروحة عليها، ومدى تقدم كل طالب. وطلاب الدورة الآخرون يرون اسمك الأول في الأسئلة التي تطرحها، واسمك الكامل في المراجعة بعد أن تنشرها الأكاديمية. ولا يرى حسابك أحد غيرهم.
 
+رسائل نموذج التواصل
+
+عندما تكتب إلى الأكاديمية من نموذج التواصل نحفظ ما كتبته، والاسم والعنوان الذين كتبتهما، وجواب الأكاديمية. ويُرسل الجواب بالبريد إلى العنوان الذي كتبته. وهذا العنوان غير موثّق: لا نعتبره دليلًا على أنه لك، ولا نربط الرسالة بحساب بناءً عليه.
+
+النشرة البريدية
+
+إذا اخترت مربع النشرة نحفظ بريدك الإلكتروني وتاريخ اشتراكك. ولا يُرسل إلى هذه القائمة شيء بعد. ويستطيع مسؤولو الأكاديمية رؤية القائمة وتنزيلها كملف وإزالة عنوان منها؛ وإن أردت الخروج منها فاكتب إلى الأكاديمية من نموذج التواصل وتُزال.
+
+القوائم التي تنزّلها الأكاديمية
+
+يستطيع المسؤول تنزيل القوائم التي يحفظها هذا الموقع — الطلاب وطلبات الالتحاق والمدفوعات والإيرادات والشهادات والمشتركين في النشرة — في ملف جدول. وهذه الملفات لسجلات الأكاديمية وحدها ولا تُنشر في أي مكان.
+
 المدفوعات
 
 الدفع بالبطاقة تتولاه شركة Paymob لا نحن. رقم بطاقتك يذهب إلى Paymob ولا يصل إلى هذا الموقع، ولا نحفظه. أما ما نحفظه فهو المبلغ وطريقة الدفع والمرجع الذي أعطاه لنا gateway الدفع أو المكتب، حتى تُطابَق الدفعة بإيصال أو بكشف بنكي.
+
+ما تدفعه الأكاديمية للمدربين
+
+يُسجَّل هنا ما تدفعه الأكاديمية للمدرب: المبلغ، ويوم دفعه، وطريقة دفعه، والمرجع، وملاحظة، والمسؤول الذي سجّله. ويرى المدرب سجله هو وما بقي له عند الأكاديمية، ولا يرى سجل غيره.
 
 الشهادات
 
