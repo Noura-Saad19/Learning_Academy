@@ -24,6 +24,11 @@ return [
     'all_fields_required' => 'All fields are required.',
     'optional' => '(optional)',
     'cancel' => 'Cancel',
+    'sort' => [
+        'label' => 'Sort by',
+        'ascending' => 'Sort by :column, ascending',
+        'descending' => 'Sort by :column, descending',
+    ],
     'no_photo' => 'No photo chosen yet.',
     'photo' => 'Photo',
     'status_label' => 'Status',

@@ -306,4 +306,72 @@ class EnrollmentRequestQueueTest extends TestCase
         $links = $xpath->query('//nav[contains(@class, "admin-nav")]/a');
         $this->assertSame(21, $links->length);
     }
+
+    /**
+     * The order the queue keeps is the order it is worked in: the request that
+     * has waited longest first. A column the address names replaces it, and the
+     * address keeps the order so a filtered, sorted queue is a link.
+     */
+    public function test_a_column_in_the_address_puts_the_queue_in_that_order(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create(['name' => 'Advanced Laravel']);
+        $other = Course::factory()->create(['name' => 'Basic Design']);
+
+        $first = Student::factory()->create(['name' => 'Abeer Hassan']);
+        $second = Student::factory()->create(['name' => 'Zeinab Kamal']);
+
+        $this->enroll($first, $other);
+        $this->enroll($second, $course);
+
+        // No sort: the queue keeps its own order, oldest request first.
+        $own = $this->get(route('admin.requests.index'))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($own, 'Zeinab Kamal'), mb_strpos($own, 'Abeer Hassan'), 'the queue is still worked from the oldest request');
+
+        // A column in the address: that order, that way round.
+        $ascending = $this->get(route('admin.requests.index', ['sort' => 'student']))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($ascending, 'Zeinab Kamal'), mb_strpos($ascending, 'Abeer Hassan'));
+
+        $descending = $this->get(route('admin.requests.index', ['sort' => 'student', 'dir' => 'desc']))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($descending, 'Abeer Hassan'), mb_strpos($descending, 'Zeinab Kamal'));
+
+        // The header says which column the table is ordered by, and the link on
+        // it turns the order round.
+        $this->assertStringContainsString('aria-sort="ascending"', $ascending);
+        $this->assertStringContainsString('dir=desc', $ascending);
+    }
+
+    public function test_a_column_the_page_does_not_offer_is_ignored(): void
+    {
+        $this->signInAsAdmin();
+
+        $course = Course::factory()->create();
+        $student = Student::factory()->create(['name' => 'Mona Adel']);
+        $this->enroll($student, $course);
+
+        $page = $this->get(route('admin.requests.index', ['sort' => 'answer', 'dir' => 'desc']))->assertOk();
+
+        // Nothing was ordered by it, so no header claims to be sorted.
+        $page->assertDontSee('aria-sort="ascending"', false);
+        $page->assertDontSee('aria-sort="descending"', false);
+    }
+
+    public function test_the_order_survives_a_filter_and_a_page(): void
+    {
+        $this->signInAsAdmin();
+
+        foreach (['Abeer', 'Basma', 'Camila', 'Dalia', 'Eman', 'Faten', 'Ghada', 'Hana', 'Ilham', 'Jana', 'Kamla', 'Laila', 'Maha', 'Nada', 'Ola', 'Perihan'] as $index => $name) {
+            $this->enroll(Student::factory()->create(['name' => $name]), Course::factory()->create());
+        }
+
+        $page = $this->get(route('admin.requests.index', ['sort' => 'student', 'dir' => 'asc']))->assertOk()->getContent();
+
+        // The filter form carries the order, so a search keeps it.
+        $this->assertStringContainsString('name="sort" value="student"', $page);
+        $this->assertStringContainsString('name="dir" value="asc"', $page);
+
+        // And so does the pager: a second page of a sorted list is still sorted.
+        $this->assertStringContainsString('sort=student', $page);
+    }
 }

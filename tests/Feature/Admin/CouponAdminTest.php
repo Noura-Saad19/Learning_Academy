@@ -227,4 +227,46 @@ class CouponAdminTest extends PaymentScenario
         $this->assertNull(Coupon::where('code', 'SNEAKY')->first());
         $this->assertNotNull(Coupon::find($coupon->id));
     }
+
+    /**
+     * The coupon list keeps its own order - the newest code first - until the
+     * address names a column, and then that column decides.
+     */
+    public function test_the_coupon_list_can_be_ordered_by_a_column(): void
+    {
+        Mail::fake();
+
+        $this->admin();
+
+        Coupon::create(['code' => 'ZEBRA10', 'type' => Coupon::TYPE_PERCENT, 'value' => 10, 'is_active' => true]);
+        Coupon::create(['code' => 'ALPHA20', 'type' => Coupon::TYPE_PERCENT, 'value' => 20, 'is_active' => true]);
+
+        $own = $this->get(route('admin.coupons.index'))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($own, 'ZEBRA10'), mb_strpos($own, 'ALPHA20'), 'the list is newest first');
+
+        $ascending = $this->get(route('admin.coupons.index', ['sort' => 'code']))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($ascending, 'ZEBRA10'), mb_strpos($ascending, 'ALPHA20'));
+        $this->assertStringContainsString('aria-sort="ascending"', $ascending);
+
+        $descending = $this->get(route('admin.coupons.index', ['sort' => 'code', 'dir' => 'desc']))->assertOk()->getContent();
+        $this->assertLessThan(mb_strpos($descending, 'ALPHA20'), mb_strpos($descending, 'ZEBRA10'));
+
+        // The order travels with the search.
+        $filtered = $this->get(route('admin.coupons.index', ['sort' => 'code', 'dir' => 'desc', 'q' => 'A']))->assertOk()->getContent();
+        $this->assertStringContainsString('name="sort" value="code"', $filtered);
+        $this->assertStringContainsString('name="dir" value="desc"', $filtered);
+    }
+
+    public function test_the_state_column_is_not_offered_for_sorting(): void
+    {
+        Mail::fake();
+
+        $this->admin();
+        Coupon::create(['code' => 'LIVE10', 'type' => Coupon::TYPE_PERCENT, 'value' => 10, 'is_active' => true]);
+
+        $page = $this->get(route('admin.coupons.index', ['sort' => 'state']))->assertOk();
+
+        // A label worked out from the window and the switch has no order to give.
+        $page->assertDontSee('aria-sort="ascending"', false);
+    }
 }
