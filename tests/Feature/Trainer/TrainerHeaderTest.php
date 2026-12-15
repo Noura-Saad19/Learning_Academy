@@ -57,6 +57,22 @@ class TrainerHeaderTest extends TestCase
         }
     }
 
+    public function test_the_workspace_carries_the_language_switcher_the_other_areas_have(): void
+    {
+        $trainer = $this->trainer();
+        $this->signIn($trainer);
+
+        // A trainer's language lives in the session and the cookie, so without a
+        // control here there was no way to change it from the workspace at all.
+        $this->get('/trainer')
+            ->assertOk()
+            ->assertSee('class="language-switcher"', false)
+            ->assertSee('/language/ar?area=trainer', false);
+
+        $this->get('/language/ar?area=trainer')->assertRedirect();
+        $this->get('/trainer')->assertOk()->assertSee('مرحبًا');
+    }
+
     public function test_the_lessons_block_says_what_its_button_does_instead_of_repeating_its_heading(): void
     {
         $trainer = $this->trainer();
