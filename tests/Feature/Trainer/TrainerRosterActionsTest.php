@@ -138,7 +138,7 @@ class TrainerRosterActionsTest extends TestCase
 
         $this->get('/trainer/courses/'.$course->id)
             ->assertOk()
-            ->assertSee('One message to all 3 students whose place is confirmed.')
+            ->assertSee('One message to every student whose place is confirmed.')
             ->assertSee('Students whose request is still waiting or was rejected are not emailed.')
             ->assertSee(route('trainer.courses.email', $course->id), false);
     }
@@ -311,7 +311,7 @@ class TrainerRosterActionsTest extends TestCase
             ->assertSee('إزالة')
             ->assertSee('تنزيل الكشف (CSV)')
             ->assertSee('مراسلة جميع طلاب الدورة')
-            ->assertSee('رسالة واحدة تصل إلى جميع الطلاب المؤكّد مقعدهم، وعددهم 1.');
+            ->assertSee('رسالة واحدة تصل إلى كل طالب تأكّد مقعده.');
     }
 
     /**
