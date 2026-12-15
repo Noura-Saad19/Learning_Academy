@@ -92,14 +92,68 @@ class LegalPagesTest extends TestCase
             ->assertSee(route('front.legal.terms'), false);
     }
 
+    public function test_the_academy_writes_the_pages_from_the_settings_screen(): void
+    {
+        $this->settings();
+        $this->actingAs(Admin::factory()->create(), 'admin');
+
+        $this->get(route('admin.settings.academy.edit'))
+            ->assertOk()
+            ->assertSee('Privacy policy and terms');
+
+        $this->post(route('admin.settings.academy.update'), $this->form([
+            'privacy_policy' => 'Edited by the academy.',
+            'privacy_policy_ar' => 'عدّلتها الأكاديمية.',
+            'terms' => 'The terms, edited.',
+            'terms_ar' => 'الشروط، بعد التعديل.',
+        ]))->assertSessionHasNoErrors();
+
+        $this->get(route('front.legal.privacy'))->assertOk()->assertSee('Edited by the academy.');
+        $this->withSession(['locale' => 'ar'])->get(route('front.legal.privacy'))->assertOk()->assertSee('عدّلتها الأكاديمية.');
+        // The session still carries the Arabic choice, so the terms page is read
+        // in Arabic too; both languages are saved in one save.
+        $this->get(route('front.legal.terms'))->assertOk()->assertSee('الشروط، بعد التعديل.');
+        $this->withSession(['locale' => 'en'])->get(route('front.legal.terms'))->assertOk()->assertSee('The terms, edited.');
+    }
+
+    /**
+     * The settings form as it posts: every required field the screen sends.
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    private function form(array $overrides = []): array
+    {
+        return array_merge([
+            'name' => 'Learning Academy',
+            'city' => 'Cairo',
+            'address' => 'Somewhere',
+            'phone' => '01000000000',
+            'work_hours' => '9 to 5',
+            'work_hours_ar' => 'من ٩ إلى ٥',
+            'email' => 'academy@example.test',
+            'currency' => 'EGP',
+            'seat_hold_hours' => 24,
+            'link_hours' => 48,
+            'lesson_video_max_mb' => 200,
+            'lesson_file_max_mb' => 20,
+            'lesson_file_extensions' => 'pdf,zip,doc,xls,ppt,docx,xlsx,pptx,rtf,txt,csv',
+        ], $overrides);
+    }
+
     private function settings(): Setting
     {
-        return Setting::create([
-            'name' => 'Learning Academy',
+        $this->seedSiteWideContent();
+
+        $settings = Setting::firstOrFail();
+
+        $settings->forceFill([
             'privacy_policy' => "What we collect\n\nWhen you create an account we keep your name and your email address.\n\nPayments\n\nCard payments are taken by Paymob. We do not store your card.\n\nCookies and sessions\n\nA session cookie keeps you signed in.",
             'privacy_policy_ar' => "ما نجمعه\n\nعند إنشاء حساب نحفظ اسمك وبريدك.\n\nالمدفوعات\n\nالدفع بالبطاقة تتولاه شركة Paymob ولا نحفظ بطاقتك.",
             'terms' => "The academy\n\nThese terms cover this website.\n\nAsking for a place is a request, not a purchase.\n\nCertificates\n\nA certificate is issued when every lesson is complete.",
             'terms_ar' => "الأكاديمية\n\nتسري هذه الشروط على هذا الموقع.\n\nطلب المقعد طلبٌ لا شراء.\n\nالشهادات\n\nتُصدر الشهادة عند إتمام كل الدروس.",
-        ]);
+        ])->save();
+
+        return $settings;
     }
 }
