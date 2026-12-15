@@ -7448,3 +7448,19 @@ textarea:focus-visible {
 .footer-area .input-group .form-control:focus-visible {
   outline-offset: -2px !important;
 }
+
+/* The taster lesson names on a course page: a marked list of names, so the
+   block reads as what those lessons are called rather than as a second count
+   beside the course's own lesson total. */
+.preview-lessons {
+    list-style: disc outside;
+    padding-inline-start: 1.25rem;
+}
+
+.preview-lessons li {
+    margin-bottom: .25rem;
+}
+
+.preview-lessons li::marker {
+    color: #f5a623;
+}
