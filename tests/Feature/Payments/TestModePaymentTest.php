@@ -150,7 +150,10 @@ class TestModePaymentTest extends PaymentScenario
                 && $request['amount'] === 150000
                 && $request['currency'] === 'EGP'
                 && $request['payment_methods'] === [1234]
-                && $request['special_reference'] === 'payment-'.$payment->id
+                // the payment id first, then the attempt's own tail: Paymob
+                // documents the reference as unique, and the callback reads
+                // the id at the front of it
+                && str_starts_with((string) $request['special_reference'], 'payment-'.$payment->id.'-')
                 && $request['notification_url'] === route('payments.webhook')
                 && $request['items'][0]['name'] === 'Laravel From Scratch'
                 && $request['items'][0]['amount'] === 150000;
