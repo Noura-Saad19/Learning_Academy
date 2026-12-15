@@ -109,4 +109,13 @@ return [
         'title' => 'Your payment for :course was refunded',
         'body' => 'We returned :amount by :method. The document recording it is :number.',
     ],
+    'course_question_asked' => [
+        'title' => ':course has a new question',
+        'mail_line' => 'A student asked this on :course.',
+    ],
+    'course_question_answered' => [
+        'title' => 'Your question on :course was answered',
+        'mail_line' => 'The answer to your question on :course is on the course page.',
+    ],
+
 ];
