@@ -360,3 +360,46 @@
     max-block-size: min(26rem, 70vh);
   }
 }
+
+/* ---------------------------------------------------------------------------
+ * The notifications page's own card.
+ *
+ * Every other trainer page puts its content inside a card with an inset and
+ * leaves a gap under the hero. This page put the rows straight into a card with
+ * no padding, so they sat 11px from its edge while the note above them sat on
+ * it, and the card itself touched the hero. Same card, same insets now.
+ * ------------------------------------------------------------------------- */
+.notifications-page-card {
+  margin-block-start: 1rem;
+  padding: 1.05rem 1.1rem 0.75rem;
+}
+
+.notifications-page-card .notification-actions {
+  margin-block-end: 0.85rem;
+}
+
+.notifications-page-card .notification-actions__note {
+  margin: 0;
+}
+
+.notification-item {
+  align-items: center;
+}
+
+.notification-item__link {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.notification-item:last-child {
+  margin-block-end: 0;
+}
+
+/* The title and its badge share a line, so the badge reads as belonging to the
+   notice beside it rather than floating at the far end of an empty row. */
+.notification-item__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}

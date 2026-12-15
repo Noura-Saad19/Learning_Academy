@@ -33,17 +33,22 @@
             @php
                 $isNew = in_array($notification->id, $newIds, true);
             @endphp
+            {{-- The badge sits on the title's own line, beside the words it
+                 labels: pushed to the far end of the row it read as a mark on
+                 nothing, a full card-width away from the notice it belonged to. --}}
             <li class="notification-item {{ $isNew ? 'is-new' : '' }}">
                 <a class="notification-item__link" href="{{ $notification->data['url'] ?? route('front.homepage') }}">
-                    <span class="notification-item__title">{{ \App\Support\NotificationTitle::of($notification) }}</span>
+                    <span class="notification-item__title">
+                        {{ \App\Support\NotificationTitle::of($notification) }}
+                        @if ($isNew)
+                            <span class="notification-item__new">{{ __('notifications.page.new') }}</span>
+                        @endif
+                    </span>
                     <span class="notification-item__body">{{ \App\Support\NotificationTitle::bodyOf($notification) }}</span>
                     <time class="notification-item__time" datetime="{{ $notification->created_at->toIso8601String() }}">
                         {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}
                     </time>
                 </a>
-                @if ($isNew)
-                    <span class="notification-item__new">{{ __('notifications.page.new') }}</span>
-                @endif
             </li>
         @endforeach
     </ul>
