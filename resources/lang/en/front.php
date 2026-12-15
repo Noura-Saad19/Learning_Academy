@@ -137,6 +137,7 @@ return [
         'login_to_enroll' => 'Sign in to request a place',
         'request_place' => 'Request a place',
         'my_requests' => 'My requests',
+        'go_to_lessons' => 'Go to the lessons',
     ],
 
     'legal' => [
