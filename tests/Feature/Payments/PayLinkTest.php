@@ -37,7 +37,7 @@ class PayLinkTest extends PaymentScenario
 
         $payment = $this->requestPlace($this->student(), $this->course());
 
-        $response = $this->withSession(['locale' => 'ar'])->get($this->payUrl($payment));
+        $response = $this->withLocale('ar')->get($this->payUrl($payment));
 
         $response->assertOk();
         $response->assertSee('ادفع مقابل مقعدك');

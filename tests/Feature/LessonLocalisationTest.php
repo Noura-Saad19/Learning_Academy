@@ -48,7 +48,7 @@ class LessonLocalisationTest extends TestCase
         Auth::forgetGuards();
         $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::PASSWORD]);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/lessons')
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id.'/lessons')
             ->assertOk()
             ->assertSee('الدروس')
             ->assertSee('إضافة درس')
@@ -58,7 +58,7 @@ class LessonLocalisationTest extends TestCase
             ->assertDontSee('Move down')
             ->assertDontSee('No lessons yet');
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/lessons/create')
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id.'/lessons/create')
             ->assertOk()
             ->assertSee('العنوان')
             ->assertSee('ملف الفيديو')
@@ -94,7 +94,7 @@ class LessonLocalisationTest extends TestCase
         Auth::forgetGuards();
         $this->post('/trainer/login', ['email' => $trainer->email, 'password' => self::PASSWORD]);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/progress')
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id.'/progress')
             ->assertOk()
             ->assertSee('تقدُّم الدورة')
             ->assertSee('الطلاب')
@@ -105,7 +105,7 @@ class LessonLocalisationTest extends TestCase
             ->assertDontSee('Students')
             ->assertDontSee('Not started');
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/lessons/'.$lesson->id.'/progress')
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id.'/lessons/'.$lesson->id.'/progress')
             ->assertOk()
             ->assertSee('تقدُّم الدرس')
             ->assertSee('لم يُفتح')
@@ -115,14 +115,14 @@ class LessonLocalisationTest extends TestCase
 
         // And the student's own side: the progress block, and the button that
         // is the one fact a certificate will rest on.
-        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $this->actingAs($student, 'student')->withLocale('ar')
             ->get('/student/courses/'.$course->id)
             ->assertOk()
             ->assertSee('تقدُّمك')
             ->assertSee('أكملت')
             ->assertDontSee('Your progress');
 
-        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $this->actingAs($student, 'student')->withLocale('ar')
             ->get('/student/lessons/'.$lesson->id)
             ->assertOk()
             ->assertSee('تعليم الدرس كمكتمل')
@@ -152,7 +152,7 @@ class LessonLocalisationTest extends TestCase
             'body' => 'ملاحظات الدرس',
         ]);
 
-        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $this->actingAs($student, 'student')->withLocale('ar')
             ->get('/student/courses/'.$course->id)
             ->assertOk()
             ->assertSee('الدروس')
@@ -161,7 +161,7 @@ class LessonLocalisationTest extends TestCase
             ->assertDontSee('Open lesson')
             ->assertDontSee('Not opened yet');
 
-        $this->actingAs($student, 'student')->withSession(['locale' => 'ar'])
+        $this->actingAs($student, 'student')->withLocale('ar')
             ->get('/student/lessons/'.$lesson->id)
             ->assertOk()
             ->assertSee('ملاحظات الدرس')

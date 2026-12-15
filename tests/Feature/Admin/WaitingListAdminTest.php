@@ -44,7 +44,7 @@ class WaitingListAdminTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $response = $this->withSession(['locale' => 'en'])->get(route('admin.waiting-list.index'))->assertOk();
+        $response = $this->withLocale('en')->get(route('admin.waiting-list.index'))->assertOk();
 
         $content = $response->getContent();
         $first = strpos($content, 'First Waiter');
@@ -75,7 +75,7 @@ class WaitingListAdminTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get(route('admin.waiting-list.index'))
             ->assertOk()
             ->assertSee('Course page')
@@ -181,12 +181,12 @@ class WaitingListAdminTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get(route('admin.waiting-list.index'))
             ->assertOk()
             ->assertDontSee('Lapsed Student');
 
-        $this->withSession(['locale' => 'en'])
+        $this->withLocale('en')
             ->get(route('admin.waiting-list.index', ['state' => 'lapsed']))
             ->assertOk()
             ->assertSee('Lapsed Student')
@@ -218,7 +218,7 @@ class WaitingListAdminTest extends TestCase
 
         $this->signInAsAdmin();
 
-        $response = $this->withSession(['locale' => 'ar'])
+        $response = $this->withLocale('ar')
             ->get(route('admin.waiting-list.index'))
             ->assertOk();
 

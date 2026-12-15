@@ -198,7 +198,7 @@ class PasswordPolicyTest extends TestCase
     {
         Mail::fake();
 
-        $this->withSession(['locale' => 'ar'])->post(route('student.doRegister'), [
+        $this->withLocale('ar')->post(route('student.doRegister'), [
             'name' => 'Nada Hassan',
             'email' => 'nada@example.com',
             'phone' => '01012345678',
@@ -235,11 +235,11 @@ class PasswordPolicyTest extends TestCase
         $trainer = $this->trainer();
         $token = Password::broker('trainers')->createToken($trainer);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get('/trainer/reset-password/'.$token.'?email='.$trainer->email)
             ->assertRedirect('/trainer/reset-password');
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/reset-password')
+        $this->withLocale('ar')->get('/trainer/reset-password')
             ->assertOk()
             ->assertSee('استخدم ١٢ حرفًا على الأقل، وبحدٍّ أقصى ٧٢ بايت.')
             ->assertDontSee('trainer.reset.password_hint');

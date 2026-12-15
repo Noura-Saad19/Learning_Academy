@@ -177,7 +177,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $student = $this->student(['locale' => 'ar']);
 
         $response = $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->from(route('front.show', [$course->category_id, $course->id]))
             ->followingRedirects()
             ->post(route('student.enrollments.request', $course->id));

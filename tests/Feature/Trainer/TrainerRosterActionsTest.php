@@ -272,7 +272,7 @@ class TrainerRosterActionsTest extends TestCase
         $this->enrol($course, 'سارة أحمد', 'sara@example.test', 'approve', Carbon::parse('2026-12-12 14:00:00'));
         $this->signIn($trainer);
 
-        $response = $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id.'/roster.csv')->assertOk();
+        $response = $this->withLocale('ar')->get('/trainer/courses/'.$course->id.'/roster.csv')->assertOk();
 
         $rows = $this->csvRows($response->streamedContent());
         $this->assertSame(['الاسم', 'البريد الإلكتروني', 'تاريخ القبول'], $rows[0]);
@@ -305,7 +305,7 @@ class TrainerRosterActionsTest extends TestCase
         $this->enrol($course, 'Amina Salah', 'amina@example.test', 'approve');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer/courses/'.$course->id)
+        $this->withLocale('ar')->get('/trainer/courses/'.$course->id)
             ->assertOk()
             ->assertSee('هؤلاء الطلاب الذين تأكّد مقعدهم في هذه الدورة.')
             ->assertSee('إزالة')

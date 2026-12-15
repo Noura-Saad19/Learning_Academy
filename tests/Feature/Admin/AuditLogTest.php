@@ -487,7 +487,7 @@ class AuditLogTest extends TestCase
 
         $this->post(route('admin.cats.store'), ['name' => 'Physics']);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.activity.index'))
             ->assertOk()
             ->assertSee('dir="rtl"', false)

@@ -192,7 +192,7 @@ class ReviewRefusalReasonTest extends TestCase
             ->assertSee(__('reviews.reason_label'))
             ->assertSee('name="rejection_reason"', false);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.reviews.index'))
             ->assertOk()
             ->assertSee(__('reviews.reason_label'));

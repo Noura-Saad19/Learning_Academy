@@ -298,7 +298,7 @@ class StudentProfileTest extends TestCase
         $student = $this->student();
 
         $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get(route('student.profile.edit'))
             ->assertOk()
             ->assertSee('ملفي الشخصي')

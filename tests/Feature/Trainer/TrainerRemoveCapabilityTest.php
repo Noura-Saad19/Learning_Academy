@@ -129,7 +129,7 @@ class TrainerRemoveCapabilityTest extends TestCase
         $student = $this->enrol($course, 'Amina Salah', 'amina@example.test');
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->post('/trainer/courses/'.$course->id.'/students/'.$student->id.'/remove')
             ->assertForbidden()
             ->assertSee('لم تمنحك الأكاديمية صلاحية إزالة الطلاب من الدورات.');
@@ -286,7 +286,7 @@ class TrainerRemoveCapabilityTest extends TestCase
             ->assertSee('Off unless you tick it.')
             ->assertSee('no power over another trainer');
 
-        $this->withSession(['locale' => 'ar'])->get(route('admin.trainers.create'))
+        $this->withLocale('ar')->get(route('admin.trainers.create'))
             ->assertOk()
             ->assertSee('يمكنه إزالة الطلاب، من الدورات التي يدرّسها هو فقط')
             ->assertSee('مغلقة ما لم تُفعّلها.')

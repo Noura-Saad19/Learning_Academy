@@ -61,7 +61,7 @@ class BellLanguageTest extends TestCase
         ]);
 
         $response = $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get(route('student.notifications.index'));
 
         $response->assertOk();
@@ -79,7 +79,7 @@ class BellLanguageTest extends TestCase
         ]);
 
         $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get(route('student.notifications.index'))
             ->assertOk()
             ->assertSee('An old notice in the language it was sent in');
@@ -97,7 +97,7 @@ class BellLanguageTest extends TestCase
         ]);
 
         $html = $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get(route('student.profile.edit'))
             ->assertOk()
             ->getContent();

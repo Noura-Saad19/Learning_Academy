@@ -10,10 +10,13 @@
     $otherLocale = $currentLocale === 'ar' ? 'en' : 'ar';
     $localeLabels = ['en' => 'English', 'ar' => 'العربية'];
     $localeNames = ['en' => __('common.languages.en'), 'ar' => __('common.languages.ar')];
+    // Which area the click belongs to. It travels in the address so the switch
+    // does not depend on the browser sending a referer.
+    $area = \App\Http\Middleware\SetLocale::areaFor(request());
 @endphp
 <nav class="language-switcher" aria-label="{{ __('common.language') }}">
     <a class="language-switcher__link {{ $currentLocale === $otherLocale ? 'is-active' : '' }}"
-       href="{{ route('language.switch', $otherLocale) }}"
+       href="{{ route('language.switch', ['locale' => $otherLocale, 'area' => $area]) }}"
        hreflang="{{ $otherLocale }}" lang="{{ $otherLocale }}"
        title="{{ $localeNames[$otherLocale] }}">
         <span class="language-switcher__globe" aria-hidden="true">

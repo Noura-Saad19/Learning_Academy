@@ -76,7 +76,7 @@ class EmptyValueTest extends TestCase
         $this->signInAsAdmin();
         Trainer::factory()->create(['name' => 'No Phone Trainer', 'phone' => null]);
 
-        $this->withSession(['locale' => 'ar'])
+        $this->withLocale('ar')
             ->get(route('admin.trainers.index'))
             ->assertOk()
             ->assertSee('—')

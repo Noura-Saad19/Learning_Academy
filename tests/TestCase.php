@@ -14,6 +14,24 @@ abstract class TestCase extends BaseTestCase
     use CreatesApplication;
 
     /**
+     * Put the whole site in one language.
+     *
+     * Each area remembers its own language, so a test that simply needs the
+     * pages in Arabic sets all four keys at once. The isolation between areas
+     * has its own tests; this is not one of them.
+     */
+    protected function withLocale(string $locale)
+    {
+        $session = [];
+
+        foreach (\App\Http\Middleware\SetLocale::AREAS as $area) {
+            $session[\App\Http\Middleware\SetLocale::sessionKey($area)] = $locale;
+        }
+
+        return $this->withSession($session);
+    }
+
+    /**
      * Files that already existed in the upload directory before the test ran,
      * so anything the test adds can be removed again.
      *

@@ -153,7 +153,7 @@ class TrainerQueueNavigationTest extends TestCase
         $this->waitingRequests($course, 25);
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get('/trainer')
+        $this->withLocale('ar')->get('/trainer')
             ->assertOk()
             ->assertSee('1–10')
             ->assertDontSee('10–1')

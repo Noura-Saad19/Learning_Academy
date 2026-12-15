@@ -574,7 +574,7 @@ class CourseReviewTest extends TestCase
         $this->enroll($student, $course, 'approve');
 
         $response = $this->actingAs($student, 'student')
-            ->withSession(['locale' => 'ar'])
+            ->withLocale('ar')
             ->get(route('student.reviews.edit', $course->id));
 
         $response->assertOk();

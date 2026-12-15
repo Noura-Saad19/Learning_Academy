@@ -132,7 +132,7 @@ class CouponWorkshopTest extends TestCase
         ]);
         $this->signIn($trainer);
 
-        $this->withSession(['locale' => 'ar'])->get(route('trainer.coupons.index'))
+        $this->withLocale('ar')->get(route('trainer.coupons.index'))
             ->assertOk()
             ->assertSee('RAMADAN25')
             ->assertSee('بانتظار الأكاديمية')
