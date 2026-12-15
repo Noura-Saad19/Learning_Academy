@@ -73,6 +73,8 @@ class RecordPayment
             return null;
         }
 
+        $quote = CourseFee::quote($course);
+
         $now = Carbon::now();
 
         // The academy's own rules when it has set them, the configured ones
@@ -86,10 +88,16 @@ class RecordPayment
             'student_id' => $studentId,
             'course_id' => $course->id,
             // The fee comes from App\Support\CourseFee, the one place that
-            // works out what a place costs: the course fee, and whatever a
-            // coupon takes off it. A request starts with no coupon, so this is
-            // the course fee itself.
-            'amount' => CourseFee::full($course),
+            // works out what a place costs: the trainer's price plus the
+            // academy's share, and whatever a coupon takes off it. A request
+            // starts with no coupon, so this is the full price itself.
+            'amount' => $quote['total'],
+            // The split is written here, with the amount it belongs to, so a
+            // rate changed next month cannot rewrite what this place cost or who
+            // the money belonged to.
+            'trainer_amount' => $quote['trainer'],
+            'commission_rate' => $quote['rate'],
+            'commission_amount' => $quote['commission'],
             'currency' => $rules['currency'],
             'status' => Payment::UNPAID,
             'gateway' => Payment::GATEWAY_PAYMOB,

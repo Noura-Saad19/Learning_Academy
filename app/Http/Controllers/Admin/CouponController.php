@@ -30,7 +30,7 @@ class CouponController extends Controller
         $query = Coupon::query()
             // The course name and the uses that still count come with the page
             // rather than one query per row.
-            ->with('course:id,name')
+            ->with(['course:id,name', 'trainer:id,name'])
             ->withCount(['redemptions as live_uses_count' => function ($redemptions) {
                 $redemptions->live();
             }])
@@ -50,6 +50,15 @@ class CouponController extends Controller
 
         return view('admin.coupons.index', [
             'coupons' => $query->paginate(20)->withQueryString(),
+            // A trainer's code waits here until an admin reads it: it spends the
+            // academy's money on the trainer's terms, so it is the academy's
+            // answer to give.
+            'pending' => Coupon::whereNotNull('trainer_id')
+                ->whereNull('approved_at')
+                ->whereNull('refusal_reason')
+                ->with(['trainer:id,name', 'course:id,name'])
+                ->orderBy('id')
+                ->get(),
             'search' => $search,
             'status' => $status,
             'filters' => [
@@ -99,6 +108,66 @@ class CouponController extends Controller
 
         return redirect(route('admin.coupons.index'))
             ->with('status', __('admin.coupons.saved', ['code' => $data['code']]));
+    }
+
+    /**
+     * Let a trainer's code out. It works on that trainer's own courses from the
+     * moment this is pressed, and it can no longer be edited: a code whose terms
+     * change under a student who already used it is not a discount.
+     */
+    public function approve($id)
+    {
+        $coupon = $this->trainerCoupon($id);
+
+        $coupon->approved_at = Carbon::now();
+        $coupon->refusal_reason = null;
+        $coupon->save();
+
+        return back()->with('status', __('admin.coupons.approved', ['code' => $coupon->code]));
+    }
+
+    /**
+     * Say no to a trainer's code, and say why. The reason is required and the
+     * trainer reads it on their own list, so a refusal is an answer rather than
+     * a code that never worked.
+     */
+    public function refuse(Request $request, $id)
+    {
+        $coupon = $this->trainerCoupon($id);
+
+        if ($coupon->approved_at !== null) {
+            return back()->withErrors([
+                'coupon' => __('admin.coupons.approved_cannot_refuse', ['code' => $coupon->code]),
+            ]);
+        }
+
+        $request->validate([
+            'reason' => ['required', 'string', 'max:500'],
+        ], [
+            'reason.required' => __('admin.coupons.reason_required'),
+        ]);
+
+        $coupon->refusal_reason = $request->input('reason');
+        $coupon->save();
+
+        return back()->with('status', __('admin.coupons.refused', ['code' => $coupon->code]));
+    }
+
+    /**
+     * A trainer's coupon by id, for the two answers above. The academy's own
+     * codes are not approved or refused: there is nobody to ask.
+     */
+    private function trainerCoupon($id): Coupon
+    {
+        $coupon = Coupon::find($id);
+
+        if ($coupon === null || ! $coupon->isTrainerOwned()) {
+            abort(404);
+        }
+
+        $this->authorize('update', $coupon);
+
+        return $coupon;
     }
 
     /**

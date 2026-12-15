@@ -45,7 +45,64 @@ class Coupon extends Model
         'is_active' => 'boolean',
         'starts_at' => 'datetime',
         'expires_at' => 'datetime',
+        'trainer_id' => 'integer',
+        'approved_at' => 'datetime',
     ];
+
+    /**
+     * A coupon a trainer wrote. Its cost comes off that trainer's share, it
+     * works only on that trainer's own courses, and it stays out of use until an
+     * admin approves it. A coupon with no trainer is the academy's own.
+     */
+    public function isTrainerOwned(): bool
+    {
+        return $this->trainer_id !== null;
+    }
+
+    /**
+     * Whether the academy has let a trainer's coupon out. The academy's own
+     * coupons are always usable; they are not waiting for anybody's approval.
+     */
+    public function isApproved(): bool
+    {
+        return ! $this->isTrainerOwned() || $this->approved_at !== null;
+    }
+
+    /**
+     * Whether the academy has said no. A refusal carries a reason with it, so a
+     * trainer can write a code the academy can say yes to.
+     */
+    public function isRefused(): bool
+    {
+        return $this->isTrainerOwned() && $this->approved_at === null && filled($this->refusal_reason);
+    }
+
+    /**
+     * Where a trainer's coupon stands with the academy. The academy's own
+     * coupons are not waiting for anybody, so they read as approved.
+     */
+    public function approvalState(): string
+    {
+        if (! $this->isTrainerOwned() || $this->approved_at !== null) {
+            return 'approved';
+        }
+
+        return $this->isRefused() ? 'refused' : 'awaiting';
+    }
+
+    /**
+     * Whose money the discount comes out of: the academy's, or the trainer who
+     * wrote the code.
+     */
+    public function issuer(): string
+    {
+        return $this->isTrainerOwned() ? 'trainer' : 'academy';
+    }
+
+    public function trainer()
+    {
+        return $this->belongsTo(Trainer::class);
+    }
 
     public function course()
     {

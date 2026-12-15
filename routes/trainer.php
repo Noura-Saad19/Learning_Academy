@@ -4,6 +4,7 @@ use App\Http\Controllers\Trainer\AuthController;
 use App\Http\Controllers\LessonController;
 use App\Http\Controllers\LessonFileController;
 use App\Http\Controllers\Trainer\CertificateController;
+use App\Http\Controllers\Trainer\CouponController;
 use App\Http\Controllers\Trainer\DashboardController;
 use App\Http\Controllers\Trainer\NotificationController;
 use App\Http\Controllers\Trainer\PasswordController;
@@ -91,6 +92,13 @@ Route::prefix('trainer')->name('trainer.')->group(function () {
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read', [NotificationController::class, 'readAll'])->name('notifications.readAll');
         Route::get('/notifications/feed', [NotificationController::class, 'feed'])->name('notifications.feed');
+
+        // The trainer's own codes. A code is written and read here; it is not
+        // edited, because an approved code may already have been used. The
+        // academy's answer is what lets it work, and it arrives on the list.
+        Route::get('/coupons', [CouponController::class, 'index'])->name('coupons.index');
+        Route::get('/coupons/create', [CouponController::class, 'create'])->name('coupons.create');
+        Route::post('/coupons', [CouponController::class, 'store'])->name('coupons.store');
 
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');

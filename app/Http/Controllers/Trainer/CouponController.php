@@ -32,7 +32,11 @@ class CouponController extends Controller
 
         return view('trainer.coupons.index', [
             'coupons' => Coupon::where('trainer_id', $trainer->id)
-                ->withCount('redemptions')
+                // The uses that still count: a payment that was abandoned gives
+                // its use back, so the trainer's count is the live one.
+                ->withCount(['redemptions as live_uses_count' => function ($redemptions) {
+                    $redemptions->live();
+                }])
                 ->orderByDesc('id')
                 ->get(),
         ]);
@@ -62,6 +66,14 @@ class CouponController extends Controller
             'course_id.in' => __('trainer.coupons.errors.not_your_course'),
             'expires_at.after' => __('trainer.coupons.errors.expiry_past'),
         ]);
+
+        // A percentage cannot exceed the fee itself. A code worth more than the
+        // course is not a discount, it is the academy paying the student.
+        if ($data['type'] === Coupon::TYPE_PERCENT && (int) $data['value'] > Coupon::MAX_PERCENT) {
+            return back()->withInput()->withErrors([
+                'value' => __('trainer.coupons.errors.percent_limit', ['max' => Coupon::MAX_PERCENT]),
+            ]);
+        }
 
         // A coupon for one of the trainer's courses must belong to the trainer:
         // checked again here, because the list the form offered is not the

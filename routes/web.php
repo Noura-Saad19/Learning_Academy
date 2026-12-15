@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\front\ContactController;
+use App\Http\Controllers\Admin\CommissionController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\Admin\CouponController;
 use App\Http\Controllers\Admin\KpiController;
@@ -317,6 +318,11 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
         Route::get('/mail', [\App\Http\Controllers\Admin\MailController::class, 'index'])->name('mail.index');
         Route::post('/mail', [\App\Http\Controllers\Admin\MailController::class, 'send'])->name('mail.send');
 
+        // What the academy takes from a course, and the range a price may fall
+        // in, per category.
+        Route::post('/settings/commission/{id}', [CommissionController::class, 'update'])
+            ->whereNumber('id')->name('settings.commission.update');
+
         Route::prefix('settings/rejection-reasons')->name('reasons.')->group(function () {
             Route::get('/', [ReasonController::class, 'index'])->name('index');
             Route::post('/', [ReasonController::class, 'store'])->name('store');
@@ -411,6 +417,10 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::get('/', [CouponController::class, 'index'])->name('index');
             Route::get('/create', [CouponController::class, 'create'])->name('create');
             Route::post('/', [CouponController::class, 'store'])->name('store');
+            // A trainer's code waits for the academy's answer: yes lets it out,
+            // no carries the reason the trainer reads.
+            Route::post('/{id}/approve', [CouponController::class, 'approve'])->whereNumber('id')->name('approve');
+            Route::post('/{id}/refuse', [CouponController::class, 'refuse'])->whereNumber('id')->name('refuse');
             Route::post('/{id}/toggle', [CouponController::class, 'toggle'])->whereNumber('id')->name('toggle');
             Route::post('/{id}/delete', [CouponController::class, 'delete'])->whereNumber('id')->name('delete');
         });

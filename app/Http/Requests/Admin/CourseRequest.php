@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use App\Models\Course;
+use App\Rules\PriceWithinCategoryRange;
 use App\Support\BilingualName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,13 @@ class CourseRequest extends FormRequest
     public function rules(): array
     {
         return BilingualName::rules(50) + [
-            'price' => ['required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX],
+            'price' => [
+                'required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX,
+                // The trainer sets the price; the category sets the range it may
+                // fall in. Checked here rather than in the page, so a form edited
+                // in the browser is held to the same range.
+                new PriceWithinCategoryRange($this->input('category_id')),
+            ],
             'capacity' => ['nullable', 'integer', 'min:1', 'max:'.Course::CAPACITY_MAX],
             // How much of a lesson's video a student must watch before the
             // "mark as complete" button works. A percentage; 0 turns it off.

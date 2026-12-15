@@ -21,6 +21,56 @@
         <a class="btn btn-primary" href="{{ route('admin.coupons.create') }}">{{ __('admin.coupons.new') }}</a>
     </div>
 
+    @if ($pending->isNotEmpty())
+        {{-- A trainer's code waits here for the academy's answer. Nothing about
+             it works until this panel is answered. --}}
+        <section class="panel" id="trainer-coupons">
+            <div class="panel-head">
+                <h2>{{ __('admin.coupons.pending_title') }}</h2>
+                <span class="panel-count">{{ trans_choice('admin.coupons.pending_count', $pending->count(), ['count' => $pending->count()]) }}</span>
+            </div>
+            <p class="text-muted small">{{ __('admin.coupons.pending_intro') }}</p>
+            <div class="table-responsive">
+                <table class="table align-middle queue-table table-stack">
+                    <thead>
+                    <tr>
+                        <th scope="col">{{ __('admin.coupons.th_code') }}</th>
+                        <th scope="col">{{ __('admin.coupons.th_trainer') }}</th>
+                        <th scope="col">{{ __('admin.coupons.th_value') }}</th>
+                        <th scope="col">{{ __('admin.coupons.th_course') }}</th>
+                        <th scope="col">{{ __('common.actions') }}</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach ($pending as $coupon)
+                        <tr>
+                            <td data-label="{{ __('admin.coupons.th_code') }}"><strong dir="ltr">{{ $coupon->code }}</strong></td>
+                            <td data-label="{{ __('admin.coupons.th_trainer') }}">{{ $coupon->trainer->name ?? __('admin.coupons.trainer_gone') }}</td>
+                            <td data-label="{{ __('admin.coupons.th_value') }}">{{ $coupon->valueLabel() }}</td>
+                            <td data-label="{{ __('admin.coupons.th_course') }}">{{ $coupon->course->name ?? __('admin.coupons.all_courses') }}</td>
+                            <td data-label="{{ __('common.actions') }}" class="actions-cell">
+                                <div class="action-group">
+                                    <form method="POST" action="{{ route('admin.coupons.approve', $coupon->id) }}" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-primary">{{ __('admin.coupons.approve') }}</button>
+                                    </form>
+                                    <form method="POST" action="{{ route('admin.coupons.refuse', $coupon->id) }}" class="d-flex gap-2">
+                                        @csrf
+                                        <label class="visually-hidden" for="reason-{{ $coupon->id }}">{{ __('admin.coupons.refusal_reason') }}</label>
+                                        <input class="form-control form-control-sm" id="reason-{{ $coupon->id }}" name="reason"
+                                               type="text" maxlength="500" required placeholder="{{ __('admin.coupons.refusal_placeholder') }}">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">{{ __('admin.coupons.refuse') }}</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     <div class="queue-toolbar">
         <form class="filter-bar" method="GET" action="{{ route('admin.coupons.index') }}">
             <input class="form-control filter-control filter-search" type="search" name="q" value="{{ $search }}"
@@ -70,7 +120,14 @@
                     <tbody>
                     @foreach ($coupons as $coupon)
                         <tr>
-                            <td data-label="{{ __('admin.coupons.th_code') }}"><strong dir="ltr">{{ $coupon->code }}</strong></td>
+                            <td data-label="{{ __('admin.coupons.th_code') }}">
+                                <strong dir="ltr">{{ $coupon->code }}</strong>
+                                <span class="text-muted small d-block">
+                                    {{ $coupon->isTrainerOwned()
+                                        ? __('admin.coupons.by_trainer', ['trainer' => $coupon->trainer->name ?? __('admin.coupons.trainer_gone')])
+                                        : __('admin.coupons.by_academy') }}
+                                </span>
+                            </td>
                             <td data-label="{{ __('admin.coupons.th_value') }}">
                                 {{ $coupon->valueLabel() }}
                                 <span class="text-muted small d-block">{{ $coupon->isPercent() ? __('admin.coupons.type_percent') : __('admin.coupons.type_fixed') }}</span>
@@ -99,6 +156,14 @@
                             </td>
                             <td data-label="{{ __('admin.coupons.th_state') }}">
                                 <span class="badge {{ $badges[$coupon->state()] ?? 'bg-secondary' }}">{{ $coupon->stateLabel() }}</span>
+                                @if ($coupon->isTrainerOwned())
+                                    <span class="badge {{ ['approved' => 'bg-primary', 'awaiting' => 'bg-info text-dark', 'refused' => 'bg-danger'][$coupon->approvalState()] ?? 'bg-secondary' }}">
+                                        {{ __('admin.coupons.approval.'.$coupon->approvalState()) }}
+                                    </span>
+                                    @if ($coupon->isRefused())
+                                        <span class="text-muted small d-block">{{ $coupon->refusal_reason }}</span>
+                                    @endif
+                                @endif
                             </td>
                             <td data-label="{{ __('common.actions') }}" class="actions-cell">
                                 <div class="action-group">

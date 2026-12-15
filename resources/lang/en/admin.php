@@ -395,6 +395,26 @@ return [
         'deleted' => 'The coupon :code was deleted.',
         'in_use' => 'The coupon :code has been used, so it is stopped rather than deleted. Its uses are part of the record.',
         'confirm_delete' => 'Delete this coupon? A code that was used cannot be deleted.',
+        'th_trainer' => 'Trainer',
+        'trainer_gone' => 'a removed trainer',
+        'by_trainer' => 'Written by :trainer',
+        'by_academy' => 'The academy\'s own',
+        'approval' => [
+            'approved' => 'Approved',
+            'awaiting' => 'Waiting for approval',
+            'refused' => 'Refused',
+        ],
+        'pending_title' => 'Trainer coupons waiting for you',
+        'pending_count' => ':count coupon waiting|:count coupons waiting',
+        'pending_intro' => 'A trainer writes the code and the academy lets it out. Until you approve it the code does nothing, and it works only on that trainer\'s own courses.',
+        'approve' => 'Approve',
+        'refuse' => 'Refuse',
+        'refusal_reason' => 'Why it is refused',
+        'refusal_placeholder' => 'The reason the trainer will read',
+        'reason_required' => 'Write the reason, so the trainer knows what to change.',
+        'approved' => 'The coupon :code was approved and works on that trainer\'s courses now.',
+        'refused' => 'The coupon :code was refused, and the reason is on the trainer\'s list.',
+        'approved_cannot_refuse' => 'The coupon :code is already approved. Stop it instead if it must not be used.',
     ],
 
     'flash' => [
@@ -435,8 +455,6 @@ return [
                 .'|:name has :count course requests on record, so the student cannot be deleted. '
                 .'Archive the student instead: they leave the working lists and keep their history.',
         ],
-            'issue_link' => 'Send a fresh link',
-            'grant_expiry' => 'Allow one more expiry',
         'trainers' => [
             'created' => 'Trainer created.',
             'updated' => 'Trainer updated.',
@@ -491,6 +509,24 @@ return [
             'amount' => 'Write the amount that actually came in, in whole pounds.',
             'received_on' => 'The day it came in cannot be in the future.',
         ],
+    ],
+
+    // What the academy takes from a course, and the range a price may fall in.
+    'commission' => [
+        'title' => 'Commission per category',
+        'intro' => 'The academy\'s share of every place sold, as a percentage of the trainer\'s price, and the range a price in that category may fall in. A change here applies to the requests made after it: an amount already quoted, charged, refunded or invoiced keeps the rate it was quoted at.',
+        'no_categories' => 'There are no categories yet.',
+        'category' => 'Category',
+        'rate' => 'Commission (%)',
+        'min_price' => 'Lowest price',
+        'max_price' => 'Highest price',
+        'save' => 'Save',
+        'no_range' => 'No range: any price the form accepts',
+        'rate_invalid' => 'Write the commission as a percentage between 0 and 100.',
+        'range_invalid' => 'Write the price as a whole number, or leave it empty for no bound.',
+        'range_reversed' => 'The lowest price cannot be higher than the highest price.',
+        'saved' => 'The commission for :name is saved.',
+        'split' => 'Trainer :trainer · academy :academy',
     ],
 
     // The four lists, and the forms behind them.
@@ -647,6 +683,8 @@ return [
         'password_link_body' => 'This student has no password yet. The link we send sets one, works once, and expires after a day. It also signs them in.',
         'password_link_send' => 'Send the link again',
         'title' => 'Students',
+        'issue_link' => 'Send a fresh link',
+        'grant_expiry' => 'Allow one more expiry',
         'with_pending' => 'with pending requests',
         'count' => 'Students: :count',
         'count_pending' => 'Students waiting for an answer on a course request: :count',
@@ -820,6 +858,7 @@ return [
             'password_changed' => 'Changed their own password',
             'manual_payment_recorded' => 'Recorded a payment',
             'invoice_issued' => 'Issued an invoice',
+            'commission_updated' => 'Changed a commission',
         ],
         'subjects' => [
             'student' => 'Student',
@@ -832,6 +871,9 @@ return [
             'admin' => 'Admin account',
         ],
         'fields' => [
+            'commission_rate' => 'Commission',
+            'min_price' => 'Lowest price',
+            'max_price' => 'Highest price',
             'name' => 'Name',
             'email' => 'Email address',
             'phone' => 'Phone',
