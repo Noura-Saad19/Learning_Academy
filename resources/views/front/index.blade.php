@@ -123,7 +123,7 @@
             @foreach($courses as $c)
             <div class="col-sm-6 col-lg-4">
                 <div class="single_special_cource">
-                    <img src="{{asset('/uploads/Courses/'.$c->img)}}" class="special_img" alt="{{$c->displayName()}}">
+                    <img src="{{ $c->imageUrl() }}" class="special_img" alt="{{$c->displayName()}}">
                     <div class="special_cource_text">
                         {{-- the badge says which category the course is in;
                              it is a label, not a way to navigate --}}
@@ -134,7 +134,7 @@
                         <p>{{$c->small_desc}}</p>
                         <div class="author_info">
                             <div class="author_img">
-                                <img src="{{asset('uploads/trainers/'. $c->Trainer->img)}}" alt="{{$c->Trainer->name}}">
+                                <img src="{{ $c->Trainer->photoUrl() }}" alt="{{$c->Trainer->name}}">
                                 <div class="author_info_text">
                                     <p>{{ __('front.home.conducted_by') }}</p>
                                     <h5>{{$c->Trainer->name}}</h5>

@@ -38,7 +38,7 @@
             <div class="row">
                 <div class="col-lg-8 course_details_left">
                     <div class="main_image">
-                        <img class="img-fluid w-75" src="{{asset('/uploads/Courses/'.$course->img)}}" alt="">
+                        <img class="img-fluid w-75" src="{{ $course->imageUrl() }}" alt="">
                     </div>
                     <div class="content_wrapper pt-5">
                        {!!  $course->desc !!}
