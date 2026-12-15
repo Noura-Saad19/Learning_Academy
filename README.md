@@ -512,4 +512,6 @@ With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs
 
 The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by the seeders; the role comes from the address you land on, and the account comes from that config, so no form input can choose an email and anything else answers 404.
 
+A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every ten minutes, so one `schedule:run` entry from cron covers it.
+
 Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
