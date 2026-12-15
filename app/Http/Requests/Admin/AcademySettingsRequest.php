@@ -91,6 +91,12 @@ class AcademySettingsRequest extends FormRequest
             // read, so it is held to its sniffed type instead of the image rule.
             'favicon' => ['nullable', 'file', 'mimetypes:image/png,image/jpeg,image/vnd.microsoft.icon,image/x-icon', 'max:512'],
             'remove_favicon' => ['nullable', 'boolean'],
+            // The pictures the cards show when a course or a trainer has none.
+            // Same rules as the logo: a sniffed JPEG or PNG, two megabytes.
+            'default_course_image' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png', 'max:2048'],
+            'remove_default_course_image' => ['nullable', 'boolean'],
+            'default_trainer_image' => ['nullable', 'image', 'mimetypes:image/jpeg,image/png', 'max:2048'],
+            'remove_default_trainer_image' => ['nullable', 'boolean'],
 
             'currency' => ['required', 'string', 'regex:/^[A-Z]{3}$/'],
 
@@ -130,6 +136,10 @@ class AcademySettingsRequest extends FormRequest
             'expiry_cap.max' => __('admin.academy.expiry_cap_invalid'),
             'logo.image' => __('admin.academy.logo_invalid'),
             'logo.mimetypes' => __('admin.academy.logo_invalid'),
+            'default_course_image.image' => __('admin.academy.default_image_invalid'),
+            'default_course_image.mimetypes' => __('admin.academy.default_image_invalid'),
+            'default_trainer_image.image' => __('admin.academy.default_image_invalid'),
+            'default_trainer_image.mimetypes' => __('admin.academy.default_image_invalid'),
             'favicon.mimetypes' => __('admin.academy.favicon_invalid'),
             'lesson_video_max_mb.min' => __('admin.academy.lesson_size_invalid'),
             'lesson_video_max_mb.max' => __('admin.academy.lesson_size_invalid'),

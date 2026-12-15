@@ -404,6 +404,16 @@ class Course extends Model
     }
 
     /**
+     * The picture the card draws for this course: its own, the academy's
+     * default, or the one the project ships. One place decides, so an empty
+     * name and a name whose file was deleted end up the same way.
+     */
+    public function imageUrl(): string
+    {
+        return \App\Support\DefaultImages::course($this->img);
+    }
+
+    /**
      * The name to print: the Arabic one on an Arabic page, the plain one
      * everywhere else, and the plain one as the fallback when the Arabic name
      * was never written.

@@ -13,6 +13,15 @@
     // not offer it as the current one either.
     $logoUrl = $settings->hasOwnLogo() ? asset('/uploads/settings/'.$settings->logo) : null;
     $faviconUrl = $settings->favicon ? asset('/uploads/settings/'.$settings->favicon) : null;
+    // The pictures the cards show when a course or a trainer has none. An
+    // uploaded default is shown here; with none the page says the shipped one
+    // is in use, so nobody wonders whether the field is broken.
+    $defaultCourseUrl = \App\Support\DefaultImages::hasOwnDefault('default_course_image')
+        ? asset('/uploads/settings/'.$settings->default_course_image)
+        : null;
+    $defaultTrainerUrl = \App\Support\DefaultImages::hasOwnDefault('default_trainer_image')
+        ? asset('/uploads/settings/'.$settings->default_trainer_image)
+        : null;
 @endphp
 
 @section('content')
@@ -390,6 +399,58 @@
                         <p class="form-text mb-0">{{ __('admin.academy.remove_favicon_hint') }}</p>
                     </div>
 
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="default_course_image">{{ __('admin.academy.default_course_image') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('default_course_image') is-invalid @enderror" id="default_course_image" name="default_course_image" type="file"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="default_course_image-hint default_course_image-error">
+                    <p class="form-text" id="default_course_image-hint">
+                        @if ($defaultCourseUrl)
+                            {{ __('admin.academy.current_file', ['file' => $settings->default_course_image]) }}
+                        @else
+                            {{ __('admin.academy.default_image_shipped') }}
+                        @endif
+                        {{ __('admin.academy.default_course_image_hint') }}
+                    </p>
+                    <div class="invalid-feedback" id="default_course_image-error">@error('default_course_image'){{ implode(' ', $errors->get('default_course_image')) }}@enderror</div>
+
+                    <img src="{{ $defaultCourseUrl ?: asset(\App\Support\DefaultImages::COURSE_PLACEHOLDER) }}"
+                         alt="{{ __('admin.academy.default_course_image') }}"
+                         style="display: block; max-width: 220px; height: auto; margin-top: 10px; border-radius: 8px;">
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_default_course_image" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_default_course_image" id="remove_default_course_image" value="1"
+                               @if(old('remove_default_course_image')) checked @endif>
+                        <label class="form-check-label" for="remove_default_course_image">{{ __('admin.academy.remove_default_course_image') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_default_course_image_hint') }}</p>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label" for="default_trainer_image">{{ __('admin.academy.default_trainer_image') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
+                    <input class="form-control @error('default_trainer_image') is-invalid @enderror" id="default_trainer_image" name="default_trainer_image" type="file"
+                           accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="default_trainer_image-hint default_trainer_image-error">
+                    <p class="form-text" id="default_trainer_image-hint">
+                        @if ($defaultTrainerUrl)
+                            {{ __('admin.academy.current_file', ['file' => $settings->default_trainer_image]) }}
+                        @else
+                            {{ __('admin.academy.default_image_shipped') }}
+                        @endif
+                        {{ __('admin.academy.default_trainer_image_hint') }}
+                    </p>
+                    <div class="invalid-feedback" id="default_trainer_image-error">@error('default_trainer_image'){{ implode(' ', $errors->get('default_trainer_image')) }}@enderror</div>
+
+                    <img src="{{ $defaultTrainerUrl ?: asset(\App\Support\DefaultImages::TRAINER_PLACEHOLDER) }}"
+                         alt="{{ __('admin.academy.default_trainer_image') }}"
+                         style="display: block; width: 50px; height: 50px; margin-top: 10px;">
+                    <div class="form-check mb-2">
+                        <input type="hidden" name="remove_default_trainer_image" value="0">
+                        <input class="form-check-input" type="checkbox" name="remove_default_trainer_image" id="remove_default_trainer_image" value="1"
+                               @if(old('remove_default_trainer_image')) checked @endif>
+                        <label class="form-check-label" for="remove_default_trainer_image">{{ __('admin.academy.remove_default_trainer_image') }}</label>
+                        <p class="form-text mb-0">{{ __('admin.academy.remove_default_trainer_image_hint') }}</p>
+                    </div>
                 </div>
             </div>
 
