@@ -36,8 +36,8 @@
                 <label class="form-label" for="code">{{ __('trainer.coupons.code') }}</label>
                 <input class="form-control @error('code') is-invalid @enderror" id="code" name="code" type="text"
                        dir="ltr" value="{{ old('code') }}" maxlength="60" aria-describedby="code-hint code-error">
-                <p class="form-hint" id="code-hint">{{ __('trainer.coupons.code_hint') }}</p>
-                <div class="invalid-feedback" id="code-error">@error('code'){{ implode(' ', $errors->get('code')) }}@enderror</div>
+                <p class="field-hint" id="code-hint">{{ __('trainer.coupons.code_hint') }}</p>
+                <div class="field-error" id="code-error">@error('code'){{ implode(' ', $errors->get('code')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
@@ -47,15 +47,15 @@
                         <option value="{{ $type }}" @if (old('type') === $type) selected @endif>{{ __('trainer.coupons.types.'.$type) }}</option>
                     @endforeach
                 </select>
-                <div class="invalid-feedback" id="type-error">@error('type'){{ implode(' ', $errors->get('type')) }}@enderror</div>
+                <div class="field-error" id="type-error">@error('type'){{ implode(' ', $errors->get('type')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="value">{{ __('trainer.coupons.value') }}</label>
                 <input class="form-control @error('value') is-invalid @enderror" id="value" name="value" type="number"
                        min="1" value="{{ old('value') }}" aria-describedby="value-hint value-error">
-                <p class="form-hint" id="value-hint">{{ __('trainer.coupons.value_hint') }}</p>
-                <div class="invalid-feedback" id="value-error">@error('value'){{ implode(' ', $errors->get('value')) }}@enderror</div>
+                <p class="field-hint" id="value-hint">{{ __('trainer.coupons.value_hint') }}</p>
+                <div class="field-error" id="value-error">@error('value'){{ implode(' ', $errors->get('value')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
@@ -67,24 +67,24 @@
                         <option value="{{ $course->id }}" @if ((string) old('course_id') === (string) $course->id) selected @endif>{{ $course->displayName() }}</option>
                     @endforeach
                 </select>
-                <p class="form-hint" id="course_id-hint">{{ __('trainer.coupons.course_hint') }}</p>
-                <div class="invalid-feedback" id="course_id-error">@error('course_id'){{ implode(' ', $errors->get('course_id')) }}@enderror</div>
+                <p class="field-hint" id="course_id-hint">{{ __('trainer.coupons.course_hint') }}</p>
+                <div class="field-error" id="course_id-error">@error('course_id'){{ implode(' ', $errors->get('course_id')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="max_uses">{{ __('trainer.coupons.max_uses') }}</label>
                 <input class="form-control @error('max_uses') is-invalid @enderror" id="max_uses" name="max_uses" type="number"
                        min="1" value="{{ old('max_uses') }}" aria-describedby="max_uses-hint max_uses-error">
-                <p class="form-hint" id="max_uses-hint">{{ __('trainer.coupons.max_uses_hint') }}</p>
-                <div class="invalid-feedback" id="max_uses-error">@error('max_uses'){{ implode(' ', $errors->get('max_uses')) }}@enderror</div>
+                <p class="field-hint" id="max_uses-hint">{{ __('trainer.coupons.max_uses_hint') }}</p>
+                <div class="field-error" id="max_uses-error">@error('max_uses'){{ implode(' ', $errors->get('max_uses')) }}@enderror</div>
             </div>
 
             <div class="mb-3">
                 <label class="form-label" for="expires_at">{{ __('trainer.coupons.expires_at') }}</label>
                 <input class="form-control @error('expires_at') is-invalid @enderror" id="expires_at" name="expires_at" type="date"
                        value="{{ old('expires_at') }}" aria-describedby="expires_at-hint expires_at-error">
-                <p class="form-hint" id="expires_at-hint">{{ __('trainer.coupons.expires_at_hint') }}</p>
-                <div class="invalid-feedback" id="expires_at-error">@error('expires_at'){{ implode(' ', $errors->get('expires_at')) }}@enderror</div>
+                <p class="field-hint" id="expires_at-hint">{{ __('trainer.coupons.expires_at_hint') }}</p>
+                <div class="field-error" id="expires_at-error">@error('expires_at'){{ implode(' ', $errors->get('expires_at')) }}@enderror</div>
             </div>
 
             <div class="form-actions">
