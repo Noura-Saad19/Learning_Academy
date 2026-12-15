@@ -26,6 +26,7 @@ return [
     ],
 
     'subjects' => [
+        'course_went_quiet' => 'دورتك في انتظارك',
         'contact_reply' => 'جواب من الأكاديمية',
         'payment_refunded' => 'إعادة مبلغ :course',
         'decision_approved' => 'تمت الموافقة على التحاقك بدورة :course',
