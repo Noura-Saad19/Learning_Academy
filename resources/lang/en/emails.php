@@ -27,6 +27,7 @@ return [
     ],
 
     'subjects' => [
+        'contact_reply' => 'A reply from the academy',
         'payment_refunded' => 'Refund for :course',
         'decision_approved' => 'Your enrollment in :course is approved',
         'decision_rejected' => 'Your enrollment in :course was not approved',
@@ -239,4 +240,8 @@ return [
         'document' => 'The document recording this refund is number :number. Keep it with your records.',
         'closing' => 'If anything about this refund does not match what you expected, reply to this message and the academy will look at it.',
     ],
+    'contact_reply' => [
+        'original' => 'Your message, :subject:',
+    ],
+
 ];

@@ -26,6 +26,7 @@ return [
     ],
 
     'subjects' => [
+        'contact_reply' => 'جواب من الأكاديمية',
         'payment_refunded' => 'إعادة مبلغ :course',
         'decision_approved' => 'تمت الموافقة على التحاقك بدورة :course',
         'decision_rejected' => 'لم تتم الموافقة على التحاقك بدورة :course',
@@ -235,4 +236,8 @@ return [
         'document' => 'رقم المستند الذي يوثّق إعادة المبلغ هو :number. احتفظ به مع مستنداتك.',
         'closing' => 'إذا كان في إعادة المبلغ ما لا يطابق ما تتوقعه، فردّ على هذه الرسالة وستراجعه الأكاديمية.',
     ],
+    'contact_reply' => [
+        'original' => 'رسالتك، :subject:',
+    ],
+
 ];
