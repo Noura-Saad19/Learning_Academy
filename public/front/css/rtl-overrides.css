@@ -197,7 +197,12 @@ html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > h4
    direction instead of having its full stops and word order scrambled by the
    Arabic paragraph around it. */
 html[dir="rtl"] .special_cource .single_special_cource .special_cource_text > p {
-  text-align: start;
+  /* The card's other lines sit on the right, so the description does too.
+     `start` was not enough: the descriptions are written in English, and with
+     unicode-bidi: plaintext each line takes its direction from its own first
+     letter, which made start resolve to the left and left the paragraph
+     hanging off the wrong edge of an Arabic card. */
+  text-align: right;
   unicode-bidi: plaintext;
 }
 
@@ -228,6 +233,22 @@ html[dir="rtl"] form.filter-bar--site > .col-lg-3:first-child {
 
 html[dir="rtl"] form.filter-bar--site > #course-clear-filters {
   flex: 0 0 100%;
+}
+
+/* A full-width column stays full width. The row above shrinks every column to
+   its content, which is right for the selects and wrong for the search
+   button's column: at phone width it is a col-12 and it was being squeezed to
+   the width of the icon inside it, so the button came out 18px wide beside the
+   language select instead of taking the line. */
+html[dir="rtl"] form.filter-bar--site > .col-12 {
+  flex: 0 0 100%;
+  inline-size: 100%;
+}
+
+/* And the button itself keeps the width the theme gives it: a square 42px on a
+   wide screen, the full column on a phone. */
+html[dir="rtl"] form.filter-bar--site > .col-12 > .search-icon-btn {
+  min-inline-size: 42px;
 }
 
 /* The "no reviews yet" label. The Cairo face at 14px draws a hairline across
