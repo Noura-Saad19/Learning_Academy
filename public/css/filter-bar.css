@@ -137,4 +137,16 @@ a.filter-control--icon {
         flex: 1 1 140px;
         max-inline-size: 100%;
     }
+
+    /* A bar with more than one action (the revenue page has Search and three
+       exports) used to run off the right edge: the group could not shrink and
+       its buttons could not wrap. On a phone they wrap onto their own lines. */
+    .filter-bar .filter-actions {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+    }
+
+    .filter-bar .filter-actions > * {
+        flex: 1 1 auto;
+    }
 }
