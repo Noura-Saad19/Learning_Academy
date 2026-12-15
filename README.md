@@ -505,3 +505,11 @@ Laravel 8 is no longer supported. Upgrade it and review its dependencies before 
 ## Developer docs
 
 Start with the [docs index](docs/README.md). The detailed references cover [architecture](docs/architecture.md), [database schema and relationships](docs/data-model.md), [route methods and guards](docs/routes.md), [roles and permissions](docs/roles-and-permissions.md), [enrolment and mail](docs/flows/enrolment.md), [reviews](docs/flows/reviews.md), and [archiving and enrolment removal](docs/flows/deletion.md).
+
+## Demo accounts (DEMO_MODE)
+
+With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs you in as a seeded demo account with one click, no password to type. There is one account per role: a student, a trainer and an admin.
+
+The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by the seeders; the role comes from the address you land on, and the account comes from that config, so no form input can choose an email and anything else answers 404.
+
+Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
