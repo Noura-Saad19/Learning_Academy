@@ -130,6 +130,8 @@
                 </div>
             @endif
 
+            @include('student.partials.course-qa', ['course' => $course, 'questions' => $questions, 'lessons' => $lessons])
+
             <p class="mt-4 mb-0">
                 <a href="{{ route('student.enrollments') }}">{{ __('student.crumb_enrollments') }}</a>
             </p>

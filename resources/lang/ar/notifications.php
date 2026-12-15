@@ -107,4 +107,13 @@ return [
         'title' => 'أُعيد مبلغ :course',
         'body' => 'أعدنا :amount عن طريق :method. رقم المستند الذي يوثّق ذلك :number.',
     ],
+    'course_question_asked' => [
+        'title' => 'سؤال جديد في :course',
+        'mail_line' => 'سأل طالب هذا السؤال في :course.',
+    ],
+    'course_question_answered' => [
+        'title' => 'أُجيب سؤالك في :course',
+        'mail_line' => 'الجواب عن سؤالك في :course موجود في صفحة الدورة.',
+    ],
+
 ];

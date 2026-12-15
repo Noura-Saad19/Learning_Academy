@@ -246,6 +246,11 @@ Route::prefix('student')->name('student.')->group(function () {
         // anybody else.
         Route::get('/courses/{course}', [StudentLessonController::class, 'course'])
             ->where('course', '[1-9][0-9]{0,17}')->name('courses.show');
+
+        // A question on the course page. Every approved student on the course
+        // reads it and the trainer's answer; there is no private thread.
+        Route::post('/courses/{course}/questions', [\App\Http\Controllers\Student\CourseQuestionController::class, 'store'])
+            ->where('course', '[1-9][0-9]{0,17}')->name('courses.questions.store');
         Route::get('/lessons/{lesson}', [StudentLessonController::class, 'show'])
             ->where('lesson', '[1-9][0-9]{0,17}')->name('lessons.show');
 
@@ -424,6 +429,16 @@ Route::prefix('dashboard')->name('admin.')->group(function () {
             Route::post('/{id}/toggle', [CouponController::class, 'toggle'])->whereNumber('id')->name('toggle');
             Route::post('/{id}/delete', [CouponController::class, 'delete'])->whereNumber('id')->name('delete');
         });
+        // The questions on the courses, as the academy sees them: every course,
+        // hidden ones included, with the two answers an admin has.
+        Route::get('/questions', [\App\Http\Controllers\Admin\CourseQuestionController::class, 'index'])->name('questions.index');
+        Route::post('/questions/{question}/answer', [\App\Http\Controllers\Admin\CourseQuestionController::class, 'answer'])
+            ->whereNumber('question')->name('questions.answer');
+        Route::post('/questions/{question}/hide', [\App\Http\Controllers\Admin\CourseQuestionController::class, 'hide'])
+            ->whereNumber('question')->name('questions.hide');
+        Route::post('/questions/{question}/show', [\App\Http\Controllers\Admin\CourseQuestionController::class, 'unhide'])
+            ->whereNumber('question')->name('questions.show');
+
         // The queues in front of the full courses: who is waiting, in what
         // order, and the two things an admin does there by hand.
         Route::get('/waiting-list', [AdminWaitingListController::class, 'index'])->name('waiting-list.index');

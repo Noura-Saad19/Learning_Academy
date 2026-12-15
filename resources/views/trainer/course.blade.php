@@ -114,4 +114,6 @@
             </form>
         </section>
     @endif
+
+    @include('trainer.partials.course-qa', ['course' => $course, 'questions' => $questions])
 @endsection
