@@ -36,19 +36,23 @@
   display: block;
 }
 
+/* The unread count sits on the bell's top-end corner. It used to sit almost
+   inside the button, so the number covered the top of the bell itself; it is
+   now out on the corner, clear of the 20px glyph inside a 2.15rem button, and
+   a little smaller so it cannot grow into it. */
 .notification-bell__count {
   position: absolute;
-  inset-block-start: -0.15rem;
-  inset-inline-end: -0.15rem;
-  min-width: 1.15rem;
-  height: 1.15rem;
-  padding: 0 0.28rem;
+  inset-block-start: -0.45rem;
+  inset-inline-end: -0.75rem;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.26rem;
   border-radius: 999px;
   background-color: #c92a2a;
   color: #fff;
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
-  line-height: 1.15rem;
+  line-height: 1.1rem;
   text-align: center;
 }
 
@@ -282,6 +286,19 @@
   border-radius: 999px;
   background: #c92a2a;
   vertical-align: middle;
+}
+
+/* The sentence under a notice's title: one line, cut with an ellipsis, so a
+   long notice cannot grow the panel. */
+.notification-panel__sentence {
+  display: block;
+  margin-block-start: 0.1rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  opacity: 0.72;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .notification-panel__time {
