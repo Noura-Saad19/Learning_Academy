@@ -87,6 +87,12 @@
         <form class="filter-bar" method="GET" action="{{ route('admin.coupons.index') }}">
             <input class="form-control filter-control filter-search" type="search" name="q" value="{{ $search }}"
                    placeholder="{{ __('admin.coupons.search_placeholder') }}" aria-label="{{ __('admin.coupons.search_label') }}">
+            {{-- The order the admin chose travels with the search and the
+                 filters, so narrowing the list keeps it. --}}
+            @if ($sort !== '')
+                <input type="hidden" name="sort" value="{{ $sort }}">
+                <input type="hidden" name="dir" value="{{ $dir }}">
+            @endif
             @include('shared.filter-selects', ['filters' => $filters, 'native' => true])
             <span class="filter-actions">
                 @include('admin.inc.search-button')
@@ -116,15 +122,17 @@
                 @endif
             </div>
         @else
+            @include('shared.inc.sort-chips', ['columns' => $sortColumns, 'sort' => $sort, 'dir' => $dir])
+
             <div class="table-responsive">
                 <table class="table align-middle queue-table table-stack">
                     <thead>
                     <tr>
-                        <th scope="col">{{ __('admin.coupons.th_code') }}</th>
-                        <th scope="col">{{ __('admin.coupons.th_value') }}</th>
-                        <th scope="col">{{ __('admin.coupons.th_course') }}</th>
-                        <th scope="col">{{ __('admin.coupons.th_uses') }}</th>
-                        <th scope="col">{{ __('admin.coupons.th_window') }}</th>
+                        @include('shared.inc.sort-th', ['key' => 'code', 'label' => $sortColumns['code'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'value', 'label' => $sortColumns['value'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'course', 'label' => $sortColumns['course'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'uses', 'label' => $sortColumns['uses'], 'sort' => $sort, 'dir' => $dir])
+                        @include('shared.inc.sort-th', ['key' => 'expires', 'label' => $sortColumns['expires'], 'sort' => $sort, 'dir' => $dir])
                         <th scope="col">{{ __('admin.coupons.th_state') }}</th>
                         <th scope="col">{{ __('common.actions') }}</th>
                     </tr>
