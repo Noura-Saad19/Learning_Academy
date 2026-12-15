@@ -136,5 +136,5 @@
         document.body.dataset.listUpdated = @json(__('common.list.updated'));
         document.body.dataset.listFailed = @json(__('common.list.failed'));
     </script>
-    <script src="{{ asset('js/list-search.js') }}" defer></script>
+    <script src="{{ \App\Support\Asset::url('js/list-search.js') }}" defer></script>
 @endsection

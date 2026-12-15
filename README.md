@@ -463,7 +463,23 @@ The test button is registered only when `PAYMOB_MODE` is not `live`, and the con
 | `PAYMENT_SEAT_HOLD_HOURS` | The fallback seat hold, used until one is saved on the settings page. `0` means no hold at all. |
 | `PAYMENT_LINK_HOURS` | The fallback pay-link window, used until one is saved on the settings page. Default 72. |
 
-`php artisan payments:release-expired` releases the places whose window has run out, and `php artisan payments:expire-links` tells the students whose pay link has run out; the scheduler runs both every five minutes. Reading a page works out the same answer on its own, so a site without a running scheduler still shows a released place as released.
+### What has to be running
+
+Five commands are scheduled in `app/Console/Kernel.php`, and a site needs one cron entry - `* * * * * cd /path/to/site && php artisan schedule:run` - for any of them to happen. What stops without it:
+
+| Command | When | What silently stops |
+| --- | --- | --- |
+| `payments:release-expired` | every five minutes | Places held by unpaid requests past their window stay held. Reading a page works the answer out on its own, so a released place still shows as released - but the seat is not actually free for the next student. |
+| `payments:expire-links` | every five minutes | Nobody is told their pay link ran out while the money is still owed, so the request waits on a student who cannot pay. |
+| `academy:offer-waiting-places` | every five minutes | **A seat that frees up is never offered to the waiting list.** The queue stays where it is until an admin offers the place by hand from `/dashboard/waiting-list`. |
+| `academy:prune-notifications` | daily, 02:00 | Read notifications older than 90 days accumulate; nothing breaks, the table grows. |
+| `academy:prune-unverified-students` | daily, 02:30 | Student accounts that never verified their address stay, and their addresses stay taken. |
+
+### The queue
+
+Every notification in `app/Notifications` is queued, which is what keeps a slow or broken mail server from turning a saved decision into an error page. `QUEUE_CONNECTION` is `sync` in `.env.example`, so on a single server with the default nothing else is needed and each notice is written and mailed inside the request.
+
+The moment `QUEUE_CONNECTION` is set to `database` or `redis`, a worker has to be running - `php artisan queue:work --tries=3` under supervisor or systemd - or **the bells and the emails stop silently**: no error page, no log line a reader would see, nothing arrives. `database` also needs the `jobs` and `failed_jobs` tables, which `php artisan queue:table && php artisan migrate` creates.
 
 ## Tests and maintenance
 
@@ -484,7 +500,7 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 
 Laravel 8.83.23 and Blade, PHP 8.2, MySQL/MariaDB or SQLite, Bootstrap 4 on the front site and Bootstrap 5 in the admin area. The application uses Laravel session guards, synchronous mail, and GD for trainer photo processing. The catalogue and dashboards are server-rendered. Sanctum's `/api/user` route is present, but there is no course or enrolment API.
 
-Laravel 8 is no longer supported. Upgrade it and review its dependencies before exposing the site to the public or using real student data. Do not load these demo accounts or use `APP_ENV=local` on a public deployment. Serve only `public/`, use HTTPS and `APP_DEBUG=false`, set `APP_URL` to the real origin, configure secure session cookies and mail, and deploy with `php artisan migrate` rather than a demo seed. Uploaded photos are on the application's disk under `public/uploads`; include them in backups. A multi-server deployment needs shared session and rate-limit storage and a plan for sharing uploads.
+Laravel 8 is no longer supported. Upgrade it and review its dependencies before exposing the site to the public or using real student data. Do not load these demo accounts or use `APP_ENV=local` on a public deployment. Serve only `public/`, use HTTPS and `APP_DEBUG=false`, set `APP_URL` to the real origin, configure secure session cookies and mail, and deploy with `php artisan migrate` rather than a demo seed. Uploaded photos are on the application's disk under `public/uploads`, and **every uploaded lesson video, file and handout is under `storage/app/lessons`** - a private disk the web server never serves, read only by the authorised route in `LessonFileController`. Back up both. A restore that takes the database and `public/uploads` but not `storage/app/lessons` brings back a site whose lessons are all listed and none of them open, because the rows still point at files that are gone. A multi-server deployment needs shared session and rate-limit storage and a plan for sharing uploads.
 
 ## Developer docs
 

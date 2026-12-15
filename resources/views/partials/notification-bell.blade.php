@@ -67,5 +67,5 @@
         </div>
     </div>
 
-    <script src="{{ asset('js/notification-menu.js') }}" defer></script>
+    <script src="{{ \App\Support\Asset::url('js/notification-menu.js') }}" defer></script>
 @endif

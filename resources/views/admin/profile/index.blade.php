@@ -1,7 +1,7 @@
 @extends('admin.layout')
 
 @push('styles')
-    <link href="{{ asset('admin/css/profile.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('admin/css/profile.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')

@@ -8,7 +8,7 @@
 @section('styles')
     {{-- custom.js turns every select into a nice-select box, and this is the
          stylesheet that plugin needs to draw it as one closed box. --}}
-    <link rel="stylesheet" href="{{asset('front/css/nice-select.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/nice-select.css')}}">
 @endsection
 
 @section('content')
@@ -132,5 +132,5 @@
 @endsection
 
 @section('scripts')
-    <script src="{{asset('js/list-search.js')}}"></script>
+    <script src="{{\App\Support\Asset::url('js/list-search.js')}}"></script>
 @endsection

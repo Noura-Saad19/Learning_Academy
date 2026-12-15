@@ -118,28 +118,28 @@
 
 <!-- jquery plugins here-->
 <!-- jquery -->
-<script src="{{asset('front/js/jquery-1.12.1.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/jquery-1.12.1.min.js')}}"></script>
 <!-- popper js -->
-<script src="{{asset('front/js/popper.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/popper.min.js')}}"></script>
 <!-- bootstrap js -->
-<script src="{{asset('front/js/bootstrap.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/bootstrap.min.js')}}"></script>
 <!-- easing js -->
-<script src="{{asset('front/js/jquery.magnific-popup.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/jquery.magnific-popup.js')}}"></script>
 <!-- swiper js -->
-<script src="{{asset('front/js/swiper.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/swiper.min.js')}}"></script>
 <!-- swiper js -->
-<script src="{{asset('front/js/masonry.pkgd.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/masonry.pkgd.js')}}"></script>
 <!-- particles js -->
-<script src="{{asset('front/js/owl.carousel.min.js')}}"></script>
-<script src="{{asset('front/js/jquery.nice-select.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/owl.carousel.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/jquery.nice-select.min.js')}}"></script>
 <!-- swiper js -->
-<script src="{{asset('front/js/slick.min.js')}}"></script>
-<script src="{{asset('front/js/jquery.counterup.min.js')}}"></script>
-<script src="{{asset('front/js/waypoints.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/slick.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/jquery.counterup.min.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/waypoints.min.js')}}"></script>
 <!-- custom js -->
-<script src="{{asset('front/js/custom.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/custom.js')}}"></script>
 <!-- forms that answer without reloading the page -->
-<script src="{{asset('front/js/form-ajax.js')}}"></script>
+<script src="{{\App\Support\Asset::url('front/js/form-ajax.js')}}"></script>
 
 @yield('scripts')
 

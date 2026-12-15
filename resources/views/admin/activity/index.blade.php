@@ -3,7 +3,7 @@
 @push('styles')
     {{-- The change list is the only part of the dashboard laid out like this,
          so its styles live in their own file instead of in admin.css. --}}
-    <link href="{{ asset('css/audit-log.css') }}" rel="stylesheet">
+    <link href="{{ \App\Support\Asset::url('css/audit-log.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')

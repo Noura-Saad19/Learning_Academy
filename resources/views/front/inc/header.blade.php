@@ -20,47 +20,47 @@
          the tab, the dashboard and the trainer workspace cannot disagree. --}}
     <link rel="icon" href="{{ \App\Support\Branding::iconUrl() }}">
     <!-- Bootstrap CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/bootstrap.min.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/bootstrap.min.css')}}">
     <!-- animate CSS -->
-    <link rel="stylesheet"  href="{{asset('front/css/animate.css')}}">
+    <link rel="stylesheet"  href="{{\App\Support\Asset::url('front/css/animate.css')}}">
     <!-- owl carousel CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/owl.carousel.min.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/owl.carousel.min.css')}}">
     <!-- themify CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/themify-icons.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/themify-icons.css')}}">
     <!-- flaticon CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/flaticon.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/flaticon.css')}}">
     <!-- font awesome CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/magnific-popup.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/magnific-popup.css')}}">
     <!-- swiper CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/slick.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/slick.css')}}">
     <!-- style CSS -->
-    <link rel="stylesheet" href="{{asset('front/css/style.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/style.css')}}">
     <!-- public header nav states -->
-    <link rel="stylesheet" href="{{asset('front/css/site-header.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/site-header.css')}}">
     <!-- phone-width fixes for the tables the template never styled -->
-    <link rel="stylesheet" href="{{asset('front/css/site-responsive.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/site-responsive.css')}}">
     <!-- course and trainer reviews -->
-    <link rel="stylesheet" href="{{asset('front/css/reviews.css')}}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/reviews.css')}}">
 
     {{-- Arabic: the theme is written for a left-to-right page, so rtl.css
          mirrors its own rules and rtl-overrides.css covers the Bootstrap parts
          the mirror cannot reach. The Arabic face is served from this site. --}}
     @if(app()->getLocale() === 'ar')
-        <link rel="stylesheet" href="{{asset('front/css/rtl.css')}}">
-        <link rel="stylesheet" href="{{asset('front/css/rtl-overrides.css')}}">
-        <link rel="stylesheet" href="{{asset('css/arabic-font.css')}}">
+        <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/rtl.css')}}">
+        <link rel="stylesheet" href="{{\App\Support\Asset::url('front/css/rtl-overrides.css')}}">
+        <link rel="stylesheet" href="{{\App\Support\Asset::url('css/arabic-font.css')}}">
     @endif
-    <link rel="stylesheet" href="{{asset('css/language-switcher.css')}}">
-    <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
+    <link rel="stylesheet" href="{{\App\Support\Asset::url('css/language-switcher.css')}}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/table-components.css') }}">
     {{-- The page a student pays on. --}}
-    <link rel="stylesheet" href="{{ asset('css/payments.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/payments.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
-    <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/filter-bar.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/modal-footer.css') }}">
     {{-- The student's bell and the notifications page. --}}
-    <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/notifications.css') }}">
     {{-- The browser's own file field, given the app's look. --}}
-    <link rel="stylesheet" href="{{ asset('css/file-input.css') }}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/file-input.css') }}">
 
     @yield('styles')
 
