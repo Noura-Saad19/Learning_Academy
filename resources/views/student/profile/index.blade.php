@@ -6,6 +6,8 @@
 
 @section('styles')
     <link href="{{ asset('front/css/profile.css') }}" rel="stylesheet">
+    {{-- The frame the photo field fills in, the same one the admin's forms use. --}}
+    <link href="{{ asset('css/image-preview.css') }}" rel="stylesheet">
 @endsection
 
 @section('content')
@@ -71,10 +73,21 @@
                         <form class="profile_photo_form" method="post" action="{{ route('student.profile.photo') }}" enctype="multipart/form-data">
                             @csrf
 
+                            @php($studentPhotoExists = $student->img && is_file(public_path('uploads/students/'.$student->img)))
                             <div class="form-group">
+                                {{-- The photo that is saved now, and the one just chosen
+                                     in its place (shared/image-preview-script). Without
+                                     JavaScript the frame only shows what is saved. --}}
+                                <div class="image-preview" data-image-preview>
+                                    <img src="{{ $studentPhotoExists ? asset('uploads/students/'.$student->img) : '' }}"
+                                         alt="{{ $student->name }}" data-image-preview-img @if(! $studentPhotoExists) hidden @endif>
+                                    <span class="image-preview-empty" data-image-preview-empty @if($studentPhotoExists) hidden @endif>{{ __('common.no_photo') }}</span>
+                                </div>
+
                                 <label for="img">{{ __('student.profile.photo') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                                 <input class="form-control @error('img') is-invalid @enderror" id="img" name="img" type="file"
                                        accept=".jpg,.jpeg,.png,image/jpeg,image/png" aria-describedby="img-help"
+                                       data-image-preview-input
                                        @error('img') aria-invalid="true" @enderror>
                                 @error('img')
                                     <div class="invalid-feedback d-block">{{ implode(' ', $errors->get('img')) }}</div>
@@ -197,6 +210,8 @@
             </div>
         </div>
     </section>
+
+    @include('shared.image-preview-script')
 
     @include('student.partials.password-rules-script')
 

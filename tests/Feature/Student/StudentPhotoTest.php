@@ -210,6 +210,42 @@ class StudentPhotoTest extends TestCase
         $this->assertFileExists(public_path('uploads/students/' . $otherOld));
     }
 
+    /**
+     * The field shows the photo that is saved, in the frame the shared script
+     * fills the moment a file is chosen - the same frame the admin's forms use.
+     */
+    public function test_the_photo_field_shows_the_saved_photo_in_a_frame(): void
+    {
+        $saved = $this->ownFile();
+        $student = $this->student(['img' => $saved]);
+
+        $html = $this->actingAs($student, 'student')
+            ->get(route('student.profile.edit'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString('data-image-preview', $html);
+        $this->assertStringContainsString('uploads/students/' . $saved, $html);
+        $this->assertSame(1, substr_count($html, 'class="image-preview"'), 'one frame, one photo field');
+        $this->assertSame(1, substr_count($html, 'data-image-preview-input]'), 'the script that fills it is on the page once');
+        $this->assertStringContainsString('data-image-preview-empty', $html);
+    }
+
+    public function test_a_student_without_a_photo_sees_the_words_in_the_frame(): void
+    {
+        $student = $this->student();
+
+        $html = $this->actingAs($student, 'student')
+            ->get(route('student.profile.edit'))
+            ->assertOk()
+            ->getContent();
+
+        preg_match('/<img[^>]*data-image-preview-img[^>]*>/', $html, $image);
+        $this->assertNotEmpty($image, 'the frame keeps its image element for the preview to fill');
+        $this->assertStringContainsString('hidden', $image[0], 'an empty frame shows the words, not a broken picture');
+        $this->assertStringContainsString('No photo chosen yet.', $html);
+    }
+
     public function test_the_remove_box_on_the_profile_starts_unticked(): void
     {
         $student = $this->student(['img' => $this->ownFile()]);
