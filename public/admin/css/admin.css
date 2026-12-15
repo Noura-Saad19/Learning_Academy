@@ -134,7 +134,10 @@ body.admin-body {
 /* the pending-requests count beside the Requests link */
 
 .admin-nav .nav-badge {
-    margin-left: auto;
+    /* The far end of the row, whichever way it runs: a physical margin here
+       was mirrored into a second physical margin, and two auto margins centre
+       the badge instead of pushing it out. */
+    margin-inline-start: auto;
     min-width: 20px;
     padding: 1px 6px;
     border-radius: 999px;
@@ -1398,7 +1401,7 @@ body.admin-body {
     }
 
     .admin-topbar .topbar-user {
-        margin-left: auto;
+        margin-inline-start: auto;
     }
 
     .attention {

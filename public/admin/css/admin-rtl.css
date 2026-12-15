@@ -7,10 +7,6 @@
  * file.
  */
 
-.admin-nav .nav-badge {
-  margin-right: auto;
-}
-
 .stat-card:hover .stat-link svg,
 .stat-card:focus-visible .stat-link svg {
   transform: translateX(-3px);
@@ -51,10 +47,6 @@
   .admin-sidebar {
     right: 0;
     transform: translateX(100%);
-  }
-
-  .admin-topbar .topbar-user {
-    margin-right: auto;
   }
 
 }

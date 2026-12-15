@@ -132,7 +132,7 @@
 }
 
 .review-card-stars {
-    margin-left: auto;
+    margin-inline-start: auto;
     color: #f5a623;
     letter-spacing: 1px;
     white-space: nowrap;
