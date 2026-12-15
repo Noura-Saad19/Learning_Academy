@@ -25,7 +25,7 @@
         </div>
     </div>
 
-    @include('admin.inc.list-search', ['route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'filters' => $filters, 'scope' => $pending_only ? ['pending' => 1] : [], 'export' => route('admin.exports.students', array_filter(array_merge(request()->query(), ['pending' => $pending_only ? 1 : null])))])
+    @include('admin.inc.list-search', ['sort' => $sort, 'dir' => $dir, 'route' => 'admin.students.index', 'label' => __('admin.students.search_label'), 'filters' => $filters, 'scope' => $pending_only ? ['pending' => 1] : [], 'export' => route('admin.exports.students', array_filter(array_merge(request()->query(), ['pending' => $pending_only ? 1 : null])))])
     <p data-list-notice class="small mb-0" role="status" aria-live="polite"></p>
 
     <div data-list-part="results" tabindex="-1">
@@ -49,6 +49,8 @@
             </div>
         </div>
     @else
+        @include('shared.inc.sort-chips', ['columns' => $sortColumns, 'sort' => $sort, 'dir' => $dir])
+
         <div class="table-responsive">
             <table class="table align-middle table-stack">
                 <thead>
@@ -57,10 +59,10 @@
                     {{-- the same column the trainers list carries, so a face reads
                          the same way wherever a person is listed --}}
                     <th scope="col">{{ __('admin.students.image') }}</th>
-                    <th scope="col">{{ __('admin.students.name') }}</th>
-                    <th scope="col">{{ __('admin.students.email') }}</th>
-                    <th scope="col">{{ __('admin.students.speciality') }}</th>
-                    <th scope="col">{{ __('common.status_label') }}</th>
+                    @include('shared.inc.sort-th', ['key' => 'name', 'label' => $sortColumns['name'], 'sort' => $sort, 'dir' => $dir])
+                    @include('shared.inc.sort-th', ['key' => 'email', 'label' => $sortColumns['email'], 'sort' => $sort, 'dir' => $dir])
+                    @include('shared.inc.sort-th', ['key' => 'speciality', 'label' => $sortColumns['speciality'], 'sort' => $sort, 'dir' => $dir])
+                    @include('shared.inc.sort-th', ['key' => 'status', 'label' => $sortColumns['status'], 'sort' => $sort, 'dir' => $dir])
                     <th scope="col" class="text-end">{{ __('common.actions') }}</th>
                 </tr>
                 </thead>

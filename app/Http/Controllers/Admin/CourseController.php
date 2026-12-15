@@ -10,6 +10,7 @@ use App\Models\Trainer;
 use App\Support\LessonFiles;
 use App\Support\ListFilters;
 use App\Support\ListSearch;
+use App\Support\ListSort;
 use App\Support\PhotoUpload;
 use App\Support\ListPage;
 use Illuminate\Http\Request;
@@ -34,9 +35,28 @@ class CourseController extends Controller
         $language = ListFilters::value($request, 'language', array_keys($languages));
         $status = ListFilters::value($request, 'status', ['active', 'archived']);
 
+        // Seats are the capacity the course stores; the places left on the row
+        // are worked out from it, so capacity is the column with the order.
+        $sortColumns = [
+            'name' => ['courses.name_ar', 'courses.name'],
+            'price' => 'courses.price',
+            'language' => 'courses.language',
+            'seats' => 'courses.capacity',
+            'status' => 'courses.archived_at',
+        ];
+
+        $sort = ListSort::key($request, $sortColumns);
+        $dir = ListSort::direction($request, $sort);
+
         $query = Course::select('id', 'name', 'name_ar', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
-            ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')])
-            ->orderByDesc('id');
+            ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')]);
+
+        if ($sort !== '') {
+            $query = ListSort::apply($query, $sortColumns, $sort, $dir);
+            $query->orderBy('courses.id');
+        } else {
+            $query->orderByDesc('id');
+        }
         $query = ListFilters::equals($query, 'category_id', $category);
         $query = ListFilters::equals($query, 'language', $language);
         $query = ListFilters::archived($query, 'archived_at', $status);
@@ -72,7 +92,16 @@ class CourseController extends Controller
             ],
         ];
 
-        return view('admin.courses.index', compact('courses', 'search', 'filters', 'places'));
+        $sortColumnsForView = [
+            'name' => __('admin.courses.name'),
+            'price' => __('admin.courses.price'),
+            'language' => __('common.language'),
+            'seats' => __('admin.courses.places_left'),
+            'status' => __('common.status_label'),
+        ];
+
+        return view('admin.courses.index', compact('courses', 'search', 'filters', 'places', 'sort', 'dir'))
+            ->with('sortColumns', $sortColumnsForView);
     }
 
     public function create()
