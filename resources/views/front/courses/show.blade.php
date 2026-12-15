@@ -212,7 +212,17 @@
                                         {{ __('messages.front.already_pending', ['course' => $course->displayName()]) }}
                                     @endif
                                 </p>
-                                <a href="{{ route('student.enrollments') }}" class="btn_1">{{ __('front.course.my_requests') }}</a>
+                                {{-- A student the academy has approved is on the
+                                     course, and the lessons are on their own page:
+                                     the button under that line goes there, not to a
+                                     list of requests. Pending and rejected keep the
+                                     requests button, and so does the page just after
+                                     a request is sent. --}}
+                                @if($myRequest === 'approve' && ! session()->has('enrollment_submitted'))
+                                    <a href="{{ route('student.courses.show', $course) }}" class="btn_1">{{ __('front.course.go_to_lessons') }}</a>
+                                @else
+                                    <a href="{{ route('student.enrollments') }}" class="btn_1">{{ __('front.course.my_requests') }}</a>
+                                @endif
                             @endif
                         @endauth
 

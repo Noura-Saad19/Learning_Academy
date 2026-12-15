@@ -144,6 +144,7 @@ return [
         'login_to_enroll' => 'سجّل الدخول لطلب مقعد',
         'request_place' => 'اطلب مقعدًا',
         'my_requests' => 'طلباتي',
+        'go_to_lessons' => 'الانتقال إلى الدروس',
     ],
 
     'legal' => [

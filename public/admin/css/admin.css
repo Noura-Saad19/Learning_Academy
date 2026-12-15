@@ -1901,11 +1901,13 @@ body.admin-body {
 /* One card per block, stacked with the same 18px the rest of the dashboard
    puts between cards. Each card carries its own save button, so nothing here
    is a two-column form with one bar at the foot of the page. */
+/* The settings page: one column of cards, as wide as the page itself. It has
+   its own class because the create and edit forms still want the narrower
+   two-column shape of form.form-split. */
 .settings-cards {
     display: flex;
     flex-direction: column;
     gap: 18px;
-    max-width: 1120px;
 }
 
 .settings-card {
