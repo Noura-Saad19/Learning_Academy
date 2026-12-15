@@ -28,6 +28,8 @@ return [
     'subjects' => [
         'course_went_quiet' => 'دورتك في انتظارك',
         'contact_reply' => 'جواب من الأكاديمية',
+        'course_question' => 'سؤال جديد على «:course»',
+        'course_answer' => 'جواب جديد على «:course»',
         'payment_refunded' => 'إعادة مبلغ :course',
         'decision_approved' => 'تمت الموافقة على التحاقك بدورة :course',
         'decision_rejected' => 'لم تتم الموافقة على التحاقك بدورة :course',

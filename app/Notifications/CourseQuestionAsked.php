@@ -32,8 +32,13 @@ class CourseQuestionAsked extends AcademyNotification
     {
         return $this->mail()
             ->subject(__('emails.subjects.course_question', ['course' => $this->courseName()]))
-            ->line(__('notifications.course_question_asked.mail_line', ['course' => $this->courseName()]))
-            ->line($this->question->body);
+            // The academy's own shell, not the framework's default one: the
+            // default has no direction on it, so an Arabic sentence with a Latin
+            // course name at its end came out with the name at the start.
+            ->view('emails.notifications.course-question-asked', [
+                'question' => $this->question,
+                'course' => Course::find($this->question->course_id),
+            ]);
     }
 
     public function toArray($notifiable): array

@@ -29,6 +29,8 @@ return [
     'subjects' => [
         'course_went_quiet' => 'Your course is waiting for you',
         'contact_reply' => 'A reply from the academy',
+        'course_question' => 'A new question on :course',
+        'course_answer' => 'A new answer on :course',
         'payment_refunded' => 'Refund for :course',
         'decision_approved' => 'Your enrollment in :course is approved',
         'decision_rejected' => 'Your enrollment in :course was not approved',
