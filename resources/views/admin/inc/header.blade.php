@@ -87,6 +87,8 @@
     <link rel="stylesheet" href="{{ asset('css/notifications.css') }}">
     {{-- The browser's own file field, given the app's look. --}}
     <link rel="stylesheet" href="{{ asset('css/file-input.css') }}">
+    {{-- The frame a photo field fills in, shared with the student's profile. --}}
+    <link rel="stylesheet" href="{{ asset('css/image-preview.css') }}">
     @stack('styles')
 </head>
 

@@ -1,0 +1,36 @@
+/*
+    The frame a photo field fills in as soon as a file is chosen: the picture
+    that is saved, or the words that stand in for it. The admin's create and
+    edit forms and the student's own profile share it, so a photo field looks
+    the same in both places.
+
+    The script that swaps in the chosen file is
+    resources/views/shared/image-preview-script.blade.php.
+*/
+
+.image-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 190px;
+    margin-bottom: 12px;
+    border: 1px dashed #d3dcea;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.image-preview img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.image-preview-empty {
+    padding: 0 16px;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--muted, #6c7c93);
+    text-align: center;
+}
