@@ -30,8 +30,10 @@ class CourseQuestionAnswered extends AcademyNotification
     {
         return $this->mail()
             ->subject(__('emails.subjects.course_answer', ['course' => $this->courseName()]))
-            ->line(__('notifications.course_question_answered.mail_line', ['course' => $this->courseName()]))
-            ->line((string) optional($this->question->answer)->body);
+            ->view('emails.notifications.course-question-answered', [
+                'question' => $this->question,
+                'course' => Course::find($this->question->course_id),
+            ]);
     }
 
     public function toArray($notifiable): array
