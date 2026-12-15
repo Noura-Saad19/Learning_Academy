@@ -33,15 +33,21 @@
         <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.home') }}">{{ __('admin.academy.back') }}</a>
     </div>
 
-    <form class="form-split" method="POST" action="{{ route('admin.settings.academy.update') }}" enctype="multipart/form-data">
+    {{-- One card per block, each with its own save button: a save carries the
+         block it came from and writes only that block's fields, so a mistake in
+         one card cannot stop another from being saved. --}}
+    <div class="settings-cards">
+    <form class="card settings-card" id="section-identity" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
         @csrf
+        <input type="hidden" name="section" value="identity">
 
-        <div class="form-main">
-            <p class="form-note">{!! __('common.required_note', ['mark' => '<span class="text-danger" aria-hidden="true">*</span>']) !!}</p>
-
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.academy.identity') }}</h2>
+        </div>
 
-            <div class="row g-3 mb-4">
+        <div class="settings-card-body">
+            <div class="row g-3">
                 <div class="col-md-6">
                     <label class="form-label" for="name">{{ __('admin.academy.name') }} <span class="text-danger" aria-hidden="true">*</span></label>
                     <input class="form-control @error('name') is-invalid @enderror" id="name" name="name" type="text"
@@ -110,10 +116,23 @@
                     <div class="invalid-feedback" id="map-error">@error('map'){{ implode(' ', $errors->get('map')) }}@enderror</div>
                 </div>
             </div>
+        </div>
 
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-social" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="social">
+
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.academy.social') }}</h2>
+        </div>
 
-            <div class="row g-3 mb-4">
+        <div class="settings-card-body">
+            <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label" for="fb">{{ __('admin.academy.fb') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
                     <input class="form-control @error('fb') is-invalid @enderror" id="fb" name="fb" type="url"
@@ -136,10 +155,23 @@
                     <div class="invalid-feedback" id="insta-error">@error('insta'){{ implode(' ', $errors->get('insta')) }}@enderror</div>
                 </div>
             </div>
+        </div>
 
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-payments" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="payments">
+
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.academy.payments') }}</h2>
-            <p class="form-hint mb-3">{{ __('admin.academy.payments_hint') }}</p>
+            <p class="form-hint">{{ __('admin.academy.payments_hint') }}</p>
+        </div>
 
+        <div class="settings-card-body">
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label" for="currency">{{ __('admin.academy.currency') }} <span class="text-danger" aria-hidden="true">*</span></label>
@@ -177,10 +209,23 @@
                     <div class="invalid-feedback" id="expiry_cap-error">@error('expiry_cap'){{ implode(' ', $errors->get('expiry_cap')) }}@enderror</div>
                 </div>
             </div>
+        </div>
 
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-tax" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="tax">
+
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.academy.tax') }}</h2>
-            <p class="form-hint mb-3">{{ __('admin.academy.tax_hint') }}</p>
+            <p class="form-hint">{{ __('admin.academy.tax_hint') }}</p>
+        </div>
 
+        <div class="settings-card-body">
             <div class="row g-3">
                 <div class="col-md-4">
                     <label class="form-label" for="tax_number">{{ __('admin.academy.tax_number') }}</label>
@@ -200,8 +245,21 @@
                     <div class="invalid-feedback" id="tax_rate-error">@error('tax_rate'){{ implode(' ', $errors->get('tax_rate')) }}@enderror</div>
                 </div>
             </div>
+        </div>
 
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    {{-- The commission is a row per category, each with its own route and its
+         own save, so it keeps its own card and its own forms. --}}
+    <section class="card settings-card" id="section-commission">
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.commission.title') }}</h2>
+            <p class="form-hint">{{ __('admin.commission.intro') }}</p>
+        </div>
+
+        <div class="settings-card-body">
             <p class="form-hint mb-3">{{ __('admin.commission.intro') }}</p>
 
             @if ($categories->isEmpty())
@@ -270,10 +328,19 @@
                     </table>
                 </div>
             @endif
+        </div>
+    </section>
+    <form class="card settings-card" id="section-lessons" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="lessons">
 
+        <div class="settings-card-head">
             <h2 class="form-block-title">{{ __('admin.academy.lessons') }}</h2>
-            <p class="form-hint mb-3">{{ __('admin.academy.lessons_hint') }}</p>
+            <p class="form-hint">{{ __('admin.academy.lessons_hint') }}</p>
+        </div>
 
+        <div class="settings-card-body">
             @if ($lessonLimits['above_server_ceiling'])
                 <div class="alert alert-warning" role="alert">
                     {{ __('admin.academy.lesson_server_limit_warning', ['ceiling' => $lessonLimits['server_ceiling']]) }}
@@ -310,10 +377,22 @@
             </div>
         </div>
 
-        <aside class="form-side">
-            <div class="form-block">
-                <h2 class="form-block-title">{{ __('admin.academy.winback') }}</h2>
-                <div class="mb-3">
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-winback" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="winback">
+
+        <div class="settings-card-head">
+            <h2 class="form-block-title">{{ __('admin.academy.winback') }}</h2>
+        </div>
+
+        <div class="settings-card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
                     <label class="form-label" for="winback_days">{{ __('admin.academy.winback_days') }}</label>
                     <input class="form-control @error('winback_days') is-invalid @enderror" id="winback_days" name="winback_days"
                            type="number" min="0" max="365" value="{{ old('winback_days', $settings->winback_days) }}"
@@ -322,13 +401,26 @@
                     <div class="invalid-feedback">@error('winback_days'){{ implode(' ', $errors->get('winback_days')) }}@enderror</div>
                 </div>
             </div>
+        </div>
 
-            <div class="form-block">
-                <h2 class="form-block-title">{{ __('admin.legal.title') }}</h2>
-                <p class="form-hint">{{ __('admin.legal.intro') }}</p>
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-legal" method="POST"
+          action="{{ route('admin.settings.academy.update') }}">
+        @csrf
+        <input type="hidden" name="section" value="legal">
 
+        <div class="settings-card-head">
+            <h2 class="form-block-title">{{ __('admin.legal.title') }}</h2>
+            <p class="form-hint">{{ __('admin.legal.intro') }}</p>
+        </div>
+
+        <div class="settings-card-body">
+            <div class="row g-3">
                 @foreach ([['privacy_policy', 'privacy_title'], ['privacy_policy_ar', 'privacy_title_ar'], ['terms', 'terms_title'], ['terms_ar', 'terms_title_ar']] as [$field, $label])
-                    <div class="mb-3">
+                    <div class="col-lg-6">
                         <label class="form-label" for="{{ $field }}">{{ __('admin.legal.'.$label) }}</label>
                         <textarea class="form-control @error($field) is-invalid @enderror" id="{{ $field }}" name="{{ $field }}"
                                   rows="8" maxlength="20000"
@@ -337,15 +429,29 @@
                         <div class="invalid-feedback">@error($field){{ implode(' ', $errors->get($field)) }}@enderror</div>
                     </div>
                 @endforeach
-
-                <p class="form-hint">
-                    <a href="{{ route('front.legal.privacy') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_privacy') }}</a>
-                    &middot;
-                    <a href="{{ route('front.legal.terms') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_terms') }}</a>
-                </p>
             </div>
 
-                <h2 class="form-block-title">{{ __('admin.academy.marks') }}</h2>
+            <p class="form-hint">
+                <a href="{{ route('front.legal.privacy') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_privacy') }}</a>
+                &middot;
+                <a href="{{ route('front.legal.terms') }}" target="_blank" rel="noopener">{{ __('admin.legal.see_terms') }}</a>
+            </p>
+        </div>
+
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
+    </form>
+    <form class="card settings-card" id="section-marks" method="POST"
+          action="{{ route('admin.settings.academy.update') }}" enctype="multipart/form-data">
+        @csrf
+        <input type="hidden" name="section" value="marks">
+
+        <div class="settings-card-head">
+            <h2 class="form-block-title">{{ __('admin.academy.marks') }}</h2>
+        </div>
+
+        <div class="settings-card-body">
 
                 <div class="mb-3">
                     <label class="form-label" for="logo">{{ __('admin.academy.logo') }} <span class="text-muted">{{ __('common.optional') }}</span></label>
@@ -452,12 +558,11 @@
                         <p class="form-text mb-0">{{ __('admin.academy.remove_default_trainer_image_hint') }}</p>
                     </div>
                 </div>
-            </div>
+        </div>
 
-            <div class="form-actions">
-                <button class="btn btn-primary" type="submit">{{ __('admin.academy.save') }}</button>
-                <a class="btn btn-outline-primary" href="{{ route('admin.home') }}">{{ __('common.cancel') }}</a>
-            </div>
-        </aside>
+        <div class="settings-card-actions">
+            <button class="btn btn-primary" type="submit">{{ __('admin.academy.save_block') }}</button>
+        </div>
     </form>
+    </div>
 @endsection

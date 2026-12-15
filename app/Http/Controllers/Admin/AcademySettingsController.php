@@ -55,18 +55,25 @@ class AcademySettingsController extends Controller
     public function update(AcademySettingsRequest $request)
     {
         $data = $request->validated();
+        $section = $request->section();
+        $fields = $request->fields();
 
         $settings = Setting::first() ?: new Setting();
 
-        // The two columns are not nullable, and a site that has never uploaded
-        // a mark still has to be able to save its name: an empty string means
-        // "no file", and the pages that show it check before they do.
+        // The two mark columns are not nullable, and a site that has never
+        // uploaded one still has to be able to save its name: an empty string
+        // means "no file", and the pages that show it check before they do.
         $settings->logo = (string) $settings->logo;
         $settings->favicon = (string) $settings->favicon;
 
         $replaced = [];
 
         foreach (['logo', 'favicon', 'default_course_image', 'default_trainer_image'] as $field) {
+            // A block that does not carry the field cannot touch the file.
+            if (! in_array($field, $fields, true)) {
+                continue;
+            }
+
             // The remove box empties the column and the file goes with it, once
             // the row has stopped pointing at it. A new upload wins over the
             // box, the same rule as the trainer and course photos.
@@ -87,49 +94,106 @@ class AcademySettingsController extends Controller
             $settings->{$field} = PhotoUpload::store($request->file($field), self::UPLOAD_DIRECTORY);
         }
 
-        $settings->fill([
-            'name' => $data['name'],
-            'city' => $data['city'],
-            'address' => $data['address'],
-            'phone' => $data['phone'],
-            'work_hours' => $data['work_hours'],
-            'work_hours_ar' => (string) ($data['work_hours_ar'] ?? ''),
-            'email' => $data['email'],
-            'map' => (string) ($data['map'] ?? ''),
-            'fb' => (string) ($data['fb'] ?? ''),
-            'twitter' => (string) ($data['twitter'] ?? ''),
-            'insta' => (string) ($data['insta'] ?? ''),
-            'currency' => $data['currency'],
-            'tax_number' => filled($data['tax_number'] ?? null) ? $data['tax_number'] : null,
-            'tax_rate' => (float) ($data['tax_rate'] ?? 0),
-            'winback_days' => (int) ($data['winback_days'] ?? 0),
-            // The academy's own words for the two legal pages; an empty box
-            // means the page says it has not been written yet.
-            'privacy_policy' => filled($data['privacy_policy'] ?? null) ? $data['privacy_policy'] : null,
-            'privacy_policy_ar' => filled($data['privacy_policy_ar'] ?? null) ? $data['privacy_policy_ar'] : null,
-            'terms' => filled($data['terms'] ?? null) ? $data['terms'] : null,
-            'terms_ar' => filled($data['terms_ar'] ?? null) ? $data['terms_ar'] : null,
-            'seat_hold_hours' => (int) $data['seat_hold_hours'],
-            'link_hours' => (int) $data['link_hours'],
-            // Read from the row itself, never through PaymentRules: that reads
-            // the settings row through the cache, and reading it here would put
-            // the old row in the cache before this save replaces it.
-            'expiry_cap' => isset($data['expiry_cap'])
-                ? (int) $data['expiry_cap']
-                : ($settings->expiry_cap ?? (int) config('services.payments.expiry_cap', 3)),
-            'lesson_video_max_mb' => (int) $data['lesson_video_max_mb'],
-            'lesson_file_max_mb' => (int) $data['lesson_file_max_mb'],
-            'lesson_file_extensions' => $data['lesson_file_extensions'],
-        ]);
+        // Only the fields this save carries are written; everything else on the
+        // row stays exactly as it was, which is what lets one block be saved
+        // without the others being posted at all.
+        $attributes = [];
 
+        // The uploaded files and the remove boxes are not columns: the loop
+        // above already put the stored file name on the row, and a box only
+        // ever meant something to that loop.
+        $notColumns = [
+            'logo', 'favicon', 'default_course_image', 'default_trainer_image',
+            'remove_logo', 'remove_favicon',
+            'remove_default_course_image', 'remove_default_trainer_image',
+        ];
+
+        foreach ($fields as $field) {
+            if (in_array($field, $notColumns, true) || ! array_key_exists($field, $data)) {
+                continue;
+            }
+
+            $attributes[$field] = $this->valueFor($field, $data[$field], $settings);
+        }
+
+        $settings->fill($attributes);
         $settings->save();
 
         // The row now points at the new files, so the ones it used to point at
         // belong to nobody: a replaced mark is removed rather than left behind.
         foreach ($replaced as $field => $name) {
+            // The mark the project ships is not the academy's file to delete:
+            // a site that never uploaded a logo points at that name, and
+            // removing the logo must leave the shipped file where it is.
+            if ($field === 'logo' && $name === Setting::SHIPPED_LOGO) {
+                continue;
+            }
+
             PhotoUpload::delete($name, self::UPLOAD_DIRECTORY);
         }
 
-        return redirect(route('admin.settings.academy.edit'))->with('status', __('admin.academy.saved'));
+        $message = $section === null
+            ? __('admin.academy.saved')
+            : __('admin.academy.saved_section', ['section' => __('admin.academy.section.'.$section)]);
+
+        // Back to the block that was saved, not to the top of a long page.
+        return redirect(route('admin.settings.academy.edit').($section === null ? '' : '#section-'.$section))
+            ->with('status', $message);
+    }
+
+    /**
+     * The value a field is stored as.
+     *
+     * Most fields are stored as they were typed; the few that are not are here:
+     * an empty tax number is no tax number rather than an empty string, the
+     * legal pages are empty rather than null when nobody wrote them, and the
+     * numbers are numbers.
+     *
+     * @param  mixed  $value
+     * @return mixed
+     */
+    private function valueFor(string $field, $value, Setting $settings)
+    {
+        switch ($field) {
+            case 'tax_number':
+                return filled($value) ? $value : null;
+
+            case 'privacy_policy':
+            case 'privacy_policy_ar':
+            case 'terms':
+            case 'terms_ar':
+                return filled($value) ? $value : null;
+
+            case 'work_hours_ar':
+            case 'map':
+            case 'fb':
+            case 'twitter':
+            case 'insta':
+                return (string) ($value ?? '');
+
+            case 'tax_rate':
+                return (float) ($value ?? 0);
+
+            case 'winback_days':
+                return (int) ($value ?? 0);
+
+            case 'seat_hold_hours':
+            case 'link_hours':
+            case 'lesson_video_max_mb':
+            case 'lesson_file_max_mb':
+                return (int) $value;
+
+            case 'expiry_cap':
+                // Read from the row itself, never through PaymentRules: that
+                // reads the settings row through the cache, and reading it here
+                // would put the old row in the cache before this save replaces
+                // it.
+                return isset($value)
+                    ? (int) $value
+                    : ($settings->expiry_cap ?? (int) config('services.payments.expiry_cap', 3));
+
+            default:
+                return $value;
+        }
     }
 }

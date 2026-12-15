@@ -212,7 +212,19 @@ return [
         'logo_invalid' => 'The logo must be a PNG or JPEG image.',
         'favicon_invalid' => 'The favicon must be a PNG, JPEG or ICO image.',
         'save' => 'Save settings',
+        'save_block' => 'Save this block',
         'saved' => 'Settings saved.',
+        'saved_section' => ':section saved.',
+        'section' => [
+        'identity' => 'The academy\'s details',
+        'social' => 'Social links',
+        'payments' => 'Payment rules',
+        'tax' => 'Tax',
+        'lessons' => 'Lesson files',
+        'winback' => 'Students who stopped',
+        'legal' => 'Privacy policy and terms',
+        'marks' => 'Logo, favicon and default pictures',
+        ],
     ],
 
     'requests' => [

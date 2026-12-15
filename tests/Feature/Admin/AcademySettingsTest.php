@@ -176,6 +176,92 @@ class AcademySettingsTest extends TestCase
         $this->assertFileExists(public_path('uploads/settings/logo.png'));
     }
 
+    public function test_a_block_saves_only_its_own_fields(): void
+    {
+        $this->signInAsAdmin();
+
+        $before = Setting::first();
+        $logo = $this->ownLogo();
+        $before->update(['logo' => $logo]);
+
+        $this->post(route('admin.settings.academy.update'), [
+            'section' => 'identity',
+            'name' => 'Nile Academy',
+            'email' => 'hello@nile.test',
+            'phone' => '012025325665',
+            'work_hours' => 'Sun to Thu',
+            'city' => 'Giza',
+            'address' => 'Somewhere in Giza',
+        ])->assertSessionHasNoErrors()
+            ->assertSessionHas('status', __('admin.academy.saved_section', ['section' => __('admin.academy.section.identity')]));
+
+        $after = Setting::first();
+
+        $this->assertSame('Nile Academy', $after->name);
+        $this->assertSame('Giza', $after->city);
+
+        // nothing outside the block moved, the logo least of all
+        $this->assertSame($logo, $after->logo);
+        $this->assertSame($before->seat_hold_hours, $after->seat_hold_hours);
+        $this->assertSame($before->currency, $after->currency);
+    }
+
+    public function test_a_mistake_in_one_block_does_not_stop_another(): void
+    {
+        $this->signInAsAdmin();
+
+        // the identity block refuses an empty name ...
+        $this->from(route('admin.settings.academy.edit'))
+            ->post(route('admin.settings.academy.update'), [
+                'section' => 'identity',
+                'name' => '',
+                'email' => 'hello@nile.test',
+                'phone' => '012025325665',
+                'work_hours' => 'Sun to Thu',
+                'city' => 'Giza',
+                'address' => 'Somewhere in Giza',
+            ])->assertSessionHasErrors('name');
+
+        // ... and the marks block still saves on its own
+        $this->post(route('admin.settings.academy.update'), [
+            'section' => 'marks',
+            'logo' => UploadedFile::fake()->image('academy-logo.png', 320, 80),
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNotEmpty(Setting::first()->logo);
+        $this->assertFileExists(public_path('uploads/settings/'.Setting::first()->logo));
+    }
+
+    public function test_the_marks_block_does_not_blank_the_name(): void
+    {
+        $this->signInAsAdmin();
+
+        $name = Setting::first()->name;
+
+        $this->post(route('admin.settings.academy.update'), [
+            'section' => 'marks',
+            'remove_logo' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame($name, Setting::first()->name);
+        $this->assertSame('', (string) Setting::first()->logo);
+    }
+
+    public function test_the_page_is_one_card_per_block_with_its_own_save(): void
+    {
+        $this->signInAsAdmin();
+
+        $response = $this->get(route('admin.settings.academy.edit'))->assertOk();
+
+        foreach (array_keys(\App\Http\Requests\Admin\AcademySettingsRequest::SECTIONS) as $section) {
+            $response->assertSee('id="section-'.$section.'"', false);
+        }
+
+        // the one bar at the foot of the page is gone
+        $response->assertDontSee('class="form-actions"', false);
+        $response->assertSee(__('admin.academy.save_block'));
+    }
+
     public function test_the_default_course_picture_is_uploaded_replaced_and_removed(): void
     {
         $this->signInAsAdmin();
