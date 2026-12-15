@@ -79,6 +79,7 @@
     <link rel="stylesheet" href="{{ asset('css/table-components.css') }}">
     {{-- One height, radius and label size for every search and filter bar. --}}
     <link rel="stylesheet" href="{{ asset('css/filter-bar.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/modal-footer.css') }}">
     <link rel="stylesheet" href="{{ asset('css/searchable-select.css') }}">
     {{-- The bell in the top bar and the notifications page, shared with the
          other two signed-in areas. --}}
