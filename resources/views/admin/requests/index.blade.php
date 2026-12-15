@@ -55,6 +55,10 @@
                 <a data-list-clear data-list-link class="btn btn-outline-secondary filter-control"
                    @if($search === '' && ! \App\Support\ListFilters::any($filters)) hidden @endif
                        href="{{ route('admin.requests.index', ['status' => $status]) }}">{{ __('admin.requests.clear') }}</a>
+                <a class="btn btn-outline-secondary filter-control" data-list-export
+                   href="{{ route('admin.exports.requests', array_filter(array_merge(request()->query(), ['status' => $status]))) }}">
+                    {{ __('admin.exports.button') }}
+                </a>
             </span>
         </form>
     </div>
