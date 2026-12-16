@@ -307,6 +307,13 @@
     outline-offset: 2px;
 }
 
+/* The demo block follows the button directly, so it says how far it sits from
+   it: without this "Sign in" and "Try it with a demo account" were one line
+   apart with the label touching the button. */
+.login-submit + .login-sub {
+    margin-top: 18px;
+}
+
 .login-alt {
     margin: 20px 0 0;
     padding-top: 18px;

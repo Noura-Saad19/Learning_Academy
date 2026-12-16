@@ -69,6 +69,10 @@ h3 { font-size: 1rem; }
    against the heading below it - the course page is where both showed. */
 .section-heading { min-height: 66px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; margin-bottom: 10px; }
 .hero + .section-heading { margin-top: 20px; }
+/* A page's dark heading and the card under it are two blocks, not one: without
+   this the card was pressed against the heading, and the trainer's coupons page
+   is where it showed. */
+.hero + .card,
 .card + .section-heading,
 .card + .card,
 .pagination + .card,
