@@ -36,7 +36,11 @@ class DemoActivitySeeder extends Seeder
     public function run()
     {
         $admin = Admin::query()->orderBy('id')->first();
-        $trainer = Trainer::query()->orderBy('id')->first();
+        // The demo trainer, not simply the first trainer: the coupons are the
+        // trainer workspace's own page, and a visitor who signs in as the demo
+        // trainer should find them there rather than on somebody else's.
+        $trainer = Trainer::query()->where('email', config('demo.accounts.trainer.email'))->first()
+            ?? Trainer::query()->orderBy('id')->first();
         $student = Student::query()->where('email', config('demo.accounts.student.email'))->first();
 
         $this->rejectionReasons();
