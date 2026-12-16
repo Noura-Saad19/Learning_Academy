@@ -158,6 +158,29 @@
         var toggle = menu ? menu.querySelector('[data-notification-toggle]') : null;
         var interval = parseInt(panel.getAttribute('data-notification-interval'), 10) || 30000;
 
+        // Clearing everything happens here, in the panel, without leaving the
+        // page: the form posts itself if this fails, so the action never depends
+        // on the script being there.
+        var readAll = panel.querySelector('[data-notification-read-all]');
+
+        if (readAll) {
+            readAll.addEventListener('submit', function (event) {
+                event.preventDefault();
+
+                fetch(readAll.getAttribute('action'), {
+                    method: 'POST',
+                    headers: { Accept: 'application/json' },
+                    credentials: 'same-origin',
+                    body: new FormData(readAll),
+                }).then(function (response) {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    refresh();
+                }).catch(function () {
+                    readAll.submit();
+                });
+            });
+        }
+
         var timer = null;
         var controller = null;
         var busy = false;

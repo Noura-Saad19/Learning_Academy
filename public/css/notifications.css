@@ -403,3 +403,22 @@
   gap: 0.5rem;
   flex-wrap: wrap;
 }
+
+/* The panel's own way to clear the bell, set as a small action beside the title
+   rather than as a second heading. */
+.notification-panel__read-all {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1c4fd8;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.notification-panel__read-all:hover,
+.notification-panel__read-all:focus-visible {
+  color: #10307f;
+}
