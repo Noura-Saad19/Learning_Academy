@@ -23,11 +23,11 @@ If you already have a local database, run `php artisan migrate`, then `php artis
 
 ### The deployed demo (DEMO_MODE)
 
-With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs you in as a seeded demo account with one click, no password to type: a student, a trainer or an admin. The demo login only ever accepts the seeded demo accounts, which are listed in `config/demo.php`; the role comes from the button you press and the account from that config, so no form input can choose an email and anything else answers 404.
+With `DEMO_MODE=true` each of the three sign-in pages carries a button that signs you in as its seeded demo account with one click, no password to type: a student, a trainer or an admin. The form carries nothing - no address, no hidden field - and posts only the name of the area; the account comes from `config/demo.php`, so no input can choose an email and any other name answers 404. While the flag is on, those accounts are read-only: a request that would change something is refused with a page that says the demo is for looking at, and signing out stays open.
 
 A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every ten minutes, so one `schedule:run` entry from cron covers it.
 
-Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
+Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo sign-in route answers 404, the demo buttons disappear from the login pages, and the demo trainer fixture is never created. The old `/demo` address is a plain forward to the student sign-in page, with the flag on or off.
 
 ## Local setup
 

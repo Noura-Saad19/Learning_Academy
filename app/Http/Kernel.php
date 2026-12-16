@@ -43,6 +43,9 @@ class Kernel extends HttpKernel
             // After the session, because that is where the chosen language is
             // kept, and after the guards can be read from that session.
             \App\Http\Middleware\SetLocale::class,
+            // Last, so a refusal is spoken in the visitor's language: a demo
+            // account may look at the site but not change it.
+            \App\Http\Middleware\DemoReadOnly::class,
         ],
 
         'api' => [

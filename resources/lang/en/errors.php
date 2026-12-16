@@ -36,4 +36,13 @@ return [
         'body' => 'Payment links only work for a short while, so this one can no longer start a payment. Nothing was charged. Open the course again and press the pay button to get a fresh link.',
         'back_home' => 'Back to the homepage',
     ],
+    'demo_read_only' => [
+        'title' => 'Demo Account',
+        'heading' => 'This is a demo, so it is view only',
+        'crumb_home' => 'Homepage',
+        'crumb_current' => 'View only',
+        'body' => 'You are signed in as one of the demo accounts, so the site can be looked at but not changed. Sign in with your own account to make changes.',
+        'back_home' => 'Back to the homepage',
+        'browse' => 'Browse the courses',
+    ],
 ];

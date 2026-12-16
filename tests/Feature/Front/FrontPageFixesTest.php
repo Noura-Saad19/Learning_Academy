@@ -128,7 +128,8 @@ class FrontPageFixesTest extends TestCase
         $this->get(route('front.homepage'))
             ->assertOk()
             ->assertDontSee(route('student.logout'), false)
-            ->assertSee('Student Login');
+            ->assertSee(route('trainer.login'), false)
+            ->assertSee(route('admin.login'), false);
     }
 
     public function test_a_course_address_that_names_the_wrong_category_moves_to_the_right_one(): void

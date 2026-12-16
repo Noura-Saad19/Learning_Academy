@@ -118,6 +118,17 @@
                 <button type="submit" class="login-submit">{{ __('admin.login.submit') }}</button>
             </form>
 
+            @if(config('demo.enabled'))
+                {{-- The demo way in: one button, and the server signs the account
+                     in. Nothing on this page names an address. --}}
+                <p class="login-sub">{{ __('demo.heading') }}</p>
+                @include('partials.demo-login-form', [
+                    'role' => 'admin',
+                    'label' => __('demo.admin_button'),
+                    'buttonClass' => 'btn btn-outline-primary w-100',
+                ])
+            @endif
+
             <p class="login-alt">{{ __('admin.login.student_area') }} <a href="{{ route('student.login') }}">{{ __('admin.login.student_login') }}</a></p>
         </div>
     </section>
