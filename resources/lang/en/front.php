@@ -120,6 +120,8 @@ return [
         'lessons_count' => ':count lesson|:count lessons',
         'lessons_preview_note' => 'Preview lessons (:count):|Preview lessons (:count):',
         'lessons_none' => 'The lesson list appears here once the trainer publishes it.',
+        'lesson_preview_link' => 'Open the free preview',
+        'lessons_locked_note' => 'The other lessons open once your place on the course is approved.',
         'heading' => 'Course Details',
         'crumb_home' => 'Homepage',
         'crumb_courses' => 'Courses',

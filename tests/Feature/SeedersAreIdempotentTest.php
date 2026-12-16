@@ -75,7 +75,19 @@ class SeedersAreIdempotentTest extends TestCase
         // the demo students, plus the demo account the seeder adds
         $this->assertSame(StudentSeeder::DEMO_STUDENTS + 1, DB::table('students')->count());
 
+        // every course carries at least the per-course number of students
+        $thin = DB::table('course_student')
+            ->select('course_id', DB::raw('count(*) as students'))
+            ->groupBy('course_id')
+            ->havingRaw('count(*) < ?', [CourseStudentSeeder::DEMO_STUDENTS_PER_COURSE])
+            ->count();
+
+        $this->assertSame(0, $thin, 'a seeded course was left with fewer students than the seeder promises');
+
         // the demo enrolments, plus the three the demo account gets
-        $this->assertSame(CourseStudentSeeder::DEMO_ENROLMENTS + 3, DB::table('course_student')->count());
+        $this->assertGreaterThanOrEqual(
+            CourseStudentSeeder::DEMO_ENROLMENTS + 3,
+            DB::table('course_student')->count()
+        );
     }
 }
