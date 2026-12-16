@@ -131,6 +131,7 @@ With `MAIL_MAILER=log`, open `storage/logs/laravel.log` after a registration or 
 | `CourseStudentSeeder` | Twenty pending requests using distinct student/course pairs |
 | `DemoStudentSeeder` | The verified demo student and three requests with distinct statuses |
 | `DemoTrainerSeeder` | A separate local-only trainer, one course, and two student records with one pending and one approved enrolment |
+| `DemoActivitySeeder` | What the other seeders leave empty: four coupons in their four states, a payment and an invoice for every confirmed place, three waiting-list rows, three inbox enquiries with two replies, a question and its answer on a course, a finished course with its certificate, four rejection reasons and four activity entries |
 | `TestmonialSeeder` | Three homepage testimonials |
 | `SiteContentSeeder` | Homepage banner copy |
 
