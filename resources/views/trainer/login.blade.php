@@ -39,6 +39,12 @@
                     'buttonClass' => 'button button-outline',
                     'formClass' => 'form-stack',
                 ])
+
+                {{-- Signing out of the workspace lands here, and this page is the
+                     workspace's own, which carries no link to the academy's
+                     public site. A visitor who came in through the demo has no
+                     other way back to it. --}}
+                <a class="auth-link" href="{{ route('front.homepage') }}">{{ __('trainer.login.back_to_site') }}</a>
             @endif
         </section>
     </div>

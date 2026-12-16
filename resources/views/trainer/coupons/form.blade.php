@@ -29,7 +29,10 @@
             </div>
         </div>
     @else
-        <form class="card form-stack" method="post" action="{{ route('trainer.coupons.store') }}">
+        {{-- .settings is the padding and the field spacing the course and lesson
+         forms already carry: without it every field sat flush against the
+         card's border. --}}
+        <form class="card settings form-stack" method="post" action="{{ route('trainer.coupons.store') }}">
             @csrf
 
             <div class="mb-3">

@@ -25,6 +25,7 @@ return [
         'password' => 'Password',
         'submit' => 'Sign in',
         'forgot_prompt' => 'First time signing in or forgot your password?',
+        'back_to_site' => 'Back to the academy\'s site',
     ],
     'dashboard' => [
         'eyebrow' => 'TRAINER OVERVIEW',
