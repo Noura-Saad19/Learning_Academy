@@ -111,6 +111,7 @@ return [
         'loading' => 'Loading…',
         'empty' => 'Nothing matches that.',
         'failed' => 'Could not load the list. Type again to retry.',
+        'placeholder' => 'Type to search',
     ],
 
     'list' => [
