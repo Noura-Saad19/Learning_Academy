@@ -19,14 +19,17 @@
             @php($isNew = $notification->read_at === null)
             <li class="notification-panel__item {{ $isNew ? 'is-new' : '' }}">
                 <a class="notification-panel__link" href="{{ $notification->data['url'] ?? route('front.homepage') }}">
-                    <span class="notification-panel__notice">{{ \App\Support\NotificationTitle::of($notification) }}</span>
+                    {{-- dir="auto" and an isolating wrapper, as the email does:
+                         a notice written in Arabic beside a Latin course name
+                         otherwise reorders and reads backwards. --}}
+                    <span class="notification-panel__notice" dir="auto" style="unicode-bidi: isolate;">{{ \App\Support\NotificationTitle::of($notification) }}</span>
                     {{-- The sentence under the title says who and what; it is
                          one line, cut with an ellipsis, so the panel keeps its
                          height however long the notice is. A notice with no
                          body keeps the row it always had. --}}
                     @php($noticeBody = \App\Support\NotificationTitle::bodyOf($notification))
                     @if ($noticeBody !== '')
-                        <span class="notification-panel__sentence">{{ $noticeBody }}</span>
+                        <span class="notification-panel__sentence" dir="auto" style="unicode-bidi: isolate;">{{ $noticeBody }}</span>
                     @endif
                     <time class="notification-panel__time" datetime="{{ $notification->created_at->toIso8601String() }}">
                         {{ $notification->created_at->locale(app()->getLocale())->diffForHumans() }}

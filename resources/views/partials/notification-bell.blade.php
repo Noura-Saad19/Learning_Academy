@@ -25,6 +25,10 @@
     // through the rest.
     $recent = $reader ? $reader->notifications()->latest()->limit(\App\Support\NotificationFeed::PANEL_SIZE)->get() : collect();
     $panelId = 'notification-panel-'.$guard;
+
+    // The action that clears everything, derived from this area's own page name,
+    // so the panel offers what the page behind it offers.
+    $readAllRoute = str_replace('.index', '.readAll', $route);
 @endphp
 
 @if ($reader)
@@ -55,9 +59,18 @@
                  data-notification-push-cluster="{{ config('services.pusher.cluster') }}"
                  data-notification-push-channel="{{ $pushChannel }}"
              @endif>
-            <p class="notification-panel__head">
+            <div class="notification-panel__head">
                 <span class="notification-panel__title">{{ __('notifications.page.title') }}</span>
-            </p>
+                @if ($unread > 0)
+                    {{-- The same action the page offers, put where the reader is
+                         already looking. Without the script it posts and lands on
+                         the page; with it the panel refreshes in place. --}}
+                    <form method="post" action="{{ route($readAllRoute) }}" data-notification-read-all>
+                        @csrf
+                        <button type="submit" class="notification-panel__read-all">{{ __('notifications.page.mark_all_read') }}</button>
+                    </form>
+                @endif
+            </div>
 
             <div class="notification-panel__body" data-notification-body>
                 @include('partials.notification-panel-items', ['recent' => $recent, 'unread' => $unread])
