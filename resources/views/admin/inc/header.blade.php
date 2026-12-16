@@ -98,7 +98,8 @@
       data-list-failed="{{ __('common.list.failed') }}"
       data-select-loading="{{ __('common.select.loading') }}"
       data-select-empty="{{ __('common.select.empty') }}"
-      data-select-failed="{{ __('common.select.failed') }}">
+      data-select-failed="{{ __('common.select.failed') }}"
+      data-select-placeholder="{{ __('common.select.placeholder') }}">
 
 <div class="admin-nav-backdrop" aria-hidden="true"></div>
 

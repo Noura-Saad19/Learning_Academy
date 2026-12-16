@@ -1,104 +1,147 @@
-/* A long select gets a search box in front of it, without a library.
+/* A long select becomes a dropdown with a search box in it.
  *
- * The select stays in the form and stays the field that is submitted. What is
- * added is a text box and a list: the box filters, the list is the answer, and
- * choosing a row writes the select's value and fires its change event, so any
- * page script that watches the select keeps working.
+ * The select stays in the form and stays the field that is submitted. What
+ * changes is how it looks and how it is used: a closed control shows the chosen
+ * row, and opening it puts a search box above the list, so a list of forty
+ * students is narrowed by typing instead of by scrolling.
+ *
+ * Two kinds of list, one component:
+ *
+ *   - a select that already prints its options is filtered in the browser, which
+ *     is what a list of a few hundred rows needs and costs no request;
+ *   - a select that carries data-search-url asks the endpoint as the visitor
+ *     types, for the lists that are too long to print.
  *
  * Nothing here runs unless the select carries data-searchable, and nothing is
- * hidden until this script runs: with JavaScript off, or with the request to
- * the endpoint failing, the plain select is what the person uses.
+ * hidden until this script has run: with JavaScript off the plain select is what
+ * the person uses, with every option in it.
  */
 (function () {
     'use strict';
-
-    if (!window.fetch || !window.AbortController) return;
 
     var words = document.body.dataset;
     var loading = words.selectLoading || 'Loading…';
     var empty = words.selectEmpty || 'Nothing matches that.';
     var failed = words.selectFailed || 'Could not load the list. Type again to retry.';
+    var placeholder = words.selectPlaceholder || 'Type to search';
 
     var counter = 0;
 
+    function text(option) {
+        return (option ? option.text : '').trim();
+    }
+
+    function normalise(value) {
+        return String(value == null ? '' : value).toLowerCase();
+    }
+
     function build(select) {
         var id = select.id || 'searchable-' + (++counter);
-        var listId = id + '-options';
 
         var wrap = document.createElement('div');
         wrap.className = 'searchable-select';
 
-        var input = document.createElement('input');
-        input.type = 'text';
-        input.className = 'form-control searchable-select__input';
-        input.id = id + '-search';
-        input.autocomplete = 'off';
-        input.spellcheck = false;
-        input.setAttribute('role', 'combobox');
-        input.setAttribute('aria-expanded', 'false');
-        input.setAttribute('aria-controls', listId);
-        input.setAttribute('aria-autocomplete', 'list');
+        var control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'searchable-select__control ' + select.className;
+        control.id = id + '-control';
+        control.setAttribute('aria-haspopup', 'listbox');
+        control.setAttribute('aria-expanded', 'false');
+        control.setAttribute('role', 'combobox');
+        control.setAttribute('aria-controls', id + '-panel');
 
-        var describedBy = select.getAttribute('aria-describedby');
-        if (describedBy) input.setAttribute('aria-describedby', describedBy);
-        if (select.getAttribute('aria-label')) input.setAttribute('aria-label', select.getAttribute('aria-label'));
+        var value = document.createElement('span');
+        value.className = 'searchable-select__value';
+        control.appendChild(value);
+
+        var caret = document.createElement('span');
+        caret.className = 'searchable-select__caret';
+        caret.setAttribute('aria-hidden', 'true');
+        control.appendChild(caret);
+
+        var panel = document.createElement('div');
+        panel.className = 'searchable-select__panel';
+        panel.id = id + '-panel';
+        panel.hidden = true;
+
+        var search = document.createElement('input');
+        search.type = 'text';
+        search.className = 'searchable-select__search';
+        search.id = id + '-search';
+        search.autocomplete = 'off';
+        search.spellcheck = false;
+        search.placeholder = select.getAttribute('data-search-placeholder') || placeholder;
+        search.setAttribute('aria-label', select.getAttribute('aria-label') || search.placeholder);
+        search.setAttribute('aria-controls', id + '-options');
 
         var list = document.createElement('ul');
         list.className = 'searchable-select__list';
-        list.id = listId;
+        list.id = id + '-options';
         list.setAttribute('role', 'listbox');
-        list.hidden = true;
+
+        panel.appendChild(search);
+        panel.appendChild(list);
 
         select.parentNode.insertBefore(wrap, select);
         wrap.appendChild(select);
-        wrap.appendChild(input);
-        wrap.appendChild(list);
+        wrap.appendChild(control);
+        wrap.appendChild(panel);
 
         select.classList.add('searchable-select__native');
-        // The box is the way in from the keyboard now, so the select leaves the
-        // tab order but stays the value that is submitted.
+        // The control is the way in from the keyboard now; the select stays the
+        // value that is submitted.
         select.tabIndex = -1;
+        select.setAttribute('aria-hidden', 'true');
 
-        return { input: input, list: list, listId: listId };
-    }
+        if (select.id) {
+            // The page's own label still points at something it can name.
+            var label = document.querySelector('label[for="' + select.id + '"]');
+            if (label) label.setAttribute('for', control.id);
+        }
 
-    function label(select) {
-        return select.selectedIndex >= 0 ? select.options[select.selectedIndex].text.trim() : '';
+        return { control: control, value: value, panel: panel, search: search, list: list };
     }
 
     function enhance(select) {
-        var url = select.getAttribute('data-search-url');
-        if (!url || select.dataset.searchableReady === 'true') return;
+        if (select.dataset.searchableReady === 'true') return;
         select.dataset.searchableReady = 'true';
 
+        var url = select.getAttribute('data-search-url');
         var parts = build(select);
-        var input = parts.input;
+        var control = parts.control;
+        var value = parts.value;
+        var panel = parts.panel;
+        var search = parts.search;
         var list = parts.list;
 
-        var controller = null;
-        var timer = null;
         var rows = [];
         var active = -1;
+        var controller = null;
+        var timer = null;
 
-        input.value = label(select);
+        function label() {
+            return select.selectedIndex >= 0 ? text(select.options[select.selectedIndex]) : '';
+        }
+
+        function show() {
+            value.textContent = label();
+            value.classList.toggle('searchable-select__value--empty', label() === '' || select.value === '');
+        }
 
         function close() {
-            list.hidden = true;
+            panel.hidden = true;
+            control.setAttribute('aria-expanded', 'false');
+            control.focus();
+        }
+
+        function message(word) {
             list.innerHTML = '';
             rows = [];
             active = -1;
-            input.setAttribute('aria-expanded', 'false');
-            input.removeAttribute('aria-activedescendant');
-        }
-
-        function message(text) {
-            list.innerHTML = '';
             var item = document.createElement('li');
             item.className = 'searchable-select__empty';
-            item.textContent = text;
+            item.textContent = word;
             list.appendChild(item);
-            list.hidden = false;
-            input.setAttribute('aria-expanded', 'true');
         }
 
         function highlight() {
@@ -106,19 +149,20 @@
                 var on = index === active;
                 option.setAttribute('aria-current', on ? 'true' : 'false');
                 if (on) {
-                    input.setAttribute('aria-activedescendant', option.id);
+                    control.setAttribute('aria-activedescendant', option.id);
                     if (option.scrollIntoView) option.scrollIntoView({ block: 'nearest' });
                 }
             });
-            if (active < 0) input.removeAttribute('aria-activedescendant');
+            if (active < 0) control.removeAttribute('aria-activedescendant');
         }
 
         function choose(row) {
             select.value = row.value;
-            input.value = row.label;
+            show();
             select.dispatchEvent(new Event('change', { bubbles: true }));
-            close();
-            input.focus();
+            panel.hidden = true;
+            control.setAttribute('aria-expanded', 'false');
+            control.focus();
         }
 
         function render(results) {
@@ -134,13 +178,13 @@
             results.forEach(function (row, index) {
                 var option = document.createElement('li');
                 option.className = 'searchable-select__option';
-                option.id = parts.listId + '-' + index;
+                option.id = list.id + '-' + index;
                 option.setAttribute('role', 'option');
                 option.setAttribute('aria-selected', String(row.value === select.value));
                 option.setAttribute('aria-current', 'false');
-                option.dataset.index = String(index);
                 option.textContent = row.label;
-                // mousedown, not click: the box loses focus before a click lands.
+                // mousedown, not click: the search box loses focus before a
+                // click lands.
                 option.addEventListener('mousedown', function (event) {
                     event.preventDefault();
                     choose(row);
@@ -148,11 +192,26 @@
                 list.appendChild(option);
             });
 
-            list.hidden = false;
-            input.setAttribute('aria-expanded', 'true');
+            highlight();
         }
 
-        function load(term) {
+        /** The options the select already holds, narrowed by what was typed. */
+        function local(term) {
+            var wanted = normalise(term);
+            var results = [];
+
+            Array.prototype.forEach.call(select.options, function (option) {
+                if (option.disabled) return;
+                var label = text(option);
+                if (wanted !== '' && normalise(label).indexOf(wanted) === -1) return;
+                results.push({ value: option.value, label: label });
+            });
+
+            render(results);
+        }
+
+        /** The rows an endpoint answers with, for a list too long to print. */
+        function remote(term) {
             if (controller) controller.abort();
             controller = new AbortController();
 
@@ -164,7 +223,7 @@
                 address.searchParams.set(decodeURIComponent(bits[0]), decodeURIComponent(bits[1] || ''));
             });
 
-            input.setAttribute('aria-busy', 'true');
+            message(loading);
 
             fetch(address.toString(), {
                 headers: { Accept: 'application/json' },
@@ -174,53 +233,51 @@
                 if (!response.ok) throw new Error('HTTP ' + response.status);
                 return response.json();
             }).then(function (body) {
-                input.removeAttribute('aria-busy');
                 render(Array.isArray(body.results) ? body.results : []);
             }).catch(function (error) {
                 if (error && error.name === 'AbortError') return;
-                input.removeAttribute('aria-busy');
                 message(failed);
             });
         }
 
-        function open() {
-            if (!list.hidden) return;
-            // The box shows the row that is chosen, so typing has to replace it
-            // rather than land after it: selecting the text means the first
-            // letter typed is the first letter of the search.
-            if (input.value === label(select)) {
-                input.select();
+        function load(term) {
+            if (url) {
+                remote(term);
+            } else {
+                local(term);
             }
-            message(loading);
-            load(input.value === label(select) ? '' : input.value.trim());
         }
 
-        input.addEventListener('focus', open);
+        function open() {
+            if (!panel.hidden) return;
+            panel.hidden = false;
+            control.setAttribute('aria-expanded', 'true');
+            search.value = '';
+            load('');
+            search.focus();
+        }
 
-        // A click would put the caret at the end of the chosen row's name and
-        // collapse the selection, so the first letter typed would land after
-        // it. Taking the mousedown means the box opens with its text selected
-        // and the next key replaces it.
-        input.addEventListener('mousedown', function (event) {
-            if (document.activeElement === input) return;
-            event.preventDefault();
-            input.focus();
-            input.select();
+        show();
+
+        control.addEventListener('click', function () {
+            if (panel.hidden) open(); else close();
         });
 
-        input.addEventListener('input', function () {
+        control.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                open();
+            }
+        });
+
+        search.addEventListener('input', function () {
             window.clearTimeout(timer);
-            var term = input.value.trim();
-            timer = window.setTimeout(function () { load(term); }, 200);
+            var term = search.value.trim();
+            timer = window.setTimeout(function () { load(term); }, url ? 200 : 0);
         });
 
-        input.addEventListener('keydown', function (event) {
+        search.addEventListener('keydown', function (event) {
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                if (list.hidden) {
-                    open();
-                    event.preventDefault();
-                    return;
-                }
                 if (!rows.length) return;
                 event.preventDefault();
                 active = event.key === 'ArrowDown'
@@ -231,33 +288,33 @@
             }
 
             if (event.key === 'Enter') {
-                if (!list.hidden && active >= 0 && rows[active]) {
-                    event.preventDefault();
-                    choose(rows[active]);
-                }
+                event.preventDefault();
+                if (rows[active]) choose(rows[active]);
                 return;
             }
 
             if (event.key === 'Escape') {
-                if (!list.hidden) {
-                    event.preventDefault();
-                    input.value = label(select);
-                    close();
-                }
+                event.preventDefault();
+                close();
                 return;
             }
 
-            if (event.key === 'Tab') close();
+            if (event.key === 'Tab') {
+                panel.hidden = true;
+                control.setAttribute('aria-expanded', 'false');
+            }
         });
 
-        input.addEventListener('blur', function () {
-            // A mousedown on a row runs first; anything else puts the box back
-            // to the row that is actually chosen.
-            window.setTimeout(function () {
-                input.value = label(select);
-                close();
-            }, 120);
+        // A click anywhere else closes the panel and leaves the choice alone.
+        document.addEventListener('mousedown', function (event) {
+            if (panel.hidden) return;
+            if (parts.panel.contains(event.target) || control.contains(event.target)) return;
+            panel.hidden = true;
+            control.setAttribute('aria-expanded', 'false');
         });
+
+        // A page script that changes the select keeps the control in step.
+        select.addEventListener('change', show);
     }
 
     function start() {

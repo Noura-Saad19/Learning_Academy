@@ -45,7 +45,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="student_id">{{ __('admin.mail.one_student') }}</label>
-                    <select class="form-select @error('student_id') is-invalid @enderror" id="student_id" name="student_id">
+                    <select data-searchable class="form-select @error('student_id') is-invalid @enderror" id="student_id" name="student_id">
                         <option value="">{{ __('admin.mail.choose') }}</option>
                         @foreach ($students as $student)
                             <option value="{{ $student->id }}" @if ((string) old('student_id') === (string) $student->id) selected @endif>{{ $student->name }} — {{ $student->email }}</option>
@@ -56,7 +56,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="course_id">{{ __('admin.mail.a_course') }}</label>
-                    <select class="form-select @error('course_id') is-invalid @enderror" id="course_id" name="course_id">
+                    <select data-searchable class="form-select @error('course_id') is-invalid @enderror" id="course_id" name="course_id">
                         <option value="">{{ __('admin.mail.choose') }}</option>
                         @foreach ($courses as $course)
                             <option value="{{ $course->id }}" @if ((string) old('course_id') === (string) $course->id) selected @endif>{{ $course->displayName() }}</option>
@@ -68,7 +68,7 @@
 
                 <div class="col-md-4">
                     <label class="form-label" for="trainer_id">{{ __('admin.mail.a_trainer') }}</label>
-                    <select class="form-select @error('trainer_id') is-invalid @enderror" id="trainer_id" name="trainer_id">
+                    <select data-searchable class="form-select @error('trainer_id') is-invalid @enderror" id="trainer_id" name="trainer_id">
                         <option value="">{{ __('admin.mail.choose') }}</option>
                         @foreach ($trainers as $trainer)
                             <option value="{{ $trainer->id }}" @if ((string) old('trainer_id') === (string) $trainer->id) selected @endif>{{ $trainer->name }} — {{ $trainer->email }}</option>
