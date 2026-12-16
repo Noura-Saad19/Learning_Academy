@@ -18,6 +18,70 @@
         .form-contact .form-control.is-invalid {
             border-color: #dc3545;
         }
+
+        /* The course details and the reviews are two sections of one page, and
+           the theme's .section_padding gave each of them a full 8.75rem top and
+           bottom: where they meet that stacked into 17.5rem of empty white
+           between the course and its reviews. The details keep their space
+           above, the reviews their space below, and the join between them is
+           one gap rather than two. */
+        .course_details_area.section_padding {
+            padding-bottom: 0;
+        }
+
+        .course_reviews_area.section_padding {
+            padding-top: 4.5rem;
+        }
+
+        /* The syllabus list on the public page: numbered, readable, and the one
+           lesson a visitor can open is the only row that looks clickable. */
+        .course-lesson-list {
+            list-style: none;
+            counter-reset: lesson;
+            padding: 0;
+            margin: 0 0 1rem;
+        }
+
+        .course-lesson {
+            counter-increment: lesson;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: .5rem 1rem;
+            padding: .6rem 0;
+            border-bottom: 1px solid #eceff3;
+        }
+
+        .course-lesson:last-child {
+            border-bottom: 0;
+        }
+
+        .course-lesson::before {
+            content: counter(lesson);
+            flex: 0 0 1.75rem;
+            height: 1.75rem;
+            line-height: 1.75rem;
+            text-align: center;
+            border-radius: 50%;
+            background: #f1f4f9;
+            color: #33475b;
+            font-size: .8125rem;
+            font-weight: 600;
+        }
+
+        .course-lesson-title {
+            flex: 1 1 auto;
+        }
+
+        .course-lesson--preview .course-lesson-title {
+            font-weight: 600;
+        }
+
+        .course-lesson-open {
+            flex: 0 0 auto;
+            font-size: .875rem;
+            font-weight: 600;
+        }
     </style>
 @endsection
 
@@ -44,25 +108,28 @@
                        {!!  $course->desc !!}
                     </div>
 
-                    {{-- What the course covers. The count is the number of lessons
-                         a student on the course sees; the only titles printed are
-                         the ones the trainer marked as a taster, and the content
-                         behind them stays behind the enrolment check. --}}
+                    {{-- What the course covers: every lesson on the course, in
+                         the order it is taught, so a visitor can see what they
+                         are being asked to pay for before they sign up. The
+                         titles are the syllabus; the content behind them stays
+                         behind the enrolment check, and only the lesson the
+                         trainer marked as a taster links anywhere. --}}
                     <div class="content_wrapper pt-4">
                         <h4>{{ __('front.course.lessons_heading') }}</h4>
                         @if($lessonCount > 0)
-                            <p class="mb-2">{{ trans_choice('front.course.lessons_count', $lessonCount, ['count' => $lessonCount]) }}</p>
-                            @if($previewLessons->isNotEmpty())
-                                {{-- The label carries the count of the tasters, so
-                                     it cannot be read as a second count of the
-                                     course; the list under it is names only. --}}
-                                <p class="mb-1">{{ trans_choice('front.course.lessons_preview_note', $previewLessons->count(), ['count' => $previewLessons->count()]) }}</p>
-                                <ul class="preview-lessons mb-0">
-                                    @foreach($previewLessons as $title)
-                                        <li><bdi>{{ $title }}</bdi></li>
-                                    @endforeach
-                                </ul>
-                            @endif
+                            <p class="mb-3">{{ trans_choice('front.course.lessons_count', $lessonCount, ['count' => $lessonCount]) }}</p>
+                            <ol class="course-lesson-list">
+                                @foreach($courseLessons as $lesson)
+                                    @php($isPreview = $lesson->visibility === \App\Models\Lesson::VISIBILITY_PREVIEW)
+                                    <li class="course-lesson{{ $isPreview ? ' course-lesson--preview' : '' }}">
+                                        <span class="course-lesson-title"><bdi>{{ $lesson->title }}</bdi></span>
+                                        @if($isPreview)
+                                            <a class="course-lesson-open" href="{{ route('student.lessons.show', $lesson->id) }}">{{ __('front.course.lesson_preview_link') }}</a>
+                                        @endif
+                                    </li>
+                                @endforeach
+                            </ol>
+                            <p class="form-hint mb-0">{{ __('front.course.lessons_locked_note') }}</p>
                         @else
                             <p class="mb-0">{{ __('front.course.lessons_none') }}</p>
                         @endif

@@ -100,15 +100,13 @@ class CoursesController extends Controller
 
         $data['course'] = $course;
 
-        // What the course covers, and nothing a student paid for. The count is
-        // of the lessons a student on the course would see, and the only titles
-        // named here are the ones the trainer marked as a taster: the content
-        // itself never leaves the private disk without an approved enrolment.
-        $visibleLessons = $course->lessons()->visibleToStudents()->ordered()->get(['id', 'title', 'visibility']);
-        $data['lessonCount'] = $visibleLessons->count();
-        $data['previewLessons'] = $visibleLessons
-            ->where('visibility', \App\Models\Lesson::VISIBILITY_PREVIEW)
-            ->pluck('title');
+        // What the course covers, and nothing a student paid for. The list is
+        // the titles in order, so a visitor can see what the course teaches
+        // before signing up; the content itself never leaves the private disk
+        // without an approved enrolment. The one lesson a trainer marked as a
+        // taster is the one the list links to.
+        $data['courseLessons'] = $course->lessons()->visibleToStudents()->ordered()->get(['id', 'title', 'visibility']);
+        $data['lessonCount'] = $data['courseLessons']->count();
 
         // What this visitor's own account already holds for this course, so the
         // page offers the request once and then says where it stands. A visitor

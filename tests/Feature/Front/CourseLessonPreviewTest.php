@@ -8,8 +8,14 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * What the public course page says about lessons: how many there are, and the
- * titles of the ones marked as a taster. Nothing else, and never the content.
+ * What the public course page says about lessons.
+ *
+ * A visitor is shown the syllabus: how many lessons there are and what they are
+ * called, in order, so the course can be judged before anyone signs up. What
+ * they are not shown is the content of a lesson - that stays behind the
+ * enrolment check - and a lesson the trainer has not published yet is not named
+ * at all. The one lesson marked as a taster is the only row that links
+ * anywhere, and it links to the lesson page, which asks a visitor to sign in.
  */
 class CourseLessonPreviewTest extends TestCase
 {
@@ -22,10 +28,10 @@ class CourseLessonPreviewTest extends TestCase
         $this->seedSiteWideContent();
     }
 
-    public function test_the_public_page_counts_the_lessons_and_names_only_the_previews(): void
+    public function test_the_public_page_lists_the_syllabus_and_never_the_content(): void
     {
         $course = Course::factory()->create(['name' => 'Laravel Basics']);
-        Lesson::factory()->for($course)->create([
+        $preview = Lesson::factory()->for($course)->create([
             'title' => 'A preview lesson',
             'position' => 1,
             'visibility' => Lesson::VISIBILITY_PREVIEW,
@@ -49,12 +55,31 @@ class CourseLessonPreviewTest extends TestCase
             ->assertOk()
             ->assertSee(__('front.course.lessons_heading'))
             ->assertSee('2 lessons')
+            // the syllabus: both published lessons are named, in order
             ->assertSee('A preview lesson')
-            // A published lesson is counted and not named; a draft is neither.
-            ->assertDontSee('A published lesson')
+            ->assertSee('A published lesson')
+            // a draft is not published, so it is not part of the syllabus
             ->assertDontSee('An unpublished draft')
+            // and no lesson's content is ever on this page
             ->assertDontSee('This body is paid content')
-            ->assertDontSee('Also paid, also never here.');
+            ->assertDontSee('Also paid, also never here.')
+            // only the taster links anywhere
+            ->assertSee(route('student.lessons.show', $preview->id))
+            ->assertSee(__('front.course.lesson_preview_link'));
+    }
+
+    public function test_a_visitor_who_opens_the_preview_is_asked_to_sign_in(): void
+    {
+        $course = Course::factory()->create();
+        $lesson = Lesson::factory()->for($course)->create([
+            'position' => 1,
+            'visibility' => Lesson::VISIBILITY_PREVIEW,
+            'kind' => Lesson::KIND_TEXT,
+            'body' => 'Preview body.',
+        ]);
+
+        $this->get(route('student.lessons.show', $lesson->id))
+            ->assertRedirect(route('student.login'));
     }
 
     public function test_a_course_without_lessons_says_the_list_is_not_there_yet(): void
