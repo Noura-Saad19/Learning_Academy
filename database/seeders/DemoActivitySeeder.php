@@ -379,7 +379,10 @@ class DemoActivitySeeder extends Seeder
         DB::table('certificates')->insert([
             'student_id' => $student->id,
             'course_id' => $course->id,
-            'serial' => 'LA-'.$issued->format('Y').'-0001',
+            // Drawn from the alphabet the app draws its own serials from
+            // (no 0 or O, no 1, I or L), twelve characters, printed in groups
+            // of four: K7M3-QXF2-BWT9.
+            'serial' => 'K7M3QXF2BWT9',
             'student_name' => $student->name,
             'course_name' => $course->name,
             'lessons_count' => $course->lessons->count(),
