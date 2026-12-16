@@ -2,23 +2,32 @@
 
 Learning Academy is a bilingual training-academy site. Visitors find courses and request enrolment. Students track their requests and review courses they were approved for. Trainers manage requests for their own courses. Admins maintain the catalogue, manage enrolments and moderate reviews.
 
-[Demo video](https://www.linkedin.com/posts/nourasaad19_laravel-mysql-backendwebdevelopment-activity-6965937416071254017-aJ4J) · [Developer docs](docs/README.md) · [Route reference](docs/routes.md)
+[Developer docs](docs/README.md) · [Route reference](docs/routes.md)
 
 [Demo accounts](#demo-accounts) · [Local setup](#local-setup) · [Load or reset data](#load-or-reset-demo-data) · [What each area does](#what-each-area-does) · [Tests and maintenance](#tests-and-maintenance)
 
 ## Demo accounts
 
-Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrate --seed` first. These are fictional seed credentials, not credentials for a deployed site.
+Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrate --seed` first. These are fictional seed credentials, not credentials for a deployed site. All three use the same password, and it passes the site's own password policy (twelve characters, mixed case, a number and a symbol), so a demo account looks like one a visitor could have made on the form.
 
 | Role | Email | Password | Sign in at | Default page after sign-in |
 | --- | --- | --- | --- | --- |
-| Admin | `admin@learningacademy.test` | `password` | [`/dashboard/login`](http://127.0.0.1:8000/dashboard/login) | `/dashboard` |
-| Student | `student@learningacademy.test` | `password` | [`/student/login`](http://127.0.0.1:8000/student/login) | `/student/enrollments` |
-| Trainer | `trainer@learningacademy.test` | `LocalTrainerDemo-2026` | [`/trainer/login`](http://127.0.0.1:8000/trainer/login) | `/trainer` |
+| Admin | `admin@learningacademy.test` | `DemoAcademy-2026!` | [`/dashboard/login`](http://127.0.0.1:8000/dashboard/login) | `/dashboard` |
+| Student | `student@learningacademy.test` | `DemoAcademy-2026!` | [`/student/login`](http://127.0.0.1:8000/student/login) | `/student/enrollments` |
+| Trainer | `trainer@learningacademy.test` | `DemoAcademy-2026!` | [`/trainer/login`](http://127.0.0.1:8000/trainer/login) | `/trainer` |
 
 The student address is already verified and has one pending, one approved and one rejected request. The trainer owns **Trainer Demo Workshop**, with one pending request and one approved student. The five regular seeded trainers and the sample students have no login password. The trainer's two sample students, `trainer-demo-pending@learningacademy.test` and `trainer-demo-approve@learningacademy.test`, are also records without passwords.
 
-If you already have a local database, run `php artisan migrate`, then `php artisan db:seed --class=DemoTrainerSeeder` to add the trainer fixture without wiping your data. `APP_ENV` must be `local`. Reseeding does not restore the trainer's original password or reset a decision you already made. The reserved trainer identity cannot sign in outside `local`, even if its record exists in the database. See [the trainer demo guide](docs/trainer-demo.md).
+If you already have a local database, run `php artisan migrate`, then `php artisan db:seed --class=DemoTrainerSeeder` to add the trainer fixture without wiping your data. `APP_ENV` must be `local`. Reseeding does not restore the trainer's original password or reset a decision you already made. The reserved trainer identity signs in on a laptop, and on a deployed demo when `DEMO_MODE` is on; nowhere else, even if its record exists in the database. See [the trainer demo guide](docs/trainer-demo.md).
+
+
+### The deployed demo (DEMO_MODE)
+
+With `DEMO_MODE=true` the login pages carry a link to `/demo`, a page that signs you in as a seeded demo account with one click, no password to type: a student, a trainer or an admin. The demo login only ever accepts the seeded demo accounts, which are listed in `config/demo.php`; the role comes from the button you press and the account from that config, so no form input can choose an email and anything else answers 404.
+
+A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every ten minutes, so one `schedule:run` entry from cron covers it.
+
+Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo routes answer 404, the demo link disappears from the login pages, and the demo trainer fixture is never created.
 
 ## Local setup
 

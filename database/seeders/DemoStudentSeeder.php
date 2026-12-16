@@ -16,7 +16,7 @@ class DemoStudentSeeder extends Seeder
      */
     public const EMAIL = 'student@learningacademy.test';
 
-    public const PASSWORD = 'password';
+    public const PASSWORD = 'DemoAcademy-2026!';
 
     /**
      * Run the database seeds.

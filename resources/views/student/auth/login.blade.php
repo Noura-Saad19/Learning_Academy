@@ -71,4 +71,7 @@
 
     @include('student.auth.partials.password-toggle-script')
 
+    @if(config('demo.enabled'))
+        <p style="margin-top:18px"><a href="{{ route('demo.show') }}">{{ __('demo.loginLink') }}</a></p>
+    @endif
 @endsection

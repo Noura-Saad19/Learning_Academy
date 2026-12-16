@@ -56,6 +56,12 @@ Route::get('/', [HomepageController::class, 'index'])->name('front.homepage');
 
 // The language switcher. One address for the whole site, so the public pages,
 // the student area and the dashboard all change language the same way.
+// The demo login page: one button per role, so a visitor from a CV sees the
+// work instead of typing a password. DemoLoginController answers 404 unless
+// DEMO_MODE is on, and only signs in the accounts in config/demo.php.
+Route::get('/demo', [\App\Http\Controllers\DemoLoginController::class, 'show'])->name('demo.show');
+Route::post('/demo/login/{role}', [\App\Http\Controllers\DemoLoginController::class, 'login'])->name('demo.login');
+
 Route::get('/language/{locale}', [LanguageController::class, 'switch'])->name('language.switch');
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.courses.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');

@@ -39,6 +39,15 @@ class Kernel extends ConsoleKernel
         // work. Ninety days is a term.
         $schedule->command('academy:prune-notifications --days=90')->dailyAt('02:00');
 
+        // A demo is open to strangers, so what they add has to go again. Ten
+        // minutes is the window a visitor may find the demo in a state somebody
+        // else left it in, and it is the same window the skills_hub demo uses.
+        // Registered only when DEMO_MODE is on, so a real installation never
+        // resets itself.
+        if (config('demo.enabled')) {
+            $schedule->command('demo:reset')->everyTenMinutes()->withoutOverlapping();
+        }
+
         // An account that never confirmed its address cannot be signed in to.
         // Thirty days is generous next to a confirmation link that lasts a day,
         // and anything holding a request, a review or a removal is left alone.
