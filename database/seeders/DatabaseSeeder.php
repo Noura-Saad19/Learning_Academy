@@ -29,6 +29,12 @@ class DatabaseSeeder extends Seeder
             ReviewSeeder::class,
             TestmonialSeeder::class,
             SiteContentSeeder::class,
+            // Last: everything the other seeders leave empty - the coupons, the
+            // payments and invoices behind the confirmed places, the waiting
+            // list, the inbox, the questions on a course, a certificate and the
+            // activity log. Each block reads the rows the seeders above wrote,
+            // so it runs after them.
+            DemoActivitySeeder::class,
         ]);
     }
 }
