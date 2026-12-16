@@ -43,6 +43,7 @@ return [
     'unarchive' => 'إلغاء الأرشفة',
     'archived' => 'مؤرشف',
     'active' => 'نشط',
+    'waiting_for_approval' => 'بانتظار الموافقة',
     'add_new' => 'إضافة جديد',
     'view' => 'عرض',
     'search' => 'بحث',

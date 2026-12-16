@@ -52,18 +52,105 @@ class LanguageController extends Controller
     }
 
     /**
-     * The page the switcher was clicked on, unless there is nowhere to go back
-     * to or it would send the visitor round in a circle.
+     * The pages that answer JSON rather than a page.
+     *
+     * The student and dashboard areas poll their notification feed every few
+     * seconds, and the searchable selects ask their own endpoints as somebody
+     * types. None of them is a page anybody can read, and the feed is what the
+     * session's "last page" used to hold, which is how the switcher ended up
+     * sending people to raw JSON.
+     */
+    private const ENDPOINTS = [
+        '/student/notifications/feed',
+        '/dashboard/notifications/feed',
+    ];
+
+    /**
+     * The page the switcher was clicked on, or the area's own home when there
+     * is no usable page to go back to.
      */
     private function backTo(Request $request): string
     {
-        $previous = url()->previous();
-        $home = route('front.homepage');
+        return $this->pageFrom($request) ?? $this->homeFor(SetLocale::areaForSwitch($request));
+    }
 
-        if ($previous === '' || $previous === $request->fullUrl()) {
-            return $home;
+    /**
+     * The page the switcher was clicked on, read from the browser's own Referer.
+     *
+     * The session's last address is not used: it is whatever request came last,
+     * which in the student area is the notification poll and not the page the
+     * visitor is reading. The Referer is the page itself, and it is checked
+     * before it is followed - same site, a page rather than an endpoint, and not
+     * the switcher's own address, which would send the visitor round in a
+     * circle.
+     */
+    private function pageFrom(Request $request): ?string
+    {
+        $referer = (string) $request->headers->get('referer');
+
+        if ($referer === '') {
+            return null;
         }
 
-        return $previous;
+        $parts = parse_url($referer);
+
+        if (! is_array($parts) || empty($parts['host'])) {
+            return null;
+        }
+
+        // Only this site: a switcher on somebody else's page is not this site's
+        // business, and an open redirect is a phishing tool.
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+
+        if ($scheme !== $request->getScheme()
+            || strtolower((string) $parts['host']) !== strtolower($request->getHost())
+            || $port !== (int) $request->getPort()) {
+            return null;
+        }
+
+        $path = '/'.ltrim((string) ($parts['path'] ?? ''), '/');
+
+        if ($path === '/' || $this->isEndpoint($path) || strpos(ltrim($path, '/'), 'language/') === 0) {
+            return null;
+        }
+
+        $query = (string) ($parts['query'] ?? '');
+
+        // The query is kept: a filter, a page number or a search is part of the
+        // page the visitor was reading.
+        return $request->getSchemeAndHttpHost().$path.($query === '' ? '' : '?'.$query);
+    }
+
+    /**
+     * Whether this address answers JSON rather than a page.
+     */
+    private function isEndpoint(string $path): bool
+    {
+        if (in_array($path, self::ENDPOINTS, true)) {
+            return true;
+        }
+
+        return strpos($path, '/search/') !== false;
+    }
+
+    /**
+     * Where the area starts, for a click with no page behind it.
+     */
+    private function homeFor(string $area): string
+    {
+        if ($area === 'admin') {
+            return route('admin.home');
+        }
+
+        if ($area === 'student') {
+            return route('student.enrollments');
+        }
+
+        if ($area === 'trainer') {
+            return route('trainer.dashboard');
+        }
+
+        return route('front.homepage');
     }
 }

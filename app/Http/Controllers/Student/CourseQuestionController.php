@@ -26,8 +26,13 @@ class CourseQuestionController extends Controller
         $ownCourse = Course::with('Trainer:id,name')->findOrFail($course);
 
         // The same question the lesson pages ask: an approved place on this
-        // course. Pending, refused and other courses get the refusal page.
-        abort_unless(LessonAccess::refusalForCourse($student, $ownCourse->id) === null, 403);
+        // course. Pending and refused get the sentence that says which; a course
+        // this student never asked about is a 404, like the lesson pages.
+        $refusal = LessonAccess::refusalForCourse($student, $ownCourse->id);
+
+        if ($refusal !== null) {
+            abort(LessonAccess::statusFor($refusal), LessonAccess::message($refusal));
+        }
 
         $lessons = $ownCourse->visibleLessons()->pluck('id')->all();
 

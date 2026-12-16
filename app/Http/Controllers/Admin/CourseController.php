@@ -33,7 +33,10 @@ class CourseController extends Controller
         $category = ListFilters::value($request, 'category', array_keys($categories));
         $languages = Course::LANGUAGES;
         $language = ListFilters::value($request, 'language', array_keys($languages));
-        $status = ListFilters::value($request, 'status', ['active', 'archived']);
+        // Three states, not two: a trainer's course that no admin has read yet
+        // is neither on the site nor archived, and the list said "Active" for
+        // it with a View button that opened a 404.
+        $status = ListFilters::value($request, 'status', ['active', 'waiting', 'archived']);
 
         // Seats are the capacity the course stores; the places left on the row
         // are worked out from it, so capacity is the column with the order.
@@ -48,7 +51,7 @@ class CourseController extends Controller
         $sort = ListSort::key($request, $sortColumns);
         $dir = ListSort::direction($request, $sort);
 
-        $query = Course::select('id', 'name', 'name_ar', 'price', 'img', 'category_id', 'language', 'archived_at', 'capacity')
+        $query = Course::select('id', 'name', 'name_ar', 'price', 'img', 'category_id', 'language', 'archived_at', 'approved_at', 'capacity')
             ->withCount(['students as approved_count' => fn ($students) => $students->where('course_student.status', 'approve')]);
 
         if ($sort !== '') {
@@ -59,7 +62,16 @@ class CourseController extends Controller
         }
         $query = ListFilters::equals($query, 'category_id', $category);
         $query = ListFilters::equals($query, 'language', $language);
-        $query = ListFilters::archived($query, 'archived_at', $status);
+
+        if ($status === 'waiting') {
+            $query->whereNull('archived_at')->whereNull('approved_at');
+        } elseif ($status === 'active') {
+            // On the site means approved as well as not archived: the badge in
+            // the table says which of the three a course is in.
+            $query->whereNull('archived_at')->whereNotNull('approved_at');
+        } else {
+            $query = ListFilters::archived($query, 'archived_at', $status);
+        }
 
         $courses = ListSearch::apply($query, $search, ['name', 'name_ar'])->paginate(ListPage::SIZE)->withQueryString();
 
@@ -88,7 +100,11 @@ class CourseController extends Controller
                 'label' => __('common.status_label'),
                 'all' => __('common.filter.all_statuses'),
                 'value' => $status,
-                'options' => ['active' => __('common.active'), 'archived' => __('common.archived')],
+                'options' => [
+                    'active' => __('common.active'),
+                    'waiting' => __('common.waiting_for_approval'),
+                    'archived' => __('common.archived'),
+                ],
             ],
         ];
 

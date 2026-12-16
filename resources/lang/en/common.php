@@ -46,6 +46,7 @@ return [
     'unarchive' => 'Unarchive',
     'archived' => 'Archived',
     'active' => 'Active',
+    'waiting_for_approval' => 'Waiting for approval',
     'add_new' => 'Add New',
     'view' => 'View',
     'search' => 'Search',

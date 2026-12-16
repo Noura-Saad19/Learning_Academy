@@ -80,9 +80,13 @@ class CourseQaTest extends TestCase
         $this->enrol($theirCourse, $student, 'approve');
         $this->signIn($student);
 
+        // A course this student never asked about is a 404, the same answer the
+        // lesson pages give and the same one a trainer gets for somebody else's
+        // course. A request that is waiting is a 403, because that page is where
+        // the student is told what happened to it.
         $this->post(route('student.courses.questions.store', $otherCourse->id), [
             'body' => 'This is not my course.',
-        ])->assertStatus(403);
+        ])->assertStatus(404);
 
         $this->assertSame(0, CourseQuestion::count());
     }

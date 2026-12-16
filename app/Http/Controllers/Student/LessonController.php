@@ -22,11 +22,12 @@ use Illuminate\Http\Request;
  * asked are three different answers to a student and the same answer to the
  * site, which is that there is nothing here for them yet.
  *
- * The refusal is a 403 rather than a 404, unlike a trainer who names somebody
- * else's course. The student is not being kept from learning that the course
- * exists, because the course page is public and its lessons are listed on it by
- * title; they are being told that the door is not open yet, and the page says
- * which state their request is in.
+ * A student who never asked about the course is answered with a 404, the same
+ * answer a trainer gets for somebody else's course. The three states where the
+ * student does have a relationship with the course - a request waiting, a
+ * refusal, a lesson the trainer has not published - are 403 with the sentence
+ * that says which one it is, because that page is the only place the student is
+ * told what happened to their request.
  */
 class LessonController extends Controller
 {
@@ -270,7 +271,7 @@ class LessonController extends Controller
     private function allow(Student $student, ?string $refusal): void
     {
         if ($refusal !== null) {
-            abort(403, LessonAccess::message($refusal));
+            abort(LessonAccess::statusFor($refusal), LessonAccess::message($refusal));
         }
     }
 

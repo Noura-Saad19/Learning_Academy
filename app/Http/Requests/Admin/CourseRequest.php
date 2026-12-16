@@ -4,6 +4,7 @@ namespace App\Http\Requests\Admin;
 
 use App\Models\Course;
 use App\Rules\PriceWithinCategoryRange;
+use App\Rules\UniqueDisplayName;
 use App\Support\BilingualName;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,7 +28,23 @@ class CourseRequest extends FormRequest
      */
     public function rules(): array
     {
-        return BilingualName::rules(50) + [
+        $rules = BilingualName::rules(50);
+
+        // A trainer's own courses: two rows with one name are one course the
+        // workspace and the catalogue show twice, and the requests, the money
+        // and the reviews end up split between them. Across trainers the name
+        // is free to repeat - two people may each teach "English A1" - so the
+        // check is scoped to the trainer the form names.
+        $rules[trim((string) $this->input('name')) === '' ? 'name_ar' : 'name'][] = new UniqueDisplayName(
+            'courses',
+            $this->input('name_ar'),
+            $this->editingId(),
+            ['trainer_id' => (int) $this->input('trainer_id')],
+            true,
+            'admin.courses.name_taken'
+        );
+
+        return $rules + [
             'price' => [
                 'required', 'integer', 'min:0', 'max:'.Course::PRICE_MAX,
                 // The trainer sets the price; the category sets the range it may
@@ -86,6 +103,16 @@ class CourseRequest extends FormRequest
             'img.image' => __('courses.image_not_a_photo'),
             'img.mimetypes' => __('courses.image_not_a_photo'),
         ];
+    }
+
+    /**
+     * The course this form is editing, which is allowed to keep its own name.
+     */
+    private function editingId(): ?int
+    {
+        $id = (int) $this->input('id');
+
+        return $this->routeIs('admin.courses.update') && $id > 0 ? $id : null;
     }
 
     /**

@@ -99,11 +99,13 @@ class LessonAccessTest extends TestCase
         $this->actingAs($refused, 'student')->get('/student/lessons/'.$lesson->id)->assertForbidden();
         $this->actingAs($refused, 'student')->get('/student/lessons/'.$lesson->id.'/content')->assertForbidden();
 
+        // A student who never asked gets a 404: there is nothing of theirs here,
+        // and the site does not confirm what exists for somebody it has no
+        // relationship with. A refusal is a 403, because it is an answer.
         $this->actingAs($stranger, 'student')
             ->get('/student/lessons/'.$lesson->id)
-            ->assertForbidden()
-            ->assertSee(__('student.lessons.refused.not_enrolled'));
-        $this->actingAs($stranger, 'student')->get('/student/lessons/'.$lesson->id.'/content')->assertForbidden();
+            ->assertNotFound();
+        $this->actingAs($stranger, 'student')->get('/student/lessons/'.$lesson->id.'/content')->assertNotFound();
     }
 
     public function test_a_student_taken_off_the_course_loses_the_lessons_again(): void
@@ -115,8 +117,9 @@ class LessonAccessTest extends TestCase
 
         DB::table('course_student')->where('course_id', $lesson->course_id)->where('student_id', $student->id)->delete();
 
-        $this->actingAs($student, 'student')->get('/student/lessons/'.$lesson->id)->assertForbidden();
-        $this->actingAs($student, 'student')->get('/student/lessons/'.$lesson->id.'/content')->assertForbidden();
+        // Off the course means no row at all, which is the 404 a stranger gets.
+        $this->actingAs($student, 'student')->get('/student/lessons/'.$lesson->id)->assertNotFound();
+        $this->actingAs($student, 'student')->get('/student/lessons/'.$lesson->id.'/content')->assertNotFound();
     }
 
     public function test_a_draft_lesson_is_closed_even_to_an_approved_student(): void

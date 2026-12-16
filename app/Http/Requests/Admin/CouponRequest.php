@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Models\Coupon;
 use App\Models\Course;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Validator;
 
 /**
@@ -88,6 +89,24 @@ class CouponRequest extends FormRequest
 
             if ($type === Coupon::TYPE_FIXED && $value > Course::PRICE_MAX) {
                 $validator->errors()->add('value', __('admin.coupons.fixed_limit', ['max' => number_format(Course::PRICE_MAX)]));
+            }
+
+            // A window that has already closed is a code nobody can use. It used
+            // to be saved, listed as live and refused at every checkout, which
+            // looks like a broken coupon rather than a date typed wrong. The end
+            // date is a whole day, so a code ending today still works today.
+            $expires = $this->input('expires_at');
+
+            if (is_string($expires) && trim($expires) !== '' && ! $validator->errors()->has('expires_at')) {
+                try {
+                    $closes = Carbon::parse($expires)->endOfDay();
+                } catch (\Throwable $e) {
+                    $closes = null;
+                }
+
+                if ($closes !== null && $closes->isPast()) {
+                    $validator->errors()->add('expires_at', __('admin.coupons.expiry_past'));
+                }
             }
         });
     }

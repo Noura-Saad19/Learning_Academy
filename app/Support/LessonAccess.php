@@ -139,4 +139,20 @@ class LessonAccess
     {
         return __('student.lessons.refused.'.$refusal);
     }
+
+    /**
+     * The answer a refusal is given with.
+     *
+     * A student who never asked about this course gets a 404, the same answer a
+     * trainer gets for somebody else's course: there is nothing of theirs here,
+     * and confirming that the row exists is not something the site owes them.
+     * The other three states are 403 with the sentence that says which one it
+     * is - waiting for the academy, refused, or not published yet - because in
+     * those the student has a relationship with the course and that page is the
+     * only place they are told what happened to their request.
+     */
+    public static function statusFor(?string $refusal): int
+    {
+        return $refusal === self::NOT_ENROLLED ? 404 : 403;
+    }
 }
