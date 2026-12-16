@@ -69,7 +69,7 @@ Route::post('/demo/login/{role}', [\App\Http\Controllers\DemoLoginController::cl
 // The page those buttons replaced. The address is in links that are already out
 // there, so it forwards to the student sign-in page rather than answering 404 -
 // and it forwards with the flag off too, because a dead link helps nobody.
-Route::redirect('/demo', '/student/login');
+Route::get('/demo', fn () => redirect()->route('student.login'));
 Route::get('/category/{id}', [CoursesController::class, 'category'])->name('front.courses.category');
 Route::get('/category/{id}/course/{c_id}', [CoursesController::class, 'show'])->name('front.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('front.contact');
