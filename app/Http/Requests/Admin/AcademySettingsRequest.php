@@ -156,7 +156,10 @@ class AcademySettingsRequest extends FormRequest
             // English line on the Arabic pages instead of an empty gap.
             'work_hours_ar' => ['nullable', 'string', 'max:100'],
             'email' => ['required', 'string', 'email', 'max:191'],
-            'map' => ['nullable', 'string', 'max:2000'],
+            // Google Maps' embed code. The address is read out of it and the
+            // iframe rebuilt from that address, so a paste that carries anything
+            // else is refused rather than printed.
+            'map' => ['nullable', 'string', 'max:2000', new \App\Rules\GoogleMapEmbed()],
             'fb' => ['nullable', 'string', 'url', 'max:255'],
             'twitter' => ['nullable', 'string', 'url', 'max:255'],
             'insta' => ['nullable', 'string', 'url', 'max:255'],

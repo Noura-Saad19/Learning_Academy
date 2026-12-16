@@ -145,7 +145,7 @@ class CourseController extends Controller
         $photo = null;
 
         if ($request->hasFile('img')) {
-            $photo = PhotoUpload::store($request->file('img'), 'Courses');
+            $photo = PhotoUpload::store($request->file('img'), 'Courses', Course::IMAGE_STORED_EDGE);
             $data['img'] = $photo;
         }
 
@@ -204,7 +204,7 @@ class CourseController extends Controller
         if ($request->hasFile('img')) {
             // A new photo wins over the remove box, for the same reason it does
             // on the trainer form.
-            $newPhoto = PhotoUpload::store($request->file('img'), 'Courses');
+            $newPhoto = PhotoUpload::store($request->file('img'), 'Courses', Course::IMAGE_STORED_EDGE);
             $data['img'] = $newPhoto;
         } elseif ($request->boolean('remove_img')) {
             $data['img'] = '';

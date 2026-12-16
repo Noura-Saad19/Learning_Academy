@@ -168,7 +168,12 @@ return [
     |
     */
 
-    'secure' => env('SESSION_SECURE_COOKIE'),
+    // The site is served over https only, so the session cookie is marked
+    // Secure by default and a browser never sends it over a plain-http request.
+    // A local install on http://localhost still works: browsers treat localhost
+    // as trustworthy and keep the cookie. An install served over plain http on
+    // a real host sets SESSION_SECURE_COOKIE=false in its .env.
+    'secure' => env('SESSION_SECURE_COOKIE', true),
 
     /*
     |--------------------------------------------------------------------------

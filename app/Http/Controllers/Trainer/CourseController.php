@@ -40,12 +40,21 @@ class CourseController extends Controller
             'category_id' => 'required|exists:categories,id',
             'language' => ['required', Rule::in(array_keys(Course::LANGUAGES))],
             // The photo is the trainer's own choice: a course can be written
-            // and sent for approval before there is a picture for it.
-            'img' => 'nullable|image|mimetypes:image/jpeg,image/png',
-        ], BilingualName::messages());
+            // and sent for approval before there is a picture for it. The size
+            // and the dimensions are the course photo's own limits
+            // (Course::IMAGE_*), the same ones the dashboard's form uses.
+            'img' => 'nullable|image|mimetypes:image/jpeg,image/png'
+                .'|max:'.Course::IMAGE_MAX_KB
+                .'|dimensions:max_width='.Course::IMAGE_MAX_EDGE.',max_height='.Course::IMAGE_MAX_EDGE,
+        ], BilingualName::messages() + [
+            'img.max' => __('courses.image_too_large', ['max' => number_format(Course::IMAGE_MAX_KB / 1024, 1)]),
+            'img.dimensions' => __('courses.image_too_wide', ['max' => number_format(Course::IMAGE_MAX_EDGE)]),
+            'img.image' => __('courses.image_not_a_photo'),
+            'img.mimetypes' => __('courses.image_not_a_photo'),
+        ]);
 
         if ($request->hasFile('img')) {
-            $data['img'] = PhotoUpload::store($request->file('img'), 'Courses');
+            $data['img'] = PhotoUpload::store($request->file('img'), 'Courses', Course::IMAGE_STORED_EDGE);
         } else {
             $data['img'] = '';
         }

@@ -5,6 +5,7 @@ namespace App\Support;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Intervention\Image\ImageManagerStatic as Image;
 use RuntimeException;
 
 /**
@@ -42,14 +43,54 @@ class PhotoUpload
     /**
      * Move an uploaded photo into public/uploads/<directory> and return the
      * name the record stores.
+     *
+     * When $maxEdge is given, the picture is shrunk first: a photograph that is
+     * larger than that on its long side is scaled down to it, keeping its
+     * proportions, and re-encoded in its own format. A picture already inside
+     * the limit is stored exactly as it came, so a small PNG does not lose its
+     * sharpness to a needless re-encode.
      */
-    public static function store(UploadedFile $file, string $directory): string
+    public static function store(UploadedFile $file, string $directory, ?int $maxEdge = null): string
     {
         $name = date('YmdHis').'-'.Str::lower(Str::random(12)).'.'.self::extensionOf($file);
 
-        $file->move(public_path('uploads/'.$directory), $name);
+        $path = public_path('uploads/'.$directory);
+
+        $file->move($path, $name);
+
+        if ($maxEdge !== null) {
+            self::shrink($path.'/'.$name, $maxEdge);
+        }
 
         return $name;
+    }
+
+    /**
+     * Scale a stored photo down to $maxEdge on its long side, in place.
+     *
+     * The form has already refused anything larger than the limits, so this is
+     * about what the page serves rather than about what it accepts: a 3800
+     * pixel photograph in a 600 pixel card is a megabyte sent to every visitor
+     * for nothing. A picture the image library cannot read is left as it was -
+     * the upload rules have already established that it is a JPEG or a PNG, and
+     * a resize that fails must not lose the file.
+     */
+    private static function shrink(string $path, int $maxEdge): void
+    {
+        try {
+            $image = Image::make($path);
+
+            if ($image->width() <= $maxEdge && $image->height() <= $maxEdge) {
+                return;
+            }
+
+            $image->resize($maxEdge, $maxEdge, function ($constraint) {
+                $constraint->aspectRatio();
+                $constraint->upsize();
+            })->save($path);
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 
     /**
