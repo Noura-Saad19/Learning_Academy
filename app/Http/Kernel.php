@@ -16,6 +16,10 @@ class Kernel extends HttpKernel
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
+        // After the proxies, so a request that arrived over https behind one is
+        // known to be secure; before everything else, so every answer carries
+        // the headers, error pages included.
+        \App\Http\Middleware\SecurityHeaders::class,
         \Fruitcake\Cors\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,

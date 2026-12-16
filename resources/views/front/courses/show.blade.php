@@ -105,7 +105,12 @@
                         <img class="img-fluid w-75" src="{{ $course->imageUrl() }}" alt="">
                     </div>
                     <div class="content_wrapper pt-5">
-                       {!!  $course->desc !!}
+                        {{-- The description is the trainer's own text, not markup:
+                             it is escaped, and the line breaks they typed are kept.
+                             Printed raw it ran in every visitor's browser, the
+                             admin's included, which is how a <script> in a course
+                             description became a script on this page. --}}
+                        {!! nl2br(e($course->desc)) !!}
                     </div>
 
                     {{-- What the course covers: every lesson on the course, in

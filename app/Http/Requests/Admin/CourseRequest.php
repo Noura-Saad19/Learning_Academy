@@ -51,7 +51,15 @@ class CourseRequest extends FormRequest
             // the MIME type is read from the bytes, never from the name the
             // browser sent, and PhotoUpload names the file from that same
             // reading.
-            'img' => ($this->routeIs('admin.courses.update') ? 'nullable' : 'required').'|image|mimetypes:image/jpeg,image/png',
+            // The content decides what the file is and what it is stored as:
+            // the MIME type is read from the bytes, never from the name the
+            // browser sent, and PhotoUpload names the file from that same
+            // reading. The size and the dimensions are the course photo's own
+            // limits (Course::IMAGE_*), the same ones the trainer's form uses.
+            'img' => ($this->routeIs('admin.courses.update') ? 'nullable' : 'required')
+                .'|image|mimetypes:image/jpeg,image/png'
+                .'|max:'.Course::IMAGE_MAX_KB
+                .'|dimensions:max_width='.Course::IMAGE_MAX_EDGE.',max_height='.Course::IMAGE_MAX_EDGE,
             // Ticking the remove box is a request in its own right, and a
             // new upload beside it still wins.
             'remove_img' => ['nullable', 'boolean'],
@@ -73,6 +81,10 @@ class CourseRequest extends FormRequest
             'capacity.integer' => 'The capacity has to be a whole number of students, with no decimals.',
             'capacity.min' => 'A course that has a capacity takes at least one student. Leave it empty for no limit.',
             'capacity.max' => 'The capacity cannot be more than '.number_format(Course::CAPACITY_MAX).'.',
+            'img.max' => __('courses.image_too_large', ['max' => number_format(Course::IMAGE_MAX_KB / 1024, 1)]),
+            'img.dimensions' => __('courses.image_too_wide', ['max' => number_format(Course::IMAGE_MAX_EDGE)]),
+            'img.image' => __('courses.image_not_a_photo'),
+            'img.mimetypes' => __('courses.image_not_a_photo'),
         ];
     }
 

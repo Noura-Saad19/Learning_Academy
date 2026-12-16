@@ -36,7 +36,11 @@
         <div class="container">
             <div class="row">
                 <div class="col-12 text-center mb-5">
-                    {!! $set->map  !!}
+                    {{-- The academy pastes Google Maps' embed code into the
+                         settings page. It is not printed as pasted: the address is
+                         read out of it, held to Google Maps over https, and the
+                         iframe is built here (App\Support\MapEmbed). --}}
+                    {!! \App\Support\MapEmbed::render($set->map, __('front.contact.heading')) !!}
 
                 </div>
 

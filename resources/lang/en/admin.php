@@ -149,6 +149,7 @@ return [
         'address' => 'Address',
         'map' => 'Map embed',
         'map_hint' => 'The embed code from Google Maps. Left empty, the contact page shows no map.',
+        'map_invalid' => 'That is not Google Maps\' embed code. On Google Maps choose Share, then Embed a map, and paste the whole code here.',
         'marks' => 'Logo and favicon',
         'logo' => 'Logo',
         'logo_hint' => 'A PNG or JPEG image up to 2 MB. Uploading a new one replaces the current file.',

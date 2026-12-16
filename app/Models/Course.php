@@ -44,6 +44,20 @@ class Course extends Model
     public const CAPACITY_MAX = 10000;
 
     /**
+     * The course photo, as the form accepts it and as it is stored.
+     *
+     * A course card and the course page show one picture at a few hundred
+     * pixels wide, so a photograph straight off a camera is a file nobody
+     * needs: two megabytes and four thousand pixels on a side is the ceiling,
+     * and anything larger than 1600 on its long side is shrunk to that when it
+     * is stored. The limits are here rather than in the form so the admin form
+     * and the trainer form cannot drift apart.
+     */
+    public const IMAGE_MAX_KB = 2048;
+    public const IMAGE_MAX_EDGE = 3000;
+    public const IMAGE_STORED_EDGE = 1600;
+
+    /**
      * The fee is an integer column, so it is handed out as an integer whatever
      * the driver returns, and printed the same way everywhere.
      */
