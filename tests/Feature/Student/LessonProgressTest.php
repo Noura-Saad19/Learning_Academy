@@ -203,18 +203,20 @@ class LessonProgressTest extends TestCase
     {
         $lesson = $this->videoLesson();
 
-        foreach (['pending', 'reject', null] as $status) {
+        // Waiting and refused are 403 with the sentence that says which; a
+        // student who never asked is a 404, like the lesson pages.
+        foreach ([['pending', 403], ['reject', 403], [null, 404]] as [$status, $expected]) {
             $student = $this->studentOn($lesson->course, $status);
 
             $this->actingAs($student, 'student')
                 ->post('/student/lessons/'.$lesson->id.'/complete')
-                ->assertStatus(403);
+                ->assertStatus($expected);
             $this->actingAs($student, 'student')
                 ->post('/student/lessons/'.$lesson->id.'/incomplete')
-                ->assertStatus(403);
+                ->assertStatus($expected);
             $this->actingAs($student, 'student')
                 ->postJson('/student/lessons/'.$lesson->id.'/position', ['seconds' => 5, 'duration' => 60])
-                ->assertStatus(403);
+                ->assertStatus($expected);
         }
 
         $this->assertSame(0, LessonProgress::query()->where('lesson_id', $lesson->id)->count());

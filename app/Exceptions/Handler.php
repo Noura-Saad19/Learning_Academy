@@ -142,21 +142,74 @@ class Handler extends ExceptionHandler
     }
 
     /**
-     * A form posted after its session expired: the page it came from can be
-     * sent again, so say that rather than showing "CSRF token mismatch".
+     * A form posted with a token that no longer matches its session.
+     *
+     * The request is refused, and that is right: the token is what proves the
+     * form came from this site and not from somebody else's page. What used to
+     * happen next was wrong - the visitor was sent to the sign-in page, which
+     * they did not need, and everything they had typed was thrown away. They go
+     * back to the form they were filling in, with what they wrote still in it
+     * and the sentence saying why it was not sent.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse|\Illuminate\Http\RedirectResponse
      */
     private function sessionExpired($request)
     {
-        $message = 'Your session expired, so the form was not sent. Reload the page and send it again.';
+        $message = 'Your session expired while this form was open, so it was not sent. What you wrote is still here: check it and send it again.';
 
         if ($request->expectsJson()) {
             return response()->json(['ok' => false, 'message' => $message], 419);
         }
 
-        return $this->backToSignIn($request, $message);
+        return redirect()->to($this->formPage($request), 302)
+            ->withInput($request->except($this->dontFlash))
+            ->withErrors(['form' => $message]);
+    }
+
+    /**
+     * The page the form was on, so the visitor lands back on their own entries.
+     *
+     * The browser's Referer is that page; it is followed only when it is this
+     * site. Without one, the area's own start is the safe answer: a redirect to
+     * the address that was just posted would be a GET to a form that only
+     * answers POST.
+     */
+    private function formPage($request): string
+    {
+        $referer = (string) $request->headers->get('referer');
+
+        if ($referer !== '') {
+            $parts = parse_url($referer);
+            $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+            $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
+
+            if (is_array($parts)
+                && $scheme === $request->getScheme()
+                && strtolower((string) ($parts['host'] ?? '')) === strtolower($request->getHost())
+                && $port === (int) $request->getPort()
+                && trim((string) ($parts['path'] ?? ''), '/') !== '') {
+                $query = (string) ($parts['query'] ?? '');
+
+                return $request->getSchemeAndHttpHost()
+                    .'/'.ltrim((string) $parts['path'], '/')
+                    .($query === '' ? '' : '?'.$query);
+            }
+        }
+
+        if ($request->is('dashboard', 'dashboard/*')) {
+            return route('admin.home');
+        }
+
+        if ($request->is('student', 'student/*')) {
+            return route('student.enrollments');
+        }
+
+        if ($request->is('trainer', 'trainer/*')) {
+            return route('trainer.dashboard');
+        }
+
+        return route('front.homepage');
     }
 
     /**

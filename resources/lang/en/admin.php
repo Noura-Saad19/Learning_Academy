@@ -404,6 +404,7 @@ return [
         'value' => 'How much',
         'value_hint' => 'A percentage of the fee, or a sum in the academy currency.',
         'percent_limit' => 'A percentage cannot be more than :max%, which is the whole fee.',
+        'expiry_past' => 'That end date has already passed, so the code would never work. Choose a later date, or leave it empty for a code with no end.',
         'fixed_limit' => 'A sum cannot be more than :max.',
         'course' => 'Course',
         'course_hint' => 'Leave it on every course, or pick the one this code is for.',
@@ -504,6 +505,7 @@ return [
             'deleted' => 'Category deleted.',
             'delete_blocked' => ':name still has :count course. Move it to another category first, then delete the category.'
                 .'|:name still has :count courses. Move them to another category first, then delete the category.',
+        'name_taken' => 'A category with that name already exists. Open it and add the course there, or give this one another name.',
         ],
     ],
 
@@ -647,6 +649,7 @@ return [
     ],
 
     'courses' => [
+        'name_taken' => 'This trainer already has a course with that name. Open it and change it there, or give this one another name.',
         'archive_refused' => 'This course cannot be archived while :count student(s) on it have not finished: :names. Let them finish, or remove a student from the course - and for a student who has paid, the refund rule applies first.',
         'title' => 'Courses',
         'add' => 'Add New',

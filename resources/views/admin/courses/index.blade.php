@@ -57,8 +57,9 @@
                 <td data-label="{{ __('admin.courses.name') }}">
                     {{-- the course page as a visitor sees it, in its own tab so the
                          list stays where it was. An archived course has no public
-                         page, so its name is plain text here. --}}
-                    @if($course->archived_at)
+                         page, and neither has a course waiting for approval, so
+                         in those two states the name is plain text here. --}}
+                    @if($course->archived_at || $course->approved_at === null)
                         {{$course->name}}
                     @else
                         <a href="{{route('front.show', [$course->category_id, $course->id])}}"
@@ -88,6 +89,10 @@
                     @if($course->archived_at)
                         {{-- archived is not deleted: the course is still here, off the site --}}
                         <span class="badge bg-secondary">{{ __('common.archived') }}</span>
+                    @elseif($course->approved_at === null)
+                        {{-- A trainer's course that no admin has read yet. It is not on
+                             the site, and it has no public page to open. --}}
+                        <span class="badge bg-warning text-dark">{{ __('common.waiting_for_approval') }}</span>
                     @else
                         <span class="badge bg-success">{{ __('common.active') }}</span>
                     @endif
@@ -100,9 +105,12 @@
                             <button type="submit" class="btn btn-sm btn-success">{{ __('common.unarchive') }}</button>
                         </form>
                     @else
-                    {{-- the same page as the name above --}}
+                    @if($course->approved_at !== null)
+                    {{-- the same page as the name above, once there is one: a course
+                         waiting for approval has no public page yet --}}
                     <a class="btn btn-sm btn-info" href="{{route('front.show', [$course->category_id, $course->id])}}"
                        target="_blank" rel="noopener">{{ __('admin.courses.view') }}</a>
+                    @endif
                     <form method="POST" action="{{route('admin.courses.archive',$course->id)}}" class="d-inline"
                           data-confirm="{{ $course->approved_count > 0
                               ? __('admin.courses.archive_confirm', ['name' => $course->name, 'count' => $course->approved_count])

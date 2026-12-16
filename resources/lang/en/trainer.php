@@ -354,6 +354,12 @@ return [
         'price_note' => 'The price is the academy\'s: it is set when your course is approved.',
         'submit' => 'Send for approval',
         'submitted' => 'Your course was sent to the academy. It is not on the site until they approve it.',
+        // Said as the label on the form says it: the field is "One line about
+        // the course" and "What the course covers", not "small description".
+        'errors' => [
+            'small_desc_required' => 'One line about the course is required.',
+            'desc_required' => 'What the course covers is required.',
+        ],
     ],
     'course_qa' => [
         'title' => 'Questions from the course',

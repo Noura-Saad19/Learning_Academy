@@ -45,7 +45,7 @@ class LessonFileController extends Controller
         // The sentence is built only when there is something to refuse with:
         // abort_if() would build it either way.
         if ($refusal !== null) {
-            abort(403, LessonAccess::message($refusal));
+            abort(LessonAccess::statusFor($refusal), LessonAccess::message($refusal));
         }
 
         return $this->stream($request, $model);

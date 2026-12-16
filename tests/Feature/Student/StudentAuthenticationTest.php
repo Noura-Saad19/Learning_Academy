@@ -369,9 +369,14 @@ class StudentAuthenticationTest extends TestCase
             'password_confirmation' => 'Another-Secret1',
         ]);
 
-        $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
-        $this->assertStringContainsString('session expired', session('errors')->first('email'));
+        // Back on the form they were filling in, with what they typed still
+        // there: the sign-in page is not the answer, and neither is throwing
+        // away five fields over a token that is a few minutes old.
+        $response->assertRedirect(route('student.register'));
+        $response->assertSessionHasErrors('form');
+        $this->assertStringContainsString('session expired', session('errors')->first('form'));
+        $this->assertSame('nada@example.com', session('_old_input.email'));
+        $this->assertArrayNotHasKey('password', session('_old_input'));
         $this->assertDatabaseCount('students', 0);
         $this->assertGuest('student');
     }
@@ -388,9 +393,10 @@ class StudentAuthenticationTest extends TestCase
             'email' => 'someone-else@example.com',
         ]);
 
-        $response->assertRedirect(route('student.login'));
-        $response->assertSessionHasErrors('email');
-        $this->assertStringContainsString('session expired', session('errors')->first('email'));
+        $response->assertRedirect(route('student.profile.edit'));
+        $response->assertSessionHasErrors('form');
+        $this->assertStringContainsString('session expired', session('errors')->first('form'));
+        $this->assertSame('someone-else@example.com', session('_old_input.email'));
         $this->assertSame('Mona Ibrahim', $student->fresh()->name);
     }
 
