@@ -62,6 +62,18 @@
 
                     <p class="mt-3"><a href="{{route('student.password.request')}}">{{ __('student.login.forgot') }}</a></p>
 
+                    @if(config('demo.enabled'))
+                        {{-- The demo way in: one button, and the server signs the
+                             account in. Nothing on this page names an address. --}}
+                        <hr class="mt-4">
+                        <p class="small text-muted mb-2">{{ __('demo.heading') }}</p>
+                        @include('partials.demo-login-form', [
+                            'role' => 'student',
+                            'label' => __('demo.student_button'),
+                            'buttonClass' => 'btn_2',
+                        ])
+                    @endif
+
                     <p class="mt-4">{{ __('student.login.no_account') }} <a href="{{route('student.register')}}">{{ __('student.login.create_one') }}</a> {{ __('student.login.create_hint') }}</p>
 
                 </div>
@@ -71,7 +83,4 @@
 
     @include('student.auth.partials.password-toggle-script')
 
-    @if(config('demo.enabled'))
-        <p style="margin-top:18px"><a href="{{ route('demo.show') }}">{{ __('demo.loginLink') }}</a></p>
-    @endif
 @endsection

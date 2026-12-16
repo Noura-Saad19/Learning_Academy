@@ -28,9 +28,18 @@
                 <button type="submit" class="button button-primary">{{ __('trainer.login.submit') }}</button>
             </form>
             <a class="auth-link" href="{{ route('trainer.password.request') }}">{{ __('trainer.login.forgot_prompt') }}</a>
+
+            @if(config('demo.enabled'))
+                {{-- The demo way in: one button, and the server signs the account
+                     in. Nothing on this page names an address. --}}
+                <p class="muted">{{ __('demo.heading') }}</p>
+                @include('partials.demo-login-form', [
+                    'role' => 'trainer',
+                    'label' => __('demo.trainer_button'),
+                    'buttonClass' => 'button button-outline',
+                    'formClass' => 'form-stack',
+                ])
+            @endif
         </section>
     </div>
-    @if(config('demo.enabled'))
-        <p style="margin-top:18px"><a href="{{ route('demo.show') }}">{{ __('demo.loginLink') }}</a></p>
-    @endif
 @endsection

@@ -119,11 +119,21 @@
                             <li class="nav-item @if($currentRoute == 'front.contact') active @endif">
                                 <a class="nav-link" href="{{route('front.contact')}}" @if($currentRoute == 'front.contact') aria-current="page" @endif>{{ __('front.nav.contact') }}</a>
                             </li>
-                            <li class="nav-item @if(in_array($currentRoute, ['student.enrollments', 'student.login'])) active @endif">
+                            {{-- One "Login" item, with the three areas behind it. Each
+                                 entry opens that area's own sign-in page, so a visitor
+                                 does not have to know an address to find the door. --}}
+                            <li class="nav-item dropdown @if(in_array($currentRoute, ['student.enrollments', 'student.login', 'trainer.login', 'admin.login'])) active @endif">
                                 @if(auth()->guard('student')->check())
                                     <a class="nav-link" href="{{route('student.enrollments')}}" @if($currentRoute == 'student.enrollments') aria-current="page" @endif>{{ __('front.nav.my_enrollments') }}</a>
                                 @else
-                                    <a class="nav-link" href="{{route('student.login')}}" @if($currentRoute == 'student.login') aria-current="page" @endif>{{ __('front.nav.student_login') }}</a>
+                                    <a class="nav-link dropdown-toggle" href="#" id="navbarLoginDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        {{ __('front.nav.login') }}
+                                    </a>
+                                    <div class="dropdown-menu" aria-labelledby="navbarLoginDropdown">
+                                        <a class="dropdown-item" href="{{route('student.login')}}">{{ __('front.nav.login_student') }}</a>
+                                        <a class="dropdown-item" href="{{route('trainer.login')}}">{{ __('front.nav.login_trainer') }}</a>
+                                        <a class="dropdown-item" href="{{route('admin.login')}}">{{ __('front.nav.login_admin') }}</a>
+                                    </div>
                                 @endif
                             </li>
                             @if(auth()->guard('student')->check())

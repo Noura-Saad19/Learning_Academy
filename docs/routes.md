@@ -14,6 +14,7 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `GET` | `/contact` | `front.contact` | None | None |
 | `POST` | `/message/newsletter` | `front.message.newsletter` | None | `throttle:public-newsletter` |
 | `POST` | `/message/contact` | `front.message.contact` | None | `throttle:public-contact` |
+| `POST` | `/demo/login/{role}` | `demo.login` | None | `throttle:10,1`; answers 404 unless `DEMO_MODE` is on and `{role}` is one of the three in `config/demo.php` |
 
 ## Payments
 
@@ -26,6 +27,8 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/pay/{payment}/simulate` | `payments.simulate` | None | `signed`, `throttle:10,1`; registered only when `PAYMOB_MODE` is not `live`, and the controller refuses it in live mode |
 | `GET` | `/pay/{payment}/return` | `payments.return` | None | None |
 | `POST` | `/payments/paymob/webhook` | `payments.webhook` | None | `throttle:120,1`; excluded from CSRF and authenticated by the HMAC on its query string |
+
+While `DEMO_MODE` is on, the `DemoReadOnly` middleware (in the `web` group, so it covers every route below) refuses any request that would change something when the visitor is signed in as one of the demo accounts in `config/demo.php`. `demo.login` and the three logout routes are exempt, so a demo visitor can still sign in and out.
 
 The pay routes carry no guard because the link itself is the credential: it is signed with the application key and expires, and it names one payment. The webhook is Paymob's, not a person's, so it has no session and no token; its signature is checked before any of its body is read.
 
