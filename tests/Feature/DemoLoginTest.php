@@ -13,9 +13,10 @@ use Tests\TestCase;
  *
  * The button carries nothing: it posts the name of an area, and the server
  * signs in the account config/demo.php names for it. These tests prove the
- * three things that make it safe to leave on a demo copy - the door does not
- * exist while DEMO_MODE is off, it opens only the configured account, and an
- * account it opens cannot change anything.
+ * two things that make it safe to leave on a demo copy - the door does not
+ * exist while DEMO_MODE is off, and it opens only the configured account.
+ * What an account it opens may then change is
+ * Tests\Feature\DemoWriteGuardTest's subject.
  */
 class DemoLoginTest extends TestCase
 {
@@ -80,63 +81,6 @@ class DemoLoginTest extends TestCase
             ->assertRedirect(route('trainer.dashboard'));
         $this->assertAuthenticatedAs($trainer, 'trainer');
         $this->get(route('trainer.dashboard'))->assertOk();
-    }
-
-    public function test_a_demo_account_may_look_but_not_change_anything(): void
-    {
-        config(['demo.enabled' => true]);
-        $this->seed();
-
-        $this->actingAs(Student::where('email', config('demo.accounts.student.email'))->firstOrFail(), 'student');
-
-        // Reading is the point of the demo.
-        $this->get(route('student.enrollments'))->assertOk();
-
-        // Writing is not, and the answer says so instead of failing quietly.
-        // It is the demo's own page, not the site's generic 403.
-        $this->post(route('student.profile.update'), [])
-            ->assertForbidden()
-            ->assertSee(__('errors.demo_read_only.heading'));
-
-        // Leaving is still allowed: a visitor who cannot sign out is worse than
-        // one who cannot enrol.
-        $this->post(route('student.logout'))->assertRedirect(route('student.login'));
-    }
-
-    public function test_the_rule_covers_the_other_two_areas_too(): void
-    {
-        config(['demo.enabled' => true]);
-        $this->seed();
-
-        $this->actingAs(Admin::where('email', config('demo.accounts.admin.email'))->firstOrFail(), 'admin');
-        $this->post(route('admin.settings.academy.update'), [])->assertForbidden();
-
-        $this->actingAs(Trainer::where('email', config('demo.accounts.trainer.email'))->firstOrFail(), 'trainer');
-        $this->post(route('trainer.courses.store'), [])->assertForbidden();
-    }
-
-    public function test_a_student_who_is_not_a_demo_account_is_left_alone(): void
-    {
-        config(['demo.enabled' => true]);
-        $this->seed();
-
-        $this->actingAs(Student::factory()->create(), 'student');
-
-        $response = $this->post(route('student.profile.update'), []);
-
-        $this->assertNotSame(403, $response->status());
-    }
-
-    public function test_the_rule_is_off_while_the_switch_is_off(): void
-    {
-        config(['demo.enabled' => false]);
-        $this->seed();
-
-        $this->actingAs(Student::where('email', config('demo.accounts.student.email'))->firstOrFail(), 'student');
-
-        $response = $this->post(route('student.profile.update'), []);
-
-        $this->assertNotSame(403, $response->status());
     }
 
     public function test_a_switch_with_no_seeded_account_says_so_in_each_area(): void
