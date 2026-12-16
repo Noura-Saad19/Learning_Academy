@@ -53,8 +53,8 @@ class StylesheetSyntaxTest extends TestCase
 
     public function test_the_searchable_select_still_positions_its_own_list(): void
     {
-        // The rule that was lost: without it the list resolves against the page
-        // and opens across the whole viewport instead of under its select.
+        // The rules that were lost: without them the panel resolves against the
+        // page and opens across the whole viewport instead of under its select.
         $css = file_get_contents(base_path('public/css/searchable-select.css'));
 
         $this->assertMatchesRegularExpression(
@@ -62,10 +62,12 @@ class StylesheetSyntaxTest extends TestCase
             $css,
             'The searchable select lost its positioning context.'
         );
+        // The panel is the box that opens under the select: it carries the
+        // positioning, and the search box and the list sit inside it.
         $this->assertMatchesRegularExpression(
-            '/\.searchable-select__list\s*\{[^}]*position:\s*absolute/',
+            '/\.searchable-select__panel\s*\{[^}]*position:\s*absolute/',
             $css,
-            'The searchable select list is no longer positioned against its select.'
+            'The searchable select panel is no longer positioned against its select.'
         );
     }
 
