@@ -100,7 +100,7 @@ class StudentEnrollmentRequestTest extends TestCase
         $response->assertSessionHasNoErrors();
 
         $this->assertSame(1, DB::table('course_student')->where('student_id', $student->id)->count());
-        $this->assertSame('pending', $this->status($student->id, $course->id));
+        $this->assertSame('pending', $this->enrollmentStatus($student->id, $course->id));
 
         // the second ask is refused before it reaches the mail
         Mail::assertSent(EnrollmentSubmitted::class, 1);
@@ -212,7 +212,7 @@ class StudentEnrollmentRequestTest extends TestCase
             ->assertOk()
             ->assertSee('You are already enrolled in Laravel From Scratch.');
 
-        $this->assertSame('approve', $this->status($student->id, $course->id));
+        $this->assertSame('approve', $this->enrollmentStatus($student->id, $course->id));
         $this->assertDatabaseCount('course_student', 1);
     }
 
@@ -388,7 +388,7 @@ class StudentEnrollmentRequestTest extends TestCase
             ->post(route('admin.students.approveCourses', [$student->id, $course->id]))
             ->assertRedirect(route('admin.students.showCourses', $student->id));
 
-        $this->assertSame('approve', $this->status($student->id, $course->id));
+        $this->assertSame('approve', $this->enrollmentStatus($student->id, $course->id));
     }
 
     public function test_an_admin_rejects_a_request(): void
@@ -403,10 +403,10 @@ class StudentEnrollmentRequestTest extends TestCase
             ->post(route('admin.students.rejectCourses', [$student->id, $course->id]), ['rejection_reason' => '1'])
             ->assertRedirect(route('admin.students.showCourses', $student->id));
 
-        $this->assertSame('reject', $this->status($student->id, $course->id));
+        $this->assertSame('reject', $this->enrollmentStatus($student->id, $course->id));
     }
 
-    private function status(int $studentId, int $courseId): ?string
+    private function enrollmentStatus(int $studentId, int $courseId): ?string
     {
         return DB::table('course_student')
             ->where('student_id', $studentId)
