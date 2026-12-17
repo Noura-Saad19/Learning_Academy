@@ -13,20 +13,41 @@ class StudentSeeder extends Seeder
     public const DEMO_STUDENTS = 40;
 
     /**
+     * The specialities the demo students are spread across.
+     */
+    private const SPECIALITIES = ['Backend', 'Frontend', 'Data', 'Mobile'];
+
+    /**
      * Run the database seeds.
      *
-     * The factory makes a new random person every time it runs, so seeding
-     * twice used to add another 40 students with different names and emails.
-     * It now fills the table up to the demo count and no further.
+     * These students are written out rather than generated. A factory needs
+     * Faker, Faker is a dev dependency, and the demo reset runs on a server
+     * installed with --no-dev: the reset deleted the demo and then died on
+     * `Class "Faker\Factory" not found`, leaving the site empty. Named fixtures
+     * also make the demo the same every time, so a screenshot and this file
+     * describe the same site.
+     *
+     * Seeding twice fills the table up to the demo count and no further, so a
+     * second run does not add another forty people.
      *
      * @return void
      */
     public function run()
     {
-        $missing = self::DEMO_STUDENTS - Student::count();
+        for ($i = 1; $i <= self::DEMO_STUDENTS; $i++) {
+            $number = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $email = 'demo.student.'.$number.'@learningacademy.test';
 
-        if ($missing > 0) {
-            Student::factory()->count($missing)->create();
+            $student = Student::firstOrNew(['email' => $email]);
+
+            if ($student->exists) {
+                continue;
+            }
+
+            $student->name = 'Demo Student '.$number;
+            $student->phone = '0100000'.str_pad((string) $i, 4, '0', STR_PAD_LEFT);
+            $student->speciality = self::SPECIALITIES[($i - 1) % count(self::SPECIALITIES)];
+            $student->save();
         }
     }
 }
