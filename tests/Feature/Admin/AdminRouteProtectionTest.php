@@ -14,7 +14,7 @@ class AdminRouteProtectionTest extends TestCase
      *
      * @return array<string, array{0: string}>
      */
-    public function dashboardRoutes(): array
+    public static function dashboardRoutes(): array
     {
         return [
             'dashboard' => ['/dashboard'],
@@ -48,7 +48,7 @@ class AdminRouteProtectionTest extends TestCase
      *
      * @return array<string, array{0: string}>
      */
-    public function stateChangingRoutes(): array
+    public static function stateChangingRoutes(): array
     {
         return [
             'logout' => ['/dashboard/logout'],

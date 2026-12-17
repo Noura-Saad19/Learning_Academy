@@ -272,7 +272,7 @@ class CourseReviewTest extends TestCase
     /**
      * @return array<string, array{0: mixed}>
      */
-    public function ratingsOutsideTheRange(): array
+    public static function ratingsOutsideTheRange(): array
     {
         return [
             'nothing chosen' => [''],
