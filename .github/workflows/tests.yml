@@ -1,5 +1,9 @@
 name: tests
 
+# Two things, and nothing else: it runs the suite on the PHP version the host
+# runs, and it builds the vendor directory for a deploy. It does not deploy
+# anything, touch the live site or publish a release.
+
 on:
   pull_request:
   push:
@@ -17,7 +21,7 @@ jobs:
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.2'
+          php-version: '8.3'
           extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath
           coverage: none
 
@@ -31,3 +35,31 @@ jobs:
 
       - name: Run the suite
         run: vendor/bin/phpunit --no-coverage
+
+  vendor:
+    name: vendor for the host
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, pdo_sqlite, sqlite3, gd, zip, bcmath
+          coverage: none
+
+      - name: Install production dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
+
+      - name: Drop the font faces this app never renders
+        run: sh tools/prune-mpdf-fonts.sh
+
+      - name: Upload the vendor directory
+        uses: actions/upload-artifact@v4
+        with:
+          name: vendor-no-dev
+          path: vendor
+          retention-days: 14
