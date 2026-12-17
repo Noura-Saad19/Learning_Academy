@@ -77,19 +77,34 @@ class ResetDemo extends Command
             return 1;
         }
 
-        Schema::disableForeignKeyConstraints();
+        // Emptying the demo and seeding it again is one step: either the demo
+        // comes back complete or the previous demo is still there. TRUNCATE
+        // cannot be part of that, because MySQL and MariaDB commit a TRUNCATE
+        // implicitly - the transaction would end at the first table and a
+        // seeding failure would leave the site empty, which is exactly what
+        // happened on this installation: the reset deleted everything, the
+        // seeder died on a dev-only package, and the demo was blank until
+        // somebody reseeded it by hand. DELETE inside one transaction is the
+        // same emptying with a way back.
+        DB::transaction(function () {
+            Schema::disableForeignKeyConstraints();
 
-        foreach (self::TABLES as $table) {
-            if (Schema::hasTable($table)) {
-                DB::table($table)->truncate();
+            try {
+                foreach (self::TABLES as $table) {
+                    if (Schema::hasTable($table)) {
+                        DB::table($table)->delete();
+                    }
+                }
+            } finally {
+                Schema::enableForeignKeyConstraints();
             }
-        }
 
-        Schema::enableForeignKeyConstraints();
-
-        // the accounts come back from the same seeders, with the passwords and
-        // roles from config/demo.php, so a changed password cannot lock it
-        $this->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
+            // the accounts come back from the same seeders, with the passwords
+            // and roles from config/demo.php, so a changed password cannot lock
+            // it. They run inside this transaction: a seeder that fails rolls
+            // the emptying back with it.
+            $this->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
+        });
 
         $files = $this->clearUploads();
 
