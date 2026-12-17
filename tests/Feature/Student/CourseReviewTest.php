@@ -12,6 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * A student writes one review per course they were approved for.
@@ -250,8 +251,8 @@ class CourseReviewTest extends TestCase
     }
 
     /**
-     * @dataProvider ratingsOutsideTheRange
      */
+    #[DataProvider('ratingsOutsideTheRange')]
     public function test_the_rating_must_be_a_whole_number_from_one_to_five($rating): void
     {
         $student = $this->student();
