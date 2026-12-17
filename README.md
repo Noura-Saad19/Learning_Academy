@@ -524,6 +524,13 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 
 Laravel 12 and Blade, PHP 8.3, MySQL/MariaDB or SQLite, Bootstrap 4 on the front site and Bootstrap 5 in the admin area. The application uses Laravel session guards, synchronous mail, and GD for trainer photo processing. The catalogue and dashboards are server-rendered. Sanctum's `/api/user` route is present, but there is no course or enrolment API.
 
+### Rolling back
+
+The live install is a git checkout plus a `composer install`, so a rollback is a
+checkout of the previous commit and the same install again; no release tarball
+is kept. [docs/rolling-back.md](docs/rolling-back.md) has the commands and the
+two things that do not travel with the code (migrations, uploaded files).
+
 ### Security headers and the session cookie
 
 Every response carries `Strict-Transport-Security`, `Content-Security-Policy`, `X-Frame-Options`, `X-Content-Type-Options` and `Referrer-Policy`, set in one place (`app/Http/Middleware/SecurityHeaders.php`). The session cookie is `HttpOnly`, `SameSite=Lax` and `Secure`; `SESSION_SECURE_COOKIE=false` is the one setting to change for an install genuinely served over plain http on a host that is not localhost.
