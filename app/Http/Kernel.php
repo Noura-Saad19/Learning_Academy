@@ -20,7 +20,7 @@ class Kernel extends HttpKernel
         // known to be secure; before everything else, so every answer carries
         // the headers, error pages included.
         \App\Http\Middleware\SecurityHeaders::class,
-        \Fruitcake\Cors\HandleCors::class,
+        \Illuminate\Http\Middleware\HandleCors::class,
         \App\Http\Middleware\PreventRequestsDuringMaintenance::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
