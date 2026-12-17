@@ -12,9 +12,9 @@ Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrat
 
 | Role | Email | Password | Sign in at | Default page after sign-in |
 | --- | --- | --- | --- | --- |
-| Admin | `admin@learningacademy.test` | `DemoAcademy-2026!` | [`/dashboard/login`](http://127.0.0.1:8000/dashboard/login) | `/dashboard` |
-| Student | `student@learningacademy.test` | `DemoAcademy-2026!` | [`/student/login`](http://127.0.0.1:8000/student/login) | `/student/enrollments` |
-| Trainer | `trainer@learningacademy.test` | `DemoAcademy-2026!` | [`/trainer/login`](http://127.0.0.1:8000/trainer/login) | `/trainer` |
+| Admin | `admin@learningacademy.test` | `DemoAcademy-2026!` | [`/dashboard/login`](https://project-demo.alwaysdata.net/learning-academy/dashboard/login) | `/dashboard` |
+| Student | `student@learningacademy.test` | `DemoAcademy-2026!` | [`/student/login`](https://project-demo.alwaysdata.net/learning-academy/student/login) | `/student/enrollments` |
+| Trainer | `trainer@learningacademy.test` | `DemoAcademy-2026!` | [`/trainer/login`](https://project-demo.alwaysdata.net/learning-academy/trainer/login) | `/trainer` |
 
 The student address is already verified and has one pending, one approved and one rejected request. The trainer owns **Trainer Demo Workshop**, with one pending request and one approved student. The five regular seeded trainers and the sample students have no login password. The trainer's two sample students, `trainer-demo-pending@learningacademy.test` and `trainer-demo-approve@learningacademy.test`, are also records without passwords.
 
