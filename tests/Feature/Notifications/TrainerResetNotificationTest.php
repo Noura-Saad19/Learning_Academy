@@ -37,10 +37,15 @@ class TrainerResetNotificationTest extends TestCase
             ->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
 
         // The mail is what actually resets the password, so it has to survive.
-        // The suite sends on the array transport, which keeps what was sent.
-        $sent = app('mailer')->getSwiftMailer()->getTransport()->messages();
+        // The suite sends on the array transport, which keeps what was sent as
+        // Symfony messages since Laravel 9 dropped SwiftMailer.
+        $sent = app('mailer')->getSymfonyTransport()->messages();
         $this->assertCount(1, $sent);
-        $this->assertArrayHasKey($trainer->email, $sent->first()->getTo());
+        $recipients = [];
+        foreach ($sent->first()->getOriginalMessage()->getTo() as $address) {
+            $recipients[] = $address->getAddress();
+        }
+        $this->assertContains($trainer->email, $recipients);
 
         $this->assertSame(1, $trainer->notifications()->count());
 
@@ -95,7 +100,7 @@ class TrainerResetNotificationTest extends TestCase
         $this->post('/trainer/forgot-password', ['email' => 'nobody@example.test'])
             ->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
 
-        $this->assertCount(0, app('mailer')->getSwiftMailer()->getTransport()->messages());
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());
         $this->assertSame(0, $trainer->notifications()->count());
     }
 
@@ -106,7 +111,7 @@ class TrainerResetNotificationTest extends TestCase
         $this->post('/trainer/forgot-password', ['email' => LocalTrainerDemo::EMAIL])
             ->assertSessionHas('status', 'If that trainer address is registered, a password link will be sent.');
 
-        $this->assertCount(0, app('mailer')->getSwiftMailer()->getTransport()->messages());
+        $this->assertCount(0, app('mailer')->getSymfonyTransport()->messages());
         $this->assertSame(0, $demo->notifications()->count());
     }
 

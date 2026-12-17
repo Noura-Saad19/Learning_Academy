@@ -157,10 +157,16 @@ class EnrolmentEmailsTest extends TestCase
 
         Mail::to('mona@example.com')->queue(new EnrollmentSubmitted($student, $course));
 
-        $messages = Mail::mailer('array')->getSwiftMailer()->getTransport()->messages();
+        // Symfony's message since Laravel 9 dropped SwiftMailer; the array
+        // transport keeps what was sent, and the address lives on the envelope.
+        $messages = Mail::mailer('array')->getSymfonyTransport()->messages();
 
         $this->assertCount(1, $messages);
-        $this->assertArrayHasKey('mona@example.com', $messages->first()->getTo());
+        $recipients = [];
+        foreach ($messages->first()->getOriginalMessage()->getTo() as $address) {
+            $recipients[] = $address->getAddress();
+        }
+        $this->assertContains('mona@example.com', $recipients);
     }
 
     public function test_the_notices_render_the_student_and_the_course(): void
