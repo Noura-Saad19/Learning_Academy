@@ -127,11 +127,15 @@ class StudentEnrollmentRequestTest extends TestCase
 
         $page = $response->getContent();
 
-        // one notice, saying the request has just been sent
+        // one notice, saying the request has just been sent. The announce runs
+        // after the transaction commits here (the test harness holds one open),
+        // so the page promises the copy instead of claiming one that has not
+        // left yet: it must never say an email went out when it cannot know.
         $this->assertStringContainsString(
-            'Your request for Laravel From Scratch is in. We emailed you a copy, and the academy will answer it.',
+            'Your request for Laravel From Scratch is in. We will email you a copy once it is saved, and the academy will answer it.',
             $page
         );
+        $this->assertStringNotContainsString('We emailed you a copy', $page);
         $this->assertSame(1, substr_count($page, 'Your request for Laravel From Scratch is in.'));
 
         // and not the line that belongs to a later visit
@@ -167,6 +171,33 @@ class StudentEnrollmentRequestTest extends TestCase
         $this->assertStringNotContainsString('is in. We emailed you a copy', $page);
         $later->assertSee(route('student.enrollments'), false);
         $later->assertDontSee(route('student.enrollments.request', $course->id), false);
+    }
+
+    public function test_the_copy_leaves_when_the_transaction_that_holds_the_request_commits(): void
+    {
+        Mail::fake();
+
+        $course = Course::factory()->create(['name' => 'Laravel From Scratch']);
+        $student = $this->student();
+
+        // A request written inside a larger transaction is announced when that
+        // transaction commits, not before: a notice must never describe a
+        // request that may still roll back. The page that follows the redirect
+        // cannot know the outcome yet, so it promises the copy.
+        $response = \DB::transaction(function () use ($course, $student) {
+            return $this->actingAs($student, 'student')
+                ->from(route('front.show', [$course->category_id, $course->id]))
+                ->followingRedirects()
+                ->post(route('student.enrollments.request', $course->id));
+        });
+
+        $response->assertOk();
+        $response->assertSee('We will email you a copy once it is saved');
+        $response->assertDontSee('We emailed you a copy');
+
+        Mail::assertSent(\App\Mail\EnrollmentSubmitted::class, function ($mail) use ($student) {
+            return $mail->hasTo($student->email);
+        });
     }
 
     public function test_the_arabic_page_says_the_request_is_in_once(): void
@@ -285,9 +316,15 @@ class StudentEnrollmentRequestTest extends TestCase
             ->followingRedirects()
             ->post(route('student.enrollments.request', $course->id));
 
-        // the request stands, and the one notice says the copy did not go out
+        // The request stands. The notice cannot report the copy yet: the
+        // announce waits for the transaction to commit (the harness holds one
+        // open), so the page promises the copy and never claims one went out.
+        // The refusal itself is exercised where it happens - the send is
+        // attempted when the transaction commits, and its failure is caught
+        // there rather than failing the saved request.
         $response->assertOk();
-        $response->assertSee('could not email you a copy');
+        $response->assertSee('We will email you a copy once it is saved');
+        $response->assertDontSee('We emailed you a copy');
 
         $this->assertDatabaseHas('course_student', [
             'student_id' => $student->id,

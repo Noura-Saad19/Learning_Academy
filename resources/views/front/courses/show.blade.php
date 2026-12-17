@@ -274,9 +274,13 @@
                                      is nothing on this course yet. --}}
                                 <p class="alert {{ session()->has('enrollment_submitted') ? 'alert-success' : 'alert-info' }}" role="status">
                                     @if(session()->has('enrollment_submitted'))
-                                        {{ session('enrollment_submitted')
-                                            ? __('messages.front.enroll_thanks', ['course' => $course->displayName()])
-                                            : __('messages.front.enroll_thanks_no_copy', ['course' => $course->displayName()]) }}
+                                        @if(session('enrollment_submitted') === 'sent')
+                                            {{ __('messages.front.enroll_thanks', ['course' => $course->displayName()]) }}
+                                        @elseif(session('enrollment_submitted') === 'deferred')
+                                            {{ __('messages.front.enroll_thanks_copy_pending', ['course' => $course->displayName()]) }}
+                                        @else
+                                            {{ __('messages.front.enroll_thanks_no_copy', ['course' => $course->displayName()]) }}
+                                        @endif
                                     @elseif($myRequest === 'approve')
                                         {{ __('messages.front.already_enrolled', ['course' => $course->displayName()]) }}
                                     @elseif($myRequest === 'reject')

@@ -180,7 +180,18 @@ class EnrollmentController extends Controller
         // that follows this redirect is the one that says the request has just
         // been sent. It needs the outcome rather than a finished sentence, so
         // the confirmation and the standing line can never be printed together.
-        return back()->with('enrollment_submitted', (bool) ($result['copy_sent'] ?? false));
+        // What the page is allowed to say about the email. Three states,
+        // because the page must not claim something it cannot know: 'sent'
+        // when the copy left, 'failed' when the send was refused, and
+        // 'deferred' when the announce waits for a larger transaction to
+        // commit. The deferred page promises the copy in the future tense
+        // instead of claiming one that may not have left yet.
+        $copySent = $result['copy_sent'] ?? null;
+
+        return back()->with(
+            'enrollment_submitted',
+            $copySent === null ? 'deferred' : ($copySent ? 'sent' : 'failed')
+        );
     }
 
     /**
