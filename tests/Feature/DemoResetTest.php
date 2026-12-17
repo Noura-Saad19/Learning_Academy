@@ -64,6 +64,22 @@ class DemoResetTest extends TestCase
             'name' => 'Demo Student 01',
         ]);
         $this->assertSame(40, Student::where('email', 'like', 'demo.student.%')->count());
+
+        // Every seeded course points at a picture this repository ships. The
+        // name used to be built from the category id, so after a reset (which
+        // does not put the auto-increment back) every course asked for a file
+        // that does not exist and the catalogue showed the placeholder.
+        foreach (Course::query()->pluck('img') as $img) {
+            if ($img === null || $img === '') {
+                continue;
+            }
+
+            // base_path, not public_path: this test points the public folder at
+            // an empty directory so the reset cannot delete a shipped picture,
+            // and what is being asserted is that the picture this repository
+            // ships is the one the seeder named.
+            $this->assertFileExists(base_path('public/uploads/Courses/'.$img));
+        }
     }
 
     public function test_a_seeder_that_fails_leaves_the_previous_demo_in_place(): void
