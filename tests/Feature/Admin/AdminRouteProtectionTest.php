@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class AdminRouteProtectionTest extends TestCase
 {
@@ -72,16 +73,16 @@ class AdminRouteProtectionTest extends TestCase
     }
 
     /**
-     * @dataProvider stateChangingRoutes
      */
+    #[DataProvider('stateChangingRoutes')]
     public function test_a_guest_cannot_post_to_a_state_changing_route(string $uri): void
     {
         $this->post($uri)->assertRedirect(route('admin.login'));
     }
 
     /**
-     * @dataProvider dashboardRoutes
      */
+    #[DataProvider('dashboardRoutes')]
     public function test_a_guest_is_sent_to_the_login_page(string $uri): void
     {
         $this->get($uri)->assertRedirect(route('admin.login'));
