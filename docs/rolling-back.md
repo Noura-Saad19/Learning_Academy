@@ -29,3 +29,13 @@ Two things to know before running it:
 
 `git checkout main && composer install --no-dev --optimize-autoloader` puts the
 server back on the current release.
+
+## After a deploy: prune the PDF fonts
+
+`composer install` restores mPDF's full font set, 88 MB of it, and this account
+has a fixed disk quota. Run `tools/prune-mpdf-fonts.sh` from the application
+directory after every install. It removes the eight largest faces for scripts
+this site does not print (Chinese, Japanese, Korean, Tibetan, cuneiform and the
+historic Aegean ones) and reports the size before and after; Arabic and Latin
+are untouched. The same script is in Graduation-Project, which renders report
+PDFs the same way.
