@@ -2,9 +2,23 @@
 
 Learning Academy is a bilingual training-academy site. Visitors find courses and request enrolment. Students track their requests and review courses they were approved for. Trainers manage requests for their own courses. Admins maintain the catalogue, manage enrolments and moderate reviews.
 
+**Live demo:** <https://project-demo.alwaysdata.net/learning-academy/>. Every page is open, and the [demo accounts](#demo-accounts) below sign in with one click from each sign-in page.
+
 [Developer docs](docs/README.md) · [Route reference](docs/routes.md)
 
 [Demo accounts](#demo-accounts) · [Local setup](#local-setup) · [Load or reset data](#load-or-reset-demo-data) · [What each area does](#what-each-area-does) · [Tests and maintenance](#tests-and-maintenance)
+
+## What it looks like
+
+![The homepage](docs/screenshots/home.png)
+
+*The homepage of the live demo: what the academy teaches, and the way in for a
+visitor who has never been here.*
+
+![The course catalogue](docs/screenshots/catalogue.png)
+
+*The catalogue: filter by name, category, trainer or language, and open a course
+to read what it covers and who teaches it.*
 
 ## Demo accounts
 
@@ -25,7 +39,7 @@ If you already have a local database, run `php artisan migrate`, then `php artis
 
 With `DEMO_MODE=true` each of the three sign-in pages carries a button that signs you in as its seeded demo account with one click, no password to type: a student, a trainer or an admin. The form carries nothing - no address, no hidden field - and posts only the name of the area; the account comes from `config/demo.php`, so no input can choose an email and any other name answers 404. While the flag is on, those accounts can use the site: a visitor adds a course, writes a coupon, decides an enrolment request and changes the academy's settings, and the demo reset below puts the sample content back. Two changes are refused, because the next visitor would be locked out until that reset runs: a demo account's own password, address or name, and another account's way in when the account named is a demo one (an admin deleting, archiving or re-addressing the demo student or trainer). The refusal is answered inside the area the visitor is in - the trainer's own workspace, the dashboard, the student area - with a way back to that workspace, and signing out is always open. `App\Http\Middleware\DemoWriteGuard` holds the list.
 
-A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every three hours, so one `schedule:run` entry from cron covers it. Three hours rather than minutes because the demo is also what a walkthrough is recorded on, and a reset in the middle of a recording takes the course being shown with it; the cost of the longer window is that a visitor may find the demo in a state somebody else left it in until the next run.
+A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. The emptying and the reseeding run in one transaction, so a seeder that fails leaves the previous demo in place instead of an empty site, and the reset needs no dev-only package: the sample content is written out, not generated. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every three hours, so one `schedule:run` entry from cron covers it. Three hours rather than minutes because the demo is also what a walkthrough is recorded on, and a reset in the middle of a recording takes the course being shown with it; the cost of the longer window is that a visitor may find the demo in a state somebody else left it in until the next run.
 
 Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo sign-in route answers 404, the demo buttons disappear from the login pages, and the demo trainer fixture is never created. The old `/demo` address is a plain forward to the student sign-in page, with the flag on or off.
 
@@ -33,7 +47,7 @@ Before a site is used for real, change the demo accounts' passwords and set `DEM
 
 ### 1. Check PHP and install dependencies
 
-Use PHP 8.2 and Composer 2. From a terminal with Git installed:
+Use PHP 8.3 and Composer 2. From a terminal with Git installed:
 
 ```sh
 git clone https://github.com/Noura-Saad19/Learning_Academy.git
@@ -127,7 +141,7 @@ With `MAIL_MAILER=log`, open `storage/logs/laravel.log` after a registration or 
 | `CategorySeeder` | Programming, Medical and English |
 | `TrainerSeeder` | Five catalogue trainers with photos and no sign-in credentials |
 | `CourseSeeder` | Six English-language courses per category, with sample descriptions and prices |
-| `StudentSeeder` | Forty sample student records with no passwords |
+| `StudentSeeder` | Forty sample student records with no passwords, with fixed names and addresses rather than generated ones, so a reset produces the same people every time |
 | `CourseStudentSeeder` | Twenty pending requests using distinct student/course pairs |
 | `DemoStudentSeeder` | The verified demo student and three requests with distinct statuses |
 | `DemoTrainerSeeder` | A separate local-only trainer, one course, and two student records with one pending and one approved enrolment |
@@ -508,7 +522,7 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 
 ## Stack and deployment notes
 
-Laravel 8.83.23 and Blade, PHP 8.2, MySQL/MariaDB or SQLite, Bootstrap 4 on the front site and Bootstrap 5 in the admin area. The application uses Laravel session guards, synchronous mail, and GD for trainer photo processing. The catalogue and dashboards are server-rendered. Sanctum's `/api/user` route is present, but there is no course or enrolment API.
+Laravel 12 and Blade, PHP 8.3, MySQL/MariaDB or SQLite, Bootstrap 4 on the front site and Bootstrap 5 in the admin area. The application uses Laravel session guards, synchronous mail, and GD for trainer photo processing. The catalogue and dashboards are server-rendered. Sanctum's `/api/user` route is present, but there is no course or enrolment API.
 
 ### Security headers and the session cookie
 
@@ -516,7 +530,7 @@ Every response carries `Strict-Transport-Security`, `Content-Security-Policy`, `
 
 The policy is a starting point, not the end state: `script-src` still allows `'unsafe-inline'` and `https://cdn.jsdelivr.net`, because the Blade pages carry inline scripts and the dashboard loads Bootstrap from that CDN. Removing them means moving those scripts into files and serving Bootstrap from `public/`, which is a change of its own. Everything else is closed: no object embeds, no framing by another site, forms may only post here, and every source is named rather than wildcarded.
 
-Laravel 8 is no longer supported. Upgrade it and review its dependencies before exposing the site to the public or using real student data. Do not load these demo accounts or use `APP_ENV=local` on a public deployment. Serve only `public/`, use HTTPS and `APP_DEBUG=false`, set `APP_URL` to the real origin, configure secure session cookies and mail, and deploy with `php artisan migrate` rather than a demo seed. A course picture is held to two megabytes and 3000 pixels on a side, and anything over 1600 pixels on its long side is shrunk to that when it is stored (`Course::IMAGE_*`); the dashboard's course form and the trainer's form use the same limits. Uploaded photos are on the application's disk under `public/uploads`, and **every uploaded lesson video, file and handout is under `storage/app/lessons`** - a private disk the web server never serves, read only by the authorised route in `LessonFileController`. Back up both. A restore that takes the database and `public/uploads` but not `storage/app/lessons` brings back a site whose lessons are all listed and none of them open, because the rows still point at files that are gone. A multi-server deployment needs shared session and rate-limit storage and a plan for sharing uploads.
+The app is on Laravel 12 and `composer audit` reports no advisories; review the dependency tree again before using real student data. Do not load these demo accounts or use `APP_ENV=local` on a public deployment. Serve only `public/`, use HTTPS and `APP_DEBUG=false`, set `APP_URL` to the real origin, configure secure session cookies and mail, and deploy with `php artisan migrate` rather than a demo seed. A course picture is held to two megabytes and 3000 pixels on a side, and anything over 1600 pixels on its long side is shrunk to that when it is stored (`Course::IMAGE_*`); the dashboard's course form and the trainer's form use the same limits. Uploaded photos are on the application's disk under `public/uploads`, and **every uploaded lesson video, file and handout is under `storage/app/lessons`** - a private disk the web server never serves, read only by the authorised route in `LessonFileController`. Back up both. A restore that takes the database and `public/uploads` but not `storage/app/lessons` brings back a site whose lessons are all listed and none of them open, because the rows still point at files that are gone. A multi-server deployment needs shared session and rate-limit storage and a plan for sharing uploads.
 
 ## Developer docs
 
