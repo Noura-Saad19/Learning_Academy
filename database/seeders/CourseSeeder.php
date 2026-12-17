@@ -56,7 +56,14 @@ class CourseSeeder extends Seeder
         // firstOrCreate on the category and the name, so seeding twice cannot
         // add a second set of courses. The price and the trainer are only set
         // when the row is created, so a re-seed leaves an edited course alone.
-        foreach (['Programming', 'Medical', 'English'] as $name) {
+        foreach (['Programming', 'Medical', 'English'] as $position => $name) {
+            // The picture's name follows the position in this list, not the
+            // category's id. The demo ships 11.png to 16.png, 21.png to 26.png
+            // and 31.png to 36.png, so a category whose id is not 1, 2 or 3 -
+            // every category after a reset, because DELETE does not put the
+            // auto-increment back - asked for a file that does not exist and
+            // the catalogue showed the placeholder instead.
+            $shelf = $position + 1;
             $category = Category::firstOrCreate(['name' => $name]);
             $copy = self::COPY[$name];
 
@@ -90,7 +97,7 @@ class CourseSeeder extends Seeder
                         // course sits in "waiting for approval" and every course
                         // page answers 404 on a brand new install.
                         'approved_at' => now(),
-                        'img' => $category->id.$j.'.png',
+                        'img' => $shelf.$j.'.png',
                     ]
                 );
 
