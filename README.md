@@ -8,7 +8,7 @@ Learning Academy is a bilingual training-academy site. Visitors find courses and
 
 ## Demo accounts
 
-Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrate --seed` first. These are fictional seed credentials, not credentials for a deployed site. All three use the same password, and it passes the site's own password policy (twelve characters, mixed case, a number and a symbol), so a demo account looks like one a visitor could have made on the form.
+Run the [local setup](#local-setup) with `APP_ENV=local` and `php artisan migrate --seed` first. The same accounts are seeded by the local setup, and the deployed demo signs in with one click from each sign-in page. All three use the same password, and it passes the site's own password policy (twelve characters, mixed case, a number and a symbol), so a demo account looks like one a visitor could have made on the form.
 
 | Role | Email | Password | Sign in at | Default page after sign-in |
 | --- | --- | --- | --- | --- |
