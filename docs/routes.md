@@ -15,6 +15,7 @@ Use `php artisan route:list` to check the router in a running checkout. The tabl
 | `POST` | `/message/newsletter` | `front.message.newsletter` | None | `throttle:public-newsletter` |
 | `POST` | `/message/contact` | `front.message.contact` | None | `throttle:public-contact` |
 | `POST` | `/demo/login/{role}` | `demo.login` | None | `throttle:10,1`; answers 404 unless `DEMO_MODE` is on and `{role}` is one of the three in `config/demo.php` |
+| `POST` | `/notifications/push-auth` | `notifications.push-auth` | None | `throttle:60,1`; signs a reader's own private notification channel, and only that one, when the four `PUSHER_APP_*` values are set; answers 404 when they are not |
 
 ## Payments
 

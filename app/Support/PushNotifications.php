@@ -113,6 +113,24 @@ class PushNotifications
     }
 
     /**
+     * The answer Pusher's authorisation endpoint gives for a private channel.
+     *
+     * A private channel is subscribed through the app's own endpoint, never
+     * straight from the page: the browser asks here with the socket id, this
+     * answers with the key and a signature over the socket and the channel name,
+     * and Pusher checks that signature with the same secret. The result is that a
+     * reader can only subscribe to the one channel this app would push to for
+     * them, and the secret never leaves the server.
+     */
+    public static function authFor(string $socketId, string $channel): string
+    {
+        $key = (string) config('services.pusher.key');
+        $secret = (string) config('services.pusher.secret');
+
+        return $key.':'.hash_hmac('sha256', $socketId.':'.$channel, $secret);
+    }
+
+    /**
      * Which area a reader belongs to.
      */
     private static function guardOf($reader): ?string

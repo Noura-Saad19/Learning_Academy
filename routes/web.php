@@ -66,6 +66,15 @@ Route::post('/demo/login/{role}', [\App\Http\Controllers\DemoLoginController::cl
     ->middleware('throttle:10,1')
     ->name('demo.login');
 
+// Where the browser signs its private notification channel, when the academy has
+// Pusher configured. One address for the three areas: the controller reads
+// whichever guard is signed in and authorises only that reader's own channel, so
+// there is nothing here to get wrong per area. Counted per connection because it
+// is reachable without an account and answers 403 to anyone without one.
+Route::post('/notifications/push-auth', \App\Http\Controllers\PushAuthController::class)
+    ->middleware('throttle:60,1')
+    ->name('notifications.push-auth');
+
 // The page those buttons replaced. The address is in links that are already out
 // there, so it forwards to the student sign-in page rather than answering 404 -
 // and it forwards with the flag off too, because a dead link helps nobody.

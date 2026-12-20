@@ -260,28 +260,42 @@
         var key = panel.getAttribute('data-notification-push-key');
         var cluster = panel.getAttribute('data-notification-push-cluster');
         var channel = panel.getAttribute('data-notification-push-channel');
+        var auth = panel.getAttribute('data-notification-push-auth');
+        var token = panel.getAttribute('data-notification-push-token');
 
-        if (!key || !cluster || !channel || window.Pusher) {
-            if (window.Pusher && channel) {
-                subscribe(window.Pusher, key, cluster, channel, refresh);
+        if (!key || !cluster || !channel || !auth || window.Pusher) {
+            if (window.Pusher && channel && auth) {
+                subscribe(window.Pusher, key, cluster, channel, auth, token, refresh);
             }
             return;
         }
 
+        // The same library from the CDN the security policy already allows, so
+        // turning push on does not mean widening script-src for it.
         var script = document.createElement('script');
-        script.src = 'https://js.pusher.com/8.2.0/pusher.min.js';
+        script.src = 'https://cdn.jsdelivr.net/npm/pusher-js@8.2.0/dist/web/pusher.min.js';
         script.async = true;
         script.onload = function () {
-            subscribe(window.Pusher, key, cluster, channel, refresh);
+            subscribe(window.Pusher, key, cluster, channel, auth, token, refresh);
         };
         document.head.appendChild(script);
     }
 
-    function subscribe(Pusher, key, cluster, channel, refresh) {
+    function subscribe(Pusher, key, cluster, channel, auth, token, refresh) {
         if (typeof Pusher !== 'function') return;
 
         try {
-            var client = new Pusher(key, { cluster: cluster, forceTLS: true });
+            var client = new Pusher(key, {
+                cluster: cluster,
+                forceTLS: true,
+                // The channel is private, so Pusher asks this app who may listen
+                // to it, and the answer has to come back signed. The address is
+                // the one the page was given: absolute, because this app is served
+                // under a path on the demo host and a root-relative one would ask
+                // the wrong host for it.
+                authEndpoint: auth,
+                auth: {headers: {'X-CSRF-TOKEN': token || ''}}
+            });
             client.subscribe(channel).bind('notification.arrived', refresh);
         } catch (error) {
             // The timer is still running, so a push that cannot connect costs
