@@ -176,7 +176,11 @@ class DemoBaseline
 
             // rows the demo did not ship with. An empty copy means the demo
             // shipped none of this table, so everything in it is a visitor's.
-            $ids = $known->keys()->map(fn ($id) => (int) $id)->all();
+            // compared as strings: an id is not a number. A UUID that starts
+            // with a digit coerces to one in MySQL, so a row keyed by one was
+            // deleted as a visitor's and written back as missing on the next
+            // run, every run, which is what "1 removed, 1 put back" was.
+            $ids = $known->keys()->map(fn ($id) => (string) $id)->all();
 
             $extra = $ids === []
                 ? DB::table($table)->pluck('id')

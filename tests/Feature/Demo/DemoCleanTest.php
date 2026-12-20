@@ -172,6 +172,34 @@ class DemoCleanTest extends TestCase
         $this->assertSame($count + 1, DB::table('demo_baseline')->count());
     }
 
+    public function test_a_row_keyed_by_a_uuid_that_starts_with_a_digit_is_kept(): void
+    {
+        // Notifications are keyed by a UUID. MySQL turns "22a69857-..." into the
+        // number 22 when it is compared with one, so an id compared as an integer
+        // makes this row a visitor's: it was deleted as extra and written back as
+        // missing on the next run, every run. The cleanup must leave it alone.
+        $student = DB::table('students')->value('id');
+
+        DB::table('notifications')->insert([
+            'id' => '22a69857-6546-49d2-807b-bc19b08f5429',
+            'type' => 'App\\Notifications\\PaymentLinkExpired',
+            'notifiable_type' => 'App\\Models\\Student',
+            'notifiable_id' => $student,
+            'data' => json_encode(['message' => 'a pay link ran out']),
+            'read_at' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        DemoBaseline::capture();
+
+        $result = DemoBaseline::clean();
+
+        $this->assertSame(0, $result['deleted'], 'a row of the demo must not be counted as a visitor\'s');
+        $this->assertSame(0, $result['restored'], 'and it must not be written back every run');
+        $this->assertTrue(DB::table('notifications')->where('id', '22a69857-6546-49d2-807b-bc19b08f5429')->exists());
+    }
+
     public function test_a_table_without_an_id_is_skipped_rather_than_failing(): void
     {
         if (! Schema::hasTable('trainer_password_resets')) {
