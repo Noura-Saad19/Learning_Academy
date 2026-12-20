@@ -86,7 +86,7 @@ class DemoBaseline
             $recorded = 0;
 
             foreach (self::TABLES as $table) {
-                if (! Schema::hasTable($table)) {
+                if (! self::hasKeyColumn($table)) {
                     continue;
                 }
 
@@ -162,7 +162,7 @@ class DemoBaseline
         $kept = &$counts['kept'];
 
         foreach (self::TABLES as $table) {
-            if (! Schema::hasTable($table)) {
+            if (! self::hasKeyColumn($table)) {
                 continue;
             }
 
@@ -220,5 +220,19 @@ class DemoBaseline
                 }
             }
         }
+    }
+
+    /**
+     * Whether the table carries the id column every comparison here is made on.
+     *
+     * Laravel's password reset tables are keyed by the address and have no id:
+     * their rows are short-lived tokens rather than something a demo has to take
+     * back, and there is nothing stable to compare them against. They are
+     * skipped, and so is any table added later without an id, rather than the
+     * command failing on the live site the first time it runs.
+     */
+    private static function hasKeyColumn(string $table): bool
+    {
+        return Schema::hasTable($table) && Schema::hasColumn($table, 'id');
     }
 }
