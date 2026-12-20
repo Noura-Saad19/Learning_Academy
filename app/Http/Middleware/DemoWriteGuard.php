@@ -12,12 +12,12 @@ use Illuminate\Http\Request;
  * The demo is there to be used: a visitor signed in as one of the demo accounts
  * adds a course, writes a coupon, decides an enrolment request and sees the
  * result, exactly as the person whose work the demo is showing would. What
- * comes back is not a wall but a schedule: `demo:reset` puts the sample content
- * back on a timer (see App\Console\Kernel), so a stranger's work costs the next
- * visitor nothing.
+ * comes back is not a wall but a schedule: `demo:clean` takes the visitor's work
+ * back out every hour (see App\Console\Kernel), so a stranger's work
+ * costs the next visitor nothing.
  *
- * Two changes are still refused, because the reset that would undo them runs
- * hours later, and until it does the demo is broken for everybody:
+ * Two changes are still refused, because the cleanup that would undo them is up
+ * to an hour away, and until it runs the demo is broken for everybody:
  *
  *   1. the demo account's own way in - its password, its address, its name;
  *   2. another account's way in, when the account named is one of the demo
@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
  *      student or trainer.
  *
  * Everything else, including the academy's settings and site content, is open:
- * the reset restores those too, and a visitor who cannot try a page cannot see
+ * the cleanup restores those too, and a visitor who cannot try a page cannot see
  * what the demo does.
  *
  * The refusal is answered with the area's own page, inside that area's layout,

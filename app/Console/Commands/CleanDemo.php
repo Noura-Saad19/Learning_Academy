@@ -9,12 +9,17 @@ use Illuminate\Support\Facades\File;
 /**
  * Take back what visitors added, and leave the demo exactly as it shipped.
  *
- * The hard reset (`demo:reset`) empties the database and seeds it again: every id
- * changes, every open session dies and every "3 days ago" becomes "0 seconds
- * ago". This is the other half of that pair, for a demo that should keep looking
- * the same all week. It removes rows that are not in the recorded copy, puts back
- * the rows a visitor changed, and deletes the files a visitor uploaded - then
- * says nothing else and touches nothing else.
+ * The demo is recorded once, by `demo:baseline`: every row it is made of, with
+ * its id and its contents. This removes the rows that are not in that copy, puts
+ * back the rows a visitor changed, and deletes the files a visitor uploaded -
+ * then says nothing else and touches nothing else. The demo's own rows keep
+ * their ids and their dates, so the site looks the same after a run as before
+ * it and nobody is signed out; that is what makes it safe on a clock, every
+ * hour, while people are using the demo.
+ *
+ * When the copy itself has gone wrong, `demo:reset` is the way back: it empties
+ * the tables and seeds them again, and records the result as the new copy. It is
+ * run by hand, never on a schedule.
  *
  * Safe to run while the site is live: it works in one transaction with the
  * foreign key checks off, and a failure rolls it back whole rather than leaving

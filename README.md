@@ -6,7 +6,7 @@ Learning Academy is a bilingual training-academy site. Visitors find courses and
 
 [Developer docs](docs/README.md) · [Route reference](docs/routes.md)
 
-[Demo accounts](#demo-accounts) · [Local setup](#local-setup) · [Load or reset data](#load-or-reset-demo-data) · [What each area does](#what-each-area-does) · [Tests and maintenance](#tests-and-maintenance)
+[Demo accounts](#demo-accounts) · [Local setup](#local-setup) · [Load demo data](#load-demo-data) · [What each area does](#what-each-area-does) · [Tests and maintenance](#tests-and-maintenance)
 
 ## What it looks like
 
@@ -37,9 +37,15 @@ If you already have a local database, run `php artisan migrate`, then `php artis
 
 ### The deployed demo (DEMO_MODE)
 
-With `DEMO_MODE=true` each of the three sign-in pages carries a button that signs you in as its seeded demo account with one click, no password to type: a student, a trainer or an admin. The form carries nothing - no address, no hidden field - and posts only the name of the area; the account comes from `config/demo.php`, so no input can choose an email and any other name answers 404. While the flag is on, those accounts can use the site: a visitor adds a course, writes a coupon, decides an enrolment request and changes the academy's settings, and the demo reset below puts the sample content back. Two changes are refused, because the next visitor would be locked out until that reset runs: a demo account's own password, address or name, and another account's way in when the account named is a demo one (an admin deleting, archiving or re-addressing the demo student or trainer). The refusal is answered inside the area the visitor is in - the trainer's own workspace, the dashboard, the student area - with a way back to that workspace, and signing out is always open. `App\Http\Middleware\DemoWriteGuard` holds the list.
+With `DEMO_MODE=true` each of the three sign-in pages carries a button that signs you in as its seeded demo account with one click, no password to type: a student, a trainer or an admin. The form carries nothing - no address, no hidden field - and posts only the name of the area; the account comes from `config/demo.php`, so no input can choose an email and any other name answers 404. While the flag is on, those accounts can use the site: a visitor adds a course, writes a coupon, decides an enrolment request and changes the academy's settings, and the cleanup below takes the visitor's work back out. Two changes are refused, because the next visitor would be locked out until that cleanup runs: a demo account's own password, address or name, and another account's way in when the account named is a demo one (an admin deleting, archiving or re-addressing the demo student or trainer). The refusal is answered inside the area the visitor is in - the trainer's own workspace, the dashboard, the student area - with a way back to that workspace, and signing out is always open. `App\Http\Middleware\DemoWriteGuard` holds the list.
 
-A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:reset` puts it back: it empties everything a visitor can add or change and every account, seeds the sample content again (courses, the demo student's enrollments, the demo trainer and their course), and deletes the pictures a visitor uploaded while keeping the ones this repository ships. The emptying and the reseeding run in one transaction, so a seeder that fails leaves the previous demo in place instead of an empty site, and the reset needs no dev-only package: the sample content is written out, not generated. It refuses to run unless `DEMO_MODE` is on, and with the flag on the scheduler runs it every three hours, so one `schedule:run` entry from cron covers it. Three hours rather than minutes because the demo is also what a walkthrough is recorded on, and a reset in the middle of a recording takes the course being shown with it; the cost of the longer window is that a visitor may find the demo in a state somebody else left it in until the next run.
+A demo is open to strangers, so the state it starts in is not the state it stays in. `php artisan demo:clean` keeps it: it deletes the rows that were not there when the demo was recorded, puts back the rows a visitor changed, and deletes the pictures and lesson files a visitor uploaded - the uploader names every file it writes with a UUID, so a name that matches that pattern is a visitor's, and the pictures this repository ships are left alone. The demo's own rows keep their ids and their dates, so a run changes nothing a visitor can see and signs nobody out. It refuses to run unless `DEMO_MODE` is on, and it refuses when no copy has been recorded, so it can never decide that a real installation is all visitor rows. With the flag on the scheduler runs it hourly; one `schedule:run` entry from cron covers it.
+
+**What the cleanup needs from you is a copy of the demo.** `php artisan demo:baseline` records every row the demo is made of, with its id and its contents, in the `demo_baseline` table. Run it once after the demo has been seeded and looks the way it should.
+
+**Content added by hand is deleted by the next cleanup unless you record it.** The copy is the definition of what the demo is: a course, a coupon, a testimonial or an account added to the live demo after the copy was taken is, as far as `demo:clean` can tell, something a visitor left behind. So the order matters - change the demo, then `php artisan demo:baseline --fresh`, then let the schedule carry on. The same warning applies to `--fresh` itself: it records whatever is in the database at that moment, so run it when the demo looks right and not after a week of visitors.
+
+Nothing on a schedule rebuilds the demo, but there is a command that does: `php artisan demo:reset`. It empties every table a visitor can write to, seeds the sample content and the demo accounts again, deletes the files a visitor uploaded, and records the result as the new copy. That is the way back when the copy itself has gone wrong - a new seeder, a new column, a copy taken at the wrong moment - or when the demo has drifted past what the cleanup can repair. It is deliberately **not** on a schedule: it changes every id, signs every visitor out and rewrites the dates on the site, so it is run by hand, at a moment when nobody is using the demo. On a database you do not care about, `php artisan migrate:fresh --seed` followed by `demo:baseline` does the same thing from nothing.
 
 Before a site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo sign-in route answers 404, the demo buttons disappear from the login pages, and the demo trainer fixture is never created. The old `/demo` address is a plain forward to the student sign-in page, with the flag on or off.
 
@@ -120,7 +126,7 @@ The styles and scripts the pages use are already checked in. Node is only needed
 
 With `MAIL_MAILER=log`, open `storage/logs/laravel.log` after a registration or a password-reset request. The generated link is in the log. Use a throwaway address when experimenting with account changes. Use a sandbox SMTP provider only if you need actual mail transport; set `MAIL_MAILER=smtp` and its `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, and `MAIL_ENCRYPTION` settings as required. The fictional demo trainer address doesn't receive password-reset mail, even locally.
 
-## Load or reset demo data
+## Load demo data
 
 | Goal | Command |
 | --- | --- |
@@ -521,6 +527,8 @@ The feature suite uses an in-memory SQLite database, array mail and local test f
 | `php artisan auth:clear-resets trainers` | Clear expired tokens from the trainer reset broker. |
 | `php artisan payments:release-expired` | Release the places held by unpaid requests whose window has run out. |
 | `php artisan payments:expire-links` | Tell the students whose pay link has expired while the money is still owed. |
+| `php artisan demo:baseline` | Record what the demo is made of, so the cleanup can keep it. `--fresh` replaces an earlier copy. |
+| `php artisan demo:clean` | Remove what visitors added and put back what they changed. Refuses without a copy, and without `DEMO_MODE`. |
 
 ## Stack and deployment notes
 

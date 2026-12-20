@@ -17,7 +17,9 @@ use Illuminate\Support\Facades\Schema;
  * demo accounts may have had their passwords changed. This command empties what
  * a visitor can add, seeds the sample content again and deletes the pictures a
  * visitor uploaded. Code, .env and migrations are not touched, so it is safe to
- * run from the scheduler.
+ * run by hand on a live demo, which is how it is run: it changes every id and
+ * signs every visitor out, so it is deliberately not on a schedule. The cleanup
+ * (`demo:clean`) is the one that runs on a clock.
  *
  * Only files the application itself wrote are deleted. The uploader names every
  * file Str::uuid() plus its extension, so a name that matches that pattern is a
@@ -30,46 +32,6 @@ class ResetDemo extends Command
 
     protected $description = 'Put the demo back: sample content, the demo accounts and their course, and no uploaded files';
 
-    /**
-     * Everything a visitor can add or change, and every account. Order does not
-     * matter because the foreign key checks are off while they are emptied.
-     */
-    private const TABLES = [
-        'lesson_progress',
-        'course_answers',
-        'course_questions',
-        'lessons',
-        'certificates',
-        'coupon_redemptions',
-        'coupons',
-        'payment_link_events',
-        'payment_refunds',
-        'payments',
-        'invoices',
-        'enrollment_removals',
-        'course_waiting_list',
-        'course_student',
-        'reviews',
-        'message_replies',
-        'messages',
-        'notifications',
-        'newsletters',
-        'winback_emails',
-        'audit_entries',
-        'testmonials',
-        'courses',
-        'trainers',
-        'trainer_permissions',
-        'trainer_password_resets',
-        'students',
-        'admins',
-        'settings',
-        'site_contents',
-        'categories',
-        'rejection_reasons',
-        'personal_access_tokens',
-    ];
-
     public function handle(): int
     {
         if (! config('demo.enabled')) {
@@ -78,6 +40,10 @@ class ResetDemo extends Command
             return 1;
         }
 
+        // The same list the cleanup compares against, so a row a visitor can add
+        // is a row this command can take back. Order does not matter here
+        // because the foreign key checks are off while the tables are emptied.
+        //
         // Emptying the demo and seeding it again is one step: either the demo
         // comes back complete or the previous demo is still there. TRUNCATE
         // cannot be part of that, because MySQL and MariaDB commit a TRUNCATE
@@ -91,7 +57,7 @@ class ResetDemo extends Command
             Schema::disableForeignKeyConstraints();
 
             try {
-                foreach (self::TABLES as $table) {
+                foreach (DemoBaseline::TABLES as $table) {
                     if (Schema::hasTable($table)) {
                         DB::table($table)->delete();
                     }

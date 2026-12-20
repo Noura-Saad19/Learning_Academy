@@ -9,11 +9,13 @@ use Illuminate\Support\Facades\Schema;
  * What the demo shipped with, so a visitor's additions can be removed without
  * removing the demo itself.
  *
- * The reset command empties the database and seeds it again, which is right for a
- * hard reset and wrong for a demo that should look the same all week: it changes
- * every id, drops every session and rewrites the timestamps visitors see ("3 days
- * ago" becomes "0 seconds ago"). This keeps a copy of the rows the demo shipped
- * with - their ids and their contents - and then removes only what came after.
+ * This keeps a copy of the rows the demo is made of - their ids and their
+ * contents - and then removes only what came after. Rebuilding the demo from the
+ * seeders instead would change every id, drop every session and rewrite the
+ * timestamps visitors see ("3 days ago" becomes "0 seconds ago"), which is not
+ * something a schedule should do to people who are using the site. That rebuild
+ * exists as `demo:reset`, and it is run by hand for that reason: it is the way
+ * back when the copy recorded here has itself gone wrong.
  *
  * Two things are recorded, because visitors do two kinds of damage. They add rows
  * (a request, a question, a message, a course of their own) and those are deleted.
@@ -128,76 +130,95 @@ class DemoBaseline
      */
     public static function clean(): array
     {
-        $deleted = 0;
-        $restored = 0;
-        $kept = 0;
+        $counts = ['deleted' => 0, 'restored' => 0, 'kept' => 0];
 
+        // The checks are switched off outside the transaction on purpose: SQLite
+        // ignores the pragma once a transaction is open, and the rows have to go
+        // children first without it.
         Schema::disableForeignKeyConstraints();
 
         try {
-            foreach (self::TABLES as $table) {
-                if (! Schema::hasTable($table)) {
-                    continue;
-                }
-
-                $known = DB::table('demo_baseline')
-                    ->where('table_name', $table)
-                    ->pluck('payload', 'row_id');
-
-                // rows the demo did not ship with. An empty copy means the demo
-                // shipped none of this table, so everything in it is a visitor's.
-                $ids = $known->keys()->map(fn ($id) => (int) $id)->all();
-
-                $extra = $ids === []
-                    ? DB::table($table)->pluck('id')
-                    : DB::table($table)->whereNotIn('id', $ids)->pluck('id');
-
-                foreach ($extra as $id) {
-                    DB::table($table)->where('id', $id)->delete();
-                    $deleted++;
-                }
-
-                // rows it shipped with, put back the way they were
-                foreach ($known as $id => $payload) {
-                    $original = json_decode((string) $payload, true);
-
-                    if (! is_array($original)) {
-                        continue;
-                    }
-
-                    $current = DB::table($table)->where('id', $id)->first();
-
-                    if ($current === null) {
-                        DB::table($table)->insert($original);
-                        $restored++;
-                        continue;
-                    }
-
-                    // written whole rather than column by column: the copy is
-                    // the authority on what the row was, so it is stored again
-                    // whether or not it looks changed
-                    $drifted = false;
-
-                    foreach ($original as $column => $value) {
-                        if ((string) ($current->{$column} ?? '') !== (string) ($value ?? '')) {
-                            $drifted = true;
-                            break;
-                        }
-                    }
-
-                    DB::table($table)->where('id', $id)->update($original);
-
-                    if ($drifted) {
-                        $restored++;
-                    } else {
-                        $kept++;
-                    }
-                }
-            }
+            // One transaction, so a failure on the tenth table leaves the demo as
+            // it was rather than half cleaned.
+            DB::transaction(function () use (&$counts) {
+                self::cleanTables($counts);
+            });
         } finally {
             Schema::enableForeignKeyConstraints();
         }
 
-        return ['deleted' => $deleted, 'restored' => $restored, 'kept' => $kept];
+        return $counts;
+    }
+
+    /**
+     * Walk the tables and remove what is not in the copy.
+     *
+     * @param  array{deleted: int, restored: int, kept: int}  $counts
+     */
+    private static function cleanTables(array &$counts): void
+    {
+        $deleted = &$counts['deleted'];
+        $restored = &$counts['restored'];
+        $kept = &$counts['kept'];
+
+        foreach (self::TABLES as $table) {
+            if (! Schema::hasTable($table)) {
+                continue;
+            }
+
+            $known = DB::table('demo_baseline')
+                ->where('table_name', $table)
+                ->pluck('payload', 'row_id');
+
+            // rows the demo did not ship with. An empty copy means the demo
+            // shipped none of this table, so everything in it is a visitor's.
+            $ids = $known->keys()->map(fn ($id) => (int) $id)->all();
+
+            $extra = $ids === []
+                ? DB::table($table)->pluck('id')
+                : DB::table($table)->whereNotIn('id', $ids)->pluck('id');
+
+            foreach ($extra as $id) {
+                DB::table($table)->where('id', $id)->delete();
+                $deleted++;
+            }
+
+            // rows it shipped with, put back the way they were
+            foreach ($known as $id => $payload) {
+                $original = json_decode((string) $payload, true);
+
+                if (! is_array($original)) {
+                    continue;
+                }
+
+                $current = DB::table($table)->where('id', $id)->first();
+
+                if ($current === null) {
+                    DB::table($table)->insert($original);
+                    $restored++;
+                    continue;
+                }
+
+                // written whole rather than column by column: the copy is
+                // the authority on what the row was, so it is stored again
+                // whether or not it looks changed
+                $drifted = false;
+
+                foreach ($original as $column => $value) {
+                    if ((string) ($current->{$column} ?? '') !== (string) ($value ?? '')) {
+                        $drifted = true;
+                        break;
+                    }
+                }
+
+                DB::table($table)->where('id', $id)->update($original);
+
+                if ($drifted) {
+                    $restored++;
+                } else {
+                    $kept++;
+                }
+            }
+        }
     }
 }

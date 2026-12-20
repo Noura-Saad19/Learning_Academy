@@ -171,6 +171,33 @@ class DemoCleanTest extends TestCase
         $this->assertSame($count + 1, DB::table('demo_baseline')->count());
     }
 
+    public function test_a_failure_half_way_leaves_the_demo_as_it_was(): void
+    {
+        $visitorCourse = Course::factory()->create(['name' => 'A course a visitor wrote']);
+        $visitorStudent = Student::factory()->create(['email_verified_at' => now()]);
+
+        // The visitor's student is deleted near the end of the run, after the
+        // courses: the database refusing that delete means everything the
+        // cleanup had already removed has to come back.
+        DB::statement("CREATE TRIGGER demo_clean_failure BEFORE DELETE ON students BEGIN SELECT RAISE(ABORT, 'the database refused this one'); END");
+
+        try {
+            DemoBaseline::clean();
+            $this->fail('the cleanup was expected to stop on the refused delete');
+        } catch (\Illuminate\Database\QueryException $exception) {
+            $this->assertStringContainsString('refused this one', $exception->getMessage());
+        } finally {
+            DB::statement('DROP TRIGGER IF EXISTS demo_clean_failure');
+        }
+
+        $this->assertTrue(
+            DB::table('courses')->where('id', $visitorCourse->id)->exists(),
+            'the course the cleanup deleted before it failed has to be back'
+        );
+        $this->assertTrue(DB::table('students')->where('id', $visitorStudent->id)->exists());
+        $this->assertTrue(DemoBaseline::exists(), 'a failed run must not lose the copy');
+    }
+
     /**
      * @return array<string, mixed>
      */

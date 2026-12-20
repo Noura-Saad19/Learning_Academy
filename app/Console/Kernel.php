@@ -43,22 +43,23 @@ class Kernel extends ConsoleKernel
         // anything (see App\Http\Middleware\DemoWriteGuard), so what they leave
         // has to go again.
         //
-        // The cleanup, not the reset: it removes what visitors added and puts
-        // back what they changed, and the demo's own rows keep their ids and
-        // their dates, so the site looks the same after a run as before it and
-        // nobody is signed out. Twenty minutes is short enough that a visitor
-        // rarely meets the mess somebody else left, and long enough that a
-        // visitor's own session survives a visit.
+        // The cleanup removes what visitors added and puts back what they
+        // changed, and the demo's own rows keep their ids and their dates, so
+        // the site looks the same after a run as before it and nobody is signed
+        // out. Hourly is often enough that a visitor rarely meets the mess
+        // somebody else left, and rare enough that a visitor's own session
+        // survives a visit.
         //
-        // The hard reset (demo:reset) is still there for a demo that has drifted
-        // badly, but it is no longer on a clock: it rewrites every id and ends
-        // every session, which is not something a schedule should do to people
-        // who are using the site.
+        // demo:reset is deliberately not here and must not be put back: it
+        // empties the database and seeds it again, so it changes every id, ends
+        // every session and rewrites the dates on the site. It is the way back
+        // when the copy the cleanup compares against has gone wrong, and it is
+        // run by hand for that, at a moment when nobody is using the demo.
         //
         // Registered only when DEMO_MODE is on, so a real installation never
         // cleans itself.
         if (config('demo.enabled')) {
-            $schedule->command('demo:clean')->everyTwentyMinutes()->withoutOverlapping();
+            $schedule->command('demo:clean')->hourly()->withoutOverlapping();
         }
 
         // An account that never confirmed its address cannot be signed in to.
