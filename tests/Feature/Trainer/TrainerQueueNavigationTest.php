@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 /**
@@ -185,7 +186,12 @@ class TrainerQueueNavigationTest extends TestCase
 
     private function enrollAt(Course $course, string $name, Carbon $at): Student
     {
-        $student = Student::factory()->create(['name' => $name]);
+        // Two hundred draws from the factory's random addresses collide often
+        // enough to red the suite; the queue only needs the names to differ.
+        $student = Student::factory()->create([
+            'name' => $name,
+            'email' => Str::slug($name, '.').'@example.test',
+        ]);
         DB::table('course_student')->insert([
             'course_id' => $course->id,
             'student_id' => $student->id,
