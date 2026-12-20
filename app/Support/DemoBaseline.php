@@ -81,32 +81,36 @@ class DemoBaseline
         Schema::disableForeignKeyConstraints();
 
         try {
-            DB::table('demo_baseline')->delete();
+            // One transaction: the old copy is deleted and the new one written
+            // together, so a failure half way leaves the copy that was there.
+            DB::transaction(function () use (&$recorded) {
+                DB::table('demo_baseline')->delete();
 
-            $recorded = 0;
+                $recorded = 0;
 
-            foreach (self::TABLES as $table) {
-                if (! Schema::hasTable($table)) {
-                    continue;
+                foreach (self::TABLES as $table) {
+                    if (! self::hasKeyColumn($table)) {
+                        continue;
+                    }
+
+                    DB::table($table)->orderBy('id')->chunk(200, function ($rows) use ($table, &$recorded) {
+                        $insert = [];
+
+                        foreach ($rows as $row) {
+                            $insert[] = [
+                                'table_name' => $table,
+                                'row_id' => (string) $row->id,
+                                'payload' => json_encode($row),
+                            ];
+                        }
+
+                        if ($insert !== []) {
+                            DB::table('demo_baseline')->insert($insert);
+                            $recorded += count($insert);
+                        }
+                    });
                 }
-
-                DB::table($table)->orderBy('id')->chunk(200, function ($rows) use ($table, &$recorded) {
-                    $insert = [];
-
-                    foreach ($rows as $row) {
-                        $insert[] = [
-                            'table_name' => $table,
-                            'row_id' => (string) $row->id,
-                            'payload' => json_encode($row),
-                        ];
-                    }
-
-                    if ($insert !== []) {
-                        DB::table('demo_baseline')->insert($insert);
-                        $recorded += count($insert);
-                    }
-                });
-            }
+            });
 
             return $recorded;
         } finally {
@@ -162,7 +166,7 @@ class DemoBaseline
         $kept = &$counts['kept'];
 
         foreach (self::TABLES as $table) {
-            if (! Schema::hasTable($table)) {
+            if (! self::hasKeyColumn($table)) {
                 continue;
             }
 
@@ -220,5 +224,19 @@ class DemoBaseline
                 }
             }
         }
+    }
+
+    /**
+     * Whether the table carries the id column every comparison here is made on.
+     *
+     * Laravel's password reset tables are keyed by the address and have no id:
+     * their rows are short-lived tokens rather than something a demo has to take
+     * back, and there is nothing stable to compare them against. They are
+     * skipped, and so is any table added later without an id, rather than the
+     * command failing on the live site the first time it runs.
+     */
+    private static function hasKeyColumn(string $table): bool
+    {
+        return Schema::hasTable($table) && Schema::hasColumn($table, 'id');
     }
 }
