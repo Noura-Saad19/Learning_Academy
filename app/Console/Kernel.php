@@ -43,17 +43,23 @@ class Kernel extends ConsoleKernel
         // anything (see App\Http\Middleware\DemoWriteGuard), so what they leave
         // has to go again.
         //
-        // Three hours, not ten minutes: the demo is also what the site's own
-        // walkthrough is recorded on, and a reset in the middle of a recording
-        // takes the course being shown with it. The cost is the other side of
-        // the same window - a visitor can find the demo in a state somebody
-        // else left it in until the next run - which the sample content
-        // survives, because it is seeded again by the same run.
+        // The cleanup removes what visitors added and puts back what they
+        // changed, and the demo's own rows keep their ids and their dates, so
+        // the site looks the same after a run as before it and nobody is signed
+        // out. Hourly is often enough that a visitor rarely meets the mess
+        // somebody else left, and rare enough that a visitor's own session
+        // survives a visit.
+        //
+        // demo:reset is deliberately not here and must not be put back: it
+        // empties the database and seeds it again, so it changes every id, ends
+        // every session and rewrites the dates on the site. It is the way back
+        // when the copy the cleanup compares against has gone wrong, and it is
+        // run by hand for that, at a moment when nobody is using the demo.
         //
         // Registered only when DEMO_MODE is on, so a real installation never
-        // resets itself.
+        // cleans itself.
         if (config('demo.enabled')) {
-            $schedule->command('demo:reset')->everyThreeHours()->withoutOverlapping();
+            $schedule->command('demo:clean')->hourly()->withoutOverlapping();
         }
 
         // An account that never confirmed its address cannot be signed in to.
