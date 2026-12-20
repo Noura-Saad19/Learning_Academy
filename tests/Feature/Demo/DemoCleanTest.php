@@ -8,6 +8,7 @@ use App\Support\DemoBaseline;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -169,6 +170,32 @@ class DemoCleanTest extends TestCase
 
         $this->artisan('demo:baseline', ['--fresh' => true])->assertExitCode(0);
         $this->assertSame($count + 1, DB::table('demo_baseline')->count());
+    }
+
+    public function test_a_table_without_an_id_is_skipped_rather_than_failing(): void
+    {
+        if (! Schema::hasTable('trainer_password_resets')) {
+            Schema::create('trainer_password_resets', function ($table) {
+                $table->string('email');
+                $table->string('token');
+                $table->timestamp('created_at')->nullable();
+            });
+        }
+
+        DB::table('trainer_password_resets')->insert([
+            'email' => 'someone@example.test',
+            'token' => 'a-token',
+            'created_at' => now(),
+        ]);
+
+        // Laravel's reset table has no id to compare rows by. The copy and the
+        // cleanup have to leave it alone rather than fall over on it, which is
+        // what happened the first time the cleanup ran on the live site.
+        $this->assertGreaterThan(0, DemoBaseline::capture());
+
+        $this->artisan('demo:clean')->assertExitCode(0);
+
+        $this->assertTrue(DB::table('trainer_password_resets')->where('email', 'someone@example.test')->exists());
     }
 
     public function test_a_failure_half_way_leaves_the_demo_as_it_was(): void
