@@ -49,7 +49,11 @@
 
         {{-- What the script reads: where to ask, how often, and whether push is
              configured. All of it is data, so a site without any of it keeps
-             working and a site that sets the four values switches over. --}}
+             working and a site that sets the four values switches over. The
+             channel is private, so the last two are what the browser signs it
+             with: the address of this app's own authorisation endpoint, built
+             with route() so it survives being served under a path, and the
+             session's token, because that endpoint is a POST like any other. --}}
         @php($pushChannel = \App\Support\PushNotifications::enabled() ? \App\Support\PushNotifications::channelFor($reader) : null)
         <div class="notification-panel" id="{{ $panelId }}" data-notification-panel hidden
              data-notification-feed="{{ route($feed) }}"
@@ -58,6 +62,8 @@
                  data-notification-push-key="{{ config('services.pusher.key') }}"
                  data-notification-push-cluster="{{ config('services.pusher.cluster') }}"
                  data-notification-push-channel="{{ $pushChannel }}"
+                 data-notification-push-auth="{{ route('notifications.push-auth') }}"
+                 data-notification-push-token="{{ csrf_token() }}"
              @endif>
             <div class="notification-panel__head">
                 <span class="notification-panel__title">{{ __('notifications.page.title') }}</span>

@@ -33,6 +33,15 @@ class SecurityHeaders
 {
     /**
      * The policy, as one string. Every source is named; nothing is a wildcard.
+     *
+     * The two Pusher hosts in connect-src are what the live notification push
+     * needs when the four PUSHER_APP_* values are set: the client opens a
+     * websocket to ws-{cluster}.pusher.com and falls back to the same cluster's
+     * SockJS endpoint when a network will not carry the websocket. They are the
+     * `eu` hosts, the cluster the academy's app is in, so a different cluster
+     * means these two names change with it. The client script itself is loaded
+     * from cdn.jsdelivr.net, which script-src already allows, so that directive
+     * needs nothing for this feature.
      */
     private const CSP = "default-src 'self'; "
         ."script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
@@ -40,7 +49,7 @@ class SecurityHeaders
         ."font-src 'self' data: https://fonts.gstatic.com; "
         ."img-src 'self' data:; "
         ."frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com https://www.google.com https://maps.google.com; "
-        ."connect-src 'self'; "
+        ."connect-src 'self' wss://ws-eu.pusher.com https://sockjs-eu.pusher.com; "
         ."form-action 'self'; "
         ."frame-ancestors 'self'; "
         ."base-uri 'self'; "
