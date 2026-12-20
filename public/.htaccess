@@ -1,3 +1,18 @@
+# Nothing that is not a page or an asset is served from this directory.
+#
+# The application's own files - .env, .git, composer.json, vendor, the logs, the
+# database dumps - live above this folder, so they are not reachable in the
+# first place. This is the belt for anything that is ever copied in by mistake,
+# and for the source maps a build can leave behind: a map is the source of the
+# application written out in full.
+<FilesMatch "(^\.|\.env$|\.sql$|\.log$|\.tar\.gz$|\.tgz$|\.bak$|\.map$|^composer\.(json|lock)$|^phpunit\.xml$|^artisan$)">
+    Require all denied
+</FilesMatch>
+
+# A folder is not a page. With no index file and no listing, a folder request is
+# a 403 instead of an inventory of what is in it.
+Options -Indexes
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
