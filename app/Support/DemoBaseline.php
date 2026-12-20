@@ -81,32 +81,36 @@ class DemoBaseline
         Schema::disableForeignKeyConstraints();
 
         try {
-            DB::table('demo_baseline')->delete();
+            // One transaction: the old copy is deleted and the new one written
+            // together, so a failure half way leaves the copy that was there.
+            DB::transaction(function () use (&$recorded) {
+                DB::table('demo_baseline')->delete();
 
-            $recorded = 0;
+                $recorded = 0;
 
-            foreach (self::TABLES as $table) {
-                if (! self::hasKeyColumn($table)) {
-                    continue;
+                foreach (self::TABLES as $table) {
+                    if (! self::hasKeyColumn($table)) {
+                        continue;
+                    }
+
+                    DB::table($table)->orderBy('id')->chunk(200, function ($rows) use ($table, &$recorded) {
+                        $insert = [];
+
+                        foreach ($rows as $row) {
+                            $insert[] = [
+                                'table_name' => $table,
+                                'row_id' => (string) $row->id,
+                                'payload' => json_encode($row),
+                            ];
+                        }
+
+                        if ($insert !== []) {
+                            DB::table('demo_baseline')->insert($insert);
+                            $recorded += count($insert);
+                        }
+                    });
                 }
-
-                DB::table($table)->orderBy('id')->chunk(200, function ($rows) use ($table, &$recorded) {
-                    $insert = [];
-
-                    foreach ($rows as $row) {
-                        $insert[] = [
-                            'table_name' => $table,
-                            'row_id' => (string) $row->id,
-                            'payload' => json_encode($row),
-                        ];
-                    }
-
-                    if ($insert !== []) {
-                        DB::table('demo_baseline')->insert($insert);
-                        $recorded += count($insert);
-                    }
-                });
-            }
+            });
 
             return $recorded;
         } finally {
