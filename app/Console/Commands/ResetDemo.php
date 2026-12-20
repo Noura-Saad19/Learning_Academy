@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Support\DemoBaseline;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -106,6 +107,11 @@ class ResetDemo extends Command
             $this->call('db:seed', ['--class' => DatabaseSeeder::class, '--force' => true]);
         });
 
+        // The demo has just been written from nothing, so what is here now is
+        // what the demo is: record it, or the cleanup that runs between resets
+        // would treat every seeded row as a visitor's and delete it.
+        $recorded = DemoBaseline::capture();
+
         $files = $this->clearUploads();
 
         $this->info(sprintf(
@@ -116,6 +122,8 @@ class ResetDemo extends Command
             DB::table('students')->count(),
             $files
         ));
+
+        $this->line(sprintf('Recorded %d rows as the demo\'s own.', $recorded));
 
         return 0;
     }
